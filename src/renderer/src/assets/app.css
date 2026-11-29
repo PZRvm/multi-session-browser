@@ -2262,6 +2262,8 @@ img.chrome-tab-favicon {
   width: 26px;
   height: 26px;
   align-self: center;
+  /* 标签挤满时，按钮右侧仍保留一块属于 .chrome-tabs 的窗口拖动区。 */
+  margin-right: 32px;
   /* 拖拽带内保持可点（主窗 macOS，同 .chrome-tab） */
   -webkit-app-region: no-drag;
   border: none;

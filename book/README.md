@@ -114,6 +114,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-11-23-应用菜单检查更新.md](changelogs/2026-11/2026-11-23-应用菜单检查更新.md) — 在 macOS 应用菜单的设置下方加入检查更新入口
 - [2026-11-27-截图Popover单行布局.md](changelogs/2026-11/2026-11-27-截图Popover单行布局.md) — 截图 Popover 单行显示复制状态与下载和编辑按钮，按钮高度由 32px 缩至 24px
 - [2026-11-27-截图插件工具栏Popover.md](changelogs/2026-11/2026-11-27-截图插件工具栏Popover.md) — 截图插件先复制 PNG，再在工具栏提供下载和编辑入口，编辑窗自动完整显示大图
+- [2026-11-30-多标签窗口拖动.md](changelogs/2026-11/2026-11-30-多标签窗口拖动.md) — 标签挤满顶栏时，新建标签按钮右侧仍可拖动窗口
 - [20261110-修复录屏并补验插件前置.md](changelogs/2026-11/20261110-修复录屏并补验插件前置.md) — 修复奇数采集尺寸和分块Promise，补齐Mac插件商店编辑器及音频证据，保持整体前置未准入
 - [20261110-升级Electron与独立React图标修复.md](changelogs/2026-11/20261110-升级Electron与独立React图标修复.md) — 工作树内升级Electron42并增加独立React图标fork和双端验证，记录原录屏解码遗留
 - [20261110-统一BoCode计划与清理旧技能.md](changelogs/2026-11/20261110-统一BoCode计划与清理旧技能.md) — 按真实验证更新插件计划Todo并统一BoCode流程，删除两项项目级旧计划技能
@@ -705,4 +706,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 580 documents -->
+<!-- 581 documents -->
