@@ -191,13 +191,15 @@ try {
   await waitFor('保留裁决后恢复原站点', async () => (await storage())?.[0] === 'local')
 
   // 右键从真实 renderer 进入原生冲突窗口。系统菜单的选项由测试自动选中。
-  await shell(
-    (id) =>
-      document
-        .querySelector(`[data-session-id="${id}"]`)
-        .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true })),
-    sessionId
-  )
+  const openImportPicker = () =>
+    shell(
+      (id) =>
+        document
+          .querySelector(`[data-session-id="${id}"]`)
+          .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true })),
+      sessionId
+    )
+  await openImportPicker()
   await waitFor('选择导入范围', () =>
     picker(() => document.querySelector('#chrome-import-profile') !== null)
   )
@@ -290,8 +292,149 @@ try {
     await api.switchTab({ id: tabs[0].id })
     await api.newTab({})
   })
+
+  const setChromeRoot = (path) =>
+    remote((path) => {
+      process.env.MSB_CHROME_USER_DATA = path
+      globalThis.testResult = null
+    }, path)
+  await setChromeRoot(join(root, 'missing-chrome-root'))
+  await openImportPicker()
+  await waitFor('未检测到 Chrome 的选择窗口', () =>
+    picker(() =>
+      document.querySelector('.picker-empty')?.textContent.includes('未检测到 Google Chrome')
+    )
+  )
+  await picker(() => document.querySelector('.picker-foot button').click())
+  await waitFor('关闭未检测到 Chrome 的选择窗口', () => remote(() => !globalThis.testFind()))
+
+  const invalidRoot = join(root, 'invalid-chrome-root')
+  await writeFile(invalidRoot, '')
+  await setChromeRoot(invalidRoot)
+  await openImportPicker()
+  const detectionFailure = await waitFor('Chrome 资料读取失败提示', () =>
+    remote(() => globalThis.testResult)
+  )
+  assert.match(detectionFailure.text, /无法打开 Chrome 导入/)
+  assert.equal(detectionFailure.pickerStillOpen, false)
+
+  await setChromeRoot(chrome)
+  await openImportPicker()
+  await waitFor('恢复来源后重新打开导入选择窗口', () =>
+    picker(() => document.querySelector('#chrome-import-profile')?.value === 'Default')
+  )
+  await picker(() => document.querySelector('.picker-foot button').click())
+  await waitFor('取消重试的选择窗口', () => remote(() => !globalThis.testFind()))
+
+  if (process.platform === 'darwin') {
+    await remote(
+      (chrome, root) => {
+        const fs = process.mainModule.require('node:fs/promises')
+        const { dialog } = process.mainModule.require('electron')
+        const readdir = fs.readdir
+        const showOpenDialog = dialog.showOpenDialog
+        const access = { mode: 'cancel', granted: false, calls: [], finish: null }
+        globalThis.testChromeAccess = access
+        fs.readdir = async (path, ...options) => {
+          if (path === chrome && !access.granted) {
+            throw Object.assign(new Error('fixture: Chrome folder access denied'), {
+              code: 'EPERM'
+            })
+          }
+          return readdir(path, ...options)
+        }
+        dialog.showOpenDialog = async (parent, options) => {
+          access.calls.push({ mainWindow: parent === globalThis.testShell, options })
+          if (access.mode === 'cancel') return { canceled: true, filePaths: [] }
+          if (access.mode === 'wrong') return { canceled: false, filePaths: [root] }
+          if (access.mode === 'pending') {
+            if (access.finish) return { canceled: true, filePaths: [] }
+            return new Promise((resolve) => {
+              access.finish = () => {
+                access.granted = true
+                resolve({ canceled: false, filePaths: [chrome] })
+              }
+            })
+          }
+          access.granted = access.mode === 'grant'
+          return { canceled: false, filePaths: [chrome] }
+        }
+        globalThis.testResetAccess = () => {
+          fs.readdir = readdir
+          dialog.showOpenDialog = showOpenDialog
+        }
+      },
+      chrome,
+      root
+    )
+    try {
+      const requestImportPicker = () =>
+        shell(
+          (sessionId) =>
+            window.api.dialog.showWorkspacePicker({
+              kind: 'chrome-import-select',
+              sessionId
+            }),
+          sessionId
+        )
+      assert.equal((await requestImportPicker()).status, 'cancelled')
+      assert.equal(await remote(() => globalThis.testResult), null)
+      await remote(() => {
+        globalThis.testChromeAccess.mode = 'wrong'
+      })
+      assert.equal((await requestImportPicker()).status, 'cancelled')
+      assert.match((await remote(() => globalThis.testResult)).text, /请选择 Chrome 用户资料目录/)
+      await remote(() => {
+        globalThis.testChromeAccess.mode = 'denied'
+      })
+      assert.equal((await requestImportPicker()).status, 'cancelled')
+      assert.match((await remote(() => globalThis.testResult)).text, /无法打开 Chrome 导入/)
+      await remote(() => {
+        globalThis.testChromeAccess.mode = 'grant'
+      })
+      await openImportPicker()
+      await waitFor('授权后打开导入窗口', () =>
+        picker(() => document.querySelector('#chrome-import-profile')?.value === 'Default')
+      )
+      const calls = await remote(() => globalThis.testChromeAccess.calls)
+      assert.equal(calls.length, 4, '读取仍失败时只显示一次错误，不重复申请权限')
+      for (const call of calls) {
+        assert.equal(call.mainWindow, true)
+        assert.equal(call.options.defaultPath, chrome)
+        assert.deepEqual(call.options.properties, ['openDirectory', 'noResolveAliases'])
+      }
+      await picker(() => document.querySelector('.picker-foot button').click())
+      await waitFor('关闭授权后的选择窗口', () => remote(() => !globalThis.testFind()))
+
+      await remote(() => {
+        globalThis.testChromeAccess.mode = 'pending'
+        globalThis.testChromeAccess.granted = false
+      })
+      await openImportPicker()
+      await waitFor('首次系统选择器等待授权', () =>
+        remote(() => Boolean(globalThis.testChromeAccess.finish))
+      )
+      assert.equal((await requestImportPicker()).status, 'cancelled')
+      assert.equal(
+        await remote(() => globalThis.testChromeAccess.calls.length),
+        5,
+        '首次系统选择器仍在等待时不得打开第二个选择器'
+      )
+      await remote(() => globalThis.testChromeAccess.finish())
+      await waitFor('首个请求继续打开导入窗口', () =>
+        picker(() => document.querySelector('#chrome-import-profile')?.value === 'Default')
+      )
+      await picker(() => document.querySelector('.picker-foot button').click())
+      await waitFor('关闭首个请求的导入窗口', () => remote(() => !globalThis.testFind()))
+    } finally {
+      await remote(() => {
+        globalThis.testChromeAccess.finish?.()
+        globalThis.testResetAccess()
+      })
+    }
+  }
   console.log(
-    `PASS ${process.platform} Chrome IndexedDB 新增、即时覆盖、Blob、命名桶隔离、未来格式拒绝、失败还原与原生冲突窗口`
+    `PASS ${process.platform} Chrome IndexedDB 新增、即时覆盖、Blob、命名桶隔离、未来格式拒绝、失败还原、原生冲突窗口及资料读取失败后重试`
   )
 } finally {
   try {

@@ -18,7 +18,10 @@ export const chromeImport: Dictionary['chromeImport'] = {
     importBtn: 'Import',
     importing: 'Importing…',
     cancelBtn: 'Cancel',
-    loadFailed: 'Detection failed'
+    allowChromeFolder: 'Select the Chrome user data folder (Chrome inside the Google folder).',
+    allowChromeFolderButton: 'Allow This Folder',
+    loadFailed:
+      'Could not open Chrome import. Check that the app can read the Chrome user data folder and try again.'
   },
   progress: {
     checkingStorage: 'Checking sites {done}/{total}',

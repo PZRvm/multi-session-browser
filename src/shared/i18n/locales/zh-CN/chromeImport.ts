@@ -20,7 +20,9 @@ export const chromeImport = {
     importBtn: '导入',
     importing: '导入中…',
     cancelBtn: '取消',
-    loadFailed: '检测失败'
+    allowChromeFolder: '请选择 Chrome 用户资料目录（Google 文件夹中的 Chrome）。',
+    allowChromeFolderButton: '授权此文件夹',
+    loadFailed: '无法打开 Chrome 导入。请确认应用可以读取 Chrome 用户资料目录，然后重试。'
   },
   /** 冲突裁决块（按类型/单位权威摘要 + 会话级一次二选一，2026-10-28 扩四类型） */
   progress: {
