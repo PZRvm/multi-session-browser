@@ -85,6 +85,7 @@ function isPickerKind(value: string): value is Exclude<WorkspacePickerKind, 'app
 interface PendingPicker {
   requestId: string
   importSessionId?: string
+  chromeFolderOwner?: BrowserWindow
   /** 槽位预留期为 null，上下文组装完成后回填（payload 通道对 null 按无上下文兜底） */
   context: WorkspacePickerContext | null
   resolve: (result: WorkspacePickerResult) => void
@@ -229,23 +230,30 @@ async function buildContext(
       } catch (error) {
         const code = isRecord(error) ? error.code : undefined
         if (process.platform !== 'darwin' || (code !== 'EPERM' && code !== 'EACCES')) throw error
-        if (parent.isDestroyed() || pending?.requestId !== requestId) return null
+        const current = pending
+        if (parent.isDestroyed() || current?.requestId !== requestId) return null
 
-        const chromeRoot = resolve(defaultChromeRootDir())
-        const { canceled, filePaths } = await dialog.showOpenDialog(parent, {
-          title: t('chromeImport.dialog.title'),
-          message: t('chromeImport.dialog.allowChromeFolder'),
-          buttonLabel: t('chromeImport.dialog.allowChromeFolderButton'),
-          defaultPath: chromeRoot,
-          properties: ['openDirectory', 'noResolveAliases']
-        })
-        if (canceled || parent.isDestroyed() || pending?.requestId !== requestId) return null
-        if (filePaths.length !== 1 || resolve(filePaths[0]) !== chromeRoot) {
-          showChromeImportResultDialog(() => parent, t('chromeImport.dialog.allowChromeFolder'))
-          return null
+        // 系统选择器由 OS 持有，重复请求不能用 resolveCancelled 关掉它。
+        current.chromeFolderOwner = parent
+        try {
+          const chromeRoot = resolve(defaultChromeRootDir())
+          const { canceled, filePaths } = await dialog.showOpenDialog(parent, {
+            title: t('chromeImport.dialog.title'),
+            message: t('chromeImport.dialog.allowChromeFolder'),
+            buttonLabel: t('chromeImport.dialog.allowChromeFolderButton'),
+            defaultPath: chromeRoot,
+            properties: ['openDirectory', 'noResolveAliases']
+          })
+          if (canceled || parent.isDestroyed() || pending !== current) return null
+          if (filePaths.length !== 1 || resolve(filePaths[0]) !== chromeRoot) {
+            showChromeImportResultDialog(() => parent, t('chromeImport.dialog.allowChromeFolder'))
+            return null
+          }
+          // 系统授权后按既有默认目录重新枚举，所选路径不参与导入。
+          selection = await chromeDetector.listProfiles()
+        } finally {
+          delete current.chromeFolderOwner
         }
-        // 系统授权后按既有默认目录重新枚举，所选路径不参与导入。
-        selection = await chromeDetector.listProfiles()
       }
       return {
         requestId,
@@ -397,7 +405,7 @@ export function registerWorkspacePickerIpc(deps: {
             return { status: 'cancelled' }
           }
           return new Promise<WorkspacePickerResult>((resolve) => {
-            if (managedImport) {
+            if (managedImport || pending?.chromeFolderOwner === mainWindow) {
               resolve({ status: 'cancelled' })
               return
             }

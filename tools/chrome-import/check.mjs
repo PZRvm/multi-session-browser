@@ -333,7 +333,7 @@ try {
         const { dialog } = process.mainModule.require('electron')
         const readdir = fs.readdir
         const showOpenDialog = dialog.showOpenDialog
-        const access = { mode: 'cancel', granted: false, calls: [] }
+        const access = { mode: 'cancel', granted: false, calls: [], finish: null }
         globalThis.testChromeAccess = access
         fs.readdir = async (path, ...options) => {
           if (path === chrome && !access.granted) {
@@ -347,6 +347,15 @@ try {
           access.calls.push({ mainWindow: parent === globalThis.testShell, options })
           if (access.mode === 'cancel') return { canceled: true, filePaths: [] }
           if (access.mode === 'wrong') return { canceled: false, filePaths: [root] }
+          if (access.mode === 'pending') {
+            if (access.finish) return { canceled: true, filePaths: [] }
+            return new Promise((resolve) => {
+              access.finish = () => {
+                access.granted = true
+                resolve({ canceled: false, filePaths: [chrome] })
+              }
+            })
+          }
           access.granted = access.mode === 'grant'
           return { canceled: false, filePaths: [chrome] }
         }
@@ -396,8 +405,32 @@ try {
       }
       await picker(() => document.querySelector('.picker-foot button').click())
       await waitFor('关闭授权后的选择窗口', () => remote(() => !globalThis.testFind()))
+
+      await remote(() => {
+        globalThis.testChromeAccess.mode = 'pending'
+        globalThis.testChromeAccess.granted = false
+      })
+      await openImportPicker()
+      await waitFor('首次系统选择器等待授权', () =>
+        remote(() => Boolean(globalThis.testChromeAccess.finish))
+      )
+      assert.equal((await requestImportPicker()).status, 'cancelled')
+      assert.equal(
+        await remote(() => globalThis.testChromeAccess.calls.length),
+        5,
+        '首次系统选择器仍在等待时不得打开第二个选择器'
+      )
+      await remote(() => globalThis.testChromeAccess.finish())
+      await waitFor('首个请求继续打开导入窗口', () =>
+        picker(() => document.querySelector('#chrome-import-profile')?.value === 'Default')
+      )
+      await picker(() => document.querySelector('.picker-foot button').click())
+      await waitFor('关闭首个请求的导入窗口', () => remote(() => !globalThis.testFind()))
     } finally {
-      await remote(() => globalThis.testResetAccess())
+      await remote(() => {
+        globalThis.testChromeAccess.finish?.()
+        globalThis.testResetAccess()
+      })
     }
   }
   console.log(
