@@ -140,6 +140,7 @@ description: Master index of the book — the map of every document. Regenerate 
 ### changelogs/2026-12/
 
 - [2026-12-01-Chrome资料目录授权.md](changelogs/2026-12/2026-12-01-Chrome资料目录授权.md) — macOS 拒绝读取 Chrome 用户资料时，通过原生选择器授权默认目录并继续导入
+- [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 
 ### docs/
 
@@ -726,4 +727,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 589 documents -->
+<!-- 590 documents -->
