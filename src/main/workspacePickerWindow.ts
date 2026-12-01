@@ -20,9 +20,9 @@ import type { UpdateSnapshot } from '../shared/updates'
 // 首帧主题色与语言注入防闪变），后续主题翻转由 appearance 广播链自动覆盖
 //（getAllWindows setBackgroundColor，设置窗同款零接线）。
 
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow, dialog, ipcMain } from 'electron'
 import { randomUUID } from 'crypto'
-import { join } from 'path'
+import { join, resolve } from 'path'
 import { is } from '@electron-toolkit/utils'
 import {
   DIALOG_CHANNELS,
@@ -48,7 +48,13 @@ import {
   type ChromeImportProgress
 } from '../shared/chromeImport'
 import { isRecord } from '../shared/guards'
-import { AVAILABLE_IMPORT_SCOPES, chromeDetector, peekStagedScopes } from './browser/chromeImport'
+import {
+  AVAILABLE_IMPORT_SCOPES,
+  chromeDetector,
+  peekStagedScopes,
+  showChromeImportResultDialog
+} from './browser/chromeImport'
+import { defaultChromeRootDir } from './browser/chromeImport/detect'
 import { getAppearanceBackgroundColor } from './appearance'
 import { installShellInputGuard } from './inputGuard'
 import { getCurrentLanguage, t } from './i18n'
@@ -207,7 +213,8 @@ function parsePickerPayload(payload: unknown): ShowWorkspacePickerPayload {
  */
 async function buildContext(
   request: ShowWorkspacePickerPayload,
-  requestId: string
+  requestId: string,
+  parent: BrowserWindow
 ): Promise<WorkspacePickerContext | null> {
   const snapshot = await loadSnapshot()
   if (request.kind === 'chrome-import-select' || request.kind === 'chrome-import-conflict') {
@@ -216,13 +223,36 @@ async function buildContext(
     const session = snapshot.sessions.find((s) => s.id === request.sessionId)
     if (!session) return null
     if (request.kind === 'chrome-import-select') {
-      const { detected, profiles } = await chromeDetector.listProfiles()
+      let selection
+      try {
+        selection = await chromeDetector.listProfiles()
+      } catch (error) {
+        const code = isRecord(error) ? error.code : undefined
+        if (process.platform !== 'darwin' || (code !== 'EPERM' && code !== 'EACCES')) throw error
+        if (parent.isDestroyed() || pending?.requestId !== requestId) return null
+
+        const chromeRoot = resolve(defaultChromeRootDir())
+        const { canceled, filePaths } = await dialog.showOpenDialog(parent, {
+          title: t('chromeImport.dialog.title'),
+          message: t('chromeImport.dialog.allowChromeFolder'),
+          buttonLabel: t('chromeImport.dialog.allowChromeFolderButton'),
+          defaultPath: chromeRoot,
+          properties: ['openDirectory', 'noResolveAliases']
+        })
+        if (canceled || parent.isDestroyed() || pending?.requestId !== requestId) return null
+        if (filePaths.length !== 1 || resolve(filePaths[0]) !== chromeRoot) {
+          showChromeImportResultDialog(() => parent, t('chromeImport.dialog.allowChromeFolder'))
+          return null
+        }
+        // 系统授权后按既有默认目录重新枚举，所选路径不参与导入。
+        selection = await chromeDetector.listProfiles()
+      }
       return {
         requestId,
         kind: request.kind,
         sessionName: session.name,
-        chromeDetected: detected,
-        chromeProfiles: profiles,
+        chromeDetected: selection.detected,
+        chromeProfiles: selection.profiles,
         // 可选内容类型集：主进程引擎就绪度单源（2026-10-28 四类型；sheet 据此渲染
         // 勾选行，未就绪类型不出现不占位）
         chromeScopes: [...AVAILABLE_IMPORT_SCOPES],
@@ -382,7 +412,7 @@ export function registerWorkspacePickerIpc(deps: {
             pending = { requestId, context: null, resolve, sheet: null, importSessionId }
             void (async () => {
               try {
-                const context = await buildContext(request, requestId)
+                const context = await buildContext(request, requestId, mainWindow)
                 // 槽位仍归属本请求且上下文就绪：回填并开 sheet；否则（会话已消失 /
                 // 组装失败 / 槽位已被防御路径接管）按取消收敛本请求
                 if (pending && pending.requestId === requestId && context) {
@@ -395,6 +425,14 @@ export function registerWorkspacePickerIpc(deps: {
                   '[dialog] 工作区选择框上下文组装失败:',
                   error instanceof Error ? error.message : String(error)
                 )
+                if (pending?.requestId === requestId && request.kind === 'chrome-import-select') {
+                  resolveCancelled('Chrome 导入窗口打开失败')
+                  showChromeImportResultDialog(
+                    () => mainWindow,
+                    t('chromeImport.dialog.loadFailed')
+                  )
+                  return
+                }
               }
               if (pending && pending.requestId === requestId) {
                 resolve({ status: 'cancelled' })

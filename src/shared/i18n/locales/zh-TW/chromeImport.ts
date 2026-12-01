@@ -18,7 +18,9 @@ export const chromeImport: Dictionary['chromeImport'] = {
     importBtn: '匯入',
     importing: '匯入中…',
     cancelBtn: '取消',
-    loadFailed: '偵測失敗'
+    allowChromeFolder: '請選擇 Chrome 使用者資料目錄（Google 資料夾中的 Chrome）。',
+    allowChromeFolderButton: '授權此資料夾',
+    loadFailed: '無法開啟 Chrome 匯入。請確認應用程式可以讀取 Chrome 使用者資料目錄，然後重試。'
   },
   progress: {
     checkingStorage: '核對網站 {done}/{total}',

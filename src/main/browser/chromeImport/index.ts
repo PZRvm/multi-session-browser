@@ -378,7 +378,7 @@ export function registerChromeImportIpc(deps: {
           if (captured !== null) await captured.dispose()
           // 失败原生框（反馈轮改原生）：正文经兜底映射（审查中-1）防 fs 英文直出，
           // 原始错误仍原样 rethrow（renderer 消化 + logFailure 留痕不受影响）
-          showResultDialog(deps.getMainWindow, resolveDialogBody(error))
+          showChromeImportResultDialog(deps.getMainWindow, resolveDialogBody(error))
           throw error
         } finally {
           inFlight.delete(options.sessionId)
@@ -496,7 +496,7 @@ export function registerChromeImportIpc(deps: {
           // 成功原生结果框：按类型/单位/状态汇总多行正文
           const summary = summarizeResults(results)
           picker?.close()
-          showResultDialog(
+          showChromeImportResultDialog(
             deps.getMainWindow,
             restoreFailed ? `${t('chromeImport.result.sessionRestoreFailed')}\n${summary}` : summary
           )
@@ -504,7 +504,7 @@ export function registerChromeImportIpc(deps: {
         } catch (error) {
           // 失败原生框正文经兜底映射（审查中-1，同 dry-run 口径）；原始错误原样 rethrow
           picker?.close()
-          showResultDialog(deps.getMainWindow, resolveDialogBody(error))
+          showChromeImportResultDialog(deps.getMainWindow, resolveDialogBody(error))
           throw error
         } finally {
           void disposeStaged(entry)
@@ -694,7 +694,10 @@ export function resolveDialogBody(error: unknown): string {
  * showMessageBox 单「确认」钮（common.confirm）、主窗窗口模态（主窗缺席静默跳过——macOS 关窗期间导入
  * 流程本就不可达，防御面）
  */
-function showResultDialog(getMainWindow: () => BrowserWindow | null, body: string): void {
+export function showChromeImportResultDialog(
+  getMainWindow: () => BrowserWindow | null,
+  body: string
+): void {
   const win = getMainWindow()
   if (!win || win.isDestroyed()) return
   void dialog

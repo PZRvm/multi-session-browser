@@ -22,6 +22,7 @@ description: Master index of the book — the map of every document. Regenerate 
 |------|------|
 | `changelogs/` | Change log: what landed and when |
 | `changelogs/2026-11/` | Archived under changelogs/, grouped by month |
+| `changelogs/2026-12/` | Archived under changelogs/, grouped by month |
 | `docs/` | Technical docs: architecture, API, decisions |
 | `docs/api/` | API design and interface docs |
 | `docs/architecture/` | Architecture snapshots: modules, data flow |
@@ -37,10 +38,12 @@ description: Master index of the book — the map of every document. Regenerate 
 | `notes/learn/2026-09/` | Archived under notes/learn/, grouped by month |
 | `notes/learn/2026-10/` | Archived under notes/learn/, grouped by month |
 | `notes/learn/2026-11/` | Archived under notes/learn/, grouped by month |
+| `notes/learn/2026-12/` | Archived under notes/learn/, grouped by month |
 | `notes/review-todo/` | Archived under notes/, grouped by month |
 | `notes/summary/2026-09/` | Archived under notes/summary/, grouped by month |
 | `notes/summary/2026-10/` | Archived under notes/summary/, grouped by month |
 | `notes/summary/2026-11/` | Archived under notes/summary/, grouped by month |
+| `notes/summary/2026-12/` | Archived under notes/summary/, grouped by month |
 | `notes/task/` | Task tracking and breakdowns (status: open|done) |
 | `plans/` | Implementation plans: the construction blueprint agents build from |
 
@@ -133,6 +136,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.1.7.md](changelogs/2026-11/release-notes-v1.1.7.md) — 1.1.7版本优化独立窗口标题栏和主窗口顶部布局
 - [release-notes-v1.1.8.md](changelogs/2026-11/release-notes-v1.1.8.md) — 1.1.8版本优化标签宽度、代理端口输入和截图录屏开关主题色
 - [release-notes-v1.1.9.md](changelogs/2026-11/release-notes-v1.1.9.md) — 1.1.9新增商店详情页直接安装入口，修复插件名称本地化并优化相关窗口与安装反馈
+
+### changelogs/2026-12/
+
+- [2026-12-01-Chrome资料目录授权.md](changelogs/2026-12/2026-12-01-Chrome资料目录授权.md) — macOS 拒绝读取 Chrome 用户资料时，通过原生选择器授权默认目录并继续导入
 
 ### docs/
 
@@ -450,6 +457,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261117175313-插件名称本地化修复调研.md](notes/learn/2026-11/20261117175313-插件名称本地化修复调研.md) — 插件名称应在主进程按应用语言动态解析消息文件，兼容旧占位符记录并复用现有刷新通道
 - [logo-light-generation.md](notes/learn/2026-11/logo-light-generation.md) — "Logo 亮色版生成记录"
 
+### notes/learn/2026-12/
+
+- [2026-12-01-macOS保护Chrome资料目录.md](notes/learn/2026-12/2026-12-01-macOS保护Chrome资料目录.md) — macOS 27.2.1 从 LaunchServices 启动时会拒绝应用直接枚举 Chrome 资料目录，终端启动可能掩盖问题
+
 ### notes/review-todo/
 
 - [20261113014627-自研插件修复二轮.md](notes/review-todo/20261113014627-自研插件修复二轮.md) — 自研插件修复二轮（4f4a892..HEAD）八项审查：中2低5——tab本地静音体验缺陷、保存提示名与落盘名不一致等，六条旧清单已闭环
@@ -592,6 +603,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261111-扩展面板原生子窗口化.md](notes/summary/2026-11/20261111-扩展面板原生子窗口化.md) — 扩展面板唤出浏览器区全白根除——面板由 shell DOM 弹层迁主进程原生子窗（omniboxSuggest 同款池），页面保持可见，overlayDepth 登记退役
 - [legacy-process.md](notes/summary/2026-11/legacy-process.md) — "process"
 
+### notes/summary/2026-12/
+
+- [2026-12-01-Chrome资料目录授权验收.md](notes/summary/2026-12/2026-12-01-Chrome资料目录授权验收.md) — macOS 27.2.1 授权 Chrome 默认目录后恢复资料列表，隔离回归覆盖导入与授权失败路径
+
 ### notes/task/
 
 **Open (2)**
@@ -642,6 +657,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-11-20-Chrome导入十站点并发.md](plans/2026-11-20-Chrome导入十站点并发.md) — 将 Chrome localStorage 导入的每阶段并发上限由 4 个站点提高至 10 个，并复测批量导入与还原
 - [2026-11-20-Chrome导入标签回归.md](plans/2026-11-20-Chrome导入标签回归.md) — 导入写入与会话恢复期间保留原生加载窗口，并验证标签操作和 IndexedDB 兼容边界
 - [2026-11-27-截图插件结果弹窗与编辑器适配.md](plans/2026-11-27-截图插件结果弹窗与编辑器适配.md) — 截图插件先复制原图再从工具栏弹出下载和编辑入口，编辑器扩大默认窗口并在打开时完整显示大图
+- [2026-12-01-Chrome资料读取失败反馈.md](plans/2026-12-01-Chrome资料读取失败反馈.md) — macOS 拒绝读取 Chrome 用户资料时，请用户授权默认目录，并在其他读取错误时显示原生提示
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -707,4 +723,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 582 documents -->
+<!-- 586 documents -->
