@@ -28,7 +28,7 @@
 
 在同一個測試網站登入 Admin 和 Reviewer，點選左側會話即可切換，兩邊各自保留登入狀態。
 
-![在兩個隔離會話之間切換，分別保留 Admin 和 Reviewer 的登入狀態](.github/assets/session-switching.gif)
+![在兩個隔離會話之間切換，分別保留 Admin 和 Reviewer 的登入狀態](.github/assets/session-switching.zh-TW.gif)
 
 ## 🎯 為什麼需要它
 

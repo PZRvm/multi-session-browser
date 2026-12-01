@@ -141,6 +141,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 - [2026-12-01-Chrome导入回归窗口销毁竞态.md](changelogs/2026-12/2026-12-01-Chrome导入回归窗口销毁竞态.md) — Chrome 导入回归查找选择窗时跳过已销毁的窗口和页面，避免 macOS CI 因关闭时序误报
 - [2026-12-01-Chrome资料目录授权.md](changelogs/2026-12/2026-12-01-Chrome资料目录授权.md) — macOS 拒绝读取 Chrome 用户资料时，通过原生选择器授权默认目录并继续导入
+- [2026-12-01-README三语操作演示.md](changelogs/2026-12/2026-12-01-README三语操作演示.md) — 简体中文、繁体中文和英文 README 各自使用对应应用语言录制的操作 GIF
 - [2026-12-01-README构建说明与操作演示.md](changelogs/2026-12/2026-12-01-README构建说明与操作演示.md) — 三语 README 同步编译、打包和更新签名流程，并加入双会话切换演示
 - [2026-12-01-README白天模式演示.md](changelogs/2026-12/2026-12-01-README白天模式演示.md) — README 操作演示改用白天模式，呈现 macOS 窗口按钮和从新建会话到切换账号的操作
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
@@ -730,4 +731,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 593 documents -->
+<!-- 594 documents -->
