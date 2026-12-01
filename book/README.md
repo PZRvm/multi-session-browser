@@ -255,7 +255,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
 - [20261112014522-宿主机线并入双插件线合并审查.md](notes/issue/2026-11/20261112014522-宿主机线并入双插件线合并审查.md) — feature/extension-host并入preflight的两线合并审查：源码零交叉、四文档冲突已解，核心发现为Electron 42→45跨版本合并后的联合验证缺口与骨架文档脱节
 
-**Resolved (128)**
+**Resolved (129)**
 
 - [20260910192721-阶段1会话持久化审查.md](notes/issue/2026-09/20260910192721-阶段1会话持久化审查.md) — "阶段 1 会话持久化审查清单"
 - [20260911004439-阶段2浏览器内嵌.md](notes/issue/2026-09/20260911004439-阶段2浏览器内嵌.md) — "代码审查：阶段 2 浏览器内嵌（未提交改动 + 未跟踪文件全量）"
@@ -385,6 +385,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261113170129-网站频繁验证码与浏览器身份排查.md](notes/issue/2026-11/20261113170129-网站频繁验证码与浏览器身份排查.md) — 飞书内嵌豆包聊天触发图片人机验证，已复现中文 UA 编码差异和普通网站 Service Worker 误注入扩展桥，尚待风控因果对照
 - [20261113171922-普通网站ServiceWorker误注入扩展桥.md](notes/issue/2026-11/20261113171922-普通网站ServiceWorker误注入扩展桥.md) — 扩展 preload 未限定 Service Worker 来源，普通网站 SW 可见 electron 和宿主 shim 对象，并在安装版现场出现 location 未定义异常
 - [20261113190745-UA与Worker隔离修复审查.md](notes/issue/2026-11/20261113190745-UA与Worker隔离修复审查.md) — UA与Worker隔离修复审查发现构造器失败后依赖单例残留，正常路径通过但异常重试需另轮处理
+- [2026-12-01-Chrome资料目录授权审查.md](notes/issue/2026-12/2026-12-01-Chrome资料目录授权审查.md) — Chrome 目录授权的并发请求会重复弹出系统选择器，macOS 授权回归未接入 CI
 
 ### notes/learn/2026-09/
 
@@ -605,6 +606,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/summary/2026-12/
 
+- [2026-12-01-Chrome授权重入修复验收.md](notes/summary/2026-12/2026-12-01-Chrome授权重入修复验收.md) — 验证系统授权弹窗保持单飞，并把 Chrome 导入回归接入 Windows 与 macOS CI
 - [2026-12-01-Chrome资料目录授权验收.md](notes/summary/2026-12/2026-12-01-Chrome资料目录授权验收.md) — macOS 27.2.1 授权 Chrome 默认目录后恢复资料列表，隔离回归覆盖导入与授权失败路径
 
 ### notes/task/
@@ -657,6 +659,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-11-20-Chrome导入十站点并发.md](plans/2026-11-20-Chrome导入十站点并发.md) — 将 Chrome localStorage 导入的每阶段并发上限由 4 个站点提高至 10 个，并复测批量导入与还原
 - [2026-11-20-Chrome导入标签回归.md](plans/2026-11-20-Chrome导入标签回归.md) — 导入写入与会话恢复期间保留原生加载窗口，并验证标签操作和 IndexedDB 兼容边界
 - [2026-11-27-截图插件结果弹窗与编辑器适配.md](plans/2026-11-27-截图插件结果弹窗与编辑器适配.md) — 截图插件先复制原图再从工具栏弹出下载和编辑入口，编辑器扩大默认窗口并在打开时完整显示大图
+- [2026-12-01-Chrome导入授权复审修复.md](plans/2026-12-01-Chrome导入授权复审修复.md) — 阻止 Chrome 原生目录授权重入并在 macOS CI 执行授权回归
 - [2026-12-01-Chrome资料读取失败反馈.md](plans/2026-12-01-Chrome资料读取失败反馈.md) — macOS 拒绝读取 Chrome 用户资料时，请用户授权默认目录，并在其他读取错误时显示原生提示
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
@@ -723,4 +726,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 586 documents -->
+<!-- 589 documents -->

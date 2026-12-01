@@ -51,9 +51,17 @@ jobs:
         run: node tools/window-chrome/check.mjs
       - run: npm run build
 
-  chrome-import-windows:
-    name: Windows Chrome 导入回归
-    runs-on: windows-2025
+  chrome-import:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows Chrome 导入回归
+            os: windows-2025
+          - name: macOS Chrome 导入回归
+            os: macos-15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
