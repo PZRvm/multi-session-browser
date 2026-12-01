@@ -28,7 +28,7 @@ _多会话测试浏览器_ — a desktop multi-account browser built for QA engi
 
 Sign in as Admin and Reviewer on the same test site. Switch sessions in the sidebar and each account stays signed in.
 
-![Switching between two isolated sessions that keep Admin and Reviewer signed in independently](.github/assets/session-switching.gif)
+![Switching between two isolated sessions that keep Admin and Reviewer signed in independently](.github/assets/session-switching.en-US.gif)
 
 ## 🎯 Why you need it
 
