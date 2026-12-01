@@ -112,9 +112,12 @@ try {
     const electron = process.mainModule.require('electron')
     if (electron.app.getPath('userData') !== expected) throw new Error('测试用户目录不匹配')
     globalThis.testFind = () =>
-      electron.BrowserWindow.getAllWindows().find((win) =>
-        win.webContents.getURL().includes('workspace-picker')
-      )
+      electron.BrowserWindow.getAllWindows().find((win) => {
+        // 原生选择窗关闭时，Electron 的窗口列表可能仍包含页面已销毁的窗口。
+        if (win.isDestroyed()) return false
+        const contents = win.webContents
+        return contents && !contents.isDestroyed() && contents.getURL().includes('workspace-picker')
+      })
     globalThis.testShell = electron.BrowserWindow.getAllWindows().find(
       (win) => !win.webContents.getURL().includes('?role=')
     )

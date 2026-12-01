@@ -24,6 +24,12 @@ _多会话测试浏览器_ — a desktop multi-account browser built for QA engi
 
 ---
 
+## Demo
+
+Sign in as Admin and Reviewer on the same test site. Switch sessions in the sidebar and each account stays signed in.
+
+![Switching between two isolated sessions that keep Admin and Reviewer signed in independently](.github/assets/session-switching.gif)
+
 ## 🎯 Why you need it
 
 A typical day of multi-role testing: sign in to account A, and account B gets kicked out. Every window shares the same cookies and localStorage, data bleeds across accounts, and the only workaround is clearing caches, stacking incognito windows, or installing several browsers.
@@ -78,14 +84,19 @@ npm run dev
 ```
 
 <details>
-<summary><b>📦 Packaging</b></summary>
+<summary><b>📦 Building and packaging from source</b></summary>
 
 ```bash
-npm run build:win     # Windows installer (x64)
-npm run build:mac     # macOS installer
+npm run build         # Type-check and compile to out/ with electron-vite
+npm run build:win     # Windows x64 NSIS installer
+npm run build:mac     # macOS DMG and ZIP
 npm run build:linux   # Linux
 npm run build:unpack  # unpacked build, for quick packaging checks
 ```
+
+electron-builder packages the compiled app into `dist/`. Packaging on macOS requires `clang` and `SPARKLE_PUBLIC_ED_KEY`. A packaging hook compiles and embeds the native Sparkle bridge.
+
+GitHub Actions handles official releases. On macOS, Sparkle's EdDSA signing tool signs the update ZIP and the workflow generates separate appcasts for Apple Silicon and Intel. Windows updates use NSIS installers and `electron-updater`. See the [release guide](./.github/RELEASING.md).
 
 </details>
 
@@ -108,7 +119,8 @@ Isolation is built on Electron's native `session.fromPartition('persist:sess-<id
 
 | Layer    | Stack                                            |
 | :------- | :----------------------------------------------- |
-| Shell    | Electron 45 · electron-vite 5 · electron-builder |
+| App shell | Electron 45 |
+| Build and packaging | electron-vite 5 · electron-builder |
 | UI       | React 19 · Ant Design 6 · Zustand 5              |
 | Language | TypeScript 5.9                                   |
 
