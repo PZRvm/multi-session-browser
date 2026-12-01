@@ -24,6 +24,12 @@
 
 ---
 
+## 操作示範
+
+在同一個測試網站登入 Admin 和 Reviewer，點選左側會話即可切換，兩邊各自保留登入狀態。
+
+![在兩個隔離會話之間切換，分別保留 Admin 和 Reviewer 的登入狀態](.github/assets/session-switching.gif)
+
 ## 🎯 為什麼需要它
 
 多角色測試的日常：登入 A 帳號，B 帳號被踢下線；Cookie、LocalStorage 全視窗共享，資料互相污染；只能靠清快取、開無痕視窗、裝好幾個瀏覽器硬扛。
@@ -78,14 +84,19 @@ npm run dev
 ```
 
 <details>
-<summary><b>📦 打包</b></summary>
+<summary><b>📦 從原始碼建置與打包</b></summary>
 
 ```bash
-npm run build:win     # Windows 安裝包（x64）
-npm run build:mac     # macOS 安裝包
+npm run build         # TypeScript 檢查，electron-vite 編譯至 out/
+npm run build:win     # Windows x64 NSIS 安裝檔
+npm run build:mac     # macOS DMG 和 ZIP
 npm run build:linux   # Linux
 npm run build:unpack  # 解壓版，快速驗證打包
 ```
+
+electron-builder 會將編譯產物打包到 `dist/`。在 macOS 上打包需要本機的 `clang` 和 `SPARKLE_PUBLIC_ED_KEY`，打包掛鉤會編譯並嵌入 Sparkle 原生橋接模組。
+
+正式發布由 GitHub Actions 執行。macOS 使用 Sparkle 的 EdDSA 簽章工具為更新 ZIP 簽章，並為 Apple Silicon 和 Intel 分別產生 appcast。Windows 透過 NSIS 安裝檔和 `electron-updater` 更新。詳見[發布流程](./.github/RELEASING.md)。
 
 </details>
 
@@ -108,7 +119,8 @@ src/
 
 | 層     | 技術                                             |
 | :----- | :----------------------------------------------- |
-| 應用殼 | Electron 45 · electron-vite 5 · electron-builder |
+| 應用殼 | Electron 45 |
+| 建置與打包 | electron-vite 5 · electron-builder |
 | 介面   | React 19 · Ant Design 6 · Zustand 5              |
 | 語言   | TypeScript 5.9                                   |
 
