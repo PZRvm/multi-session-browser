@@ -30,41 +30,41 @@ Sign in as Admin and Reviewer on the same test site. Switch sessions in the side
 
 ![Switching between two isolated sessions that keep Admin and Reviewer signed in independently](.github/assets/session-switching.en-US.gif)
 
-## 🎯 Why you need it
+## Why you need it
 
 A typical day of multi-role testing: sign in to account A, and account B gets kicked out. Every window shares the same cookies and localStorage, data bleeds across accounts, and the only workaround is clearing caches, stacking incognito windows, or installing several browsers.
 
 **Multi-Session Test Browser gives every session its own fully isolated persistent partition** — accounts stay online side by side without interference, <kbd>F12</kbd> opens the DevTools of the exact session you are looking at, and everything is restored after a restart.
 
-| Approach                       | Parallel accounts | Isolation          | Debugging                               |
-| :----------------------------- | :---------------: | :----------------- | :-------------------------------------- |
-| Plain browser windows          |     ❌ kicks      | ❌ shared          | no session concept                      |
-| Incognito windows              |    ⚠️ not kept    | ⚠️ window only     | no session concept                      |
-| Multiple browsers/profiles     |        ✅         | ✅                 | ⚠️ open DevTools manually per env       |
-| **Multi-Session Test Browser** |        ✅         | ✅ partition-level | ✅ <kbd>F12</kbd> bound to each session |
+| Approach                       | Parallel accounts                | Isolation             | Debugging                                             |
+| :----------------------------- | :------------------------------: | :-------------------- | :---------------------------------------------------- |
+| Plain browser windows          | Accounts can sign each other out | Shared                | No session concept                                    |
+| Incognito windows              | Temporary                        | Window only           | No session concept                                    |
+| Multiple browsers/profiles     | Supported                        | Separate environments | Open DevTools manually in each environment            |
+| **Multi-Session Test Browser** | Supported                        | Per-session partition | <kbd>F12</kbd> opens DevTools for the current session |
 
-<p align="right"><a href="#readme-top">⬆️ Back to top</a></p>
+<p align="right"><a href="#readme-top">Back to top</a></p>
 
-## ✨ Features
+## Features
 
-|                                 |                                                                                                                       |
-| :------------------------------ | :-------------------------------------------------------------------------------------------------------------------- |
-| 🧊 **100% session isolation**   | Separate cookies, localStorage, cache and logins per session — accounts online together, never kicking each other out |
-| 🖥️ **Chrome-native experience** | Back / forward / reload / omnibox, multiple tabs per session — zero habit migration                                   |
-| 🔍 **Session-bound DevTools**   | <kbd>F12</kbd> to open, <kbd>Esc</kbd> to close; Elements / Console / Network / Application map 1:1 to the session    |
-| 🗂️ **Sessions & workspaces**    | Create / delete / rename / clone / drag-reorder; workspace grouping keeps the view focused, switching loses nothing   |
-| 🌐 **Per-session proxy**        | HTTP / SOCKS5 proxy per session with auth and one-click exit-IP check                                                 |
-| 🔄 **Chrome data import**       | Detect local Chrome profiles, preview with dry-run, then import history and site data into a session                  |
-| 📸 **Screenshot & recording**   | Quick screenshot with a built-in editor, plus screen recording — saved straight to disk                               |
-| 🧩 **Chrome extensions** | Install by store ID or CRX, pin and reorder, run per session; manual proxy settings take priority |
-| ⬆️ **In-app updates** | Download progress, native release notes and restart confirmation; Sparkle on Mac, electron-updater on Windows |
-| 🌗 **Appearance**               | System / light / dark modes × amber / mist-blue / moss-green themes                                                   |
-| 🌍 **Three languages**          | 简体中文 / 繁體中文 / English                                                                                         |
-| 💾 **Full persistence**         | Sessions, workspaces, pages and settings survive restarts                                                             |
+| Feature                      | What it does                                                                                                          |
+| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| **100% session isolation**   | Separate cookies, localStorage, cache and logins per session — accounts online together, never kicking each other out |
+| **Chrome-native experience** | Back / forward / reload / omnibox, multiple tabs per session — zero habit migration                                   |
+| **Session-bound DevTools**   | <kbd>F12</kbd> to open, <kbd>Esc</kbd> to close; Elements / Console / Network / Application map 1:1 to the session    |
+| **Sessions & workspaces**    | Create / delete / rename / clone / drag-reorder; workspace grouping keeps the view focused, switching loses nothing   |
+| **Per-session proxy**        | HTTP / SOCKS5 proxy per session with auth and one-click exit-IP check                                                 |
+| **Chrome data import**       | Detect local Chrome profiles, preview with dry-run, then import history and site data into a session                  |
+| **Screenshot & recording**   | Quick screenshot with a built-in editor, plus screen recording — saved straight to disk                               |
+| **Chrome extensions**        | Install by store ID or CRX, pin and reorder, run per session; manual proxy settings take priority                     |
+| **In-app updates**           | Download progress, native release notes and restart confirmation; Sparkle on Mac, electron-updater on Windows         |
+| **Appearance**               | System / light / dark modes × amber / mist-blue / moss-green themes                                                   |
+| **Three languages**          | 简体中文 / 繁體中文 / English                                                                                         |
+| **Full persistence**         | Sessions, workspaces, pages and settings survive restarts                                                             |
 
-<p align="right"><a href="#readme-top">⬆️ Back to top</a></p>
+<p align="right"><a href="#readme-top">Back to top</a></p>
 
-## ⌨️ Shortcuts
+## Shortcuts
 
 | Keys                        | Action                                             |
 | :-------------------------- | :------------------------------------------------- |
@@ -72,7 +72,7 @@ A typical day of multi-role testing: sign in to account A, and account B gets ki
 | <kbd>Esc</kbd>              | Close DevTools                                     |
 | <kbd>⌘</kbd> + <kbd>,</kbd> | Open settings (macOS; also via the gear in the UI) |
 
-## 🚀 Quick Start
+## Quick Start
 
 Download the Windows x64, macOS Apple Silicon, or Intel installer from [GitHub Releases](https://github.com/PZRvm/multi-session-browser/releases/latest). You can also run from source:
 
@@ -84,7 +84,7 @@ npm run dev
 ```
 
 <details>
-<summary><b>📦 Building and packaging from source</b></summary>
+<summary><b>Building and packaging from source</b></summary>
 
 ```bash
 npm run build         # Type-check and compile to out/ with electron-vite
@@ -101,7 +101,7 @@ GitHub Actions handles official releases. On macOS, Sparkle's EdDSA signing tool
 </details>
 
 <details>
-<summary><b>🏗️ Architecture</b></summary>
+<summary><b>Architecture</b></summary>
 
 ```
 src/
@@ -115,7 +115,7 @@ Isolation is built on Electron's native `session.fromPartition('persist:sess-<id
 
 </details>
 
-## 🧰 Tech Stack
+## Tech Stack
 
 | Layer    | Stack                                            |
 | :------- | :----------------------------------------------- |
@@ -124,7 +124,7 @@ Isolation is built on Electron's native `session.fromPartition('persist:sess-<id
 | UI       | React 19 · Ant Design 6 · Zustand 5              |
 | Language | TypeScript 5.9                                   |
 
-## 📚 More Docs
+## More Docs
 
 - [book/README.md](./book/README.md) — BoCode workflow, plans, and knowledge base. Source stays at the repository root; run `npm run book:index` after documentation changes.
 - [Remaining work](./book/notes/task/2026-11-17-项目剩余事项.md) — current work and validation gaps, with Windows listed separately (Chinese)
@@ -132,7 +132,7 @@ Isolation is built on Electron's native `session.fromPartition('persist:sess-<id
 - [AGENTS.md](./AGENTS.md) — code conventions and contribution notes
 - [third_party/README.md](./third_party/README.md) — origins, copyrights and licenses for BoCode, electron-builder and Sparkle
 
-## 🤝 Contributing
+## Contributing
 
 Make sure `npm run typecheck` and `npm run lint` pass before committing; commit messages follow the Clean Commit spec in [AGENTS.md](./AGENTS.md).
 
@@ -142,8 +142,8 @@ Merge development changes into `dev` for verification, then release through a co
 
 <div align="center">
 
-**Did Multi-Session Test Browser save you from logging in all over again? ⭐ A star means a lot!**
+**Did Multi-Session Test Browser save you from logging in all over again? A star means a lot!**
 
-[⬆️ Back to top](#readme-top)
+[Back to top](#readme-top)
 
 </div>
