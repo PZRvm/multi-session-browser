@@ -7,7 +7,7 @@ import { normalizeUpdateNotes, normalizeUpdateDate } from '../updateReleaseNotes
 type Failure = 'check' | 'download' | 'install' | 'signature' | 'installTimeout' | 'cancelled'
 interface NativeBridge {
   initialize(callback: (json: string) => void): void
-  command(action: 'check' | 'download' | 'install' | 'cancel', version?: string): void
+  command(action: 'check' | 'present' | 'download' | 'install' | 'cancel', version?: string): void
 }
 interface Pending {
   resolve(): void
@@ -25,8 +25,12 @@ export function createMacSparkle(deps: {
   installFailure(code: 'install' | 'signature' | 'installTimeout'): void
   cancelFailure(): void
   lateCancellation(): void
+  requestDownload?(): void
+  requestInstall?(): void
+  userCancelled?(): void
 }): UpdateEngine & {
   cancel(): Promise<void>
+  present(): boolean
   isActive(): boolean
   isCancelling(): boolean
   canQuitForInstall(): boolean
@@ -138,6 +142,14 @@ export function createMacSparkle(deps: {
       deps.downloaded(version)
       settle(download)
       download = undefined
+    } else if (event.type === 'user-download' && phase === 'available' && current === version) {
+      deps.requestDownload?.()
+    } else if (event.type === 'user-install' && phase === 'ready' && current === version) {
+      deps.requestInstall?.()
+    } else if (event.type === 'user-cancel' && current === version) {
+      void cancel()
+        .then(() => deps.userCancelled?.())
+        .catch((error: unknown) => console.warn('取消 Sparkle 窗口操作失败:', error))
     } else if (event.type === 'cycle-finished') {
       phase = 'idle'
     } else if (event.type === 'error') {
@@ -197,6 +209,11 @@ export function createMacSparkle(deps: {
   }
   return {
     check: checkForUpdates,
+    present() {
+      if (!native || !['available', 'downloading', 'ready'].includes(phase)) return false
+      native.command('present', version)
+      return true
+    },
     async download() {
       if (phase !== 'available') {
         const expected = version

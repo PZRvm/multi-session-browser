@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
 export const sparklePin = JSON.parse(readFileSync('build/sparkle/sdk.json', 'utf8'))
 export const sdkRoot = resolve('dist/sparkle-sdk', sparklePin.version)
@@ -48,14 +47,12 @@ export function prepareSparkleSdk() {
   const archive = join(sdkRoot, 'sdk.tar.xz')
   obtain(archive, sparklePin.url, sparklePin.sha256, 'dist/sparkle-g0/sdk.tar.xz')
   execFileSync('tar', ['-xf', archive, '-C', sdkRoot])
-  return sdkRoot
 }
-export function buildSparkle(arch) {
+export function buildSparkle(arch, frameworkDirectory) {
   if (!['arm64', 'x64'].includes(arch)) throw new Error('不支持的 Sparkle 架构')
   const installed = JSON.parse(readFileSync('node_modules/electron/package.json', 'utf8')).version
   if (installed !== sparklePin.electron)
     throw new Error('Electron 版本变化，需要更新并验证原生构建输入')
-  prepareSparkleSdk()
   const headers = join(sdkRoot, 'headers.tar.gz')
   obtain(
     headers,
@@ -80,7 +77,7 @@ export function buildSparkle(arch) {
       '-I',
       join(sdkRoot, 'node_headers/include/node'),
       '-F',
-      sdkRoot,
+      frameworkDirectory,
       '-framework',
       'Cocoa',
       '-framework',
@@ -93,7 +90,4 @@ export function buildSparkle(arch) {
     { stdio: 'inherit' }
   )
   return output
-}
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  console.log(buildSparkle(process.argv[2] || process.arch))
 }
