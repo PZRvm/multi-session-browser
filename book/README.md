@@ -248,7 +248,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (15)**
+**Open (16)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -265,6 +265,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261110130000-Electron42与React修复版定向审阅.md](notes/issue/2026-11/20261110130000-Electron42与React修复版定向审阅.md) — 对Electron升级、受限preload和独立React修复版做定向审阅快照，保留原录屏解码与全阶段未准入状态
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
 - [20261112014522-宿主机线并入双插件线合并审查.md](notes/issue/2026-11/20261112014522-宿主机线并入双插件线合并审查.md) — feature/extension-host并入preflight的两线合并审查：源码零交叉、四文档冲突已解，核心发现为Electron 42→45跨版本合并后的联合验证缺口与骨架文档脱节
+- [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
 
 **Resolved (129)**
 
@@ -472,6 +473,7 @@ description: Master index of the book — the map of every document. Regenerate 
 ### notes/learn/2026-12/
 
 - [2026-12-01-macOS保护Chrome资料目录.md](notes/learn/2026-12/2026-12-01-macOS保护Chrome资料目录.md) — macOS 27.2.1 从 LaunchServices 启动时会拒绝应用直接枚举 Chrome 资料目录，终端启动可能掩盖问题
+- [2026-12-04-CI发布与合并后巡检防翻车.md](notes/learn/2026-12/2026-12-04-CI发布与合并后巡检防翻车.md) — 发版前对照 CI 事件上下文与本地门禁自检，合入 main 后巡检全部并发工作流
 - [2026-12-04-Sparkle打包依赖检查.md](notes/learn/2026-12/2026-12-04-Sparkle打包依赖检查.md) — 用打包钩子引入 Sparkle 时检查框架、许可证和桥是否落在预期位置
 - [2026-12-04-原生Sparkle更新退出交接.md](notes/learn/2026-12/2026-12-04-原生Sparkle更新退出交接.md) — electron-sparkle 标准更新窗口调用重启回调时，仍需让宿主走安装退出路径
 
@@ -746,4 +748,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 609 documents -->
+<!-- 611 documents -->
