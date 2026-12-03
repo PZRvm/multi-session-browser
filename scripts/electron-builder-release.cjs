@@ -10,7 +10,5 @@ if (process.platform === 'darwin') {
   for (const key of ['SPARKLE_PUBLIC_ED_KEY', 'SPARKLE_PRIVATE_KEY']) {
     if (!process.env[key]) throw new Error(`正式 macOS 构建缺少 ${key}`)
   }
-  config.mac.identity = null
-  config.mac.notarize = false
 }
 module.exports = config

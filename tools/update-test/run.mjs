@@ -952,10 +952,11 @@ try {
         show(){}
         close(){this.dead=true;this.emit('closed')}
       }
-      export const ipcMain={handle:(c,f)=>globalThis.updateWindowTest.handlers.set(c,f)}`,
+      export const ipcMain={handle:(c,f)=>globalThis.updateWindowTest.handlers.set(c,f)};
+      export const dialog={showMessageBox:async()=>({response:0})}`,
       '@electron-toolkit/utils': 'export const is={dev:false}',
       './browser/chromeImport':
-        'export const AVAILABLE_IMPORT_SCOPES=[];export const chromeDetector={};export const peekStagedScopes=()=>null',
+        'export const AVAILABLE_IMPORT_SCOPES=[];export const chromeDetector={};export const peekStagedScopes=()=>null;export const showChromeImportResultDialog=async()=>{}',
       './appearance': "export const getAppearanceBackgroundColor=()=> '#ffffff'",
       './inputGuard': 'export const installShellInputGuard=()=>{}',
       './i18n': "export const t=x=>x;export const getCurrentLanguage=()=> 'zh-CN'",
