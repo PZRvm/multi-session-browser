@@ -149,6 +149,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle原生窗口试用.md](changelogs/2026-12/2026-12-04-electron-sparkle原生窗口试用.md) — 增加本机隔离 Sparkle 原生界面试用，验证 Apple Silicon 上的真实下载、安装和重启
 - [2026-12-04-electron-sparkle正式接入.md](changelogs/2026-12/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包采用 Sparkle 标准窗口，保留原更新源和保存失败拦截
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
+- [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 
 ### docs/
 
@@ -745,4 +746,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 608 documents -->
+<!-- 609 documents -->
