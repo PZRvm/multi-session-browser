@@ -74,6 +74,9 @@ jobs:
       MAIN_VITE_UPDATE_TEST: 'false'
       MAIN_VITE_UPDATE_HEADER: 'true'
       MAIN_VITE_UPDATE_SETTINGS: 'true'
+      # release.yml 由已合并的同仓 dev -> main PR 事件触发；electron-builder 在
+      # pull_request 上下文下默认跳过签名，导致 mac.identity='-' 临时签名未执行。
+      CSC_FOR_PULL_REQUEST: 'true'
       SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
       SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
     steps:
