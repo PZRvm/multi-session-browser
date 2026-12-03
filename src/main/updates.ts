@@ -11,7 +11,6 @@ import { createMacSparkle } from './updates/macSparkle'
 import { beginUpdatePreparation, resumeAfterUpdate, setUpdateInstalling } from './updatePreparation'
 
 export function registerUpdates(deps: {
-  standardMacUi?: boolean
   windows(): BrowserWindow[]
   busy(): boolean | Promise<boolean>
   save(): Promise<void>
@@ -35,8 +34,6 @@ export function registerUpdates(deps: {
   // 开发态不实例化更新器，也不读取 dev-app-update.yml 中的示例 URL。
   const enabled = app.isPackaged && process.platform !== 'linux'
   const policyEnabled = updatePolicy.showHeaderEntry || updatePolicy.showSettingsEntry
-  const standardMac =
-    enabled && policyEnabled && process.platform === 'darwin' && deps.standardMacUi
   // 此文件按 CJS 输出，延迟 require 避免禁用策略触发库实例化。
   const updater =
     enabled && policyEnabled && process.platform === 'win32'
@@ -73,7 +70,7 @@ export function registerUpdates(deps: {
       }
     },
     async confirm() {
-      if (standardMac) return standardInstallRequested
+      if (mac) return standardInstallRequested
       const current = owner
       if (!current || current.isDestroyed()) return false
       const { response } = await dialog.showMessageBox(current, {
@@ -132,18 +129,14 @@ export function registerUpdates(deps: {
         else controller.cancelled()
       },
       requestDownload() {
-        if (standardMac) {
-          void runStandardAction('download').catch((error: unknown) =>
-            console.warn('Sparkle 原生窗口下载失败:', error)
-          )
-        }
+        void runStandardAction('download').catch((error: unknown) =>
+          console.warn('Sparkle 原生窗口下载失败:', error)
+        )
       },
       requestInstall() {
-        if (standardMac) {
-          void runStandardAction('install').catch((error: unknown) =>
-            console.warn('Sparkle 原生窗口安装失败:', error)
-          )
-        }
+        void runStandardAction('install').catch((error: unknown) =>
+          console.warn('Sparkle 原生窗口安装失败:', error)
+        )
       },
       userCancelled() {
         controller.cancelled()
@@ -309,7 +302,7 @@ export function registerUpdates(deps: {
     return controller.getState()
   })
   async function showDetails(win: BrowserWindow): Promise<UpdateSnapshot> {
-    if (standardMac) return showStandardSparkle(win)
+    if (mac) return showStandardSparkle(win)
     const state = controller.getState()
     const version = state.downloadedVersion ?? state.candidateVersion
     if (!version || state.status === 'disabled') return state
@@ -363,7 +356,7 @@ export function registerUpdates(deps: {
   for (const action of ['check', 'download', 'install'] as const) {
     ipcMain.handle(UPDATE_CHANNELS[action], async (event, ...args) => {
       const win = trusted(event, args)
-      if (standardMac) return showStandardSparkle(win)
+      if (mac) return showStandardSparkle(win)
       if (action === 'install' && confirming) return controller.getState()
       if (action === 'install') {
         owner = win
@@ -400,23 +393,8 @@ export function registerUpdates(deps: {
 
     checkingFromMenu = true
     try {
-      if (standardMac) {
-        const state = await showStandardSparkle(win)
-        if (!win.isDestroyed() && state.status === 'up-to-date') {
-          await dialog.showMessageBox(win, {
-            type: 'info',
-            icon: dialogIconForDarwin(),
-            message: t('updates.latest'),
-            buttons: [t('updates.ok')]
-          })
-        }
-        return
-      }
-      const state = current.downloadedVersion ? current : await controller.check()
-      if (win.isDestroyed()) return
-      if (state.error && !state.downloadedVersion) await showFailure(win, state)
-      else if (state.candidateVersion || state.downloadedVersion) await showDetails(win)
-      else if (state.status === 'up-to-date') {
+      const state = await showStandardSparkle(win)
+      if (!win.isDestroyed() && state.status === 'up-to-date') {
         await dialog.showMessageBox(win, {
           type: 'info',
           icon: dialogIconForDarwin(),

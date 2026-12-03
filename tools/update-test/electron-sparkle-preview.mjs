@@ -56,7 +56,6 @@ async function build() {
         .subarray(-32)
         .toString('base64'),
       MAIN_VITE_UPDATE_TEST: 'true',
-      MAIN_VITE_STANDARD_SPARKLE_PREVIEW: 'true',
       MAIN_VITE_UPDATE_HEADER: 'false',
       MAIN_VITE_UPDATE_SETTINGS: 'true',
       MSB_SPARKLE_PREVIEW_DIRECTORY: directory,

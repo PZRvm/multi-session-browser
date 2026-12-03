@@ -82,7 +82,7 @@ EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时�
 
 正式构建使用 `scripts/electron-builder-release.cjs`，固定 `MAIN_VITE_UPDATE_HEADER=true`、`MAIN_VITE_UPDATE_SETTINGS=true`、`MAIN_VITE_UPDATE_TEST=false`。本地 Mac 打包也需传入公钥；正式发布仍使用专用配置和发布门禁。
 
-Mac 由 `electron-sparkle` 放入标准窗口所需的框架和许可证。现有原生桥继续控制安装许可；保存不成功时取消暂存安装。框架、桥、本地化和 UUID 写入完成后，electron-builder 统一进行 ad-hoc 签名。迁移沿用已有 GitHub feed、appId 与 EdDSA 密钥。
+Mac 打包钩子调用开发依赖 `electron-sparkle`，将标准窗口所需的框架和许可证写入成品。项目原生桥控制安装许可，保存失败时取消暂存安装。框架、桥、本地化和 UUID 写入完成后，electron-builder 统一进行 ad-hoc 签名。更新沿用已有 GitHub feed、appId 与 EdDSA 密钥。
 
 macOS 产出两个架构的 DMG / ZIP、`appcast-arm64.xml` / `appcast-x64.xml` 和共同的 `release-notes-vX.Y.Z.md`；Windows 产出 NSIS EXE、`latest.yml` 及可选 EXE blockmap。Mac 不发布 latest-mac.yml 或 blockmap。`sparkle-appcast.mjs` 在 Mac runner 验证归档内实际元数据后用官方工具签名，应用固定从 Latest Release 读取本架构 feed，feed 内 ZIP / 日志 URL 指向明确的 `vX.Y.Z`。
 

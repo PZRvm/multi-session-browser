@@ -23,17 +23,4 @@ config.productName = '多会话浏览器 Sparkle 试用版'
 config.extraMetadata = { name: 'multi-session-browser-sparkle-preview', version }
 config.directories.output = join(directory, version)
 config.publish = null
-config.mac.identity = '-'
-config.mac.hardenedRuntime = false
-config.mac.extendInfo = {
-  ...config.mac.extendInfo,
-  LSMinimumSystemVersion: '13.0',
-  SUFeedURL: `http://127.0.0.1:${port}/appcast-${process.arch}.xml`,
-  SUPublicEDKey: key,
-  SUEnableAutomaticChecks: false,
-  SUAutomaticallyUpdate: false,
-  SUAllowsAutomaticUpdates: false,
-  SUShowReleaseNotes: true,
-  NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
-}
 module.exports = config

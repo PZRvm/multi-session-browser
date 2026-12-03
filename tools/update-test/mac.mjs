@@ -58,7 +58,7 @@ export async function runMacTests(module, test) {
       },
       dialog: async (_win, opts) => {
         dialogs.push(opts)
-        return { response: overrides.accept ? 1 : 0 }
+        return { response: 0 }
       }
     }
     const mocks = {
@@ -92,7 +92,6 @@ export async function runMacTests(module, test) {
     if (main) {
       const { registerUpdates } = await module('src/main/updates.ts', mocks, define)
       registerUpdates({
-        standardMacUi: overrides.standard,
         windows: () => [owner],
         busy: () => false,
         save: async () => {
@@ -105,7 +104,9 @@ export async function runMacTests(module, test) {
         },
         cancelRelaunch: () => handoff.push('clear'),
         resume: () => resumed++,
-        showDetails: async () => ({ status: 'cancelled' })
+        showDetails: async () => {
+          throw Error('Mac 不应打开旧日志窗口')
+        }
       })
       await tick()
     } else
@@ -144,7 +145,7 @@ export async function runMacTests(module, test) {
     }
   }
   async function openStandardWindow(options = {}) {
-    const f = await setup(true, { ...options, standard: true })
+    const f = await setup(true, options)
     f.emit('available')
     await tick()
     await assert.rejects(f.invoke('check', {}))
@@ -195,13 +196,13 @@ export async function runMacTests(module, test) {
     assert.deepEqual(quitting.handoff, [])
   })
   await test('测试重启记录在保存后写入，写失败不授权安装', async () => {
-    const f = await setup(true, { accept: true, handoffFailure: true })
-    f.emit('available')
+    const f = await openStandardWindow({ handoffFailure: true })
+    f.emit('user-install')
     await tick()
-    const pending = f.invoke('download')
+    assert.equal(f.commands.at(-1).action, 'cancel')
+    f.emit('cancelled')
     await tick()
-    f.emit('ready')
-    const state = await pending
+    const state = await f.invoke('get-state')
     assert.equal(state.error, 'install')
     assert.deepEqual(f.handoff, ['save', '1.1.2', 'clear'])
     assert.equal(
@@ -336,13 +337,12 @@ export async function runMacTests(module, test) {
         f.emit('available')
         await tick()
       }
-      let pending
       if (['downloading', 'ready'].includes(stage)) {
-        pending = f.invoke('download')
+        f.emit('user-download')
         await tick()
         if (stage === 'ready') {
           f.emit('ready')
-          await pending
+          await tick()
         }
       }
       f.app.quit()
@@ -356,7 +356,6 @@ export async function runMacTests(module, test) {
       }
       f.emit('cancelled')
       await tick()
-      if (pending) await pending
       if (stage === 'ready') {
         assert.equal(f.quitted, 0)
         assert.equal((await f.invoke('get-state')).status, 'available')
@@ -368,13 +367,9 @@ export async function runMacTests(module, test) {
   })
   await test('Mac 保存成功才交接，超时先取消再恢复，取消失败保持写入锁', async () => {
     for (const cancelTimeout of [false, true]) {
-      const f = await setup(true, { accept: true })
-      f.emit('available')
+      const f = await openStandardWindow()
+      f.emit('user-install')
       await tick()
-      const pending = f.invoke('download')
-      await tick()
-      f.emit('ready')
-      await pending
       assert.equal((await f.invoke('get-state')).status, 'installing')
       assert.equal(f.commands.at(-1).action, 'install')
       f.fire(60000)
