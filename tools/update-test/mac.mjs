@@ -92,10 +92,12 @@ export async function runMacTests(module, test) {
     if (main) {
       const { registerUpdates } = await module('src/main/updates.ts', mocks, define)
       registerUpdates({
+        standardMacUi: overrides.standard,
         windows: () => [owner],
         busy: () => false,
         save: async () => {
           handoff.push('save')
+          if (overrides.saveFailure) throw Error('试用保存失败')
         },
         prepareRelaunch: (version) => {
           handoff.push(version)
@@ -128,8 +130,8 @@ export async function runMacTests(module, test) {
         timers.delete(entry[0])
         entry[1].run()
       },
-      invoke: (channel) =>
-        handlers.get(`updates:${channel}`)({ sender, senderFrame: sender.mainFrame }),
+      invoke: (channel, senderFrame = sender.mainFrame) =>
+        handlers.get(`updates:${channel}`)({ sender, senderFrame }),
       get quitted() {
         return quitted
       },
@@ -141,6 +143,57 @@ export async function runMacTests(module, test) {
       }
     }
   }
+  async function openStandardWindow(options = {}) {
+    const f = await setup(true, { ...options, standard: true })
+    f.emit('available')
+    await tick()
+    await assert.rejects(f.invoke('check', {}))
+    await f.invoke('install')
+    assert.deepEqual(
+      f.commands.map((c) => c.action),
+      ['check', 'present']
+    )
+    f.emit('user-download', { version: '1.1.0' })
+    await tick()
+    assert.equal(f.commands.at(-1).action, 'present')
+    f.emit('user-download')
+    await tick()
+    assert.equal(f.commands.at(-1).action, 'download')
+    f.emit('ready')
+    await tick()
+    assert.deepEqual(f.handoff, [])
+    return f
+  }
+  await test('Sparkle 标准窗口只将确认交给宿主，先严格保存再安装', async () => {
+    const f = await openStandardWindow()
+    f.emit('user-install')
+    await tick()
+    assert.deepEqual(f.handoff, ['save', '1.1.2'])
+    assert.equal(f.commands.at(-1).action, 'install')
+    assert.equal(f.dialogs.length, 0)
+  })
+  await test('Sparkle 标准窗口保存失败或普通退出只取消暂存更新', async () => {
+    const failed = await openStandardWindow({ saveFailure: true })
+    failed.emit('user-install')
+    await tick()
+    assert.equal(failed.commands.at(-1).action, 'cancel')
+    assert.equal(
+      failed.commands.some((command) => command.action === 'install'),
+      false
+    )
+    assert.deepEqual(failed.handoff, ['save', 'clear'])
+    failed.emit('cancelled')
+    await tick()
+    assert.equal((await failed.invoke('get-state')).error, 'save')
+    const quitting = await openStandardWindow()
+    quitting.app.quit()
+    assert.equal(quitting.commands.at(-1).action, 'cancel')
+    assert.equal(quitting.quitted, 0)
+    quitting.emit('cancelled')
+    await tick()
+    assert.equal(quitting.quitted, 1)
+    assert.deepEqual(quitting.handoff, [])
+  })
   await test('测试重启记录在保存后写入，写失败不授权安装', async () => {
     const f = await setup(true, { accept: true, handoffFailure: true })
     f.emit('available')

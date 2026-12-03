@@ -145,6 +145,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-01-README构建说明与操作演示.md](changelogs/2026-12/2026-12-01-README构建说明与操作演示.md) — 三语 README 同步编译、打包和更新签名流程，并加入双会话切换演示
 - [2026-12-01-README白天模式演示.md](changelogs/2026-12/2026-12-01-README白天模式演示.md) — README 操作演示改用白天模式，呈现 macOS 窗口按钮和从新建会话到切换账号的操作
 - [2026-12-02-README去除表情符号.md](changelogs/2026-12/2026-12-02-README去除表情符号.md) — 三种语言的 README 去掉装饰性表情符号，并用文字标明对比表中的能力
+- [2026-12-04-electron-sparkle原生窗口试用.md](changelogs/2026-12/2026-12-04-electron-sparkle原生窗口试用.md) — 增加本机隔离 Sparkle 原生界面试用，验证 Apple Silicon 上的真实下载、安装和重启
+- [2026-12-04-electron-sparkle正式接入.md](changelogs/2026-12/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包采用 Sparkle 标准窗口，保留原更新源和保存失败拦截
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 
 ### docs/
@@ -177,6 +179,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [ADR-010-devtools-host-compatibility.md](docs/decisions/ADR-010-devtools-host-compatibility.md) — 用户允许用官方DevTools加宿主兼容层修复浮动设备模拟，内部布局桥只开放给可信工具主frame
 - [ADR-011-store-page-install.md](docs/decisions/ADR-011-store-page-install.md) — 官方商店详情使用隔离世界自有按钮，远程安装请求只经受限桥进入统一事务
 - [ADR-012-截图插件单次点击授权.md](docs/decisions/ADR-012-截图插件单次点击授权.md) — Electron 截图插件的后台复制和工具栏结果共用一次点击授权，来源绑定到实际标签和会话分区
+- [ADR-013-sparkle标准界面与安装许可.md](docs/decisions/ADR-013-sparkle标准界面与安装许可.md) — 用 electron-sparkle 打包标准窗口，将安装许可和普通退出取消保留在主进程
 - [README.md](docs/decisions/README.md) — How to write an ADR here — sections, naming, numbering, and when a decision needs a record
 
 ### docs/design/
@@ -467,6 +470,7 @@ description: Master index of the book — the map of every document. Regenerate 
 ### notes/learn/2026-12/
 
 - [2026-12-01-macOS保护Chrome资料目录.md](notes/learn/2026-12/2026-12-01-macOS保护Chrome资料目录.md) — macOS 27.2.1 从 LaunchServices 启动时会拒绝应用直接枚举 Chrome 资料目录，终端启动可能掩盖问题
+- [2026-12-04-原生Sparkle更新退出交接.md](notes/learn/2026-12/2026-12-04-原生Sparkle更新退出交接.md) — electron-sparkle 标准更新窗口调用重启回调时，仍需让宿主走安装退出路径
 
 ### notes/review-todo/
 
@@ -614,6 +618,9 @@ description: Master index of the book — the map of every document. Regenerate 
 
 - [2026-12-01-Chrome授权重入修复验收.md](notes/summary/2026-12/2026-12-01-Chrome授权重入修复验收.md) — 验证系统授权弹窗保持单飞，并把 Chrome 导入回归接入 Windows 与 macOS CI
 - [2026-12-01-Chrome资料目录授权验收.md](notes/summary/2026-12/2026-12-01-Chrome资料目录授权验收.md) — macOS 27.2.1 授权 Chrome 默认目录后恢复资料列表，隔离回归覆盖导入与授权失败路径
+- [2026-12-04-electron-sparkle原生窗口试用.md](notes/summary/2026-12/2026-12-04-electron-sparkle原生窗口试用.md) — 验证多会话浏览器在隔离包中使用 electron-sparkle 原生窗口从 90.0.1 自动安装并启动到 90.0.2
+- [2026-12-04-electron-sparkle正式接入验证.md](notes/summary/2026-12/2026-12-04-electron-sparkle正式接入验证.md) — 正式 macOS 构建迁移到 Sparkle 标准窗口，两架构签名通过，验证旧版迁移与取消保护
+- [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 
 ### notes/task/
 
@@ -667,6 +674,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-11-27-截图插件结果弹窗与编辑器适配.md](plans/2026-11-27-截图插件结果弹窗与编辑器适配.md) — 截图插件先复制原图再从工具栏弹出下载和编辑入口，编辑器扩大默认窗口并在打开时完整显示大图
 - [2026-12-01-Chrome导入授权复审修复.md](plans/2026-12-01-Chrome导入授权复审修复.md) — 阻止 Chrome 原生目录授权重入并在 macOS CI 执行授权回归
 - [2026-12-01-Chrome资料读取失败反馈.md](plans/2026-12-01-Chrome资料读取失败反馈.md) — macOS 拒绝读取 Chrome 用户资料时，请用户授权默认目录，并在其他读取错误时显示原生提示
+- [2026-12-04-electron-sparkle原生窗口试用.md](plans/2026-12-04-electron-sparkle原生窗口试用.md) — 用独立 macOS 安装包试用 electron-sparkle 的原生界面、签名和版本升级
+- [2026-12-04-electron-sparkle正式接入.md](plans/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包用 electron-sparkle 装配标准更新窗口，保留源、密钥和安装许可
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -732,4 +741,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 595 documents -->
+<!-- 604 documents -->

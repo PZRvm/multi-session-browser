@@ -14,6 +14,10 @@ function policyFlag(name: string, fallback: boolean): boolean {
   return value === 'true'
 }
 const testBuild = policyFlag('MAIN_VITE_UPDATE_TEST', false)
+const standardSparklePreview = policyFlag('MAIN_VITE_STANDARD_SPARKLE_PREVIEW', false)
+if (standardSparklePreview && !testBuild) {
+  throw new Error('Sparkle 原生窗口试用需要隔离更新测试构建')
+}
 const updatePolicy = {
   showHeaderEntry: policyFlag('MAIN_VITE_UPDATE_HEADER', policy.showHeaderEntry),
   showSettingsEntry: policyFlag('MAIN_VITE_UPDATE_SETTINGS', policy.showSettingsEntry)
@@ -23,7 +27,8 @@ export default defineConfig({
   main: {
     define: {
       __UPDATE_POLICY__: JSON.stringify(updatePolicy),
-      __UPDATE_TEST_BUILD__: JSON.stringify(testBuild)
+      __UPDATE_TEST_BUILD__: JSON.stringify(testBuild),
+      __STANDARD_SPARKLE_PREVIEW__: JSON.stringify(standardSparklePreview)
     }
   },
   // preload 多入口（录屏线 A'）：主桥之外增采集器专用桥 capturePreload.ts（build 内

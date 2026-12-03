@@ -50,7 +50,7 @@ export function prepareSparkleSdk() {
   execFileSync('tar', ['-xf', archive, '-C', sdkRoot])
   return sdkRoot
 }
-export function buildSparkle(arch) {
+export function buildSparkle(arch, frameworkDirectory = sdkRoot) {
   if (!['arm64', 'x64'].includes(arch)) throw new Error('不支持的 Sparkle 架构')
   const installed = JSON.parse(readFileSync('node_modules/electron/package.json', 'utf8')).version
   if (installed !== sparklePin.electron)
@@ -80,7 +80,7 @@ export function buildSparkle(arch) {
       '-I',
       join(sdkRoot, 'node_headers/include/node'),
       '-F',
-      sdkRoot,
+      frameworkDirectory,
       '-framework',
       'Cocoa',
       '-framework',

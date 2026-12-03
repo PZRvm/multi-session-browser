@@ -91,6 +91,7 @@ if (process.env['MSB_EXTENSIONS_SELFTEST'] === 'plugins' && !app.isPackaged) {
   app.commandLine.appendSwitch('disable-backgrounding-occluded-windows')
 }
 declare const __UPDATE_TEST_BUILD__: boolean
+declare const __STANDARD_SPARKLE_PREVIEW__: boolean
 const updateTestContext = createUpdateTestContext({
   enabled: __UPDATE_TEST_BUILD__ && process.platform === 'darwin',
   appData: app.getPath('appData'),
@@ -821,6 +822,7 @@ app.whenReady().then(async () => {
     tmpDir: join(app.getPath('userData'), 'recording-tmp')
   })
   checkForAppUpdates = registerUpdates({
+    standardMacUi: !__UPDATE_TEST_BUILD__ || __STANDARD_SPARKLE_PREVIEW__,
     windows: () =>
       [
         mainWindow,

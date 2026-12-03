@@ -107,7 +107,6 @@ exports.default = async function afterPack(context) {
   if (context.electronPlatformName !== 'darwin') return
   const { default: fs } = await import('node:fs')
   const { default: path } = await import('node:path')
-  const { execFileSync } = await import('node:child_process')
   const { createHash } = await import('node:crypto')
   const appName = `${context.packager.appInfo.productFilename}.app`
   const contentsDir = path.join(context.appOutDir, appName, 'Contents')
@@ -124,15 +123,6 @@ exports.default = async function afterPack(context) {
     const content = `"CFBundleDisplayName" = "${name}";\n`
     fs.writeFileSync(path.join(lprojDir, 'InfoPlist.strings'), content)
   }
-  // 修改 LC_UUID/本地化资源后刷新临时签名（含 Helper），保证无证书、本地打包
-  // 跳过后续签名时仍为完整有效的应用；正式证书签名仍由 builder 后续覆盖。
-  execFileSync('/usr/bin/codesign', [
-    '--force',
-    '--deep',
-    '--sign',
-    '-',
-    path.join(context.appOutDir, appName)
-  ])
   const count = Object.keys(LOCALIZED_DISPLAY_NAMES).length
   console.log(`[patch-mac-display-names] 已注入 ${count} 组本地化展示名 -> ${appName}`)
 }

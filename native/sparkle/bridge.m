@@ -45,10 +45,16 @@ static void deliver(napi_env env, napi_value callback, void *context, void *data
 @property(nonatomic, copy) void (^readyReply)(SPUUserUpdateChoice);
 @property(nonatomic, copy) void (^cancelOperation)(void);
 @property(nonatomic, strong) SUAppcastItem *item;
+@property(nonatomic, strong) SPUUserUpdateState *state;
+@property(nonatomic, strong) SPUDownloadData *notes;
+@property(nonatomic, strong) NSError *notesError;
+@property(nonatomic, strong) SPUStandardUserDriver *standardDriver;
+@property(nonatomic) BOOL showingStandardWindow;
 @property(nonatomic) BOOL availableSent;
 @property(nonatomic) BOOL reportedError;
 @property(nonatomic) uint64_t received;
 @property(nonatomic) uint64_t total;
+- (void)showStandardWindow;
 @end
 
 @implementation UpdateDriver
@@ -81,6 +87,7 @@ static void deliver(napi_env env, napi_value callback, void *context, void *data
   }
   version = item.versionString;
   self.item = item;
+  self.state = state;
   self.foundReply = reply;
   self.cancelOperation = nil;
   if (!item.releaseNotesURL) [self sendAvailable:item.itemDescription];
@@ -89,11 +96,47 @@ static void deliver(napi_env env, napi_value callback, void *context, void *data
     if (generation == current) [self sendAvailable:@""];
   });
 }
+- (void)showStandardWindow {
+  if (self.showingStandardWindow) {
+    [self.standardDriver showUpdateInFocus];
+    return;
+  }
+  if (!self.foundReply || !self.item || cancelling) return;
+  if (!self.standardDriver) {
+    self.standardDriver = [[SPUStandardUserDriver alloc] initWithHostBundle:NSBundle.mainBundle delegate:nil];
+  }
+  self.showingStandardWindow = YES;
+  NSUInteger current = generation;
+  __weak UpdateDriver *weakSelf = self;
+  [self.standardDriver showUpdateFoundWithAppcastItem:self.item state:self.state reply:^(SPUUserUpdateChoice choice) {
+    UpdateDriver *driver = weakSelf;
+    if (generation != current || cancelling || !driver.showingStandardWindow || !driver.foundReply) return;
+    if (choice == SPUUserUpdateChoiceInstall) {
+      // 标准窗口只表达用户意图，下载许可仍由 Electron 主进程给出。
+      emit(@"user-download", @{});
+    } else {
+      void (^reply)(SPUUserUpdateChoice) = driver.foundReply;
+      driver.foundReply = nil;
+      cancelling = YES;
+      reply(choice);
+    }
+  }];
+  if (self.notes) [self.standardDriver showUpdateReleaseNotesWithDownloadData:self.notes];
+  else if (self.notesError) [self.standardDriver showUpdateReleaseNotesFailedToDownloadWithError:self.notesError];
+}
 - (void)showUpdateReleaseNotesWithDownloadData:(SPUDownloadData *)data {
   NSString *notes = data.data.length <= 65536 ? [[NSString alloc] initWithData:data.data encoding:NSUTF8StringEncoding] : @"";
+  if (notes.length > 0) {
+    self.notes = data;
+    if (self.showingStandardWindow) [self.standardDriver showUpdateReleaseNotesWithDownloadData:data];
+  }
   [self sendAvailable:notes];
 }
-- (void)showUpdateReleaseNotesFailedToDownloadWithError:(NSError *)error { [self sendAvailable:@""]; }
+- (void)showUpdateReleaseNotesFailedToDownloadWithError:(NSError *)error {
+  self.notesError = error;
+  if (self.showingStandardWindow) [self.standardDriver showUpdateReleaseNotesFailedToDownloadWithError:error];
+  [self sendAvailable:@""];
+}
 - (void)showUpdateNotFoundWithError:(NSError *)error acknowledgement:(void (^)(void))acknowledgement {
   self.reportedError = YES;
   emit(@"latest", @{}); acknowledgement();
@@ -105,24 +148,59 @@ static void deliver(napi_env env, napi_value callback, void *context, void *data
 }
 - (void)showDownloadInitiatedWithCancellation:(void (^)(void))cancellation {
   self.cancelOperation = cancellation; self.received = 0; self.total = 0;
+  if (self.showingStandardWindow) {
+    NSUInteger current = generation;
+    __weak UpdateDriver *weakSelf = self;
+    [self.standardDriver showDownloadInitiatedWithCancellation:^{
+      if (generation == current && !cancelling && weakSelf.showingStandardWindow) emit(@"user-cancel", @{});
+    }];
+  }
 }
-- (void)showDownloadDidReceiveExpectedContentLength:(uint64_t)length { self.total = length; }
+- (void)showDownloadDidReceiveExpectedContentLength:(uint64_t)length {
+  self.total = length;
+  if (self.showingStandardWindow) [self.standardDriver showDownloadDidReceiveExpectedContentLength:length];
+}
 - (void)showDownloadDidReceiveDataOfLength:(uint64_t)length {
   self.received += length;
+  if (self.showingStandardWindow) [self.standardDriver showDownloadDidReceiveDataOfLength:length];
   emit(@"progress", @{@"transferred":@(self.received), @"total":@(self.total), @"percent":@(self.total ? 100.0*self.received/self.total : 0)});
 }
-- (void)showDownloadDidStartExtractingUpdate { self.cancelOperation = nil; }
-- (void)showExtractionReceivedProgress:(double)progress { emit(@"heartbeat", @{}); }
+- (void)showDownloadDidStartExtractingUpdate {
+  self.cancelOperation = nil;
+  if (self.showingStandardWindow) [self.standardDriver showDownloadDidStartExtractingUpdate];
+}
+- (void)showExtractionReceivedProgress:(double)progress {
+  if (self.showingStandardWindow) [self.standardDriver showExtractionReceivedProgress:progress];
+  emit(@"heartbeat", @{});
+}
 - (void)showReadyToInstallAndRelaunch:(void (^)(SPUUserUpdateChoice))reply {
   self.readyReply = reply;
   emit(@"ready", @{});
-  if (cancelling) reply(SPUUserUpdateChoiceSkip);
+  if (cancelling) {
+    reply(SPUUserUpdateChoiceSkip);
+  } else if (self.showingStandardWindow) {
+    NSUInteger current = generation;
+    __weak UpdateDriver *weakSelf = self;
+    [self.standardDriver showReadyToInstallAndRelaunch:^(SPUUserUpdateChoice choice) {
+      if (generation != current || cancelling || !weakSelf.showingStandardWindow || !weakSelf.readyReply) return;
+      // 暂存的安装回复留在本桥，等宿主完成录制检查及严格保存。
+      emit(choice == SPUUserUpdateChoiceInstall ? @"user-install" : @"user-cancel", @{});
+    }];
+  }
 }
-- (void)showInstallingUpdateWithApplicationTerminated:(BOOL)terminated retryTerminatingApplication:(void (^)(void))retry {}
+- (void)showInstallingUpdateWithApplicationTerminated:(BOOL)terminated retryTerminatingApplication:(void (^)(void))retry {
+  if (self.showingStandardWindow) [self.standardDriver showInstallingUpdateWithApplicationTerminated:terminated retryTerminatingApplication:retry];
+}
 - (void)showUpdateInstalledAndRelaunched:(BOOL)relaunched acknowledgement:(void (^)(void))acknowledgement { acknowledgement(); }
-- (void)dismissUpdateInstallation {}
+- (void)dismissUpdateInstallation {
+  if (!self.showingStandardWindow) return;
+  self.showingStandardWindow = NO;
+  [self.standardDriver dismissUpdateInstallation];
+}
 - (void)updater:(SPUUpdater *)updater didFinishUpdateCycleForUpdateCheck:(SPUUpdateCheck)check error:(NSError *)error {
+  [self dismissUpdateInstallation];
   self.foundReply = nil; self.readyReply = nil; self.cancelOperation = nil; self.item = nil;
+  self.state = nil; self.notes = nil; self.notesError = nil;
   if (cancelling) { cancelling = NO; emit(@"cancelled", @{}); }
   else if (error && !self.reportedError) emit(@"error", @{@"message":error.description, @"signature":@(signatureError(error, 0))});
   else emit(@"cycle-finished", @{});
@@ -166,6 +244,8 @@ static napi_value command(napi_env env, napi_callback_info info) {
     if (!driver.updater.canCheckForUpdates) { napi_throw_error(env, NULL, "更新周期尚未完成"); return NULL; }
     generation++; version = nil; driver.availableSent = NO; driver.reportedError = NO;
     [driver.updater checkForUpdates];
+  } else if ([action isEqual:@"present"] && [expected isEqual:version] && !cancelling) {
+    [driver showStandardWindow];
   } else if ([action isEqual:@"download"] && driver.foundReply && [expected isEqual:version] && !cancelling) {
     void (^reply)(SPUUserUpdateChoice) = driver.foundReply;
     driver.foundReply = nil; reply(SPUUserUpdateChoiceInstall);

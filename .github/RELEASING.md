@@ -82,6 +82,8 @@ EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时�
 
 正式构建使用 `scripts/electron-builder-release.cjs`，固定 `MAIN_VITE_UPDATE_HEADER=true`、`MAIN_VITE_UPDATE_SETTINGS=true`、`MAIN_VITE_UPDATE_TEST=false`。本地 Mac 打包也需传入公钥；正式发布仍使用专用配置和发布门禁。
 
+Mac 由 `electron-sparkle` 放入标准窗口所需的框架和许可证。现有原生桥继续控制安装许可；保存不成功时取消暂存安装。框架、桥、本地化和 UUID 写入完成后，electron-builder 统一进行 ad-hoc 签名。迁移沿用已有 GitHub feed、appId 与 EdDSA 密钥。
+
 macOS 产出两个架构的 DMG / ZIP、`appcast-arm64.xml` / `appcast-x64.xml` 和共同的 `release-notes-vX.Y.Z.md`；Windows 产出 NSIS EXE、`latest.yml` 及可选 EXE blockmap。Mac 不发布 latest-mac.yml 或 blockmap。`sparkle-appcast.mjs` 在 Mac runner 验证归档内实际元数据后用官方工具签名，应用固定从 Latest Release 读取本架构 feed，feed 内 ZIP / 日志 URL 指向明确的 `vX.Y.Z`。
 
 artifact 按平台/架构分目录，`update-assets.mjs` 重新验证 EdDSA、大小、版本、精确 URL、日志正文和 Windows SHA-512，缺架构、错签名、额外附件均失败。全部附件纳入 SHA256SUMS，草稿远程对账完成才公开。插件 CRX Release 固定 `--latest=false`；首次启用需确认 Latest 指向应用版本，本轮未改远端。
@@ -98,4 +100,4 @@ description: 1.2.3版本的用户可见变化
 
 `scripts/release-notes.cjs`提取正文，Windows builder 将它写入 latest.yml.releaseNotes，Mac 工具生成同版 Markdown 附件供 appcast 引用，发布脚本用同一正文作为GitHub Release开头。源文件缺失、重复、超长，或各平台日志不一致都会阻止发布。修改版本号时同步准备该版本文件；普通开发记录不自动拼成发布说明。`tools/update-test/fixtures/`中的90.0.1/90.0.2日志保留为历史夹具；scripts 中的本地更新测试构建和服务入口已退休。
 
-首个 Sparkle 版本必须手动安装。之后只在启动或用户手动检查时发现稳定版，用户点击才下载，确认才安装；普通退出不自动安装；Mac 进程内稍后可继续安装，普通退出等待取消完成，重开需重新下载。版本日志与运行机制见 [项目骨架中的更新规范](../book/docs/architecture/项目骨架.md)。本地可测试，不需要等待下一次业务功能发布。
+首个启用 Sparkle 的版本须手动安装。已安装的 Sparkle 版本沿原 feed 升级。启动或手动检查时查找稳定版，用户点击才下载、确认并保存成功才安装。Mac 普通退出等待取消完成，重开需重新下载。版本日志与运行机制见 [项目骨架中的更新规范](../book/docs/architecture/项目骨架.md)。
