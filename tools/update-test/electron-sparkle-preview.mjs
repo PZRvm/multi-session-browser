@@ -12,7 +12,7 @@ import {
 import { createServer } from 'node:http'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { generateAppcast } from '../../scripts/sparkle-appcast.mjs'
+import { generateAppcast } from './appcast.mjs'
 
 const appName = '多会话浏览器 Sparkle 试用版'
 const packageName = 'multi-session-browser-sparkle-preview'
@@ -22,6 +22,8 @@ const arch = process.arch
 const script = fileURLToPath(import.meta.url)
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const builderConfig = fileURLToPath(new URL('./electron-sparkle-preview.cjs', import.meta.url))
+// 试用构建的 kit 配置：允许临时版本号、允许本地更新源、写入测试标记。
+const kitConfig = fileURLToPath(new URL('./release-kit.preview.json', import.meta.url))
 const appPath = (directory, version) =>
   join(directory, version, `mac${arch === 'arm64' ? '-arm64' : ''}`, `${appName}.app`)
 const archiveName = `${packageName}-${newVersion}-mac-${arch}.zip`
@@ -49,12 +51,22 @@ async function build() {
   const port = await listen(reservation, 0)
   try {
     const { publicKey, privateKey } = generateKeyPairSync('ed25519')
+    const privateKeySeed = privateKey
+      .export({ format: 'der', type: 'pkcs8' })
+      .subarray(-32)
+      .toString('base64')
+    // 一对临时密钥，构建与签名都用它；覆盖开发环境里可能存在的正式密钥。
     const env = {
       ...process.env,
       SPARKLE_PUBLIC_ED_KEY: publicKey
         .export({ format: 'der', type: 'spki' })
         .subarray(-32)
         .toString('base64'),
+      SPARKLE_PRIVATE_KEY: privateKeySeed,
+      SPARKLE_FEED_URL: `http://127.0.0.1:${port}/appcast-<arch>.xml`,
+      ERK_KIT_CONFIG: kitConfig,
+      // 试用包的 publish 为空，kit 从这个变量确定仓库，用来拼 appcast 地址。
+      GITHUB_REPOSITORY: 'PZRvm/multi-session-browser',
       MAIN_VITE_UPDATE_TEST: 'true',
       MAIN_VITE_UPDATE_HEADER: 'false',
       MAIN_VITE_UPDATE_SETTINGS: 'true',
@@ -62,15 +74,16 @@ async function build() {
       MSB_SPARKLE_PREVIEW_PORT: String(port),
       MSB_SPARKLE_PREVIEW_ID: id
     }
-    delete env.SPARKLE_PRIVATE_KEY
     run('npm', ['run', 'build'], env)
     for (const version of [oldVersion, newVersion]) {
       run(
         'npm',
         [
           'exec',
-          'electron-builder',
+          '--no-install',
+          'electron-release-kit',
           '--',
+          'build',
           '--config',
           builderConfig,
           '--mac',
@@ -95,10 +108,7 @@ async function build() {
       join(directory, archiveName)
     ])
     process.env.SPARKLE_PUBLIC_ED_KEY = env.SPARKLE_PUBLIC_ED_KEY
-    process.env.SPARKLE_PRIVATE_KEY = privateKey
-      .export({ format: 'der', type: 'pkcs8' })
-      .subarray(-32)
-      .toString('base64')
+    process.env.SPARKLE_PRIVATE_KEY = privateKeySeed
     try {
       generateAppcast(directory, packageName, newVersion, arch, {
         base: `http://127.0.0.1:${port}`,

@@ -5,13 +5,6 @@ import { createRequire } from 'node:module'
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createHash, generateKeyPairSync, sign } from 'node:crypto'
-import {
-  renderAppcast,
-  validateSigningKeys,
-  validateAppcast
-} from '../../scripts/sparkle-appcast.mjs'
-import { validateUpdateAssets, prepareUpdateAssets } from '../../scripts/update-assets.mjs'
 import { runMacTests } from './mac.mjs'
 const require = createRequire(import.meta.url)
 const temp = mkdtempSync(join(tmpdir(), 'msb-update-tests-'))
@@ -425,113 +418,6 @@ try {
     await h.prepareUpdate()
     assert.equal(JSON.parse(readFileSync(join(temp, 'history/sess-test.json'))).entries.length, 2)
   })
-  const name = 'multi-session-browser',
-    version = '1.1.1'
-  const artifact = join(temp, 'artifacts'),
-    out = join(temp, 'merged')
-  const { dump, load } = require('js-yaml')
-  const pair = generateKeyPairSync('ed25519')
-  process.env.SPARKLE_PUBLIC_ED_KEY = pair.publicKey
-    .export({ type: 'spki', format: 'der' })
-    .subarray(-32)
-    .toString('base64')
-  process.env.SPARKLE_PRIVATE_KEY = pair.privateKey
-    .export({ type: 'pkcs8', format: 'der' })
-    .subarray(-32)
-    .toString('base64')
-  for (const [platform, arch] of [
-    ['mac', 'arm64'],
-    ['mac', 'x64'],
-    ['win', 'x64']
-  ]) {
-    const dir = join(artifact, `installer-${platform}-${arch}`)
-    mkdirSync(dir, { recursive: true })
-    const file = `${name}-${version}-${platform}-${arch}${platform === 'win' ? '-setup.exe' : '.zip'}`
-    const data = Buffer.from(file)
-    writeFileSync(join(dir, file), data)
-    if (platform === 'mac') {
-      writeFileSync(join(dir, `${name}-${version}-mac-${arch}.dmg`), 'DMG')
-      writeFileSync(join(dir, `release-notes-v${version}.md`), '本次测试更新')
-      writeFileSync(
-        join(dir, `appcast-${arch}.xml`),
-        renderAppcast({
-          name,
-          version,
-          arch,
-          length: data.length,
-          signature: sign(null, data, pair.privateKey).toString('base64'),
-          date: new Date().toUTCString()
-        })
-      )
-    } else {
-      const sha512 = createHash('sha512').update(data).digest('base64')
-      writeFileSync(
-        join(dir, 'latest.yml'),
-        dump({
-          version,
-          releaseNotes: '本次测试更新',
-          files: [{ url: file, sha512, size: data.length }],
-          path: file,
-          sha512
-        })
-      )
-    }
-  }
-  await test('独立 Mac feed 验签后合并，精确附件通过', async () => {
-    prepareUpdateAssets(artifact, out, name, version)
-    assert.equal(validateUpdateAssets(out, name, version).length, 9)
-  })
-  await test('平台日志缺失、不一致及偏离版本正文均拒绝', async () => {
-    const winFile = join(out, 'latest.yml'),
-      original = readFileSync(winFile, 'utf8'),
-      win = load(original)
-    for (const releaseNotes of [undefined, '另一份说明']) {
-      writeFileSync(winFile, dump({ ...win, releaseNotes }))
-      assert.throws(() => validateUpdateAssets(out, name, version))
-    }
-    writeFileSync(winFile, original)
-    assert.throws(() => validateUpdateAssets(out, name, version, '正文被更改'))
-    const armFile = join(artifact, `installer-mac-arm64/release-notes-v${version}.md`),
-      armOriginal = readFileSync(armFile)
-    writeFileSync(armFile, '另一份说明')
-    assert.throws(() => prepareUpdateAssets(artifact, join(temp, 'notes-mismatch'), name, version))
-    writeFileSync(armFile, armOriginal)
-  })
-  await test('错公钥、私钥不匹配、feed 注入和架构/版本/URL 混淆拒绝', async () => {
-    validateSigningKeys()
-    const originalKey = process.env.SPARKLE_PUBLIC_ED_KEY
-    delete process.env.SPARKLE_PUBLIC_ED_KEY
-    assert.throws(() => validateSigningKeys())
-    process.env.SPARKLE_PUBLIC_ED_KEY = Buffer.alloc(32).toString('base64')
-    assert.throws(() => validateSigningKeys())
-    assert.throws(() => validateUpdateAssets(out, name, version))
-    process.env.SPARKLE_PUBLIC_ED_KEY = originalKey
-    const file = join(out, 'appcast-arm64.xml'),
-      text = readFileSync(file, 'utf8')
-    for (const bad of [
-      text.replace('releases/download', 'evil/download'),
-      text.replace('mac-arm64', 'mac-x64'),
-      text.replace('<sparkle:version>1.1.1', '<sparkle:version>1.1.2'),
-      text.replace('</channel>', '<item />\n</channel>'),
-      text.replace('<rss', '<!DOCTYPE x [<!ENTITY a SYSTEM "file:///etc/passwd">]><rss')
-    ]) {
-      writeFileSync(file, bad)
-      assert.throws(() => validateAppcast(out, name, version, 'arm64'))
-    }
-    writeFileSync(file, text)
-  })
-  await test('篡改更新包、缺架构、额外附件被拒绝', async () => {
-    const file = join(out, `${name}-${version}-mac-arm64.zip`),
-      original = readFileSync(file)
-    writeFileSync(file, 'bad')
-    assert.throws(() => validateUpdateAssets(out, name, version))
-    writeFileSync(file, original)
-    writeFileSync(join(out, 'extra.txt'), 'extra')
-    assert.throws(() => validateUpdateAssets(out, name, version))
-    rmSync(join(out, 'extra.txt'))
-    rmSync(file)
-    assert.throws(() => validateUpdateAssets(out, name, version))
-  })
   await test('真实 IPC 注册拒绝网页、子 frame、销毁窗和额外参数', async () => {
     const { EventEmitter } = await import('node:events')
     const updater = new EventEmitter()
@@ -808,17 +694,25 @@ try {
       assert.equal(timers.size, 0)
     }
   })
-  await test('正式 EdDSA 配置缺材料失败，免费签名配置符合 builder schema', async () => {
+  await test('正式构建缺 EdDSA 密钥失败，免费签名配置符合 builder schema', async () => {
     const { spawnSync } = await import('node:child_process')
     const env = { ...process.env }
     delete env.SPARKLE_PUBLIC_ED_KEY
     delete env.SPARKLE_PRIVATE_KEY
-    const r = spawnSync(
-      process.execPath,
-      ['-e', "require('./scripts/electron-builder-release.cjs')"],
-      { env, encoding: 'utf8' }
-    )
     if (process.platform === 'darwin') {
+      // erk build 在调用 electron-builder 之前就校验密钥，这里不会真的打包。
+      const r = spawnSync(
+        process.execPath,
+        [
+          'node_modules/electron-release-kit/cli.mjs',
+          'build',
+          '--mac',
+          '--arm64',
+          '--publish',
+          'never'
+        ],
+        { env, encoding: 'utf8' }
+      )
       assert.notEqual(r.status, 0)
       assert.match(r.stderr, /SPARKLE_PUBLIC_ED_KEY/)
     }
@@ -921,22 +815,6 @@ try {
     })
     const state = await globalThis.updateTest.handlers.get('updates:show-details')(event)
     assert.equal(state.status, 'disabled')
-  })
-  await test('版本Markdown唯一、缺失/重复/超长拒绝，正文不带frontmatter', async () => {
-    const { readVersionReleaseNotes } = require('../../scripts/release-notes.cjs')
-    const root = join(temp, 'notes-root')
-    mkdirSync(join(root, 'book/changelogs/2026-11'), { recursive: true })
-    const file = join(root, 'book/changelogs/2026-11/release-notes-v1.1.2.md')
-    assert.throws(() => readVersionReleaseNotes('1.1.2', root))
-    writeFileSync(file, '---\ndescription: test\n---\n## 变化\n- 一项更新\n')
-    assert.equal(readVersionReleaseNotes('1.1.2', root), '## 变化\n- 一项更新')
-    mkdirSync(join(root, 'book/changelogs/2026-10'))
-    const duplicate = join(root, 'book/changelogs/2026-10/release-notes-v1.1.2.md')
-    writeFileSync(duplicate, '重复')
-    assert.throws(() => readVersionReleaseNotes('1.1.2', root))
-    rmSync(duplicate)
-    writeFileSync(file, 'x'.repeat(12001))
-    assert.throws(() => readVersionReleaseNotes('1.1.2', root))
   })
   await test('原生sheet仅信任本窗顶层frame，迟到版本拒绝，关闭返回取消', async () => {
     globalThis.updateWindowTest = { handlers: new Map(), windows: [] }

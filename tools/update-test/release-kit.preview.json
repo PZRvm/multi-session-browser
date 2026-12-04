@@ -1,0 +1,12 @@
+{
+  "releaseNotes": {
+    "file": "book/changelogs/*/release-notes-v<version>.md"
+  },
+  "artifacts": { "allowVersionOverride": true },
+  "sparkle": {
+    "bridge": "native/sparkle/bridge.m",
+    "allowInsecureFeed": true,
+    "localizedDisplayNames": {},
+    "infoPlist": { "MSBSparkleTestBuild": true }
+  }
+}

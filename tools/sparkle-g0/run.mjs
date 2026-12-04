@@ -11,7 +11,7 @@ const root = resolve('dist/sparkle-g0')
 const electronArch = process.argv[2]
 const resultFile = join(root, `${electronArch || 'cocoa'}-results.json`)
 if (electronArch && !['arm64', 'x64'].includes(electronArch)) throw new Error('只接受 arm64 / x64')
-const sdk = JSON.parse(readFileSync('build/sparkle/sdk.json'))
+const sdk = JSON.parse(readFileSync('tools/sparkle-g0/sdk.json'))
 const archive = join(root, 'sdk.tar.xz')
 assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'), sdk.sha256)
 const sdkDir = join(root, 'sdk')
