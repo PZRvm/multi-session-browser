@@ -28,17 +28,19 @@ CI 会将来源不是本仓库 `dev` 的 `main` PR 标为失败。若需要 GitH
    仅修改 CI、发布脚本或文档时不必更新应用版本。已有版本标签且应用与打包输入未变，合入 main 后只检查并跳过安装包与 Release；应用或打包输入变化但未更新版本时，CI 会报错要求更新版本。
 
 3. 创建 `dev → main` PR。CI 检查合并来源、版本一致性和版本是否已使用，再执行 lint 与 `npm run build`（包含 typecheck）。
-4. 用户确认并合并 PR 后，Release 工作流固定检出该次 PR 的 `merge_commit_sha`，确认需要发布新版本后分别构建：
+4. 用户确认并合并 PR 后，Release 工作流（调用 `electron-release-kit` 的可复用工作流）固定检出该次 PR 的 `merge_commit_sha`，确认需要发布新版本后分别构建：
    - macOS Apple Silicon：`macos-15`，arm64 DMG + 更新 ZIP。
    - macOS Intel：`macos-15-intel`，x64 DMG + 更新 ZIP。
    - Windows x64：`windows-2025`，NSIS EXE。
 5. 三个构建均成功后，发布任务生成 `SHA256SUMS.txt`，创建指向该合并提交的 `v<版本号>` 标签与 Release 草稿。上传并逐个核对完整附件集的文件名、大小和远程 SHA-256，全部一致后才公开发布。
 
+在 Actions 页面手动运行 Release 工作流会走演练模式：真实打包并校验，但不创建标签和 Release，可用来在合并前验证整条发布链。
+
 仅修改 `README*`、`book/`、`third_party/` 等未进入打包输入的文档，并保持当前版本号时，`dev → main` 合并仍运行 CI；Release 的版本校验任务通过后跳过安装包与公开 Release，客户端不会因此收到新版本。仅用于仓库来源记录的第三方许可文档属于此类。若更改根 `LICENSE`、打包白名单或把许可文件加入应用资源，则属于打包输入变更，需要准备新版本，不能按纯文档处理。第三方来源与完整原文见 [third_party](../third_party/README.md)。
 
 普通 push（包括本地 git merge 后直接 push 到 `main`）不会发布；发布入口是 GitHub 上成功合并 `dev → main` PR。版本号不由 CI 自动递增，已有版本不会被覆盖。已创建标签指向本次提交时允许重试；指向其他提交且应用与打包输入相同时跳过发布，否则要求更新版本。
 
-打包输入检查范围为 `src/`、`resources/`、`native/`、`build/`、除 `scripts/release.mjs` 外的 `scripts/`、`electron-builder.yml`、`electron.vite.config.ts`、`package.json`、`package-lock.json` 和 `LICENSE`，与已有版本标签比较。
+打包输入检查范围为 `src/`、`resources/`、`native/`、`build/`、`scripts/`、`electron-builder.yml`、`electron.vite.config.ts`、`package.json`、`package-lock.json` 和 `LICENSE`，与已有版本标签比较；范围配置在 `release-kit.config.json` 的 `releaseInputs.paths`。
 
 ## 失败与重试
 
@@ -53,7 +55,7 @@ CI 执行 lint、typecheck、生产构建、安装包生成；macOS 另外校验
 
 Mac 走免费 Sparkle / EdDSA 路线，不要求 Apple Developer ID 或公证材料。仓库 Settings → Secrets and variables → Actions 中配置：Variable `SPARKLE_PUBLIC_ED_KEY`（32 字节公钥 Base64），Secret `SPARKLE_PRIVATE_KEY`（32 字节 Ed25519 seed Base64）。缺失或不匹配拒绝发布；每次发布以 Actions 的配置和签名校验结果为准。私钥长期备份，不提交、不打印、不进产物，不能每次构建换一组。Windows 继续未签名。
 
-正式密钥由维护者自行保管：用 `build/sparkle/sdk.json` 固定的官方 SDK，在自己的终端运行 `bin/generate_keys --account multi-session-browser`，将输出公钥填入 Variable；再用 `bin/generate_keys --account multi-session-browser -x <仓库外安全文件>` 导出私钥，将文件中的 Base64 填入 Secret 并安全备份。本项目接受官方 2.10.1 的新 32 字节 seed 格式；已有旧格式需单独迁移，不能拼接或截取来冒充新格式。构建只经 stdin 调用官方 sign_update，不读取维护者 Keychain。
+正式密钥由维护者自行保管。需要新配一对密钥时，在仓库目录运行 `npx electron-release-kit keys generate --stdout`，把公钥填入 Variable、私钥填入 Secret 并安全备份；也可用 `--out <仓库外的文件>` 直接把私钥写成文件。密钥格式是官方 2.10.1 的 32 字节 seed。已安装的版本只认打包时写入的公钥，换钥需另作迁移。构建只经 stdin 调用官方 sign_update，不读取维护者 Keychain。
 
 EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时的 Gatekeeper 限制。首个 Sparkle 版本要手动安装，原 Squirrel 客户端的安装验签限制不会被新 feed 修复。发布前运行 `node tools/update-test/r1.mjs` 复验恢复集冷缓存与更新保存屏障；该回归不替代各平台的完整升级验收。
 
@@ -62,8 +64,8 @@ EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时�
 ## 配置位置与依据
 
 - `.github/workflows/ci.yml`：分支与 PR 的检查、main PR 来源限制、发布版本校验。
-- `.github/workflows/release.yml`：合并事件、三个构建任务、产物汇总与发布权限。
-- `scripts/release.mjs`：版本与锁文件校验、附件校验和、标签防覆盖、草稿上传及发布。
+- `.github/workflows/release.yml`：只负责调用 `electron-release-kit` 的可复用工作流；版本门禁、三个构建任务、产物汇总与发布权限都在该工作流里。
+- `release-kit.config.json`：发布说明路径、打包输入范围、Release 页脚、项目自己的原生桥源码与本地化显示名。
 - `electron-builder.yml`：平台打包与安装包命名，复用本地打包配置。
 
 触发条件依据 [GitHub 的 PR 合并事件说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#running-your-pull_request-workflow-when-a-pull-request-merges)，系统架构依据 [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)，上传与发布使用 [GitHub CLI](https://cli.github.com/manual/gh_release_create)。
@@ -80,13 +82,13 @@ EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时�
 
 ## 应用自动更新
 
-正式构建使用 `scripts/electron-builder-release.cjs`，固定 `MAIN_VITE_UPDATE_HEADER=true`、`MAIN_VITE_UPDATE_SETTINGS=true`、`MAIN_VITE_UPDATE_TEST=false`。本地 Mac 打包也需传入公钥；正式发布仍使用专用配置和发布门禁。
+正式构建通过 `erk build` 调用 electron-builder，更新入口开关沿用 `electron.vite.config.ts` 的默认值：`MAIN_VITE_UPDATE_TEST=false`，顶栏与设置入口取自 `build/update-policy.json`。本地 Mac 打包需同时传入公钥和私钥，`erk build` 在 macOS 上要求两者齐备。
 
-Mac 打包钩子调用开发依赖 `electron-sparkle`，将标准窗口所需的框架和许可证写入成品。项目原生桥控制安装许可，保存失败时取消暂存安装。框架、桥、本地化和 UUID 写入完成后，electron-builder 统一进行 ad-hoc 签名。更新沿用已有 GitHub feed、appId 与 EdDSA 密钥。
+`electron-release-kit` 的打包钩子下载并校验官方 Sparkle 2.10.1，编译 `release-kit.config.json` 里 `sparkle.bridge` 指向的项目原生桥（`native/sparkle/bridge.m`），把框架、桥和许可证写入成品。项目原生桥控制安装许可，保存失败时取消暂存安装。框架、桥、本地化和 UUID 写入完成后，electron-builder 统一进行 ad-hoc 签名。更新沿用已有 GitHub feed、appId 与 EdDSA 密钥。
 
-macOS 产出两个架构的 DMG / ZIP、`appcast-arm64.xml` / `appcast-x64.xml` 和共同的 `release-notes-vX.Y.Z.md`；Windows 产出 NSIS EXE、`latest.yml` 及可选 EXE blockmap。Mac 不发布 latest-mac.yml 或 blockmap。`sparkle-appcast.mjs` 在 Mac runner 验证归档内实际元数据后用官方工具签名，应用固定从 Latest Release 读取本架构 feed，feed 内 ZIP / 日志 URL 指向明确的 `vX.Y.Z`。
+macOS 产出两个架构的 DMG / ZIP、`appcast-arm64.xml` / `appcast-x64.xml` 和共同的 `release-notes-vX.Y.Z.md`；Windows 产出 NSIS EXE、`latest.yml` 及可选 EXE blockmap。Mac 不发布 latest-mac.yml 或 blockmap。kit 在 Mac runner 验证归档内实际元数据后用官方工具签名，应用固定从 Latest Release 读取本架构 feed，feed 内 ZIP / 日志 URL 指向明确的 `vX.Y.Z`。
 
-artifact 按平台/架构分目录，`update-assets.mjs` 重新验证 EdDSA、大小、版本、精确 URL、日志正文和 Windows SHA-512，缺架构、错签名、额外附件均失败。全部附件纳入 SHA256SUMS，草稿远程对账完成才公开。插件 CRX Release 固定 `--latest=false`；首次启用需确认 Latest 指向应用版本，本轮未改远端。
+artifact 按平台/架构分目录，kit 在汇总时重新验证 EdDSA、大小、版本、精确 URL、日志正文和 Windows SHA-512，缺架构、错签名、额外附件均失败。全部附件纳入 SHA256SUMS，草稿远程对账完成才公开。插件 CRX Release 固定 `--latest=false`；首次启用需确认 Latest 指向应用版本，本轮未改远端。
 
 每次升级版本时，新增唯一的`book/changelogs/YYYY-MM/release-notes-v<version>.md`，版本与package.json完全一致。文件带frontmatter description；正文只写该版变化，使用标题、列表和段落，非空且不超过12000字符。例如：
 
@@ -98,6 +100,6 @@ description: 1.2.3版本的用户可见变化
 - 描述本次发布的实际变化。
 ```
 
-`scripts/release-notes.cjs`提取正文，Windows builder 将它写入 latest.yml.releaseNotes，Mac 工具生成同版 Markdown 附件供 appcast 引用，发布脚本用同一正文作为GitHub Release开头。源文件缺失、重复、超长，或各平台日志不一致都会阻止发布。修改版本号时同步准备该版本文件；普通开发记录不自动拼成发布说明。`tools/update-test/fixtures/`中的90.0.1/90.0.2日志保留为历史夹具；scripts 中的本地更新测试构建和服务入口已退休。
+kit 提取正文并剥离 frontmatter，Windows builder 将它写入 latest.yml.releaseNotes，kit 生成同版 Markdown 附件供 appcast 引用，发布时用同一正文作为 GitHub Release 开头。源文件缺失、重复、超长，或各平台日志不一致都会阻止发布。修改版本号时同步准备该版本文件；普通开发记录不自动拼成发布说明。`tools/update-test/fixtures/`中的90.0.1/90.0.2日志保留为历史夹具；scripts 中的本地更新测试构建和服务入口已退休。
 
 首个启用 Sparkle 的版本须手动安装。已安装的 Sparkle 版本沿原 feed 升级。启动或手动检查时查找稳定版，用户点击才下载、确认并保存成功才安装。Mac 普通退出等待取消完成，重开需重新下载。版本日志与运行机制见 [项目骨架中的更新规范](../book/docs/architecture/项目骨架.md)。

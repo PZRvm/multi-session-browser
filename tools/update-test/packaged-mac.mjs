@@ -14,7 +14,7 @@ import { createServer } from 'node:http'
 import { spawn, execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { join, resolve } from 'node:path'
-import { generateAppcast, validateArchive } from '../../scripts/sparkle-appcast.mjs'
+import { generateAppcast, validateArchive } from './appcast.mjs'
 if (process.platform !== 'darwin') throw new Error('仅支持 macOS')
 const arch = process.argv[2] || process.arch
 const fixture = resolve('dist/sparkle-product', randomBytes(5).toString('hex'))

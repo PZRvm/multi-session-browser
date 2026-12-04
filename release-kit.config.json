@@ -1,0 +1,30 @@
+{
+  "releaseNotes": {
+    "file": "book/changelogs/*/release-notes-v<version>.md"
+  },
+  "releaseInputs": {
+    "paths": [
+      "src",
+      "resources",
+      "native",
+      "build",
+      "scripts",
+      "electron-builder.yml",
+      "electron.vite.config.ts",
+      "package.json",
+      "package-lock.json",
+      "LICENSE"
+    ]
+  },
+  "release": {
+    "bodyFooter": "安装包：macOS Apple Silicon（arm64）、macOS Intel（x64）、Windows x64。\nSHA256SUMS.txt 提供安装包的 SHA-256 校验和。\n\nmacOS 包使用临时签名，Sparkle 通过 EdDSA 验证更新来源；首次安装仍受 Gatekeeper 限制，未作 Apple 公证。Windows 包未作代码签名。\nCI 完成静态检查、生产构建及打包；完整安装与业务功能仍需真机验收。"
+  },
+  "sparkle": {
+    "bridge": "native/sparkle/bridge.m",
+    "localizedDisplayNames": {
+      "zh_CN": "多会话浏览器",
+      "zh_TW": "多會話瀏覽器",
+      "en": "Multi-session Browser"
+    }
+  }
+}

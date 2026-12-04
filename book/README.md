@@ -182,6 +182,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [ADR-011-store-page-install.md](docs/decisions/ADR-011-store-page-install.md) — 官方商店详情使用隔离世界自有按钮，远程安装请求只经受限桥进入统一事务
 - [ADR-012-截图插件单次点击授权.md](docs/decisions/ADR-012-截图插件单次点击授权.md) — Electron 截图插件的后台复制和工具栏结果共用一次点击授权，来源绑定到实际标签和会话分区
 - [ADR-013-sparkle标准界面与安装许可.md](docs/decisions/ADR-013-sparkle标准界面与安装许可.md) — 用 electron-sparkle 打包标准窗口，将安装许可和普通退出取消保留在主进程
+- [ADR-014-发布链接入electron-release-kit.md](docs/decisions/ADR-014-发布链接入electron-release-kit.md) — 发布链与 Sparkle 嵌入交给 electron-release-kit，项目保留自己的原生桥与安装许可
 - [README.md](docs/decisions/README.md) — How to write an ADR here — sections, naming, numbering, and when a decision needs a record
 
 ### docs/design/
@@ -748,4 +749,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 611 documents -->
+<!-- 612 documents -->
