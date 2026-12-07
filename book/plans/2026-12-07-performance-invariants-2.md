@@ -55,12 +55,17 @@ lambda 收敛 resolveHostWindow 单源；代理 issue 十一项全核结（中�
 IPv6 低危本轮补修 PROBE_IP6_RE，文档 resolved）；panel 子窗基线核清为宿主
 UI 同主窗基线（对比对象错配，清单已更正，非缺陷）。
 
+## 第五轮批次（2026-12-07 当日完成）
+
+buildSnapshot 结构共享（内容全等沿用旧对象，未变 Tab 不再触发渲染端重渲染）+
+Toolbar 订阅收窄（activeTab/tabCount 两 selector，后台 Tab 变化不再重渲染整个
+工具栏）；导入端到端与顶栏回归 PASS、基准复测无回退。Chrome 导入基准补齐
+（tools/perf/import.mjs 独立夹具：30 站点 dry-run 中位 50ms、execute 中位
+744ms，冷 1093/暖 394）。五项操作基准全部齐备。
+
 ## 待下批（按收益排序，含依赖说明）
 
-1. **主进程 buildSnapshot 结构共享**（Toolbar/TabStrip 订阅收窄的前置）：manager
-   未变化 Tab 沿用旧对象引用，渲染端 selector 收窄才有效（单独收窄无收益）。
-   动 manager 核心路径，需细测快照契约。
-2. Chrome 导入基准：从 check.mjs 抽共享夹具段（种子 profile + Local State）成
-   tools/chrome-import/fixture.mjs，回归与基准各自消费；勿在回归脚本内加计时。
-3. Toolbar history 订阅下沉（suggest 计算移入子组件，与 1 无耦合可先行）。
-4. delete/deleteBatch 存在性预检与 mutate 复验的双读盘合并（低收益，顺手项）。
+1. Toolbar history 订阅下沉（suggest 计算移入子组件；tabs 已收窄，history 仍
+   整数组订阅）
+2. delete/deleteBatch 存在性预检与 mutate 复验的双读盘合并（低收益，顺手项）
+3. IndexedDB 引擎 verifySite 双倍 IO 降级（抽检替代全量重读，B 组扫描项）
