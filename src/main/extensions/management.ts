@@ -16,7 +16,7 @@ import { dialogIconForDarwin } from '../dialogs'
 import { createInstallService } from './install/service'
 import { createStoreInstall } from './install/store'
 import { extensionsPaths, getExtensionsHandle, mountDevExtensions } from './dev-entry'
-import { extensionIdFromPath } from './install/crx'
+import { extensionIdFromPath, inspectCrx } from './install/crx'
 import { partitionExtensionId } from './install/partition-copy'
 import { isExtensionSessionRetired } from './runtime/lifecycle'
 import {
@@ -526,7 +526,18 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
         )
           return { ok: false, error: 'INVALID_PATH' }
         const filePath = p.path
-        const outcome = await mutationLock(() => install.installFromFile(filePath))
+        // 拖拽安装与商店/选文件安装同一确认语义（issue 2026-12-07 安全中危）：
+        // 预验签拿展示信息弹原生确认框，拒绝即取消——渲染进程被攻破时不能静默
+        // 装本地任意 .crx
+        const buffer = await readFile(filePath)
+        const peek = inspectCrx(buffer)
+        const confirmed = await confirmInstall({
+          id: peek.id,
+          name: typeof peek.manifest.name === 'string' ? peek.manifest.name : peek.id,
+          version: peek.manifest.version
+        })
+        if (!confirmed) return { ok: false, error: 'CANCELLED' }
+        const outcome = await mutationLock(() => install.installFromBuffer(buffer))
         await refreshManifestCache()
         await remountAll()
         broadcastExtensionsChanged()

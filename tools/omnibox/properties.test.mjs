@@ -206,3 +206,24 @@ test('0c1c353 高亮保留原文，对大小写映射等长的输入高亮首个
     assert.deepEqual(splitByQuery(text, 'missing'), [{ text, hit: false }])
   }
 })
+
+test('2026-12-07 大小写映射变长时高亮仍命中原文正确区间', () => {
+  // İ（U+0130）toLowerCase 变 i+◌̣（1→2 码元），下标切片会错位高亮错误原文
+  const variants = ['İ', 'I', 'ẞ', 'ẛ', 'ﬁ'.toLowerCase() !== 'ﬁ' ? 'İ' : 'İ']
+  const pick = random(0x130)
+  for (let i = 0; i < 300; i++) {
+    const prefix = variants[pick(variants.length)].repeat(1 + pick(3))
+    const hit = 'Dot' + String(pick(100))
+    const query = hit.toLowerCase()
+    const text = `${prefix}${hit}tail`
+    const parts = splitByQuery(text, query)
+    // 属性 1：展示文本逐字保留（拼接还原原文）
+    assert.equal(parts.map((part) => part.text).join(''), text)
+    // 属性 2：hit 段拼起来 = 原文中与 query 大小写不敏感命中的区间
+    const hitText = parts
+      .filter((part) => part.hit)
+      .map((part) => part.text)
+      .join('')
+    assert.equal(hitText, hit, `round${i}: 高亮应命中原文区间而非错位字符`)
+  }
+})

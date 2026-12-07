@@ -52,7 +52,7 @@ import {
 } from './cookieCrypto'
 
 /** cookieSource 读取器形态（默认实现为真实读取；测试可注入副本） */
-export type CookieSourceReader = ReturnType<typeof createCookieSource>
+type CookieSourceReader = ReturnType<typeof createCookieSource>
 
 /**
  * Cookie 引擎执行工件：records 为已解密的待写记录表（prepare 产出、apply 消费）；

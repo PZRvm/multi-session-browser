@@ -71,6 +71,8 @@ export const chromeImport: Dictionary['chromeImport'] = {
     busy: '該會話正在匯入中，請稍後再試',
     invalidParams: '匯入參數非法',
     profileNotFound: '所選 Chrome Profile 不存在',
+    noAccess: '沒有讀取所選資料的權限，請重新選擇目錄後重試',
+    noSpace: '磁碟空間不足，請清理後重試',
     failed: '匯入失敗，請重試'
   }
 }

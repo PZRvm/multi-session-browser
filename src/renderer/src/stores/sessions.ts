@@ -56,8 +56,13 @@ const applyStatuses = (
   set: (updater: (state: SessionsState) => Partial<SessionsState>) => void,
   { statuses }: SessionStatusesPayload
 ): void => {
+  // 结构共享：状态未变的条目沿用原对象引用——高频状态推送（导航/加载）下
+  // 未变化的行可被 React.memo 跳过重渲染（第二轮渲染性能项）
   set((state) => ({
-    sessions: state.sessions.map((item) => ({ ...item, status: statuses[item.id] ?? 'idle' }))
+    sessions: state.sessions.map((item) => {
+      const next = statuses[item.id] ?? 'idle'
+      return item.status === next ? item : { ...item, status: next }
+    })
   }))
 }
 

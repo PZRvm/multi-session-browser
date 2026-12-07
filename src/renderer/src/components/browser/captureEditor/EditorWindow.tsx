@@ -6,7 +6,7 @@
 // 取图和产出后的续编均读取本窗绑定快照；新截图由其他编辑窗承载。
 // 每次成功产出后重取本窗成品，标注已烘焙故重置历史，窗口保留可继续编辑。
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CopyOutlined, DownloadOutlined } from '@ant-design/icons'
 import type { CaptureEditImagePayload } from '../../../../../shared/capture'
 import { DICTIONARIES, createT, type DictKey } from '../../../../../shared/i18n'
@@ -77,18 +77,7 @@ function initialHistoryOf(payload: CaptureEditImagePayload): EditorHistory {
   }
 }
 
-interface EditorWindowProps {
-  /** 插件开启滚轮缩放；原生编辑窗保持现有交互。 */
-  wheelZoom?: boolean
-  fitCanvas?: boolean
-  onLoad?: (loaded: boolean) => void
-}
-
-function EditorWindow({
-  wheelZoom = false,
-  fitCanvas = false,
-  onLoad
-}: EditorWindowProps): React.JSX.Element {
+function EditorWindow(): React.JSX.Element {
   const t = useT()
 
   // 建窗 query 的显示缩放系数（主进程按图幅与工作区现算，只缩不放）；缺省/非法
@@ -97,10 +86,6 @@ function EditorWindow({
     const raw = Number.parseFloat(new URLSearchParams(window.location.search).get('scale') ?? '')
     return Number.isFinite(raw) && raw > 0 ? Math.min(raw, 1) : 1
   }, [])
-  const [zoom, setZoom] = useState(1)
-  const [canvasSize, setCanvasSize] = useState<{ width: number; height: number } | null>(null)
-  const reportedLoad = useRef(false)
-  const canvasHostRef = useRef<HTMLElement | null>(null)
 
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [captureId, setCaptureId] = useState<string | null>(null)
@@ -122,19 +107,6 @@ function EditorWindow({
   const [flash, setFlash] = useState<{ text: string; fading: boolean } | null>(null)
   const flashTimers = useRef<number[]>([])
   const stageHandleRef = useRef<AnnotationStageHandle | null>(null)
-
-  // 改 Stage 比例而非 CSS 放大位图：图像、标注、命中与 DOM 文本/裁剪控件同步重绘。
-  useEffect(() => {
-    const host = canvasHostRef.current
-    if (!wheelZoom || !host) return
-    function onWheel(event: WheelEvent): void {
-      if (!(event.ctrlKey || event.metaKey)) return
-      event.preventDefault()
-      setZoom((current) => Math.min(4, Math.max(0.25, current * (event.deltaY < 0 ? 1.1 : 0.9))))
-    }
-    host.addEventListener('wheel', onWheel, { passive: false })
-    return () => host.removeEventListener('wheel', onWheel)
-  }, [wheelZoom, image])
 
   // ===== 取图链（挂载即取；StrictMode 双挂载下旧跑以 cancelled 作废） =====
   useEffect(() => {
@@ -164,35 +136,7 @@ function EditorWindow({
   }, [])
 
   const view = history?.present.view ?? null
-  const fitScale =
-    fitCanvas && view && canvasSize
-      ? Math.min(baseScale, canvasSize.width / view.width, canvasSize.height / view.height)
-      : baseScale
-  const scale = fitScale * zoom
-  const canvasReady = !!image && (!fitCanvas || !!canvasSize)
-
-  useLayoutEffect(() => {
-    const host = canvasHostRef.current
-    if (!fitCanvas || !host) return
-    const measure = (): void => {
-      // 手动放大出现滚动条时，保持适配基准不受滚动条反向影响。
-      const { width, height } = host.getBoundingClientRect()
-      if (width <= 0 || height <= 0) return
-      setCanvasSize((current) =>
-        current?.width === width && current.height === height ? current : { width, height }
-      )
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(host)
-    return () => observer.disconnect()
-  }, [fitCanvas, image])
-
-  useEffect(() => {
-    if (!onLoad || reportedLoad.current || (!canvasReady && !loadError)) return
-    reportedLoad.current = true
-    onLoad(canvasReady)
-  }, [canvasReady, loadError, onLoad])
+  const scale = baseScale
 
   const annotations: Annotation[] = history?.present.annotations ?? []
   const canUndo = (history?.past.length ?? 0) > 0
@@ -405,9 +349,9 @@ function EditorWindow({
           {exportError}
         </div>
       )}
-      <main className="chrome-capture-editor-canvas" ref={canvasHostRef}>
+      <main className="chrome-capture-editor-canvas">
         {/* key=captureId：产出成功续编后重挂清 Stage 内部草稿/选区/文本编辑态 */}
-        {canvasReady && (
+        {image && (
           <AnnotationStage
             key={captureId ?? 'boot'}
             ref={stageHandleRef}

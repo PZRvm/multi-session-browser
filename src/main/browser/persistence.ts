@@ -81,6 +81,8 @@ export function createSessionPersistence(deps: {
   /** 会话 → 最近一次写盘的 {url,title,tabsKey}，上报去抖的变化判据 */
   const reported = new Map<string, { url: string; title: string; tabsKey: string }>()
   const reportTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  /** 同 tick 合批去重集（recordSnapshot 热路径，见其注释） */
+  const recordQueued = new Set<string>()
   /** 共享的读盘 promise（preload 复用同一 in-flight，防重复读盘） */
   let preloadPromise: Promise<SessionsSnapshot | null> | null = null
   /**
@@ -212,15 +214,26 @@ export function createSessionPersistence(deps: {
     recordSnapshot(id) {
       // 封笔后 no-op：flushAll 已冲刷全部待写，退出关窗级联的收缩重算不再安排任何写盘
       if (sealed) return
-      const view = composePersistView(id)
-      if (!view) return
-      const { url, title } = anchorOf(view)
-      // 判据含恢复集指纹（restoreSetOf 同口径截断）：增删 Tab/调序/切激活位均触发落盘
-      const { tabsKey } = restoreSetOf(view)
-      const prev = reported.get(id)
-      if (!prev || prev.url !== url || prev.title !== title || prev.tabsKey !== tabsKey) {
-        scheduleReport(id)
-      }
+      // 同一事件循环 tick 内的多次快照事件合批为一次判据计算（热路径减负）：导航/
+      // 加载事件常连发（状态+标题+favicon 同 tick 多次），每次全量重算归并视图
+      // （逐窗 getSnapshot，含逐 Tab 同步 canGoBack/Forward）+ JSON 指纹代价高。
+      // 合批后判据读到的是 flush 时点的最新状态（状态只增不回退，语义与逐事件
+      // 计算等价——中间态本来就不安排写盘）
+      if (recordQueued.has(id)) return
+      recordQueued.add(id)
+      queueMicrotask(() => {
+        recordQueued.delete(id)
+        if (sealed) return
+        const view = composePersistView(id)
+        if (!view) return
+        const { url, title } = anchorOf(view)
+        // 判据含恢复集指纹（restoreSetOf 同口径截断）：增删 Tab/调序/切激活位均触发落盘
+        const { tabsKey } = restoreSetOf(view)
+        const prev = reported.get(id)
+        if (!prev || prev.url !== url || prev.title !== title || prev.tabsKey !== tabsKey) {
+          scheduleReport(id)
+        }
+      })
     },
 
     flushNow(id) {

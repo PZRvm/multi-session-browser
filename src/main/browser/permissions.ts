@@ -31,7 +31,7 @@ interface SessionBinding {
   pending: Map<string, Promise<boolean>>
 }
 
-export interface CameraPermissionBroker {
+interface CameraPermissionBroker {
   /** 为会话分区幂等安装权限策略；同一 sessionId/Session 重复调用不会重置运行期决定 */
   install: (sessionId: string, target: Session) => void
   /** 删除会话前封死权限请求并清理决定；不得恢复 Electron 的默认自动批准 handler */

@@ -206,6 +206,24 @@ export function saveSettings(settings: StoredSettings): Promise<void> {
 }
 
 /**
+ * 设置域读-改-写串行临界区（语义与 store.mutateSnapshot 同构）：loadSettings
+ * 必须与写盘同一队列互斥——否则并发 set 各自读到旧的其他键，后写者携带旧值
+ * 整对象覆盖回退彼此的键（盘面与内存缓存分裂直至重启，第二轮全仓扫描 C 组
+ * 发现）。fn 内对最新设置就地修改，返回值原样透传。
+ */
+export function mutateSettings<T>(fn: (settings: StoredSettings) => T | Promise<T>): Promise<T> {
+  const run = async (): Promise<T> => {
+    const current = await loadSettings()
+    const result = await fn(current)
+    await writeSettingsFile(current)
+    return result
+  }
+  const result = saveSettingsQueue.then(run, run)
+  saveSettingsQueue = result.catch(() => undefined)
+  return result
+}
+
+/**
  * 主页 URL 规范化守卫（值域单源，renderer 不自建第二套规则）：空输入（含空白）
  * 归一 ''（清除主页）；非空超长拒绝；其余经浏览器域 normalizeInput 白名单规范化
  *（scheme 白名单 http/https/file/about + 缺省补 https://），解析失败拒绝。
@@ -236,8 +254,10 @@ function toSnapshot(settings: StoredSettings): SettingsSnapshot {
 /** 设置主页并落盘：返回快照（对齐外观域 setMode 返回快照先例，renderer 以此为准） */
 export async function setHomepage(raw: string): Promise<SettingsSnapshot> {
   const homepageUrl = normalizeHomepageInput(raw)
-  const next: StoredSettings = { ...(await loadSettings()), homepageUrl }
-  await saveSettings(next)
+  const next = await mutateSettings((settings) => {
+    settings.homepageUrl = homepageUrl
+    return settings
+  })
   cachedHomepageUrl = homepageUrl
   return toSnapshot(next)
 }
@@ -249,8 +269,10 @@ export async function setHomepage(raw: string): Promise<SettingsSnapshot> {
  * 在本函数成功后经 setMainProcessLanguage 推进——两缓存同步、拒绝路径零变更。
  */
 export async function setLanguage(language: SupportedLanguage): Promise<SettingsSnapshot> {
-  const next: StoredSettings = { ...(await loadSettings()), language }
-  await saveSettings(next)
+  const next = await mutateSettings((settings) => {
+    settings.language = language
+    return settings
+  })
   updateCachedLanguage(language)
   return toSnapshot(next)
 }
@@ -267,8 +289,10 @@ async function setToolbarButtonFlag(
   key: ToolbarButtonKey,
   value: boolean
 ): Promise<SettingsSnapshot> {
-  const next: StoredSettings = { ...(await loadSettings()), [key]: value }
-  await saveSettings(next)
+  const next = await mutateSettings((settings) => {
+    settings[key] = value
+    return settings
+  })
   return toSnapshot(next)
 }
 

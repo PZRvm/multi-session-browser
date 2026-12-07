@@ -43,6 +43,9 @@ const PROBE_BODY_MAX_BYTES = 1024
 
 /** 探测响应体的 IPv4 形态校验（每段 0—255，无前导零容忍） */
 const PROBE_IP_RE = /^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/
+/** 探测响应 IPv6 形态校验（常见全写与 :: 压缩形态；issue 20261015033335 低项）：
+ * IPv6 出口此前被误判非 IP 收敛 'fetch' 误报「探测失败」 */
+const PROBE_IP6_RE = /^(?:[A-Fa-f0-9]{0,4}:){2,7}[A-Fa-f0-9]{0,4}$/
 
 /**
  * 第①跳（本机 → 代理）失败特征码：连接被拒（端口无监听）、显式代理连接失败、网络
@@ -570,7 +573,8 @@ export function createSessionProxyEngine(deps: SessionProxyEngineDeps): SessionP
             return
           }
           const body = Buffer.concat(chunks).toString('utf8').trim()
-          finish(PROBE_IP_RE.test(body) ? { ok: true, ip: body } : { ok: false, reason: 'fetch' })
+          const isIp = PROBE_IP_RE.test(body) || PROBE_IP6_RE.test(body)
+          finish(isIp ? { ok: true, ip: body } : { ok: false, reason: 'fetch' })
         })
         response.on('aborted', () => finish({ ok: false, reason: 'fetch' }))
         response.on('error', () => finish({ ok: false, reason: 'fetch' }))

@@ -671,8 +671,13 @@ function summarizeResults(results: ChromeImportScopeResult[]): string {
  * 英文直出弹框。原始错误留痕不受影响：调用方 rethrow 上浮 renderer、logFailure 主进程
  * 留痕均携带完整原始错误，本函数只影响弹框正文
  */
-export function resolveDialogBody(error: unknown): string {
+function resolveDialogBody(error: unknown): string {
   if (error instanceof ImportEngineError) return error.message
+  // 常见 errno 具体化（英文 FS 错误不直出弹框，issue 2026-09-30 中-1 增强）：
+  // 权限与磁盘满是最常触达用户的两类系统失败，其余仍收敛域内通用失败文案
+  const code = (error as NodeJS.ErrnoException | undefined)?.code
+  if (code === 'ENOSPC') return t('chromeImport.errors.noSpace')
+  if (code === 'EACCES' || code === 'EPERM') return t('chromeImport.errors.noAccess')
   const raw = error instanceof Error ? error.message : String(error)
   // 已知文案集合 = 本文件 handler 与调用链（historySource/siteData/registry 静默窗口）
   // 实际会抛出的 t() 文案；failed 自身入集保持映射幂等。集合随语言现取（语言可切）

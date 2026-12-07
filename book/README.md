@@ -253,7 +253,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (17)**
+**Open (16)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -262,7 +262,6 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20260925091124-拖出裁决阈值修订审查.md](notes/issue/2026-09/20260925091124-拖出裁决阈值修订审查.md) — "代码审查：拖出裁决阈值修订（拖离 Tab 栏即建窗）"
 - [20260930171825-导入Chrome浏览数据.md](notes/issue/2026-09/20260930171825-导入Chrome浏览数据.md) — "代码审查清单：导入 Chrome 浏览数据"
 - [20261014175820-截图编辑器三轮实现.md](notes/issue/2026-10/20261014175820-截图编辑器三轮实现.md) — "代码审查：截图编辑器三轮实现（分支全量未提交改动）"
-- [20261015033335-独立代理专项审查.md](notes/issue/2026-10/20261015033335-独立代理专项审查.md) — "代码审查：独立代理专项（分支全部未提交改动）"
 - [20261028165249-地址栏交互与Chrome站点数据导入修复轮复审.md](notes/issue/2026-10/20261028165249-地址栏交互与Chrome站点数据导入修复轮复审.md) — "修复轮复审：地址栏交互与 Chrome 站点数据导入"
 - [20261028170000-地址栏交互与Chrome站点数据导入.md](notes/issue/2026-10/20261028170000-地址栏交互与Chrome站点数据导入.md) — "代码审查：地址栏交互与 Chrome 站点数据导入"
 - [2026-11-16-浮动DevTools问题.md](notes/issue/2026-11/2026-11-16-浮动DevTools问题.md) — 登记浮动DevTools设备模拟失效、链接打开未接线和会话切换不跟随三项问题
@@ -273,7 +272,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
 - [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
 
-**Resolved (129)**
+**Resolved (131)**
 
 - [20260910192721-阶段1会话持久化审查.md](notes/issue/2026-09/20260910192721-阶段1会话持久化审查.md) — "阶段 1 会话持久化审查清单"
 - [20260911004439-阶段2浏览器内嵌.md](notes/issue/2026-09/20260911004439-阶段2浏览器内嵌.md) — "代码审查：阶段 2 浏览器内嵌（未提交改动 + 未跟踪文件全量）"
@@ -341,6 +340,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261014105226-反馈条关闭钮.md](notes/issue/2026-10/20261014105226-反馈条关闭钮.md) — "代码审查：反馈条关闭钮（截图反馈条最左端关闭按钮全链路）"
 - [20261014154750-截图编辑器.md](notes/issue/2026-10/20261014154750-截图编辑器.md) — "代码审查：截图编辑器（编辑器增量全量 diff）"
 - [20261014183748-首击缺陷两轮修复.md](notes/issue/2026-10/20261014183748-首击缺陷两轮修复.md) — "代码审查：首击缺陷两轮修复（capturePage 重试 + 反馈条订阅提升）"
+- [20261015033335-独立代理专项审查.md](notes/issue/2026-10/20261015033335-独立代理专项审查.md) — "代码审查：独立代理专项（分支全部未提交改动）"
 - [20261015163503-独立代理反馈轮与原生菜单迁移.md](notes/issue/2026-10/20261015163503-独立代理反馈轮与原生菜单迁移.md) — "代码审查：独立代理反馈轮与原生菜单迁移（分支增量）"
 - [20261020182345-加载状态可视与会话菜单统一专项.md](notes/issue/2026-10/20261020182345-加载状态可视与会话菜单统一专项.md) — "代码审查：加载状态可视与会话菜单统一专项"
 - [20261020183123-加载状态与会话菜单统一修复轮复审.md](notes/issue/2026-10/20261020183123-加载状态与会话菜单统一修复轮复审.md) — "代码审查：加载状态可视与会话菜单统一——修复轮复审"
@@ -404,6 +404,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261113171922-普通网站ServiceWorker误注入扩展桥.md](notes/issue/2026-11/20261113171922-普通网站ServiceWorker误注入扩展桥.md) — 扩展 preload 未限定 Service Worker 来源，普通网站 SW 可见 electron 和宿主 shim 对象，并在安装版现场出现 location 未定义异常
 - [20261113190745-UA与Worker隔离修复审查.md](notes/issue/2026-11/20261113190745-UA与Worker隔离修复审查.md) — UA与Worker隔离修复审查发现构造器失败后依赖单例残留，正常路径通过但异常重试需另轮处理
 - [2026-12-01-Chrome资料目录授权审查.md](notes/issue/2026-12/2026-12-01-Chrome资料目录授权审查.md) — Chrome 目录授权的并发请求会重复弹出系统选择器，macOS 授权回归未接入 CI
+- [2026-12-07-拖拽安装无确认框与面板信任基线.md](notes/issue/2026-12/2026-12-07-拖拽安装无确认框与面板信任基线.md) — 扩展拖拽安装无原生确认框（安全中危）与面板子窗信任基线不一致，二轮扫描发现待裁决
 
 ### notes/learn/2026-09/
 
@@ -483,6 +484,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle打包依赖检查.md](notes/learn/2026-12/2026-12-04-Sparkle打包依赖检查.md) — 用打包钩子引入 Sparkle 时检查框架、许可证和桥是否落在预期位置
 - [2026-12-04-原生Sparkle更新退出交接.md](notes/learn/2026-12/2026-12-04-原生Sparkle更新退出交接.md) — electron-sparkle 标准更新窗口调用重启回调时，仍需让宿主走安装退出路径
 - [2026-12-07-地址栏历史缓存等价证明.md](notes/learn/2026-12/2026-12-07-地址栏历史缓存等价证明.md) — 证明历史条目匹配字段缓存与逐次计算等价，并说明暖路径和冷路径的成本
+- [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
 ### notes/review-todo/
 
@@ -635,13 +637,15 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle正式接入验证.md](notes/summary/2026-12/2026-12-04-electron-sparkle正式接入验证.md) — 正式 macOS 构建迁移到 Sparkle 标准窗口，两架构签名通过，验证旧版迁移与取消保护
 - [2026-12-07-性能与不变量首轮.md](notes/summary/2026-12/2026-12-07-性能与不变量首轮.md) — 给出地址栏历史查询的冷暖基准、源码净减、历史缺陷属性测试及两项反例
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
+- [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
 ### notes/task/
 
-**Open (2)**
+**Open (3)**
 
 - [2026-11-09-Chrome插件与双端工具插件.md](notes/task/2026-11-09-Chrome插件与双端工具插件.md) — 插件安装、双插件、删除回收及代理兼容已完成Mac验证，继续跟踪固定样本联合矩阵与host-smoke待验
 - [2026-11-17-项目剩余事项.md](notes/task/2026-11-17-项目剩余事项.md) — 对照1.1.7后的代码和完成证据，去重列出非Windows待办、Mac验收及延期事项
+- [2026-12-07-全仓扫描清单.md](notes/task/2026-12-07-全仓扫描清单.md) — 全仓优化第二轮的模块覆盖清单——每个模块的职责、调用方、已有验证与发现的问题
 
 **Done (2)**
 
@@ -691,6 +695,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle迁移后清理.md](plans/2026-12-04-Sparkle迁移后清理.md) — 删除旧 Mac 更新界面切换、独立编译入口和成品内不使用的 electron-sparkle npm 代码
 - [2026-12-04-electron-sparkle原生窗口试用.md](plans/2026-12-04-electron-sparkle原生窗口试用.md) — 用独立 macOS 安装包试用 electron-sparkle 的原生界面、签名和版本升级
 - [2026-12-04-electron-sparkle正式接入.md](plans/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包用 electron-sparkle 装配标准更新窗口，保留源、密钥和安装许可
+- [2026-12-07-performance-invariants-2.md](plans/2026-12-07-performance-invariants-2.md) — 全仓优化第二轮——全模块扫描、五项用户操作基准、继续删减、历史缺陷转回归、其余模块不变量
 - [2026-12-07-performance-invariants.md](plans/2026-12-07-performance-invariants.md) — 记录项目优化首轮的地址栏基准、源码删减、回归属性与不变量验证
 - [2026-12-07-删除最后一个会话后保留分组.md](plans/2026-12-07-删除最后一个会话后保留分组.md) — 删除分组内最后一个会话后保留当前分组和右侧留白
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
@@ -758,4 +763,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 621 documents -->
+<!-- 626 documents -->

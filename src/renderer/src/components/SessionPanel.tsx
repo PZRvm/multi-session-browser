@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { App, ConfigProvider, theme } from 'antd'
 import { PlusOutlined, SettingOutlined } from '@ant-design/icons'
 import AppearanceEntry from './AppearanceEntry'
@@ -67,47 +67,56 @@ function SessionPanel({ panelWidth }: SessionPanelProps): React.JSX.Element {
 
   // 克隆含分区复制可能数秒：以 store.cloneSession 的函数体为耗时边界，
   // 前后置位/复位 cloningIds（Set 支持并发克隆互不覆盖指示），该行状态字临时显示「克隆中…」
-  const handleClone = async (id: string): Promise<void> => {
-    setCloningIds((prev) => new Set(prev).add(id))
-    try {
-      await cloneSession(id, membership)
-    } finally {
-      setCloningIds((prev) => {
-        const next = new Set(prev)
-        next.delete(id)
-        return next
-      })
-    }
-  }
+  const handleClone = useCallback(
+    async (id: string): Promise<void> => {
+      setCloningIds((prev) => new Set(prev).add(id))
+      try {
+        await cloneSession(id, membership)
+      } finally {
+        setCloningIds((prev) => {
+          const next = new Set(prev)
+          next.delete(id)
+          return next
+        })
+      }
+    },
+    [membership, cloneSession, setCloningIds]
+  )
 
   // 移动到工作区（原生模态框，PRD 4.11，2026-09-21 迁移）：入口不再弹渲染层 Modal，
   // 经 dialog 域 show 通道弹主进程模态子窗口（macOS 原生 sheet）——模态由窗口系统
   // 承担、页面视图保持可见，不经 overlay 悬挂登记。只选择不执行：picked 后经既有
   // workspaces:move-session 闭环；cancelled（Esc/关窗/建窗失败）零副作用；执行失败
   // 行内反馈（一次性模态，可从入口再次发起）
-  const openMoveModal = (session: SessionItem): void => {
-    void showWorkspacePicker({ kind: 'workspace-move-single', sessionId: session.id }).then(
-      async (result) => {
-        if (result.status !== 'picked') return
-        const ok = await moveSessionToWorkspace(session.id, result.workspaceId)
-        if (!ok) message.error(t('sessions.panel.moveFailed'))
-      }
-    )
-  }
+  const openMoveModal = useCallback(
+    (session: SessionItem): void => {
+      void showWorkspacePicker({ kind: 'workspace-move-single', sessionId: session.id }).then(
+        async (result) => {
+          if (result.status !== 'picked') return
+          const ok = await moveSessionToWorkspace(session.id, result.workspaceId)
+          if (!ok) message.error(t('sessions.panel.moveFailed'))
+        }
+      )
+    },
+    [moveSessionToWorkspace, message, t]
+  )
 
   // 代理设置（独立代理专项 2026-10-15，PRD 4.11/4.14）：原生 sheet 只出结论，
   // 保存/清除经既有 sessions:set-proxy 通道闭环（确认与执行两段解耦同 openMoveModal）；
   // 失败反馈走主进程原生信息框（set-proxy handler 失败点内联弹出，chromeImport
   // 完成点先例）。renderer 只消化结论：成功以返回快照
   // 更新镜像（徽标随动），false（invoke 失败）时主进程已弹框、此处静默
-  const openProxySettings = (session: SessionItem): void => {
-    void showWorkspacePicker({ kind: 'session-proxy', sessionId: session.id }).then(
-      async (result) => {
-        if (result.status !== 'session-proxy-submitted') return
-        await setSessionProxy(session.id, result.proxy)
-      }
-    )
-  }
+  const openProxySettings = useCallback(
+    (session: SessionItem): void => {
+      void showWorkspacePicker({ kind: 'session-proxy', sessionId: session.id }).then(
+        async (result) => {
+          if (result.status !== 'session-proxy-submitted') return
+          await setSessionProxy(session.id, result.proxy)
+        }
+      )
+    },
+    [setSessionProxy]
+  )
 
   // 批量移动编排（openBatchMoveModal/pickBatchMoveTarget）已于 2026-10-23 随批量
   // 多选功能退役删除（单条移动入口 openMoveModal 保留）
