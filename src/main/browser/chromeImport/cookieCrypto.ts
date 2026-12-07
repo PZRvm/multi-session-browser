@@ -1,4 +1,4 @@
-// Chrome Cookie 密文口令获取与 v10 加解密（导入专项步骤 4，算法事实出自步骤 1 技术
+// Chrome Cookie 密文口令获取与 v10 解密（导入专项步骤 4，算法事实出自步骤 1 技术
 // 验证 §2.2——notes/accept/20261028112040-…/20261028123936-步骤1技术验证记录.md）。
 //
 // Mac 密文结构（2026-10-28 定案修正，结构细节单源见下方 V10_DOMAIN_HASH_BYTES 注释）：
@@ -9,9 +9,7 @@
 //   解密后头部 32B 与 host_key 的 SHA-256 比对即密钥正确性自校验
 // 长度自检锚点：值 8 字符 → 51B、11 字符 → 67B（32B 哈希头后的 PKCS7 阶梯）。
 //
-// 实现坑（步骤 1 已踩定案）：Node webcrypto 的 AES-CBC 自带 PKCS7 填充/校验——
-// 加密侧勿手工预填充（双重 padding），解密侧填充校验失败即抛错（与域名哈希校验
-// 共同构成密钥不对/密文损坏的双探测面）。
+// Node webcrypto 的 AES-CBC 会检查 PKCS7 填充，失败即抛错。
 //
 // 口令获取：`security find-generic-password -w -a Chrome -s "Chrome Safe Storage"`——
 // child_process execFile 固定参数数组、不经 shell 拼接（计划契约 6），超时上限约 20s，
@@ -166,10 +164,16 @@ export async function decryptV10Value(
     throw new Error('密文缺少 v10 前缀')
   }
   const body = encrypted.subarray(V10_PREFIX.length)
-  const aesKey = await importAesKey(key, ['decrypt'])
+  const aesKey = await crypto.subtle.importKey(
+    'raw',
+    new Uint8Array(key),
+    { name: 'AES-CBC' },
+    false,
+    ['decrypt']
+  )
   let plain: Uint8Array
   try {
-    // body 拷贝一次落定 ArrayBuffer 支撑（同 importAesKey 注记；密文体量 ≤ KB 级）
+    // 拷贝到 ArrayBuffer，满足 Web Crypto 的 BufferSource 要求。
     plain = new Uint8Array(
       await crypto.subtle.decrypt({ name: 'AES-CBC', iv: V10_IV }, aesKey, new Uint8Array(body))
     )
@@ -187,34 +191,6 @@ export async function decryptV10Value(
     }
   }
   return new TextDecoder('utf-8').decode(plain.subarray(V10_DOMAIN_HASH_BYTES))
-}
-
-/**
- * 明文 → v10 密文（步骤 1 往返自检与测试 fixture 构造用；产品导入路径不调用）。
- * 结构与真实 Chrome 一致：明文 = SHA-256(host_key) 32B ‖ 值，无尾部（长度锚点：
- * 值 11 字符 → 67B、8 字符 → 51B——含 32B 哈希头后的 PKCS7 阶梯）。
- */
-export async function encryptV10Value(
-  plaintext: string,
-  key: Uint8Array,
-  hostKey: string
-): Promise<Uint8Array> {
-  const aesKey = await importAesKey(key, ['encrypt'])
-  const body = new Uint8Array(V10_DOMAIN_HASH_BYTES + new TextEncoder().encode(plaintext).length)
-  body.set(hostKeyDomainHash(hostKey), 0)
-  body.set(new TextEncoder().encode(plaintext), V10_DOMAIN_HASH_BYTES)
-  const cipher = await crypto.subtle.encrypt({ name: 'AES-CBC', iv: V10_IV }, aesKey, body)
-  const out = new Uint8Array(V10_PREFIX.length + cipher.byteLength)
-  out.set(V10_PREFIX, 0)
-  out.set(new Uint8Array(cipher), V10_PREFIX.length)
-  return out
-}
-
-/** AES-128-CBC 密钥导入薄封装（usages 由调用侧声明）。入参拷贝一次以落定
- *  Uint8Array<ArrayBuffer>（webcrypto 的 BufferSource 收窄要求，防 SharedArrayBuffer
- *  形态的类型噪音；密钥 16B，拷贝成本可忽略） */
-async function importAesKey(key: Uint8Array, usages: KeyUsage[]): Promise<CryptoKey> {
-  return crypto.subtle.importKey('raw', new Uint8Array(key), { name: 'AES-CBC' }, false, usages)
 }
 
 /** 密文是否带 v10 前缀（长度不足 3 视为无前缀——损坏行按不支持处理） */

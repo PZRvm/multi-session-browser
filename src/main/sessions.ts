@@ -390,7 +390,7 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
       })
   )
 
-  // delete：id 不存在抛错；删的是选中项时级联指向剩余首项（无剩余则 null）
+  // delete：删除选中会话后选择当前视野的剩余首项，删空当前分组则清空激活位。
   handleUpdateMutation(
     SESSIONS_CHANNELS.delete,
     async (_event, payload: unknown): Promise<OkResult> =>
@@ -401,21 +401,27 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
         const before = await loadSnapshot()
         if (!before.sessions.some((s) => s.id === id)) throw new Error(t('errors.sessionNotFound'))
         await deps.beforeDelete?.([id])
-        // 级联后的 activeId 须在闭包内捕获传出（快照互斥期间才可见），供编排层跟随切换
-        const nextActiveId = await mutateSnapshot((snapshot) => {
+        const stored = await mutateSnapshot((snapshot) => {
           const index = snapshot.sessions.findIndex((s) => s.id === id)
           if (index === -1) throw new Error(t('errors.sessionNotFound'))
           const [removed] = snapshot.sessions.splice(index, 1)
-          if (snapshot.activeId === removed.id) {
-            snapshot.activeId = snapshot.sessions[0]?.id ?? null
+          const viewId = snapshot.activeWorkspaceId
+          if (viewId === WORKSPACE_VIEW_ALL) {
+            if (snapshot.activeId === id) snapshot.activeId = snapshot.sessions[0]?.id ?? null
+          } else {
+            const workspaceId = viewId === WORKSPACE_VIEW_UNGROUPED ? null : viewId
+            const firstInView = snapshot.sessions.find((s) => s.workspaceId === workspaceId)
+            if (snapshot.activeId === id || (removed.workspaceId === workspaceId && !firstInView)) {
+              snapshot.activeId = firstInView?.id ?? null
+            }
           }
           // 工作区激活记忆净化：指向被删会话的记忆置 null（悬空不落盘）
-          clearDanglingMemory(snapshot, new Set([removed.id]))
-          return snapshot.activeId
+          clearDanglingMemory(snapshot, new Set([id]))
+          return snapshot
         })
         // 落盘成功后联动（删除守卫或写盘失败时抛错，不联动）
-        pushSnapshot(await loadSnapshot())
-        await deps.onDeleted(id, nextActiveId)
+        pushSnapshot(stored)
+        await deps.onDeleted(id, stored.activeId)
         return { ok: true }
       })
   )
