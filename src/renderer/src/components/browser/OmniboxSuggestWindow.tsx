@@ -72,7 +72,7 @@ export default function OmniboxSuggestWindow(): React.JSX.Element | null {
 
   return (
     <OmniboxSuggestPanel
-      items={data.items.map((entry) => ({ entry }))}
+      items={data.items}
       activeIndex={data.activeIndex}
       query={data.query}
       onHover={(index) => {

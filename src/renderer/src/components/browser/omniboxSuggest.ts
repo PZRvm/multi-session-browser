@@ -2,8 +2,7 @@
 // 输入与条目 URL 先规范化（小写、去 http(s):// 与 www. 前缀；**保留 query**——测试场景
 // 常靠 query 参数区分环境，调研定案不学 Min 的去 query），分级匹配：域名前缀 >
 // URL 前缀 > URL 子串 > 标题子串；同级内按新近度（7 天半衰的指数衰减）+ 访问频次
-// （log2 加成）排序。分级加权的思路借鉴 Min 浏览器 placesSearch（见调研报告），
-// 公式为本项目自拟。检索量级：每会话 ≤2000 条子串匹配 <1ms，同步计算无感。
+// （log2 加成）排序。连续击键复用条目的匹配字段，分数仍按本次查询的时刻计算。
 
 import type { HistoryEntry } from '../../../../shared/history'
 import { SUGGEST_MAX_RESULTS, SUGGEST_MIN_INPUT } from '../../../../shared/history'
@@ -29,6 +28,33 @@ function hostOf(url: string): string | null {
   } catch {
     return null
   }
+}
+
+interface MatchFields {
+  url: string
+  title: string
+  host: string | null
+  normalizedUrl: string
+  normalizedTitle: string
+}
+
+// 历史镜像更新时复用未变条目的对象，旧会话条目随对象释放。
+const matchFields = new WeakMap<HistoryEntry, MatchFields>()
+
+function fieldsFor(entry: HistoryEntry): MatchFields {
+  const { url, title } = entry
+  const cached = matchFields.get(entry)
+  const sameUrl = cached?.url === url
+  if (sameUrl && cached.title === title) return cached
+  const fields = {
+    url,
+    title,
+    host: sameUrl ? cached.host : hostOf(url),
+    normalizedUrl: sameUrl ? cached.normalizedUrl : normalizeForMatch(url),
+    normalizedTitle: title.toLowerCase()
+  }
+  matchFields.set(entry, fields)
+  return fields
 }
 
 /** 新近度分（0—1）：7 天半衰的指数衰减，刚访问趋近 1、一月前趋近 0 */
@@ -71,13 +97,12 @@ export function suggest(
   const now = Date.now()
   const matched: { entry: HistoryEntry; tier: number; score: number }[] = []
   for (const entry of entries) {
-    const normalizedUrl = normalizeForMatch(entry.url)
+    const { host, normalizedUrl, normalizedTitle } = fieldsFor(entry)
     let tier: number | null = null
-    const host = hostOf(entry.url)
     if (host !== null && host.startsWith(query)) tier = 0
     else if (normalizedUrl.startsWith(query)) tier = 1
     else if (normalizedUrl.includes(query)) tier = 2
-    else if (entry.title.toLowerCase().includes(query)) tier = 3
+    else if (normalizedTitle.includes(query)) tier = 3
     if (tier === null) continue
     const score = recencyScore(entry.lastVisitedAt, now) + Math.log2(entry.visitCount + 1) * 0.25
     matched.push({ entry, tier, score })

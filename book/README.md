@@ -148,6 +148,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle迁移后清理.md](changelogs/2026-12/2026-12-04-Sparkle迁移后清理.md) — 移除 Mac Sparkle 的旧界面开关、独立编译入口和成品中的多余 npm 模块
 - [2026-12-04-electron-sparkle原生窗口试用.md](changelogs/2026-12/2026-12-04-electron-sparkle原生窗口试用.md) — 增加本机隔离 Sparkle 原生界面试用，验证 Apple Silicon 上的真实下载、安装和重启
 - [2026-12-04-electron-sparkle正式接入.md](changelogs/2026-12/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包采用 Sparkle 标准窗口，保留原更新源和保存失败拦截
+- [2026-12-07-地址栏历史缓存与属性回归.md](changelogs/2026-12/2026-12-07-地址栏历史缓存与属性回归.md) — 缓存地址栏历史匹配字段、移除无调用代码，并将地址栏属性测试接入 CI
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -250,7 +251,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (16)**
+**Open (17)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -268,6 +269,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
 - [20261112014522-宿主机线并入双插件线合并审查.md](notes/issue/2026-11/20261112014522-宿主机线并入双插件线合并审查.md) — feature/extension-host并入preflight的两线合并审查：源码零交叉、四文档冲突已解，核心发现为Electron 42→45跨版本合并后的联合验证缺口与骨架文档脱节
 - [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
+- [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
 
 **Resolved (129)**
 
@@ -478,6 +480,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-CI发布与合并后巡检防翻车.md](notes/learn/2026-12/2026-12-04-CI发布与合并后巡检防翻车.md) — 发版前对照 CI 事件上下文与本地门禁自检，合入 main 后巡检全部并发工作流
 - [2026-12-04-Sparkle打包依赖检查.md](notes/learn/2026-12/2026-12-04-Sparkle打包依赖检查.md) — 用打包钩子引入 Sparkle 时检查框架、许可证和桥是否落在预期位置
 - [2026-12-04-原生Sparkle更新退出交接.md](notes/learn/2026-12/2026-12-04-原生Sparkle更新退出交接.md) — electron-sparkle 标准更新窗口调用重启回调时，仍需让宿主走安装退出路径
+- [2026-12-07-地址栏历史缓存等价证明.md](notes/learn/2026-12/2026-12-07-地址栏历史缓存等价证明.md) — 证明历史条目匹配字段缓存与逐次计算等价，并说明暖路径和冷路径的成本
 
 ### notes/review-todo/
 
@@ -628,6 +631,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle迁移后清理.md](notes/summary/2026-12/2026-12-04-Sparkle迁移后清理.md) — 删除旧 Mac 更新界面路径和多余构建入口，并验证两种架构的成品
 - [2026-12-04-electron-sparkle原生窗口试用.md](notes/summary/2026-12/2026-12-04-electron-sparkle原生窗口试用.md) — 验证多会话浏览器在隔离包中使用 electron-sparkle 原生窗口从 90.0.1 自动安装并启动到 90.0.2
 - [2026-12-04-electron-sparkle正式接入验证.md](notes/summary/2026-12/2026-12-04-electron-sparkle正式接入验证.md) — 正式 macOS 构建迁移到 Sparkle 标准窗口，两架构签名通过，验证旧版迁移与取消保护
+- [2026-12-07-性能与不变量首轮.md](notes/summary/2026-12/2026-12-07-性能与不变量首轮.md) — 给出地址栏历史查询的冷暖基准、源码净减、历史缺陷属性测试及两项反例
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 
 ### notes/task/
@@ -685,6 +689,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle迁移后清理.md](plans/2026-12-04-Sparkle迁移后清理.md) — 删除旧 Mac 更新界面切换、独立编译入口和成品内不使用的 electron-sparkle npm 代码
 - [2026-12-04-electron-sparkle原生窗口试用.md](plans/2026-12-04-electron-sparkle原生窗口试用.md) — 用独立 macOS 安装包试用 electron-sparkle 的原生界面、签名和版本升级
 - [2026-12-04-electron-sparkle正式接入.md](plans/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包用 electron-sparkle 装配标准更新窗口，保留源、密钥和安装许可
+- [2026-12-07-performance-invariants.md](plans/2026-12-07-performance-invariants.md) — 记录项目优化首轮的地址栏基准、源码删减、回归属性与不变量验证
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -750,4 +755,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 613 documents -->
+<!-- 618 documents -->
