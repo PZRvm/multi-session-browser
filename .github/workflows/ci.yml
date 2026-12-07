@@ -51,6 +51,10 @@ jobs:
         run: node --test tools/omnibox/properties.test.mjs
       - name: 插件名称本地化回归
         run: node --test scripts/test-extension-localized-name.mjs
+      - name: 会话代理单元回归
+        run: node tools/extension-backlog/proxy-unit.mjs
+      - name: preload 类型契约路径检查
+        run: node tools/dts-path/check.mjs
       - name: 顶栏跨平台配置回归
         run: node tools/window-chrome/check.mjs
       - run: npm run build
