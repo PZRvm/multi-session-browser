@@ -148,6 +148,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle迁移后清理.md](changelogs/2026-12/2026-12-04-Sparkle迁移后清理.md) — 移除 Mac Sparkle 的旧界面开关、独立编译入口和成品中的多余 npm 模块
 - [2026-12-04-electron-sparkle原生窗口试用.md](changelogs/2026-12/2026-12-04-electron-sparkle原生窗口试用.md) — 增加本机隔离 Sparkle 原生界面试用，验证 Apple Silicon 上的真实下载、安装和重启
 - [2026-12-04-electron-sparkle正式接入.md](changelogs/2026-12/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包采用 Sparkle 标准窗口，保留原更新源和保存失败拦截
+- [2026-12-07-删空分组后保留视野.md](changelogs/2026-12/2026-12-07-删空分组后保留视野.md) — 删除当前分组最后一个会话后保留分组，右侧浏览内容区留白
 - [2026-12-07-地址栏历史缓存与属性回归.md](changelogs/2026-12/2026-12-07-地址栏历史缓存与属性回归.md) — 缓存地址栏历史匹配字段、移除无调用代码，并将地址栏属性测试接入 CI
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
@@ -690,6 +691,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle原生窗口试用.md](plans/2026-12-04-electron-sparkle原生窗口试用.md) — 用独立 macOS 安装包试用 electron-sparkle 的原生界面、签名和版本升级
 - [2026-12-04-electron-sparkle正式接入.md](plans/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包用 electron-sparkle 装配标准更新窗口，保留源、密钥和安装许可
 - [2026-12-07-performance-invariants.md](plans/2026-12-07-performance-invariants.md) — 记录项目优化首轮的地址栏基准、源码删减、回归属性与不变量验证
+- [2026-12-07-删除最后一个会话后保留分组.md](plans/2026-12-07-删除最后一个会话后保留分组.md) — 删除分组内最后一个会话后保留当前分组和右侧留白
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -755,4 +757,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 618 documents -->
+<!-- 620 documents -->
