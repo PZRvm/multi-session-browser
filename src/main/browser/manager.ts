@@ -323,39 +323,79 @@ export function createTabManager(
     return ids
   }
 
+  /** 上次每窗快照（结构共享，第二轮渲染性能项）：内容完全未变时沿用旧对象引用——
+   * renderer zustand 按引用比较，引用稳定才能让 memo 化的行组件与 selector 订阅
+   * 真正跳过重渲染（Toolbar/TabStrip 收窄的前置） */
+  const lastSnapshots = new Map<string, BrowserSnapshot>()
+
   function buildSnapshot(windowId: string): BrowserSnapshot {
+    const prev = lastSnapshots.get(windowId)
+    const prevById = new Map((prev?.tabs ?? []).map((tab) => [tab.id, tab]))
     const list: BrowserTabState[] = []
     for (const tab of tabs.values()) {
       // 作用域过滤：只输出该窗口托管的 tabs（全会话 tabs 盲发各窗口即串台，计划 2.3 数据原则）
       if (tab.windowId !== windowId) continue
       if (tab.view.webContents.isDestroyed()) continue
       const blank = tab.url === BLANK_URL
-      list.push({
-        id: tab.id,
-        url: tab.url,
-        // 空白 Tab 标题经字典取词（common.blankTabTitle，构建快照时现取——语言切换后
-        // 新建 Tab 即新语言；TabStrip 的兜底渲染消费同一键）
-        title: blank ? t('common.blankTabTitle') : tab.title,
-        faviconUrl: blank ? null : tab.faviconUrl,
-        loading: tab.loading,
-        // canGoBack/canGoForward 构建快照时从 webContents 现读，不缓存
-        canGoBack: tab.view.webContents.navigationHistory.canGoBack(),
-        canGoForward: tab.view.webContents.navigationHistory.canGoForward()
-      })
+      // 空白 Tab 标题经字典取词（common.blankTabTitle，构建快照时现取——语言切换后
+      // 新建 Tab 即新语言；TabStrip 的兜底渲染消费同一键）
+      const title = blank ? t('common.blankTabTitle') : tab.title
+      const faviconUrl = blank ? null : tab.faviconUrl
+      // canGoBack/canGoForward 构建快照时从 webContents 现读，不缓存
+      const canGoBack = tab.view.webContents.navigationHistory.canGoBack()
+      const canGoForward = tab.view.webContents.navigationHistory.canGoForward()
+      const old = prevById.get(tab.id)
+      if (
+        old !== undefined &&
+        old.url === tab.url &&
+        old.title === title &&
+        old.faviconUrl === faviconUrl &&
+        old.loading === tab.loading &&
+        old.canGoBack === canGoBack &&
+        old.canGoForward === canGoForward
+      ) {
+        list.push(old)
+      } else {
+        list.push({
+          id: tab.id,
+          url: tab.url,
+          title,
+          faviconUrl,
+          loading: tab.loading,
+          canGoBack,
+          canGoForward
+        })
+      }
     }
     // devtoolsOpen 取该窗口激活 Tab 的真实开关态；htmlFullscreen 取该窗口的 HTML 全屏
     // 槽位（窗口级，切 Tab 保持——Chrome 语义）；无激活 Tab 时二者恒 false
     const activeId = activeByWindow.get(windowId) ?? null
     const active = activeId !== null ? tabs.get(activeId) : undefined
+    const devtoolsOpen = active?.devtoolsOpen ?? false
+    const htmlFullscreen = htmlFullscreenByWindow.has(windowId)
+    // 内容全等（Tab 引用逐一相同 + 标量字段全等）时沿用旧快照对象，引用即相等语义
+    if (
+      prev !== undefined &&
+      prev.sessionId === opts.sessionId &&
+      prev.activeTabId === activeId &&
+      prev.devtoolsOpen === devtoolsOpen &&
+      prev.htmlFullscreen === htmlFullscreen &&
+      prev.tabs.length === list.length &&
+      prev.tabs.every((item, index) => item === list[index])
+    ) {
+      return prev
+    }
     // sessionId 由创建方（registry）注入：快照归属会话，registry/renderer 据此丢弃过期快照
-    return {
+    const snapshot: BrowserSnapshot = {
       windowId,
       sessionId: opts.sessionId,
       tabs: list,
       activeTabId: activeId,
-      devtoolsOpen: active?.devtoolsOpen ?? false,
-      htmlFullscreen: htmlFullscreenByWindow.has(windowId)
+      devtoolsOpen,
+      htmlFullscreen
     }
+    lastSnapshots.set(windowId, snapshot)
+    return snapshot
   }
 
   function emitChange(): void {
