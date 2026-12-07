@@ -57,10 +57,8 @@ function HighlightedText({
   )
 }
 
-export interface OmniboxSuggestPanelProps {
-  /** 建议行（结构化窄类型：渲染只用 url/title/faviconUrl 三字段——shell 侧传
-   * OmniboxSuggestion[]（HistoryEntry 超集）与子窗侧传共享 payload 均可赋值） */
-  items: { entry: OmniboxSuggestItemPayload }[]
+interface OmniboxSuggestPanelProps {
+  items: OmniboxSuggestItemPayload[]
   /** 高亮行（Toolbar 渲染期钳制后的值；键盘与悬停统一经此） */
   activeIndex: number
   /** 规范化查询（与 suggest 同规，命中加粗切分用） */
@@ -85,49 +83,36 @@ export default function OmniboxSuggestPanel({
       role="listbox"
       aria-label={t('browser.omniboxSuggest.listAria')}
     >
-      {items.map((item, index) => (
+      {items.map(({ url, title, faviconUrl }, index) => (
         // 建议行现由子窗承载：focusable:false 子窗不夺焦，无输入焦点可失（DESIGN
         // 「行点击不再吞默认」）——无需 mousedown 吞默认
         <div
-          key={item.entry.url}
+          key={url}
           role="option"
           aria-selected={index === activeIndex}
           className={`chrome-omnibox-suggest-item${
             index === activeIndex ? ' is-active' : ''
-          }${item.entry.title ? '' : ' chrome-omnibox-suggest-item-untitled'}`}
+          }${title ? '' : ' chrome-omnibox-suggest-item-untitled'}`}
           onMouseEnter={() => onHover(index)}
-          onClick={() => onPick(item.entry.url)}
+          onClick={() => onPick(url)}
         >
-          {item.entry.faviconUrl ? (
-            <SuggestFavicon key={item.entry.faviconUrl} src={item.entry.faviconUrl} />
+          {faviconUrl ? (
+            <SuggestFavicon key={faviconUrl} src={faviconUrl} />
           ) : (
             <SearchOutlined
               className="chrome-omnibox-suggest-favicon chrome-omnibox-suggest-search"
               aria-hidden
             />
           )}
-          {item.entry.title ? (
-            <>
-              <HighlightedText
-                text={item.entry.title}
-                query={query}
-                className="chrome-omnibox-suggest-title"
-              />
-              <HighlightedText
-                text={item.entry.url}
-                query={query}
-                className="chrome-omnibox-suggest-url"
-                title={item.entry.url}
-              />
-            </>
-          ) : (
-            <HighlightedText
-              text={item.entry.url}
-              query={query}
-              className="chrome-omnibox-suggest-url"
-              title={item.entry.url}
-            />
+          {title && (
+            <HighlightedText text={title} query={query} className="chrome-omnibox-suggest-title" />
           )}
+          <HighlightedText
+            text={url}
+            query={query}
+            className="chrome-omnibox-suggest-url"
+            title={url}
+          />
         </div>
       ))}
     </div>

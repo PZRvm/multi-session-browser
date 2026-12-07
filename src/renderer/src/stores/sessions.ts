@@ -229,21 +229,10 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
     }
   },
 
-  // 删除成功后本地过滤；被删的是选中项时与主进程级联规则一致，指向剩余首项或 null。
-  // 级联切换的快照推送在 delete 回复之前到达（推送时本地 activeId 仍旧值，被守卫
-  // 丢弃），故本地状态更新后必须重拉浏览器快照对齐当前激活会话
+  // 会话列表和激活位由 changed 推送同步。删除完成后补拉浏览器快照，覆盖先于激活位到达的推送。
   removeSession: async (id) => {
     try {
       await window.api.sessions.delete({ id })
-      set((state) => {
-        const sessions = state.sessions.filter((s) => s.id !== id)
-        const activeId = state.activeId === id ? (sessions[0]?.id ?? null) : state.activeId
-        // 镜像主进程 clearDanglingMemory：指向被删会话的工作区记忆置 null
-        const workspaces = state.workspaces.map((w) =>
-          w.lastActiveSessionId === id ? { ...w, lastActiveSessionId: null } : w
-        )
-        return { sessions, activeId, workspaces }
-      })
       void useBrowserStore.getState().resync()
     } catch (error) {
       console.error('删除会话失败', error)

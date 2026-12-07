@@ -37,12 +37,6 @@ export interface HistoryChangedPayload {
   entry: HistoryEntry
 }
 
-/** 单会话历史落盘形状：userData/history/<sessionId>.json */
-export interface StoredSessionHistory {
-  version: number
-  entries: HistoryEntry[]
-}
-
 /** 落盘 schema 版本（读到不认识的版本按坏数据回退空史并告警） */
 export const HISTORY_SCHEMA_VERSION = 1
 
