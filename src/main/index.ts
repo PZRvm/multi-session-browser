@@ -142,6 +142,13 @@ installWarningChannelFilter()
 // 模块级持有：createWindow 在窗口（重）建时需调用 attachToWindow 重挂当前激活会话的 view，
 // 启动恢复亦经此引用（registry 在 app ready 内创建，此前为 null）
 let registry: SessionBrowserRegistry | null = null
+/** 宿主窗口解析单源（原为四份逐字重复的 getWindow lambda，C 组扫描项）：'main' 走
+ * 主窗显式引用、独立窗走登记表现取，一律不缓存（macOS 关窗重建场景） */
+function resolveHostWindow(windowId: string): BrowserWindow | null {
+  return windowId === WINDOW_ID_MAIN
+    ? mainWindow
+    : (independentWindowsForAppearance?.getWindowById(windowId) ?? null)
+}
 // 主窗口显式引用（阶段 7—8）：多窗口后 getAllWindows()[0] 语义漂移——可能取到先建的
 // 独立窗口；registry 的 getWindow('main')、ipc 定向推送、会话状态推送均经此引用。
 // macOS 关窗期间自然为 null（closed 置空），重开由 activate → createWindow 回填
@@ -532,8 +539,7 @@ app.whenReady().then(async () => {
   // 建议子窗池（原生子窗口化专项）：每宿主窗口至多一个透明无框子窗承载地址栏建议
   //（懒创建/隐藏复用/宿主 move-resize 跟随），宿主窗口解析与 registry 同源
   suggestWindows = createOmniboxSuggestWindows({
-    getWindow: (windowId: string): BrowserWindow | null =>
-      windowId === WINDOW_ID_MAIN ? mainWindow : independentWindows.getWindowById(windowId),
+    getWindow: resolveHostWindow,
     // 建窗 query sys 现取（子窗统一注入不特判，主窗/独立窗同款契约）
     getThemeColor: () => appearanceController.getSnapshot().themeColor
   })
@@ -543,8 +549,7 @@ app.whenReady().then(async () => {
   // move-resize 跟随/closed 级联）；分歧 focusable+blur 关闭与 preferred-size 自适应
   // 见 extensions/panel.ts 头注
   extensionsPanelWindows = createExtensionsPanelWindows({
-    getWindow: (windowId: string): BrowserWindow | null =>
-      windowId === WINDOW_ID_MAIN ? mainWindow : independentWindows.getWindowById(windowId),
+    getWindow: resolveHostWindow,
     getThemeColor: () => appearanceController.getSnapshot().themeColor
   })
 
@@ -552,8 +557,7 @@ app.whenReady().then(async () => {
   // 宿主内容区零压缩），机制同建议子窗池（懒创建/隐藏复用/宿主 move-resize 跟随/
   // closed 级联）
   captureFeedbackWindows = createCaptureFeedbackWindows({
-    getWindow: (windowId: string): BrowserWindow | null =>
-      windowId === WINDOW_ID_MAIN ? mainWindow : independentWindows.getWindowById(windowId),
+    getWindow: resolveHostWindow,
     getThemeColor: () => appearanceController.getSnapshot().themeColor
   })
 
@@ -595,8 +599,7 @@ app.whenReady().then(async () => {
     idsProvider: () => knownSessionIds
   })
   const created = createSessionBrowserRegistry({
-    getWindow: (windowId: string): BrowserWindow | null =>
-      windowId === WINDOW_ID_MAIN ? mainWindow : independentWindows.getWindowById(windowId),
+    getWindow: resolveHostWindow,
     windows: independentWindows,
     prepareExtensions: async (partition, target) => {
       const { resumeDevExtensions } = await import('./extensions/dev-entry')
