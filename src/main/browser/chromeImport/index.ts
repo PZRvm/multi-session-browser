@@ -671,7 +671,7 @@ function summarizeResults(results: ChromeImportScopeResult[]): string {
  * 英文直出弹框。原始错误留痕不受影响：调用方 rethrow 上浮 renderer、logFailure 主进程
  * 留痕均携带完整原始错误，本函数只影响弹框正文
  */
-export function resolveDialogBody(error: unknown): string {
+function resolveDialogBody(error: unknown): string {
   if (error instanceof ImportEngineError) return error.message
   const raw = error instanceof Error ? error.message : String(error)
   // 已知文案集合 = 本文件 handler 与调用链（historySource/siteData/registry 静默窗口）

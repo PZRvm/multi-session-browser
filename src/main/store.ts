@@ -19,7 +19,6 @@ import { normalizeProxyConfig, type SessionProxyConfig } from '../shared/session
 import { atomicWriteJson } from './fs-utils'
 import { summarize } from './ipc-utils'
 
-export { summarize } from './ipc-utils'
 
 /** 当前落盘 schema 版本（v3 增 tabs/activeTabIndex；v4 增工作区三件；v5 增会话 proxy）；读到不认识的版本一律按坏数据回退，v1—v4 读取时迁移 */
 const SNAPSHOT_VERSION = 5

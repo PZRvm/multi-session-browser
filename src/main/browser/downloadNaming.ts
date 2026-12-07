@@ -14,7 +14,7 @@ import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /** 清洗后保留的最大长度（Unicode 码点数；与会话名落盘 clamp 同量级） */
-export const DOWNLOAD_NAME_SEGMENT_MAX = 50
+const DOWNLOAD_NAME_SEGMENT_MAX = 50
 
 /** 同名序号探测上限：超出返回 null 交调用方按各自错误契约报错（防异常目录死循环） */
 const SEQUENCE_LIMIT = 100

@@ -41,7 +41,7 @@ export class KeychainAuthError extends Error {
 /** execFile 注入形态（默认绑定 child_process.execFile；测试注入假实现）。stdout 为
  *  原始字节 Buffer——钥匙串条目数据可能是任意字节串（非必然 UTF-8 文本），整条口令链
  *  以字节直传，任何一处按文本解码都会损坏口令（Chromium 语义 = 原始字节直接喂 KDF） */
-export type SecurityExecFile = (
+type SecurityExecFile = (
   file: string,
   args: readonly string[],
   options: { timeout: number; encoding: 'buffer' },
@@ -108,7 +108,7 @@ const AES_KEY_BYTES = 16
 const V10_IV = new Uint8Array(16).fill(0x20)
 /** v10 前缀原始字节（hex 763130，步骤 1 §2.2 实测）——格式知识归口本模块单源，
  *  cookieSource 消费导入（审查 20261028170000 低-3） */
-export const V10_PREFIX = Uint8Array.from([0x76, 0x31, 0x30])
+const V10_PREFIX = Uint8Array.from([0x76, 0x31, 0x30])
 /**
  * 明文头部的域名哈希长度（2026-10-28 定案修正）：新版 Chromium 的加密明文 =
  * SHA-256(host_key) 32B ‖ cookie 值——此前误判的「尾部 32B HMAC」实为该头部哈希在
@@ -117,7 +117,7 @@ export const V10_PREFIX = Uint8Array.from([0x76, 0x31, 0x30])
  * HMAC 尾，v10 之后全部字节即 CBC 密文；解密后头部 32B 与 host_key 的 SHA-256 比对
  * 即密钥正确性的内置自校验（不符 = 密钥错/密文损坏，按解密失败处置）
  */
-export const V10_DOMAIN_HASH_BYTES = 32
+const V10_DOMAIN_HASH_BYTES = 32
 
 /** 口令 → os_crypt 密钥（PBKDF2-HMAC-SHA1 / saltysalt / 1003 轮 / 16B，步骤 1 §2.2）。
  *  口令为原始字节（钥匙串条目数据不必然是文本——按文本解码再编码会损坏密钥材料，
@@ -141,7 +141,7 @@ export async function deriveMacOsCryptKey(password: Uint8Array): Promise<Uint8Ar
 
 /** host_key → 明文头部域名哈希（SHA-256；host_key 按源库存储形态原样入哈希，
  *  含 domain Cookie 的前导点） */
-export function hostKeyDomainHash(hostKey: string): Uint8Array {
+function hostKeyDomainHash(hostKey: string): Uint8Array {
   return new Uint8Array(createHash('sha256').update(hostKey, 'utf8').digest())
 }
 

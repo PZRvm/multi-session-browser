@@ -73,7 +73,7 @@ function invalidCaptureParams(): Error {
  * 命名源解析（纯函数）：落盘会话名可用（清洗后非空）即锚定真名；读不到（null）或
  * 清洗后为空的会话名回退 sessionId 截断——不臆造名字（计划契约点 6）
  */
-export function resolveNameSource(sessionName: string | null, sessionId: string): string {
+function resolveNameSource(sessionName: string | null, sessionId: string): string {
   if (sessionName !== null && sanitizeDownloadNameSegment(sessionName) !== '') return sessionName
   return sessionId.slice(0, SESSION_ID_FALLBACK_MAX)
 }
@@ -83,7 +83,7 @@ export function resolveNameSource(sessionName: string | null, sessionId: string)
  * resolveNameSource 的产出清洗后恒非空（会话 id 字符集 [a-z0-9-] 无非法字符），
  * 该分支实际不可达；文件名段非用户可见文案，不入 i18n 字典
  */
-export function fileNameBase(nameSource: string): string {
+function fileNameBase(nameSource: string): string {
   return sanitizeDownloadNameSegment(nameSource) || 'capture'
 }
 

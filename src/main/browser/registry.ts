@@ -53,7 +53,7 @@ import type { IndependentWindows } from './windows'
  * - 'session-switched' 激活会话变化（sessionId = 新激活位）
  * - 'session-gone' 会话销毁或关闭（sessionId = 目标会话）
  */
-export type BrowserLifecycleKind =
+type BrowserLifecycleKind =
   'tab-closed' | 'tab-moved' | 'tab-switched' | 'session-switched' | 'session-gone'
 
 /** 生命周期监听器：tabId/windowId 仅 Tab 级事件携带（windowId = 事件发生的作用域窗，

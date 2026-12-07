@@ -49,6 +49,8 @@ jobs:
       - run: npm run lint
       - name: 地址栏属性测试
         run: node --test tools/omnibox/properties.test.mjs
+      - name: 插件名称本地化回归
+        run: node --test scripts/test-extension-localized-name.mjs
       - name: 顶栏跨平台配置回归
         run: node tools/window-chrome/check.mjs
       - run: npm run build
