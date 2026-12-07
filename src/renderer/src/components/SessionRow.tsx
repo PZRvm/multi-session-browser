@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, memo } from 'react'
 import type { RefObject } from 'react'
 import { App, Input, Tooltip } from 'antd'
 import { MoreOutlined } from '@ant-design/icons'
@@ -374,4 +374,4 @@ function SessionRow({
   )
 }
 
-export default SessionRow
+export default memo(SessionRow)
