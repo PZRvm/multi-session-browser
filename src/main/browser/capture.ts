@@ -388,18 +388,6 @@ export function registerCaptureIpc(deps: {
   )
 
   // 开窗时固定最近槽快照：同图还原并聚焦，异图新开，空槽拒绝。
-  ipcMain.handle(CAPTURE_CHANNELS.openEditor, (event): Promise<void> =>
-    logFailureAsync(
-      CAPTURE_CHANNELS.openEditor,
-      undefined,
-      async () => {
-        deps.registry.resolveSenderScope(event.sender)
-        deps.editorWindow.open(reconcileLastCaptureOrEmpty())
-      },
-      'capture'
-    )
-  )
-
   // 每个编辑窗只能读取自己的快照；主窗/反馈条及未知 sender 一律拒绝。
   const resolveEditorSnapshot = (sender: WebContents): CaptureEditorSnapshot => {
     const snapshot = deps.editorWindow.getSnapshot(sender)

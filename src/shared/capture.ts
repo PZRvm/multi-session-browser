@@ -33,7 +33,6 @@ export const CAPTURE_CHANNELS = {
   // ===== 截图编辑器（2026-10-14 增量，调研报告 notes/think-report/20261014130059 定稿） =====
   /** 宿主 shell → 主进程：打开/聚焦截图编辑子窗（按原始截图身份复用；反馈条
    *  「编辑」钮经 feedback-action 的 edit 动作触达，主进程直接开窗不经宿主回程） */
-  openEditor: 'capture:open-editor',
   /** 编辑子窗 → 主进程：按 sender 取本窗快照（返回 CaptureEditImagePayload） */
   getEditImage: 'capture:get-edit-image',
   /** 编辑子窗 → 主进程：编辑成品写系统剪贴板并更新本窗版本（最近槽条件回写） */
