@@ -64,17 +64,26 @@ function recencyScore(lastVisitedAt: number, now: number): number {
 }
 
 /**
- * 命中子串切分（供建议行加粗渲染，Chrome omnibox 同款）：按规范化查询在原文的小写
- * 形态中找首个命中段，命中位置带回原串（大小写保留）；未命中返回整段非命中，不加
- * 粗——诚实优先于硬凑高亮
+ * 命中子串切分（供建议行加粗渲染，Chrome omnibox 同款）：按规范化查询在原文中
+ * 逐字符大小写不敏感定位首个命中段，命中位置带回原串（大小写保留）；未命中返回
+ * 整段非命中，不加粗——诚实优先于硬凑高亮。不用 toLowerCase 后的下标切片——
+ * Unicode 变长映射（İ→i+◌̣、ẞ→ss）会使小写下标与原文错位，高亮切到错误字符
+ * （issue 2026-12-07）。朴素 O(n·m)：n≤历史条目文本长（≤2000）、m=查询长度（短），
+ * 建议路径可接受
  */
 export function splitByQuery(
   text: string,
   normalizedQuery: string
 ): { text: string; hit: boolean }[] {
   if (!normalizedQuery) return [{ text, hit: false }]
-  const lower = text.toLowerCase()
-  const at = lower.indexOf(normalizedQuery)
+  let at = -1
+  outer: for (let i = 0; i <= text.length - normalizedQuery.length; i++) {
+    for (let j = 0; j < normalizedQuery.length; j++) {
+      if (text[i + j].toLowerCase() !== normalizedQuery[j]) continue outer
+    }
+    at = i
+    break
+  }
   if (at < 0) return [{ text, hit: false }]
   return [
     { text: text.slice(0, at), hit: false },
