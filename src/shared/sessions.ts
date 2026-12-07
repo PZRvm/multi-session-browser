@@ -231,6 +231,33 @@ export function cloneTabs(tabs: readonly StoredTab[]): StoredTab[] {
 }
 
 /**
+ * 删除会话后级联激活位（单条 delete 与 deleteBatch 共用的唯一级联规则，
+ * 98b4368 裁决单源化）：全部视野取剩余全局首项；工作区/未分组视野内取该
+ * 视野剩余首项；当前视野删空则清空激活位（分组保留、右侧留白）。同时净化
+ * 指向被删会话的工作区激活记忆（悬空不落盘）。就地修改 snapshot，无返回值。
+ * 前提：deletedIds 内的会话已从 snapshot.sessions 移除。
+ */
+export function cascadeActiveAfterDelete(
+  snapshot: SessionsSnapshot,
+  deletedIds: ReadonlySet<string>
+): void {
+  for (const ws of snapshot.workspaces) {
+    if (ws.lastActiveSessionId !== null && deletedIds.has(ws.lastActiveSessionId)) {
+      ws.lastActiveSessionId = null
+    }
+  }
+  if (snapshot.activeId === null || !deletedIds.has(snapshot.activeId)) return
+  const viewId = snapshot.activeWorkspaceId
+  if (viewId === WORKSPACE_VIEW_ALL) {
+    snapshot.activeId = snapshot.sessions[0]?.id ?? null
+    return
+  }
+  const workspaceId = viewId === WORKSPACE_VIEW_UNGROUPED ? null : viewId
+  const firstInView = snapshot.sessions.find((s) => s.workspaceId === workspaceId)
+  snapshot.activeId = firstInView?.id ?? null
+}
+
+/**
  * 落盘的会话元数据（status 为运行时状态，不落盘）。
  * lastUrl：该会话上次打开页（激活 Tab 的 URL），空串 = 无记录；
  * 重启后首次激活该会话时自动重载（PRD 3.1.4"上次打开页面"）。
