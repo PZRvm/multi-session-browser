@@ -253,7 +253,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (17)**
+**Open (18)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -272,6 +272,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112014522-宿主机线并入双插件线合并审查.md](notes/issue/2026-11/20261112014522-宿主机线并入双插件线合并审查.md) — feature/extension-host并入preflight的两线合并审查：源码零交叉、四文档冲突已解，核心发现为Electron 42→45跨版本合并后的联合验证缺口与骨架文档脱节
 - [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
 - [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
+- [2026-12-07-拖拽安装无确认框与面板信任基线.md](notes/issue/2026-12/2026-12-07-拖拽安装无确认框与面板信任基线.md) — 扩展拖拽安装无原生确认框（安全中危）与面板子窗信任基线不一致，二轮扫描发现待裁决
 
 **Resolved (129)**
 
@@ -483,6 +484,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle打包依赖检查.md](notes/learn/2026-12/2026-12-04-Sparkle打包依赖检查.md) — 用打包钩子引入 Sparkle 时检查框架、许可证和桥是否落在预期位置
 - [2026-12-04-原生Sparkle更新退出交接.md](notes/learn/2026-12/2026-12-04-原生Sparkle更新退出交接.md) — electron-sparkle 标准更新窗口调用重启回调时，仍需让宿主走安装退出路径
 - [2026-12-07-地址栏历史缓存等价证明.md](notes/learn/2026-12/2026-12-07-地址栏历史缓存等价证明.md) — 证明历史条目匹配字段缓存与逐次计算等价，并说明暖路径和冷路径的成本
+- [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
 ### notes/review-todo/
 
@@ -635,13 +637,15 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle正式接入验证.md](notes/summary/2026-12/2026-12-04-electron-sparkle正式接入验证.md) — 正式 macOS 构建迁移到 Sparkle 标准窗口，两架构签名通过，验证旧版迁移与取消保护
 - [2026-12-07-性能与不变量首轮.md](notes/summary/2026-12/2026-12-07-性能与不变量首轮.md) — 给出地址栏历史查询的冷暖基准、源码净减、历史缺陷属性测试及两项反例
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
+- [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
 ### notes/task/
 
-**Open (2)**
+**Open (3)**
 
 - [2026-11-09-Chrome插件与双端工具插件.md](notes/task/2026-11-09-Chrome插件与双端工具插件.md) — 插件安装、双插件、删除回收及代理兼容已完成Mac验证，继续跟踪固定样本联合矩阵与host-smoke待验
 - [2026-11-17-项目剩余事项.md](notes/task/2026-11-17-项目剩余事项.md) — 对照1.1.7后的代码和完成证据，去重列出非Windows待办、Mac验收及延期事项
+- [2026-12-07-全仓扫描清单.md](notes/task/2026-12-07-全仓扫描清单.md) — 全仓优化第二轮的模块覆盖清单——每个模块的职责、调用方、已有验证与发现的问题
 
 **Done (2)**
 
@@ -691,6 +695,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle迁移后清理.md](plans/2026-12-04-Sparkle迁移后清理.md) — 删除旧 Mac 更新界面切换、独立编译入口和成品内不使用的 electron-sparkle npm 代码
 - [2026-12-04-electron-sparkle原生窗口试用.md](plans/2026-12-04-electron-sparkle原生窗口试用.md) — 用独立 macOS 安装包试用 electron-sparkle 的原生界面、签名和版本升级
 - [2026-12-04-electron-sparkle正式接入.md](plans/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包用 electron-sparkle 装配标准更新窗口，保留源、密钥和安装许可
+- [2026-12-07-performance-invariants-2.md](plans/2026-12-07-performance-invariants-2.md) — 全仓优化第二轮——全模块扫描、五项用户操作基准、继续删减、历史缺陷转回归、其余模块不变量
 - [2026-12-07-performance-invariants.md](plans/2026-12-07-performance-invariants.md) — 记录项目优化首轮的地址栏基准、源码删减、回归属性与不变量验证
 - [2026-12-07-删除最后一个会话后保留分组.md](plans/2026-12-07-删除最后一个会话后保留分组.md) — 删除分组内最后一个会话后保留当前分组和右侧留白
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
@@ -758,4 +763,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 621 documents -->
+<!-- 626 documents -->

@@ -33,10 +33,24 @@ status: in-progress
 
 ## Todo List
 
-- [ ] 全仓扫描：主进程 browser 核心、chromeImport、recording、主进程根、扩展、preload、renderer、shared、native、tools、scripts、CI、静态资源。产出扫描清单。
-- [ ] 五项用户操作基准：启动到可用、切会话、开标签、地址栏输入（沿用首轮）、Chrome 数据导入。
-- [ ] 删减批次：核对引用后小批删除，行数口径记录。
-- [ ] 历史 Bug 清单并逐项转回归（属性测试或 Electron 回归），记录缺的平台或条件。
-- [ ] 不变量清单：会话隔离、IPC 权限、导入失败回滚、更新前保存、跨窗口标签归属、退出恢复。
-- [ ] 每批提交前跑相关测试、typecheck、lint。
-- [ ] 写回 book：计划状态、summary/learn/issue、刷新索引。
+- [x] 全仓扫描：8 组并行完成（主进程 browser 核心、chromeImport、recording、主进程根、扩展、preload、renderer、shared、native、tools、scripts、CI、静态资源）。清单见 `book/notes/task/2026-12-07-全仓扫描清单.md`。
+- [x] 五项用户操作基准（改前基线）：启动 522ms、切换冷 201/暖 83ms、开标签 2ms、地址栏暖击键 0.2752ms（3.84 倍保持）、Chrome 导入基准待补。
+- [x] 删减批次 1：14 处死导出收口 + 孤儿测试接 CI + 死代码扫描器工具。
+- [x] 历史 Bug 转回归：#1 卸载反置（注入自证）、#6 删除级联（含 deleteBatch 分叉修复）、#15 Unicode 变长高亮（红测试先行）。
+- [x] 数据安全：store.ts 坏文件隔离留档（Electron 实测）；settings.ts 读盘入串行队列。
+- [x] 性能优化：SessionRow 三 selector 收窄（状态推送不再全行重渲染）。
+- [x] 不变量清单：六域成立条件/破坏操作/反例，见 `book/notes/learn/2026-12/20261207170000-核心不变量清单.md`。
+- [x] index.d.ts 六处坏相对路径修复（extensions 域类型契约恢复）。
+- [x] 每批提交前跑相关测试、typecheck、lint。
+- [x] 写回 book：计划状态、summary/learn、刷新索引。
+
+## 待下批（按收益排序）
+
+1. persistence.recordSnapshot 热路径去重（基准工具已备，最大性能项）
+2. Chrome 导入基准补齐（复用 check.mjs 夹具）
+3. SessionRow memo + store 对象稳定化、Toolbar 订阅收窄（tabs/history 派生）
+4. importCrxPath 原生确认框 + 桥 requestId 防孤儿 buffer
+5. E 线桥三件套去留裁决（休眠 ~600 行）
+6. 死代码批次 2：capture.openEditor 三件套、EditorWindow 死 props、ui store 死机制标注
+7. settings/index.d.ts import 路径 lint 规则防复发
+8. proxy-unit.mjs 接入 CI（现成代理回归）
