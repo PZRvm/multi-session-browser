@@ -253,7 +253,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (18)**
+**Open (17)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -272,9 +272,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112014522-宿主机线并入双插件线合并审查.md](notes/issue/2026-11/20261112014522-宿主机线并入双插件线合并审查.md) — feature/extension-host并入preflight的两线合并审查：源码零交叉、四文档冲突已解，核心发现为Electron 42→45跨版本合并后的联合验证缺口与骨架文档脱节
 - [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
 - [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
-- [2026-12-07-拖拽安装无确认框与面板信任基线.md](notes/issue/2026-12/2026-12-07-拖拽安装无确认框与面板信任基线.md) — 扩展拖拽安装无原生确认框（安全中危）与面板子窗信任基线不一致，二轮扫描发现待裁决
 
-**Resolved (129)**
+**Resolved (130)**
 
 - [20260910192721-阶段1会话持久化审查.md](notes/issue/2026-09/20260910192721-阶段1会话持久化审查.md) — "阶段 1 会话持久化审查清单"
 - [20260911004439-阶段2浏览器内嵌.md](notes/issue/2026-09/20260911004439-阶段2浏览器内嵌.md) — "代码审查：阶段 2 浏览器内嵌（未提交改动 + 未跟踪文件全量）"
@@ -405,6 +404,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261113171922-普通网站ServiceWorker误注入扩展桥.md](notes/issue/2026-11/20261113171922-普通网站ServiceWorker误注入扩展桥.md) — 扩展 preload 未限定 Service Worker 来源，普通网站 SW 可见 electron 和宿主 shim 对象，并在安装版现场出现 location 未定义异常
 - [20261113190745-UA与Worker隔离修复审查.md](notes/issue/2026-11/20261113190745-UA与Worker隔离修复审查.md) — UA与Worker隔离修复审查发现构造器失败后依赖单例残留，正常路径通过但异常重试需另轮处理
 - [2026-12-01-Chrome资料目录授权审查.md](notes/issue/2026-12/2026-12-01-Chrome资料目录授权审查.md) — Chrome 目录授权的并发请求会重复弹出系统选择器，macOS 授权回归未接入 CI
+- [2026-12-07-拖拽安装无确认框与面板信任基线.md](notes/issue/2026-12/2026-12-07-拖拽安装无确认框与面板信任基线.md) — 扩展拖拽安装无原生确认框（安全中危）与面板子窗信任基线不一致，二轮扫描发现待裁决
 
 ### notes/learn/2026-09/
 

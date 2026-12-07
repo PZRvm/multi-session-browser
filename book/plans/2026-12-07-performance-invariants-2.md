@@ -44,13 +44,15 @@ status: in-progress
 - [x] 每批提交前跑相关测试、typecheck、lint。
 - [x] 写回 book：计划状态、summary/learn、刷新索引。
 
+## 第三轮批次（2026-12-07 当日完成）
+
+用户裁决后连续执行：死代码批次 2（E 线桥三件套 + openEditor 四件套 + EditorWindow 死 props + ui store 机制，attachShellTab 经核实保留）、老缺陷批次（#16 核实已修、#17 errno 三语、#2 单源回归注入自证、拖拽安装确认框）、性能批次（recordSnapshot 合批 + SessionRow memo + store 结构共享，导入/顶栏回归 PASS）、基建批次（proxy-unit 与 dts-path 接 CI，注入自证）。
+
 ## 待下批（按收益排序）
 
-1. persistence.recordSnapshot 热路径去重（基准工具已备，最大性能项）
-2. Chrome 导入基准补齐（复用 check.mjs 夹具）
-3. SessionRow memo + store 对象稳定化、Toolbar 订阅收窄（tabs/history 派生）
-4. importCrxPath 原生确认框 + 桥 requestId 防孤儿 buffer
-5. E 线桥三件套去留裁决（休眠 ~600 行）
-6. 死代码批次 2：capture.openEditor 三件套、EditorWindow 死 props、ui store 死机制标注
-7. settings/index.d.ts import 路径 lint 规则防复发
-8. proxy-unit.mjs 接入 CI（现成代理回归）
+1. Chrome 导入基准补齐（独立夹具，勿动 check.mjs 回归脚本防 flaky）
+2. Toolbar 订阅收窄（tabs/history 派生，改动面大需细测）
+3. settings.ts 双读盘收敛（delete/deleteBatch 各两次读盘）
+4. index.ts getWindow lambda 四份重复收敛
+5. panel 子窗信任基线收紧（sandbox 评估）
+6. 代理 issue 文档中危项逐项核对修复状态（高危已核实已修）
