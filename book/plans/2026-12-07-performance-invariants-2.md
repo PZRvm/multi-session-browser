@@ -48,11 +48,19 @@ status: in-progress
 
 用户裁决后连续执行：死代码批次 2（E 线桥三件套 + openEditor 四件套 + EditorWindow 死 props + ui store 机制，attachShellTab 经核实保留）、老缺陷批次（#16 核实已修、#17 errno 三语、#2 单源回归注入自证、拖拽安装确认框）、性能批次（recordSnapshot 合批 + SessionRow memo + store 结构共享，导入/顶栏回归 PASS）、基建批次（proxy-unit 与 dts-path 接 CI，注入自证）。
 
-## 待下批（按收益排序）
+## 第四轮收敛批次（2026-12-07 当日完成）
 
-1. Chrome 导入基准补齐（独立夹具，勿动 check.mjs 回归脚本防 flaky）
-2. Toolbar 订阅收窄（tabs/history 派生，改动面大需细测）
-3. settings.ts 双读盘收敛（delete/deleteBatch 各两次读盘）
-4. index.ts getWindow lambda 四份重复收敛
-5. panel 子窗信任基线收紧（sandbox 评估）
-6. 代理 issue 文档中危项逐项核对修复状态（高危已核实已修）
+deleteBatch 第三次读盘收敛（快照取 mutate 产物）；index.ts 四份 getWindow
+lambda 收敛 resolveHostWindow 单源；代理 issue 十一项全核结（中危前轮已修、
+IPv6 低危本轮补修 PROBE_IP6_RE，文档 resolved）；panel 子窗基线核清为宿主
+UI 同主窗基线（对比对象错配，清单已更正，非缺陷）。
+
+## 待下批（按收益排序，含依赖说明）
+
+1. **主进程 buildSnapshot 结构共享**（Toolbar/TabStrip 订阅收窄的前置）：manager
+   未变化 Tab 沿用旧对象引用，渲染端 selector 收窄才有效（单独收窄无收益）。
+   动 manager 核心路径，需细测快照契约。
+2. Chrome 导入基准：从 check.mjs 抽共享夹具段（种子 profile + Local State）成
+   tools/chrome-import/fixture.mjs，回归与基准各自消费；勿在回归脚本内加计时。
+3. Toolbar history 订阅下沉（suggest 计算移入子组件，与 1 无耦合可先行）。
+4. delete/deleteBatch 存在性预检与 mutate 复验的双读盘合并（低收益，顺手项）。
