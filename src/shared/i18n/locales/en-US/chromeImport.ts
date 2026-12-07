@@ -74,6 +74,8 @@ export const chromeImport: Dictionary['chromeImport'] = {
     busy: 'This session is already importing. Try again later',
     invalidParams: 'Invalid import parameters',
     profileNotFound: 'Selected Chrome profile not found',
+    noAccess: 'No permission to read the selected profile. Pick the folder again',
+    noSpace: 'Not enough disk space. Free up space and try again',
     failed: 'Import failed. Try again'
   }
 }

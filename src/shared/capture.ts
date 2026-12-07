@@ -208,3 +208,15 @@ export const COLLECTOR_CHANNELS = {
   /** 主进程 → 采集页：指令下行（'pause' | 'resume' | 'stop'） */
   command: 'capture:collector-command'
 } as const
+
+/**
+ * dataURL → base64 主体截取（下载 shim 单源）：必须按 `;base64,` 标记定位而非
+ * 首个逗号——MIME 的 codecs 参数自带逗号（data:video/mp4;codecs=avc1,mp4a.40.2;
+ * base64,...），按逗号会把参数混进主体、base64 对齐整体错位、产物全坏（历史
+ * 缺陷 1aff676，属性回归 tools/base64-extract/properties.test.mjs）。无标记返回 null。
+ */
+export function extractBase64Body(dataUrl: string): string | null {
+  const marker = ';base64,'
+  const at = dataUrl.indexOf(marker)
+  return at < 0 ? null : dataUrl.slice(at + marker.length)
+}
