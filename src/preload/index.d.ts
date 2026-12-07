@@ -239,12 +239,12 @@ declare global {
         onChanged(callback: (snapshot: SettingsSnapshot) => void): () => void
       }
       extensions: {
-        list(): Promise<import('../../shared/extensions/management').ExtensionListResult>
+        list(): Promise<import('../shared/extensions/management').ExtensionListResult>
         installFromStore(
           id: string
-        ): Promise<import('../../shared/extensions/management').InstallResult>
-        importCrx(): Promise<import('../../shared/extensions/management').InstallResult>
-        uninstall(id: string): Promise<import('../../shared/extensions/management').UninstallResult>
+        ): Promise<import('../shared/extensions/management').InstallResult>
+        importCrx(): Promise<import('../shared/extensions/management').InstallResult>
+        uninstall(id: string): Promise<import('../shared/extensions/management').UninstallResult>
         openStore(): Promise<{ ok: boolean; error?: string }>
         /** 拖拽 CRX 导入：path 为落盘路径（webUtils 取得） */
         importCrxFromPath(
@@ -261,9 +261,9 @@ declare global {
         setPinned(payload: {
           id: string
           pinned: boolean
-        }): Promise<import('../../shared/extensions/management').PinResult>
+        }): Promise<import('../shared/extensions/management').PinResult>
         /** 固定全序覆盖（拖拽重排提交），落库后主进程广播 changed */
-        orderPinned(ids: string[]): Promise<import('../../shared/extensions/management').PinResult>
+        orderPinned(ids: string[]): Promise<import('../shared/extensions/management').PinResult>
         /** pins/安装集变更广播订阅：消费者重取 list（list 恒唯一数据源） */
         onChanged(callback: () => void): () => void
       }
