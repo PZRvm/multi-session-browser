@@ -998,6 +998,20 @@ app.whenReady().then(async () => {
     })
     .catch(() => undefined)
 
+  // 性能探针（性能与不变量第二轮）：MSB_PERF_SELFTEST=1 且非打包态动态导入
+  // tools/perf/probe.mjs，进程内计时启动/切换/开标签，按 PERF 行输出后退出。
+  // 参照 MSB_BROWSER_ENV_SELFTEST / MSB_EXTENSIONS_SELFTEST 先例，只观察不改行为。
+  if (process.env['MSB_PERF_SELFTEST'] === '1' && !app.isPackaged) {
+    const { pathToFileURL } = await import('node:url')
+    const probe = await import(
+      /* @vite-ignore */ pathToFileURL(join(app.getAppPath(), 'tools/perf/probe.mjs')).href
+    )
+    await probe.run({ registry: created }).catch((error: unknown) => {
+      console.error('PERF_PROBE_ERROR', error)
+      app.exit(1)
+    })
+  }
+
   // 隔离环境验收只在开发态显式启用，所有数据与结果写入 MSB_USER_DATA。
   if (process.env['MSB_BROWSER_ENV_SELFTEST'] === '1' && !app.isPackaged) {
     const { pathToFileURL } = await import('node:url')
