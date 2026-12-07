@@ -33,14 +33,6 @@ await build({
   external: ['electron', 'electron-chrome-extensions', 'adm-zip'],
   outfile: join(here, 'out', 'host-smoke-bundle.cjs')
 })
-await build({
-  entryPoints: [join(root, 'src/preload/extensions-bridge.ts')],
-  bundle: true,
-  platform: 'node',
-  format: 'cjs',
-  external: ['electron'],
-  outfile: join(here, 'out', 'bridge-preload.cjs')
-})
 await rm('/tmp/host-smoke-userdata', { recursive: true, force: true })
 const child = spawn(electron, [here], {
   env: { ...process.env, HOST_SMOKE_SAMPLES: samples },

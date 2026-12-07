@@ -25,7 +25,6 @@ import {
 import { loadInstallsIntoSession, type ExtensionLoadResult, type LoaderSession } from './loader'
 import { installGuardedPreload, prepareGuardedPreload } from './preload-guard'
 import { registerSessionShimIpc, disposeSessionShims } from '../shims'
-import { releaseSessionBridgeTargets } from '../bridge'
 
 export interface EngineOptions {
   createTab?: (details: unknown) => Promise<[WebContents, BaseWindow]>
@@ -288,7 +287,6 @@ export function createExtensionRuntime(deps: RuntimeDeps): ExtensionRuntime {
         retireExtensionSession(session)
         await drain(partition)
         disposeSessionShims(session)
-        releaseSessionBridgeTargets(session)
         for (const extension of session.extensions.getAllExtensions()) {
           await session.extensions.removeExtension(extension.id)
         }
