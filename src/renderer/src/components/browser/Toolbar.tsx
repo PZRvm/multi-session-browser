@@ -320,7 +320,10 @@ function omniboxScopeKey(sessionId: string | null, tabId: string | null): string
 function Toolbar(): React.JSX.Element {
   const t = useT()
   const [merging, setMerging] = useState(false)
-  const tabs = useBrowserStore((s) => s.tabs)
+  // 按需订阅（结构共享前置下才有效）：activeTab 引用未变即不重渲染——整数组订阅
+  // 会让任何后台 Tab 的 loading/title/导航位变化重渲染整个工具栏（E 组扫描项）
+  const activeTab = useBrowserStore((s) => s.tabs.find((t) => t.id === s.activeTabId) ?? null)
+  const tabCount = useBrowserStore((s) => s.tabs.length)
   const activeTabId = useBrowserStore((s) => s.activeTabId)
   const devtoolsOpen = useBrowserStore((s) => s.devtoolsOpen)
   // 扩展面板（Chrome 拼图菜单还原，原生子窗口化——白屏根除专项）：编排整体在
@@ -505,7 +508,6 @@ function Toolbar(): React.JSX.Element {
     await window.api.capture.stop()
   }
 
-  const activeTab = tabs.find((t) => t.id === activeTabId) ?? null
   const toolsPopLabel =
     toolsPop?.kind === 'pause-toggle'
       ? t(recState.status === 'paused' ? 'capture.resumeRecording' : 'capture.pauseRecording')
@@ -1278,7 +1280,7 @@ function Toolbar(): React.JSX.Element {
               type="button"
               aria-label={t('browser.toolbar.mergeToMain')}
               aria-busy={merging}
-              disabled={merging || tabs.length === 0}
+              disabled={merging || tabCount === 0}
               onClick={() => {
                 hideToolsPop()
                 setMerging(true)

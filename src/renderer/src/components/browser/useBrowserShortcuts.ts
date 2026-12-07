@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { matchBrowserShortcut, type BrowserShortcutId } from '../../../../shared/browserShortcuts'
 import { useBrowserStore } from '../../stores/browser'
-import { useUiStore } from '../../stores/ui'
 
 /** 键盘事件适配 shared 单源匹配函数（规则见 shared/browserShortcuts），keydown 由挂载点保证 */
 function matchShortcut(e: KeyboardEvent): BrowserShortcutId | null {
@@ -51,7 +50,6 @@ export function useBrowserShortcuts(): void {
       if (e.isComposing) return
       // 全局弹层（删除确认框等）打开期间冻结浏览器快捷键：原生层已收起，
       // F12/Cmd+W 等若照常生效是对隐藏浏览器的盲操作（登记方见 stores/ui.ts）
-      if (useUiStore.getState().overlayDepth > 0) return
       const action = matchShortcut(e)
       if (!action) return
       // 事件时刻现读 store 取最新 activeTabId，避免闭包快照过期；动作失败由 store 内部吞错

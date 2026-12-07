@@ -76,6 +76,8 @@ export const chromeImport = {
     busy: '该会话正在导入中，请稍后再试',
     invalidParams: '导入参数非法',
     profileNotFound: '所选 Chrome Profile 不存在',
+    noAccess: '没有读取所选资料的权限，请重新选择目录后重试',
+    noSpace: '磁盘空间不足，请清理后重试',
     failed: '导入失败，请重试'
   }
 }

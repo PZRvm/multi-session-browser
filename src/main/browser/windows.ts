@@ -27,7 +27,7 @@ const MIN_WIDTH = 480
 const MIN_HEIGHT = 320
 
 /** 独立窗口登记项：windowId 即 BrowserWindow.id 字符串化（创建时分配，生命周期内稳定） */
-export interface IndependentWindowEntry {
+interface IndependentWindowEntry {
   windowId: string
   win: BrowserWindow
   /** 绑定会话（tear-off 发起会话；窗口内一切命令作用于该会话的此窗口作用域） */

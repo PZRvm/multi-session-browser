@@ -14,7 +14,7 @@ interface ProxyServer {
   host: string
   port: number
 }
-export interface ExtensionProxyRecord {
+interface ExtensionProxyRecord {
   config: ExtensionProxyConfig
   priority: number
 }

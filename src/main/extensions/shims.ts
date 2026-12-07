@@ -35,6 +35,7 @@ import { assertUpdateWritable, isUpdatePreparing, trackUpdateWork } from '../upd
  * 或自报合法扩展 ID 也不能通过。
  */
 import { app, BrowserWindow, clipboard, ClipboardItem, ipcMain, webContents } from 'electron'
+import { extractBase64Body } from '../../shared/capture'
 import { getCurrentLanguage } from '../i18n'
 import type { SessionProxyEngine } from '../browser/proxy'
 import { createManifestStore } from './install/manifest-store'
@@ -451,12 +452,11 @@ async function writeDownloadFile(dataUrl: string, filename: unknown): Promise<st
   // 重名加序号（存在性探测循环，低频路径可接受）
   while (true) {
     try {
-      // 分隔符必须找 ';base64,' 标记而非首个逗号——MIME 的 codecs 参数自带逗号
-      //（data:video/mp4;codecs=avc1,mp4a.40.2;base64,...），用逗号会把
-      // 'mp4a.40.2;base64,' 混进主体，base64 对齐整体错位、产物全坏（实测根因）
-      const marker = ';base64,'
-      const b64 = dataUrl.slice(dataUrl.indexOf(marker) + marker.length)
-      await writeFile(target, Buffer.from(b64, 'base64'), { flag: 'wx' })
+      // 分隔符必须按 ';base64,' 标记定位（shared 单源 extractBase64Body）——
+      // 首个逗号会把 MIME codecs 参数混进主体致产物全坏（历史缺陷 1aff676）
+      const body = extractBase64Body(dataUrl)
+      if (body === null) throw new Error('UNSUPPORTED_URL')
+      await writeFile(target, Buffer.from(body, 'base64'), { flag: 'wx' })
       return target
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error

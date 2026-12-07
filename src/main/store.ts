@@ -5,7 +5,7 @@
 // 后续步骤（IPC handlers）不感知实现差异。
 
 import { app } from 'electron'
-import { readFile } from 'fs/promises'
+import { readFile, rename } from 'fs/promises'
 import { join } from 'path'
 import { isRecord } from '../shared/guards'
 import type {
@@ -18,8 +18,6 @@ import { cloneTabs, WORKSPACE_VIEW_ALL, WORKSPACE_VIEW_UNGROUPED } from '../shar
 import { normalizeProxyConfig, type SessionProxyConfig } from '../shared/sessions'
 import { atomicWriteJson } from './fs-utils'
 import { summarize } from './ipc-utils'
-
-export { summarize } from './ipc-utils'
 
 /** 当前落盘 schema 版本（v3 增 tabs/activeTabIndex；v4 增工作区三件；v5 增会话 proxy）；读到不认识的版本一律按坏数据回退，v1—v4 读取时迁移 */
 const SNAPSHOT_VERSION = 5
@@ -138,9 +136,26 @@ export async function loadSnapshot(strict = false): Promise<SessionsSnapshot> {
     }
     if (strict) throw err
     console.warn(`[store] 读取会话快照失败，已回退空快照:`, err)
+    await quarantineCorruptStore('read-failed')
     return emptySnapshot()
   }
   return parseSnapshot(raw, strict)
+}
+
+/**
+ * 坏文件隔离（数据安全防护）：回退空快照前把损坏的 sessions.json 改名留档为
+ * sessions.json.corrupt-<毫秒>——否则下一次任意 mutateSnapshot 会把空快照写回
+ * 同一路径，用户全部会话元数据被静默清零且坏内容无证据可恢复（第二轮全仓扫描
+ * C 组发现）。隔离失败尽力而为（warn 不阻断回退，此时原文件仍在，下一次写盘
+ * 覆盖的风险与旧行为一致）
+ */
+async function quarantineCorruptStore(reason: string): Promise<void> {
+  try {
+    await rename(getStorePath(), `${getStorePath()}.corrupt-${Date.now()}`)
+    console.warn(`[store] 损坏的会话快照已隔离留档（原因: ${reason}），可人工检查后恢复`)
+  } catch (error) {
+    console.warn(`[store] 隔离损坏快照失败（${reason}）:`, error)
+  }
 }
 
 /**
@@ -211,6 +226,7 @@ function parseSnapshot(raw: string, strict = false): SessionsSnapshot {
   } catch (error) {
     if (strict) throw error
     console.warn(`[store] 会话快照不是合法 JSON，已回退空快照。原始内容摘要: ${summarize(raw)}`)
+    void quarantineCorruptStore('bad-json')
     return emptySnapshot()
   }
 
@@ -220,6 +236,7 @@ function parseSnapshot(raw: string, strict = false): SessionsSnapshot {
     console.warn(
       `[store] 会话快照校验失败（${reason}），已回退空快照。原始内容摘要: ${summarize(data)}`
     )
+    void quarantineCorruptStore(reason)
   }
 
   if (!isRecord(data)) {

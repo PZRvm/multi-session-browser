@@ -29,6 +29,7 @@ import {
   WORKSPACE_NAME_MAX,
   WORKSPACE_VIEW_ALL,
   WORKSPACE_VIEW_UNGROUPED,
+  cascadeActiveAfterDelete,
   cloneTabs,
   normalizeProxyConfig,
   type OkResult,
@@ -181,18 +182,6 @@ function resolveMembership(
   assertWorkspaceIdFormat(raw)
   if (!workspaceIds.has(raw)) throw new Error(t('errors.workspaceNotFound'))
   return raw
-}
-
-/**
- * 工作区激活记忆净化：全部指向被删会话的 lastActiveSessionId 置 null（悬空不落盘）。
- * delete 与 deleteBatch 在同一互斥临界区末尾调用
- */
-function clearDanglingMemory(snapshot: SessionsSnapshot, removedIds: Set<string>): void {
-  for (const ws of snapshot.workspaces) {
-    if (ws.lastActiveSessionId !== null && removedIds.has(ws.lastActiveSessionId)) {
-      ws.lastActiveSessionId = null
-    }
-  }
 }
 
 /** 会话域只绑定日志标签；异步失败处理与摘要复用 IPC 单源。 */
@@ -404,19 +393,9 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
         const stored = await mutateSnapshot((snapshot) => {
           const index = snapshot.sessions.findIndex((s) => s.id === id)
           if (index === -1) throw new Error(t('errors.sessionNotFound'))
-          const [removed] = snapshot.sessions.splice(index, 1)
-          const viewId = snapshot.activeWorkspaceId
-          if (viewId === WORKSPACE_VIEW_ALL) {
-            if (snapshot.activeId === id) snapshot.activeId = snapshot.sessions[0]?.id ?? null
-          } else {
-            const workspaceId = viewId === WORKSPACE_VIEW_UNGROUPED ? null : viewId
-            const firstInView = snapshot.sessions.find((s) => s.workspaceId === workspaceId)
-            if (snapshot.activeId === id || (removed.workspaceId === workspaceId && !firstInView)) {
-              snapshot.activeId = firstInView?.id ?? null
-            }
-          }
-          // 工作区激活记忆净化：指向被删会话的记忆置 null（悬空不落盘）
-          clearDanglingMemory(snapshot, new Set([id]))
+          snapshot.sessions.splice(index, 1)
+          // 级联规则单源（shared/sessions.ts）：视野感知级联 + 悬空记忆净化
+          cascadeActiveAfterDelete(snapshot, new Set([id]))
           return snapshot
         })
         // 落盘成功后联动（删除守卫或写盘失败时抛错，不联动）
@@ -557,19 +536,19 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
         if (!ids.every((id) => before.sessions.some((s) => s.id === id)))
           throw new Error(t('errors.sessionNotFound'))
         await deps.beforeDelete?.(ids)
-        const nextActiveId = await mutateSnapshot((snapshot) => {
+        const { nextActiveId, stored } = await mutateSnapshot((snapshot) => {
           const idSet = new Set(ids)
           const known = new Set(snapshot.sessions.map((s) => s.id))
           if (!ids.every((id) => known.has(id))) throw new Error(t('errors.sessionNotFound'))
           snapshot.sessions = snapshot.sessions.filter((s) => !idSet.has(s.id))
-          if (snapshot.activeId !== null && idSet.has(snapshot.activeId)) {
-            snapshot.activeId = snapshot.sessions[0]?.id ?? null
-          }
-          clearDanglingMemory(snapshot, idSet)
-          return snapshot.activeId
+          // 级联规则单源：与单条 delete 同一规则（此前批量级联全局取首项，
+          // 与视野感知级联分叉——工作区视野删空会激活视野外会话，C 组扫描发现）
+          cascadeActiveAfterDelete(snapshot, idSet)
+          return { nextActiveId: snapshot.activeId, stored: snapshot }
         })
-        // 落盘成功后联动（校验守卫或写盘失败时抛错，不联动）
-        pushSnapshot(await loadSnapshot())
+        // 落盘成功后联动（校验守卫或写盘失败时抛错，不联动）；快照取自
+        // mutate 临界区产物，不再第三次读盘（双读盘收敛，C 组扫描项）
+        pushSnapshot(stored)
         await deps.onBatchDeleted(ids, nextActiveId)
         return { ok: true }
       })

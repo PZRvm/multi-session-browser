@@ -40,7 +40,7 @@ export interface VisitFact {
   faviconUrl: string | null
 }
 
-export type HistoryEntryListener = (payload: HistoryChangedPayload) => void
+type HistoryEntryListener = (payload: HistoryChangedPayload) => void
 
 export interface BrowserHistory {
   /** 采集入口（manager 的 onVisit 回调转发）：入史过滤 + upsert 合并 + 推送 + 去抖落盘 */

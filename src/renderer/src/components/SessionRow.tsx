@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, memo } from 'react'
 import type { RefObject } from 'react'
 import { App, Input, Tooltip } from 'antd'
 import { MoreOutlined } from '@ant-design/icons'
@@ -142,7 +142,12 @@ function SessionRow({
   onImportChrome
 }: SessionRowProps): React.JSX.Element {
   const t = useT()
-  const { activeId, removeSession, selectSession } = useSessionsStore()
+  // 按 selector 逐项订阅（E 组扫描性能项）：整店订阅会让 sessions store 任何
+  // set（状态推送对全列表 map 重建、任何重命名）重渲染全部行；三个 selector
+  // 返回原始值或稳定 action 引用，行只在 activeId 变化时重渲染
+  const activeId = useSessionsStore((s) => s.activeId)
+  const removeSession = useSessionsStore((s) => s.removeSession)
+  const selectSession = useSessionsStore((s) => s.selectSession)
   const {
     mode,
     nameDraft,
@@ -369,4 +374,4 @@ function SessionRow({
   )
 }
 
-export default SessionRow
+export default memo(SessionRow)
