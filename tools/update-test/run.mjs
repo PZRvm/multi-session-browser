@@ -431,9 +431,9 @@ try {
     const sender = { mainFrame: {}, send() {} }
     let destroyed = false
     const win = { webContents: sender, isDestroyed: () => destroyed }
-    globalThis.updateTest = { handlers: new Map(), updater, native: new EventEmitter() }
+    globalThis.updateTest = { handlers: new Map(), updater }
     const { registerUpdates } = await module('src/main/updates.ts', {
-      electron: `export const app={isPackaged:true,getVersion:()=>"1.1.1"};export const BrowserWindow={};export const dialog={showMessageBox:async()=>({response:0})};export const autoUpdater=globalThis.updateTest.native;export const ipcMain={handle:(c,f)=>globalThis.updateTest.handlers.set(c,f)}`,
+      electron: `export const app={isPackaged:true,getVersion:()=>"1.1.1"};export const BrowserWindow={};export const dialog={showMessageBox:async()=>({response:0})};export const ipcMain={handle:(c,f)=>globalThis.updateTest.handlers.set(c,f)}`,
       'electron-updater': 'exports.autoUpdater=globalThis.updateTest.updater',
       './updatePolicy': 'export const updatePolicy={showHeaderEntry:true,showSettingsEntry:true}',
       './i18n': 'export const t=x=>x',
@@ -470,7 +470,6 @@ try {
       'no-window'
     ]) {
       const updater = new EventEmitter()
-      const native = new EventEmitter()
       const dialogs = []
       const timers = new Map()
       const transfer = deferred()
@@ -496,7 +495,6 @@ try {
       updater.quitAndInstall = () => installs++
       globalThis.updatePromptTest = {
         updater,
-        native,
         handlers: new Map(),
         showMessageBox: async (win, options) => {
           dialogs.push({ win, ...options })
@@ -513,7 +511,7 @@ try {
       const { registerUpdates } = await module(
         'src/main/updates.ts',
         {
-          electron: `export const app={isPackaged:true,getVersion:()=>"1.1.1"};export const BrowserWindow={};export const dialog={showMessageBox:globalThis.updatePromptTest.showMessageBox};export const autoUpdater=globalThis.updatePromptTest.native;export const ipcMain={handle:(c,f)=>globalThis.updatePromptTest.handlers.set(c,f)}`,
+          electron: `export const app={isPackaged:true,getVersion:()=>"1.1.1"};export const BrowserWindow={};export const dialog={showMessageBox:globalThis.updatePromptTest.showMessageBox};export const ipcMain={handle:(c,f)=>globalThis.updatePromptTest.handlers.set(c,f)}`,
           'electron-updater': 'exports.autoUpdater=globalThis.updatePromptTest.updater',
           './updatePolicy':
             'export const updatePolicy={showHeaderEntry:true,showSettingsEntry:true}',
@@ -603,7 +601,6 @@ try {
     const { EventEmitter } = await import('node:events')
     for (const mode of ['signature', 'sync', 'timeout', 'destroyed']) {
       const updater = new EventEmitter()
-      const native = new EventEmitter()
       const dialogs = []
       const timers = new Map()
       let resumes = 0
@@ -620,7 +617,6 @@ try {
       }
       globalThis.updateFeedbackTest = {
         updater,
-        native,
         handlers: new Map(),
         showMessageBox: async (win, options) => {
           dialogs.push({ win, ...options })
@@ -637,7 +633,7 @@ try {
       const { registerUpdates } = await module(
         'src/main/updates.ts',
         {
-          electron: `export const app={isPackaged:true,getVersion:()=>"1.1.1"};export const BrowserWindow={};export const dialog={showMessageBox:globalThis.updateFeedbackTest.showMessageBox};export const autoUpdater=globalThis.updateFeedbackTest.native;export const ipcMain={handle:(c,f)=>globalThis.updateFeedbackTest.handlers.set(c,f)}`,
+          electron: `export const app={isPackaged:true,getVersion:()=>"1.1.1"};export const BrowserWindow={};export const dialog={showMessageBox:globalThis.updateFeedbackTest.showMessageBox};export const ipcMain={handle:(c,f)=>globalThis.updateFeedbackTest.handlers.set(c,f)}`,
           'electron-updater': 'exports.autoUpdater=globalThis.updateFeedbackTest.updater',
           './updatePolicy':
             'export const updatePolicy={showHeaderEntry:true,showSettingsEntry:true}',
@@ -690,7 +686,6 @@ try {
       assert.equal(feedback[0].message, `updates.errors.${state.error}`)
       assert.equal(feedback[0].win, mode === 'destroyed' ? fallback : owner)
       assert.equal(resumes, 1)
-      assert.equal(native.listenerCount('update-downloaded'), 0)
       assert.equal(timers.size, 0)
     }
   })
@@ -762,9 +757,9 @@ try {
     const sender = { mainFrame: {}, send() {} }
     const owner = { webContents: sender, isDestroyed: () => !ownerAlive }
     const event = { sender, senderFrame: sender.mainFrame }
-    globalThis.updateTest = { handlers: new Map(), updater, native: new EventEmitter() }
+    globalThis.updateTest = { handlers: new Map(), updater }
     const mocks = {
-      electron: `export const app={isPackaged:true,getVersion:()=>'1.1.1'};export const BrowserWindow={};export const autoUpdater=globalThis.updateTest.native;export const dialog={showMessageBox:async()=>({response:0})};export const ipcMain={handle:(c,f)=>globalThis.updateTest.handlers.set(c,f)}`,
+      electron: `export const app={isPackaged:true,getVersion:()=>'1.1.1'};export const BrowserWindow={};export const dialog={showMessageBox:async()=>({response:0})};export const ipcMain={handle:(c,f)=>globalThis.updateTest.handlers.set(c,f)}`,
       'electron-updater': 'exports.autoUpdater=globalThis.updateTest.updater',
       './updatePolicy': 'export const updatePolicy={showHeaderEntry:true,showSettingsEntry:true}',
       './i18n': 'export const t=x=>x',
