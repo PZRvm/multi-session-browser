@@ -94,7 +94,7 @@ npm run build:linux   # Linux
 npm run build:unpack  # 解壓版，快速驗證打包
 ```
 
-electron-builder 會將編譯產物打包到 `dist/`。在 macOS 上打包需要本機的 `clang` 和 `SPARKLE_PUBLIC_ED_KEY`，打包掛鉤會編譯並嵌入 Sparkle 原生橋接模組。
+electron-release-kit 呼叫 electron-builder 將編譯產物打包到 `dist/`。在 macOS 上打包需要本機的 `clang` 與 `SPARKLE_PUBLIC_ED_KEY`、`SPARKLE_PRIVATE_KEY` 金鑰對，打包時編譯並嵌入 Sparkle 原生橋接模組。
 
 正式發布由 GitHub Actions 執行。macOS 使用 Sparkle 的 EdDSA 簽章工具為更新 ZIP 簽章，並為 Apple Silicon 和 Intel 分別產生 appcast。Windows 透過 NSIS 安裝檔和 `electron-updater` 更新。詳見[發布流程](./.github/RELEASING.md)。
 
@@ -120,7 +120,7 @@ src/
 | 層     | 技術                                             |
 | :----- | :----------------------------------------------- |
 | 應用殼 | Electron 45 |
-| 建置與打包 | electron-vite 5 · electron-builder |
+| 建置與打包 | electron-vite 5 · electron-builder · electron-release-kit |
 | 介面   | React 19 · Ant Design 6 · Zustand 5              |
 | 語言   | TypeScript 5.9                                   |
 
@@ -130,7 +130,7 @@ src/
 - [專案剩餘事項](./book/notes/task/2026-11-17-项目剩余事项.md) —— 目前待辦與驗收缺口，Windows 單獨列出（簡體中文）
 - [PRODUCT.md](./PRODUCT.md) —— 產品事實與設計原則
 - [AGENTS.md](./AGENTS.md) —— 程式碼約定與貢獻須知
-- [third_party/README.md](./third_party/README.md) —— BoCode、electron-builder 與 Sparkle 的來源、版權和授權條款
+- [third_party/README.md](./third_party/README.md) —— BoCode、electron-builder、Sparkle 與 electron-release-kit 的來源、版權和授權條款
 
 ## 參與貢獻
 

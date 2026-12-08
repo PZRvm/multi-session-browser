@@ -94,7 +94,7 @@ npm run build:linux   # Linux
 npm run build:unpack  # unpacked build, for quick packaging checks
 ```
 
-electron-builder packages the compiled app into `dist/`. Packaging on macOS requires `clang` and `SPARKLE_PUBLIC_ED_KEY`. A packaging hook compiles and embeds the native Sparkle bridge.
+electron-release-kit drives electron-builder to package the compiled app into `dist/`. Packaging on macOS requires `clang` plus the `SPARKLE_PUBLIC_ED_KEY` / `SPARKLE_PRIVATE_KEY` key pair; packaging compiles and embeds the native Sparkle bridge.
 
 GitHub Actions handles official releases. On macOS, Sparkle's EdDSA signing tool signs the update ZIP and the workflow generates separate appcasts for Apple Silicon and Intel. Windows updates use NSIS installers and `electron-updater`. See the [release guide](./.github/RELEASING.md).
 
@@ -120,7 +120,7 @@ Isolation is built on Electron's native `session.fromPartition('persist:sess-<id
 | Layer    | Stack                                            |
 | :------- | :----------------------------------------------- |
 | App shell | Electron 45 |
-| Build and packaging | electron-vite 5 · electron-builder |
+| Build and packaging | electron-vite 5 · electron-builder · electron-release-kit |
 | UI       | React 19 · Ant Design 6 · Zustand 5              |
 | Language | TypeScript 5.9                                   |
 
@@ -130,7 +130,7 @@ Isolation is built on Electron's native `session.fromPartition('persist:sess-<id
 - [Remaining work](./book/notes/task/2026-11-17-项目剩余事项.md) — current work and validation gaps, with Windows listed separately (Chinese)
 - [PRODUCT.md](./PRODUCT.md) — product facts and design principles
 - [AGENTS.md](./AGENTS.md) — code conventions and contribution notes
-- [third_party/README.md](./third_party/README.md) — origins, copyrights and licenses for BoCode, electron-builder and Sparkle
+- [third_party/README.md](./third_party/README.md) — origins, copyrights and licenses for BoCode, electron-builder, Sparkle and electron-release-kit
 
 ## Contributing
 

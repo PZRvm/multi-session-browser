@@ -31,7 +31,7 @@ export function registerUpdates(deps: {
   const clearHandoff = (): void => {
     clearTimeout(handoffTimer)
   }
-  // 开发态不实例化更新器，也不读取 dev-app-update.yml 中的示例 URL。
+  // 开发态不实例化更新器。
   const enabled = app.isPackaged && process.platform !== 'linux'
   const policyEnabled = updatePolicy.showHeaderEntry || updatePolicy.showSettingsEntry
   // 此文件按 CJS 输出，延迟 require 避免禁用策略触发库实例化。

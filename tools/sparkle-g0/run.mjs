@@ -11,7 +11,8 @@ const root = resolve('dist/sparkle-g0')
 const electronArch = process.argv[2]
 const resultFile = join(root, `${electronArch || 'cocoa'}-results.json`)
 if (electronArch && !['arm64', 'x64'].includes(electronArch)) throw new Error('只接受 arm64 / x64')
-const sdk = JSON.parse(readFileSync('tools/sparkle-g0/sdk.json'))
+// Sparkle 版本与 SHA-256 以 electron-release-kit 的钉版（sdk/sparkle.json）为单一来源。
+const sdk = JSON.parse(readFileSync('node_modules/electron-release-kit/sdk/sparkle.json')).sparkle
 const archive = join(root, 'sdk.tar.xz')
 assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'), sdk.sha256)
 const sdkDir = join(root, 'sdk')
