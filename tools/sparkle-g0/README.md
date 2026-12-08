@@ -3,14 +3,14 @@
 在独立的临时应用中验证官方 Sparkle 的用户驱动协议，不修改生产更新装配。
 随机测试密钥、SDK、应用包和日志只写入已忽略的 `dist/sparkle-g0/`，不使用登录钥匙串或正式发布密钥。
 
-准备 `tools/sparkle-g0/sdk.json` 指定的 SDK，保存为 `dist/sparkle-g0/sdk.tar.xz`。脚本在解包前校验 SHA-256。
+准备 `electron-release-kit` 的 `sdk/sparkle.json` 指定的 Sparkle SDK，保存为 `dist/sparkle-g0/sdk.tar.xz`。脚本在解包前校验 SHA-256。
 普通 Cocoa 探针直接运行：
 
 ```sh
 node tools/sparkle-g0/run.mjs
 ```
 
-Electron 探针还需将官方 Electron 45.3.0 headers 解包到
+Electron 探针还需将官方 Electron headers（版本见 `electron-release-kit` 的 `sdk/sparkle.json`）解包到
 `dist/sparkle-g0/headers/node_headers/`；x64 分发包在按该版本 SHASUMS256.txt 验证后，解包到
 `dist/sparkle-g0/electron-x64/`。arm64 使用仓库已安装的 Electron。
 

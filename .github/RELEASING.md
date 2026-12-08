@@ -100,6 +100,6 @@ description: 1.2.3版本的用户可见变化
 - 描述本次发布的实际变化。
 ```
 
-kit 提取正文并剥离 frontmatter，Windows builder 将它写入 latest.yml.releaseNotes，kit 生成同版 Markdown 附件供 appcast 引用，发布时用同一正文作为 GitHub Release 开头。源文件缺失、重复、超长，或各平台日志不一致都会阻止发布。修改版本号时同步准备该版本文件；普通开发记录不自动拼成发布说明。`tools/update-test/fixtures/`中的90.0.1/90.0.2日志保留为历史夹具；scripts 中的本地更新测试构建和服务入口已退休。
+kit 提取正文并剥离 frontmatter，Windows builder 将它写入 latest.yml.releaseNotes，kit 生成同版 Markdown 附件供 appcast 引用，发布时用同一正文作为 GitHub Release 开头。源文件缺失、重复、超长，或各平台日志不一致都会阻止发布。修改版本号时同步准备该版本文件；普通开发记录不自动拼成发布说明。scripts 中的本地更新测试构建和服务入口已退休。
 
 首个启用 Sparkle 的版本须手动安装。已安装的 Sparkle 版本沿原 feed 升级。启动或手动检查时查找稳定版，用户点击才下载、确认并保存成功才安装。Mac 普通退出等待取消完成，重开需重新下载。版本日志与运行机制见 [项目骨架中的更新规范](../book/docs/architecture/项目骨架.md)。

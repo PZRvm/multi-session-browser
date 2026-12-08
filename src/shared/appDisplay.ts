@@ -1,9 +1,9 @@
 // OS 展示名（Dock/任务栏等系统面）单源（2026-09-18 用户裁决）：短名随操作系统语言，
 // 与应用内产品名 common.appName（菜单/关于页，随界面语言设置）职责分离——系统面跟
 // 随 OS，应用内跟随应用语言。消费方：主进程 app.setName 与主窗标题（index.ts）、
-// electron-builder productName（无匹配语言时的兜底名）与打包钩子注入的本地化
-// InfoPlist.strings（scripts/patch-mac-display-names.js）——三处与本表对账，改名
-// 同步改。macOS dev 态限制：Dock/菜单栏应用名来自未打包的 Electron 二进制包名，
+// electron-builder productName（无匹配语言时的兜底名）与 electron-release-kit
+// 打包钩子注入的本地化 InfoPlist.strings（release-kit.config.json 的
+// sparkle.localizedDisplayNames）——三处与本表对账，改名同步改。macOS dev 态限制：Dock/菜单栏应用名来自未打包的 Electron 二进制包名，
 // 运行期不可改（打包后由 bundle 元数据生效），见 PRD 2.1
 import type { SupportedLanguage } from './i18n'
 
