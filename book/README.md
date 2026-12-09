@@ -156,6 +156,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.1.16.md](changelogs/2026-12/release-notes-v1.1.16.md) — 1.1.16 修复删空分组时打开其他分组会话的问题，并减少地址栏历史匹配的重复计算
 - [release-notes-v1.1.17.md](changelogs/2026-12/release-notes-v1.1.17.md) — 1.1.17 版本日志——性能优化、历史缺陷回归与数据安全防护
 - [release-notes-v1.1.18.md](changelogs/2026-12/release-notes-v1.1.18.md) — 1.1.18 版本日志——更新流水线残留清理，功能与界面无变化
+- [release-notes-v1.1.19.md](changelogs/2026-12/release-notes-v1.1.19.md) — "发布流程升级到 electron-release-kit 1.6.1"
 
 ### docs/
 
@@ -765,4 +766,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 628 documents -->
+<!-- 629 documents -->
