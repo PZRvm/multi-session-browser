@@ -2,6 +2,7 @@
 # 附件校验、原子发布）。本文件只负责调用。
 # 普通 push、标签、未合并便关闭的 PR 均不发布；发布入口是本仓库 dev → main 的 PR 成功合并。
 # 在 Actions 页面手动运行时走演练模式：真实打包并校验，但不创建标签和 Release。
+# 引用钉在不可变版本标签，须与 devDependencies 里 electron-release-kit 的版本同步升级。
 name: Release
 
 on:
@@ -19,7 +20,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.merged == true &&
        github.event.pull_request.head.repo.full_name == github.repository)
-    uses: PZRvm/electron-release-kit/.github/workflows/release.yml@v1
+    uses: PZRvm/electron-release-kit/.github/workflows/release.yml@v1.6.1
     permissions:
       contents: write
     with:
