@@ -156,7 +156,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.1.16.md](changelogs/2026-12/release-notes-v1.1.16.md) — 1.1.16 修复删空分组时打开其他分组会话的问题，并减少地址栏历史匹配的重复计算
 - [release-notes-v1.1.17.md](changelogs/2026-12/release-notes-v1.1.17.md) — 1.1.17 版本日志——性能优化、历史缺陷回归与数据安全防护
 - [release-notes-v1.1.18.md](changelogs/2026-12/release-notes-v1.1.18.md) — 1.1.18 版本日志——更新流水线残留清理，功能与界面无变化
-- [release-notes-v1.1.19.md](changelogs/2026-12/release-notes-v1.1.19.md) — "发布流程升级到 electron-release-kit 1.6.1"
+- [release-notes-v1.1.19.md](changelogs/2026-12/release-notes-v1.1.19.md) — 1.1.19 版本日志——发布工具链升级到 electron-release-kit 1.6.1，功能与界面无变化
 
 ### docs/
 
@@ -487,6 +487,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-Sparkle打包依赖检查.md](notes/learn/2026-12/2026-12-04-Sparkle打包依赖检查.md) — 用打包钩子引入 Sparkle 时检查框架、许可证和桥是否落在预期位置
 - [2026-12-04-原生Sparkle更新退出交接.md](notes/learn/2026-12/2026-12-04-原生Sparkle更新退出交接.md) — electron-sparkle 标准更新窗口调用重启回调时，仍需让宿主走安装退出路径
 - [2026-12-07-地址栏历史缓存等价证明.md](notes/learn/2026-12/2026-12-07-地址栏历史缓存等价证明.md) — 证明历史条目匹配字段缓存与逐次计算等价，并说明暖路径和冷路径的成本
+- [2026-12-09-升级electron-release-kit的配套关系.md](notes/learn/2026-12/2026-12-09-升级electron-release-kit的配套关系.md) — 升级 electron-release-kit 时依赖、工作流引用与版本号一起动，并记录从 1.1.1 升到 1.6.1 时遇到的几件事
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
 ### notes/review-todo/
@@ -766,4 +767,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 629 documents -->
+<!-- 630 documents -->
