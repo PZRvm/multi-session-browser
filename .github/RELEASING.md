@@ -17,15 +17,17 @@ CI 会将来源不是本仓库 `dev` 的 `main` PR 标为失败。若需要 GitH
 ## 发布新版本
 
 1. 将待发布改动合入 `dev`，在本地完成必要的手动验收，并确认远程 CI 通过。
-2. 若需要发布新的安装包，在 `dev` 更新版本，例如：
+2. 若需要发布新的安装包，在 `dev` 更新版本并准备本版说明，推荐用 `electron-release-kit` 的发版向导：
 
    ```bash
-   npm version patch --no-git-tag-version
+   npx erk prepare-release
    ```
 
-   不兼容变更或新功能可分别使用 `major` / `minor`。该命令同步更新 `package.json` 与 `package-lock.json`，不创建标签。提交并推送这两个文件。
+   向导列出 patch / minor / major 候选（不兼容变更或新功能选 `major` / `minor`），按 `release-kit.config.json` 的模板建议说明文件路径并逐行录入改动，确认后同步更新 `package.json` 与 `package-lock.json`、写出说明文件，不创建标签。新增说明文件后运行 `npm run book:index`，与版本文件一起提交。
 
-   仅修改 CI、发布脚本或文档时不必更新应用版本。已有版本标签且应用与打包输入未变，合入 main 后只检查并跳过安装包与 Release；应用或打包输入变化但未更新版本时，CI 会报错要求更新版本。
+   也可以沿用 `npm version patch --no-git-tag-version`（或 `minor` / `major`），再手工准备同版说明文件。
+
+   仅修改 CI、发布脚本或文档时不必更新应用版本。升级 `electron-release-kit` 会改动 `package.json` 与锁文件，属于打包输入变化，同样需要新版本。已有版本标签且应用与打包输入未变，合入 main 后只检查并跳过安装包与 Release；应用或打包输入变化但未更新版本时，CI 会报错要求更新版本。
 
 3. 创建 `dev → main` PR。CI 检查合并来源、版本一致性和版本是否已使用，再执行 lint 与 `npm run build`（包含 typecheck）。
 4. 用户确认并合并 PR 后，Release 工作流（调用 `electron-release-kit` 的可复用工作流）固定检出该次 PR 的 `merge_commit_sha`，确认需要发布新版本后分别构建：
@@ -64,7 +66,7 @@ EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时�
 ## 配置位置与依据
 
 - `.github/workflows/ci.yml`：分支与 PR 的检查、main PR 来源限制、发布版本校验。
-- `.github/workflows/release.yml`：只负责调用 `electron-release-kit` 的可复用工作流；版本门禁、三个构建任务、产物汇总与发布权限都在该工作流里。
+- `.github/workflows/release.yml`：只负责调用 `electron-release-kit` 的可复用工作流；版本门禁、三个构建任务、产物汇总与发布权限都在该工作流里。引用钉在不可变版本标签（如 `@v1.6.1`），升级 devDependencies 里的 `electron-release-kit` 时同步修改 `uses:`；两边版本相差过大时，构建任务的能力检查会在打包前报错。
 - `release-kit.config.json`：发布说明路径、打包输入范围、Release 页脚、项目自己的原生桥源码与本地化显示名。
 - `electron-builder.yml`：平台打包与安装包命名，复用本地打包配置。
 
@@ -82,7 +84,7 @@ EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时�
 
 ## 应用自动更新
 
-正式构建通过 `erk build` 调用 electron-builder，更新入口开关沿用 `electron.vite.config.ts` 的默认值：`MAIN_VITE_UPDATE_TEST=false`，顶栏与设置入口取自 `build/update-policy.json`。本地 Mac 打包需同时传入公钥和私钥，`erk build` 在 macOS 上要求两者齐备。
+正式构建通过 `erk build` 调用 electron-builder，更新入口开关沿用 `electron.vite.config.ts` 的默认值：`MAIN_VITE_UPDATE_TEST=false`，顶栏与设置入口取自 `build/update-policy.json`。本地 Mac 打包时 `erk build` 只需要公钥（`SPARKLE_PUBLIC_ED_KEY`）；私钥（`SPARKLE_PRIVATE_KEY`）只在收尾命令 `erk mac-artifacts` 签发 appcast 时使用，这一步公钥与私钥都要提供。
 
 `electron-release-kit` 的打包钩子下载并校验官方 Sparkle 2.10.1，编译 `release-kit.config.json` 里 `sparkle.bridge` 指向的项目原生桥（`native/sparkle/bridge.m`），把框架、桥和许可证写入成品。项目原生桥控制安装许可，保存失败时取消暂存安装。框架、桥、本地化和 UUID 写入完成后，electron-builder 统一进行 ad-hoc 签名。更新沿用已有 GitHub feed、appId 与 EdDSA 密钥。
 
