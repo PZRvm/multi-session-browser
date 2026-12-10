@@ -94,7 +94,7 @@ npm run build:linux   # Linux
 npm run build:unpack  # unpacked build, for quick packaging checks
 ```
 
-electron-release-kit drives electron-builder to package the compiled app into `dist/`. Packaging on macOS requires `clang` plus the `SPARKLE_PUBLIC_ED_KEY` / `SPARKLE_PRIVATE_KEY` key pair; packaging compiles and embeds the native Sparkle bridge.
+electron-release-kit drives electron-builder to package the compiled app into `dist/`. Packaging on macOS requires `clang` and the public key `SPARKLE_PUBLIC_ED_KEY`; packaging compiles and embeds the native Sparkle bridge. The private key `SPARKLE_PRIVATE_KEY` is only used by `erk mac-artifacts`, which signs the appcast.
 
 GitHub Actions handles official releases. On macOS, Sparkle's EdDSA signing tool signs the update ZIP and the workflow generates separate appcasts for Apple Silicon and Intel. Windows updates use NSIS installers and `electron-updater`. See the [release guide](./.github/RELEASING.md).
 
