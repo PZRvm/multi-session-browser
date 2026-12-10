@@ -6,6 +6,7 @@ import { windowTrafficControls, windowBrandMark, useBrowserStore } from '../stor
 import brandMark from '../../../../resources/logo-transparent-256.png'
 import SessionRow from './SessionRow'
 import WorkspaceSwitcher from './WorkspaceSwitcher'
+import ExtensionActions from './browser/ExtensionActions'
 import { useSessionDragReorder } from './useSessionDragReorder'
 import { useT } from '../i18n'
 import { closeWorkspacePicker, showWorkspacePicker } from '../dialogs'
@@ -24,7 +25,7 @@ function SessionPanel({
 }): React.JSX.Element {
   const t = useT()
   const resolvedTheme = useAppearanceStore((s) => s.resolvedTheme)
-  // 侧栏顶行功能键作用于主窗激活 Tab，两个扩展入口共用原生面板。
+  // 侧栏顶行的导航与扩展都作用于主窗激活 Tab。
   const goBack = useBrowserStore((s) => s.goBack)
   const goForward = useBrowserStore((s) => s.goForward)
   const activeTab = useBrowserStore((s) => s.tabs.find((tab) => tab.id === s.activeTabId))
@@ -246,7 +247,7 @@ function SessionPanel({
               <span className="board-title-text">{t('common.appName')}</span>
             </span>
           )}
-          <span className="sb-actions">
+          <div className="sb-actions">
             {/* 顶栏带功能键：后退/前进作用于主窗激活 Tab，禁用态随 canGoBack/Forward */}
             <button
               type="button"
@@ -266,18 +267,8 @@ function SessionPanel({
             >
               <Glyph paths={ICON_PATHS.fwd} strokeWidth={2.1} />
             </button>
-            <button
-              type="button"
-              className="sb-btn"
-              aria-label={t('browser.toolbar.extensions')}
-              aria-expanded={extensionsPanel.presented}
-              disabled={!activeTab}
-              onMouseDown={extensionsPanel.onButtonMouseDown}
-              onClick={extensionsPanel.onButtonClick}
-            >
-              <Glyph paths={ICON_PATHS.puzzle} strokeWidth={1.6} />
-            </button>
-          </span>
+            <ExtensionActions extensionsPanel={extensionsPanel} canOpen={!!activeTab} />
+          </div>
         </header>
         <div className="sb-head">
           <WorkspaceSwitcher />

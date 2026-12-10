@@ -15,6 +15,7 @@ import { SETTINGS_WINDOW_ROLE } from '../../shared/settings'
 import { WORKSPACE_PICKER_WINDOW_ROLE } from '../../shared/dialog'
 import { CAPTURE_EDITOR_WINDOW_ROLE, CAPTURE_FEEDBACK_WINDOW_ROLE } from '../../shared/capture'
 import { attachCaptureFeedbackData } from './components/browser/captureFeedbackData'
+import { attachExtensionsPanelData } from './components/browser/extensionsPanelData'
 import { attachNativeEditing } from './nativeEditing'
 
 // App 惰性加载（审查修复轮低 8）：子窗角色（?role=omnibox-suggest / ?role=settings）
@@ -103,6 +104,7 @@ if (role === SETTINGS_WINDOW_ROLE) {
   )
 } else if (role === EXTENSIONS_PANEL_WINDOW_ROLE) {
   document.body.dataset.role = EXTENSIONS_PANEL_WINDOW_ROLE
+  attachExtensionsPanelData()
   // 扩展面板子窗（原生子窗口化专项）：同建议子窗形态——仅 init i18n 镜像（懒建复用
   // 池，语言切换经 settings:changed 推送），不初始化其他 store（内容由主进程 data
   // 推送，纯展示零自治；pick 上报经主进程转发回宿主 shell）

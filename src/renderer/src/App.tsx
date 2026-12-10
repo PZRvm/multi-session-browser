@@ -84,7 +84,7 @@ function MainShell({
         />
       )}
       <div className="panel-right">
-        <BrowserFrame extensionsPanel={extensionsPanel} />
+        <BrowserFrame />
       </div>
     </div>
   )

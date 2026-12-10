@@ -3,7 +3,6 @@ import Toolbar from './browser/Toolbar'
 import FindBar from './browser/FindBar'
 import BrowserContentAnchor from './browser/BrowserContentAnchor'
 import { useBrowserShortcuts } from './browser/useBrowserShortcuts'
-import type { ExtensionsPanelControl } from './browser/useExtensionsPanelWindow'
 import { WORKSPACE_VIEW_ALL } from '../../../shared/sessions'
 import { useBrowserStore } from '../stores/browser'
 import { useSessionsStore } from '../stores/sessions'
@@ -16,11 +15,7 @@ import { useT } from '../i18n'
 // HTML 全屏（视频全屏等）期间壳层整体不渲染（Chrome 对齐）：三段均 flex 自然占位，
 // 锚点随即扩满窗口、bounds 沿既有上报链路跟随，退出后随快照回落复原；锚点永不
 // 卸载（卸载即上报零矩形收起原生层）。
-function BrowserFrame({
-  extensionsPanel
-}: {
-  extensionsPanel: ExtensionsPanelControl
-}): React.JSX.Element {
+function BrowserFrame(): React.JSX.Element {
   const t = useT()
   const sessionId = useBrowserStore((s) => s.sessionId)
   const htmlFullscreen = useBrowserStore((s) => s.htmlFullscreen)
@@ -33,7 +28,7 @@ function BrowserFrame({
           8px 的悬浮圆角面板容器（canvas-panel，2026-12-10 定稿） */}
       {!htmlFullscreen && <TabStrip />}
       <div className="canvas-panel">
-        {!htmlFullscreen && <Toolbar extensionsPanel={extensionsPanel} />}
+        {!htmlFullscreen && <Toolbar />}
         <div className="chrome-body">
           {sessionId === null ? (
             showEmptyHint && (

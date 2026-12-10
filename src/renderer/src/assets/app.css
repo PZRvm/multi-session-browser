@@ -213,6 +213,10 @@ body[data-winc='wco'] {
   outline-offset: 2px;
 }
 
+button:enabled:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
 /* ---------- 布局骨架 ---------- */
 
 .app-shell {
@@ -314,20 +318,21 @@ body.col-resizing {
 }
 
 .sb-actions {
-  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  min-width: 0;
   margin-left: auto;
   -webkit-app-region: no-drag;
 }
 
-/* 顶栏带功能钮（后退/前进/扩展）：26×24 小图标钮 */
+/* 侧栏导航钮给扩展组让出水平空间。 */
 .sb-btn {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
+  width: 22px;
   height: 24px;
   padding: 0;
   border: 0;
@@ -520,7 +525,7 @@ body.col-resizing {
   border-radius: 6px;
   color: var(--label);
   font-size: 12px;
-  cursor: default;
+  cursor: pointer;
   white-space: nowrap;
 }
 
@@ -631,7 +636,7 @@ body.col-resizing {
   padding: 5px 10px;
   margin-bottom: 6px;
   border-radius: 8px;
-  cursor: default;
+  cursor: pointer;
   transition: background-color 0.12s ease;
 }
 
@@ -693,6 +698,9 @@ body.col-resizing {
 .session-row-spin .spin {
   width: 13px;
   height: 13px;
+}
+
+.spin {
   animation: spin 1s steps(12) infinite;
 }
 
@@ -703,7 +711,7 @@ body.col-resizing {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .session-row-spin .spin {
+  .spin {
     animation: none;
   }
 }
@@ -1818,7 +1826,7 @@ select.picker-input {
   padding: 0 6px 6px 8px;
   border-radius: 10px 10px 0 0;
   background: transparent;
-  cursor: default;
+  cursor: pointer;
   user-select: none;
   touch-action: none;
   -webkit-app-region: no-drag;
@@ -2229,11 +2237,29 @@ img.chrome-tab-favicon {
   height: 12px;
 }
 
-.chrome-ext-bar > span {
+.chrome-ext-bar > span,
+.chrome-ext-pins > span {
   display: flex;
+  flex: none;
+}
+
+.chrome-ext-pins {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sb-actions .chrome-ext-bar {
+  min-width: 20px;
+  gap: 4px;
+  padding: 0;
+  border: 0;
 }
 
 .chrome-ext-pin {
+  touch-action: none;
   transition:
     background-color 0.12s ease,
     color 0.12s ease,
