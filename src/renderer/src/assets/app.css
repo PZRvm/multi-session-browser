@@ -1793,7 +1793,7 @@ select.picker-input {
   box-shadow: none;
 }
 
-/* 首个激活标签的短裙边直落接入面板。 */
+/* 首标签与面板左缘齐时，去掉左裙边并直落接入面板。 */
 .browser-frame:not(.independent-traffic):has(.chrome-tab.active:first-child) .canvas-panel {
   border-top-left-radius: 0;
 }
@@ -1808,7 +1808,7 @@ select.picker-input {
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  padding: 6px calc(10px + 100vw - env(titlebar-area-width, 100vw)) 0 10px;
+  padding: 6px calc(10px + 100vw - env(titlebar-area-width, 100vw)) 0 8px;
   background: transparent;
   -webkit-app-region: drag;
 }
@@ -1819,7 +1819,7 @@ select.picker-input {
 }
 
 .independent-traffic .chrome-tabs {
-  padding-left: 96px;
+  padding-left: 94px;
 }
 
 /* Tab 序列裁切层：溢出尾段横向滚动裁切（WCO 避让线内），首末 Tab 外伸的 8px 裙边
@@ -1853,7 +1853,7 @@ select.picker-input {
   width: 240px;
   min-width: 96px;
   height: 34px;
-  padding: 0 6px 6px 8px;
+  padding: 0 6px 6px 10px;
   border-radius: 10px 10px 0 0;
   background: transparent;
   cursor: pointer;
@@ -1964,10 +1964,7 @@ img.chrome-tab-favicon {
 }
 
 .browser-frame:not(.independent-traffic) .chrome-tab.active:first-child::before {
-  left: -2px;
-  width: 2px;
-  background-position: right bottom;
-  background-size: 10px 10px;
+  display: none;
 }
 
 .chrome-tab.active::after {
