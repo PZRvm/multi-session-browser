@@ -8,7 +8,11 @@ import type {
   TabDragPreviewPayload
 } from '../../../shared/browser'
 import { WINDOW_ID_MAIN } from '../../../shared/browser'
-import type { CaptureFeedbackShowPayload } from '../../../shared/capture'
+import {
+  CAPTURE_FEEDBACK_RING,
+  CAPTURE_FEEDBACK_TOP_GAP,
+  type CaptureFeedbackShowPayload
+} from '../../../shared/capture'
 import type { HistoryChangedPayload, HistoryEntry } from '../../../shared/history'
 import { createT, DICTIONARIES } from '../../../shared/i18n'
 import { readableIpcError } from './settings'
@@ -156,25 +160,59 @@ function hideCaptureFeedback(): void {
   window.api.capture.hideFeedback().catch(() => {})
 }
 
-/** 显示悬浮反馈条：组装已本地化内容 + chrome-body 锚点（左缘/顶缘/宽度，客户端
- * 坐标 DIP——反馈条贴内容区顶缘全宽覆盖在网页上方），经 show-feedback 交主进程
- * 子窗池承载；fire-and-forget（失败静默——反馈属尽力而为通知，截图/落盘主链路
+/**
+ * 反馈胶囊视图估宽：胶囊两侧的网页要保持可点，视图必须紧包内容（透明
+ * WebContentsView 的整个 bounds 都命中本视图，全宽条会挡住胶囊两侧的页面点击）。
+ * 用离屏 canvas 按反馈胶囊字体量文本，加按钮/内距/环带折算视图宽；估宽偏宽可接受
+ * （两侧少透一点页面），不精确到像素
+ */
+function estimateCaptureFeedbackViewWidth(
+  text: string,
+  actionLabel: string | undefined,
+  hasEdit: boolean
+): number {
+  const RING = CAPTURE_FEEDBACK_RING
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  let contentWidth = 32 // 胶囊左右内距 0 16
+  if (ctx) {
+    ctx.font =
+      '12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif'
+    contentWidth += ctx.measureText(text).width
+    if (actionLabel) contentWidth += 8 + ctx.measureText(actionLabel).width
+    if (hasEdit) contentWidth += 8 + ctx.measureText(storeT()('browser.capture.edit')).width
+  } else {
+    // 无 2D 上下文（不可达）：按每字符 12px 粗估
+    contentWidth += text.length * 12
+    if (actionLabel) contentWidth += 8 + actionLabel.length * 12
+    if (hasEdit) contentWidth += 8 + 24
+  }
+  contentWidth += 18 /* 关闭钮 */ + 8 /* 间距 */
+  return Math.round(contentWidth + RING * 2)
+}
+
+/** 显示悬浮反馈胶囊：组装已本地化内容 + 胶囊视图锚点（左缘/顶缘/宽度，客户端坐标
+ * DIP——视图 = 胶囊 + 阴影环带，画布顶部居中、距顶 10），经 show-feedback 交主进程
+ * 子视图池承载；fire-and-forget（失败静默——反馈属尽力而为通知，截图/落盘主链路
  * 结果不依赖它） */
 function showCaptureFeedback(kind: 'copied' | 'saved' | 'danger', text: string): void {
   teardownCaptureFeedback()
   const body = document.querySelector('.chrome-body')
   const rect = body?.getBoundingClientRect()
-  const anchorLeft = rect ? rect.left : 0
-  const anchorTop = rect ? rect.top : 0
-  const anchorWidth = rect ? rect.width : window.innerWidth
+  const canvasLeft = rect ? rect.left : 0
+  const canvasTop = rect ? rect.top : 0
+  const canvasWidth = rect ? rect.width : window.innerWidth
   const t = storeT()
+  const actionLabel = kind === 'copied' ? t('browser.capture.download') : undefined
+  const hasEdit = kind !== 'danger'
+  const viewWidth = estimateCaptureFeedbackViewWidth(text, actionLabel, hasEdit)
   const payload: CaptureFeedbackShowPayload = {
     kind,
     text,
-    ...(kind === 'copied' ? { actionLabel: t('browser.capture.download') } : {}),
-    anchorLeft,
-    anchorTop,
-    anchorWidth
+    ...(actionLabel ? { actionLabel } : {}),
+    anchorLeft: canvasLeft + Math.max(0, (canvasWidth - viewWidth) / 2),
+    anchorTop: canvasTop + CAPTURE_FEEDBACK_TOP_GAP - CAPTURE_FEEDBACK_RING,
+    anchorWidth: viewWidth
   }
   captureFeedbackShown = payload
   window.api.capture.showFeedback(payload).catch(() => {})
@@ -185,18 +223,25 @@ function showCaptureFeedback(kind: 'copied' | 'saved' | 'danger', text: string):
       const shown = captureFeedbackShown
       if (!shown || !body.isConnected) return
       const next = body.getBoundingClientRect()
+      const nextWidth = estimateCaptureFeedbackViewWidth(
+        shown.text,
+        shown.actionLabel,
+        shown.kind !== 'danger'
+      )
+      const nextAnchorLeft = next.left + Math.max(0, (next.width - nextWidth) / 2)
+      const nextAnchorTop = next.top + CAPTURE_FEEDBACK_TOP_GAP - CAPTURE_FEEDBACK_RING
       if (
-        next.left === shown.anchorLeft &&
-        next.top === shown.anchorTop &&
-        next.width === shown.anchorWidth
+        nextAnchorLeft === shown.anchorLeft &&
+        nextAnchorTop === shown.anchorTop &&
+        nextWidth === shown.anchorWidth
       ) {
         return
       }
       captureFeedbackShown = {
         ...shown,
-        anchorLeft: next.left,
-        anchorTop: next.top,
-        anchorWidth: next.width
+        anchorLeft: nextAnchorLeft,
+        anchorTop: nextAnchorTop,
+        anchorWidth: nextWidth
       }
       window.api.capture.showFeedback(captureFeedbackShown).catch(() => {})
     })

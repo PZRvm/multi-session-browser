@@ -141,15 +141,21 @@ export function createIndependentWindows(deps: {
       autoHideMenuBar: true,
       backgroundColor: deps.getBackgroundColor(),
       title,
-      // 原生按钮与36px标签栏同排；Mac左侧由独立框留空，Windows沿用WCO动态避让。
+      // macOS 通透窗体（主窗同款）：vibrancy 材质 + 半透明窗底染色 + 三灯对齐 40px
+      // 顶栏带中轴（y=14）；Windows WCO 高度对齐 40px 顶栏带（主窗同款强耦契约）
       ...(darwin
-        ? { titleBarStyle: 'hidden' as const, trafficLightPosition: { x: 14, y: 12 } }
+        ? {
+            vibrancy: 'under-window' as const,
+            visualEffectState: 'active' as const,
+            titleBarStyle: 'hidden' as const,
+            trafficLightPosition: { x: 14, y: 14 }
+          }
         : {}),
       ...(win32
         ? {
             titleBarStyle: 'hidden' as const,
             titleBarOverlay: {
-              height: 36,
+              height: 40,
               color: themeSolidShell(deps.getResolvedTheme()),
               symbolColor: chromeOverlaySymbol(deps.getResolvedTheme())
             }

@@ -97,7 +97,9 @@ export function createSettingsWindowController(deps: {
             titleBarStyle: 'hidden' as const,
             minimizable: false,
             fullscreenable: false,
-            trafficLightPosition: { x: 8, y: 8 }
+            vibrancy: 'under-window' as const,
+            visualEffectState: 'active' as const,
+            trafficLightPosition: { x: 13, y: 14 }
           }
         : {}),
       backgroundColor: getAppearanceBackgroundColor(resolvedTheme),

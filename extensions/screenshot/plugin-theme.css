@@ -1,7 +1,7 @@
 /* 插件编辑器主题：雾蓝对账（仅插件编辑器页生效，不改生产组件样式源）。
    ============================================================
-   色值单源 = 主应用 src/shared/themeSystems.ts 雾蓝（mist）系，经生产注入链
-   themeCssVariables('mist', …) 的逐条映射对账（themeSystems.ts:334-370）：
+   插件自有值（2026-12-10 起主应用主题色三选移除，本文件的色值不再与主应用对账）；原对账注记：
+   历史源为 themeSystems.ts 雾蓝系逐条映射。
    chrome 表面族亮态 chromeToolbar #f1f3f4 / chromeLine #c7cbd1 / chromeTabbar
    #dee1e6 / chromeTabSeparator #b8bcc1 / chromeSurface #ffffff / chromeOmniboxBg
    #ffffff / chromeTabbarDragTarget #c4c7cc；暗态 chromeToolbar #292a2d /

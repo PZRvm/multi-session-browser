@@ -2511,7 +2511,7 @@ img.chrome-tab-favicon {
   min-width: 0;
   height: 28px;
   border: 1px solid var(--bar-line);
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--field);
   align-items: center;
 }
@@ -2559,7 +2559,7 @@ img.chrome-tab-favicon {
    期由 shell 按 show 回执 canPresent 加持 .chrome-omnibox-fused——输入框下角归零、
    与零间距上角直角的面板拼合为连续整体；面板收起/拒绝展示即摘类恢复四角药丸 */
 .chrome-omnibox-host.chrome-omnibox-fused {
-  border-radius: 14px 14px 0 0;
+  border-radius: 8px 14px 0 0;
   /* 融合体阴影（输入框侧半场）：与子窗面板侧 drop-shadow 观感对齐——上/左右在
    * 工具栏背景上可见；下方溢出工具栏的部分被页面原生层遮挡，由子窗侧阴影从
    * 接缝处无缝续接 */
@@ -2638,8 +2638,8 @@ img.chrome-tab-favicon {
      14px（2026-10-28 用户裁决：融合体上下端弧度统一，单源对齐 .chrome-omnibox） */
   border-top-left-radius: 0;
   border-top-right-radius: 0;
-  border-bottom-left-radius: 14px;
-  border-bottom-right-radius: 14px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
   background: var(--content);
   scrollbar-width: thin;
   scrollbar-color: var(--bar-line) transparent;
@@ -2883,42 +2883,37 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   border-bottom: 1px solid var(--bar-line);
 }
 
-/* 悬浮截图反馈条（快速截图专项反馈轮三定稿，同日两轮复核修正）：原生子窗承载——
-   透明窗体**全宽贴宿主内容区（chrome-body）顶缘**，覆盖在网页上方（parent 归属
-   宿主浮于原生层之上），宿主布局零压缩（消失即整窗 hide，无停靠版布局回弹空白）；
-   窗口边界即条边界（x/y/宽度 = chrome-body 左缘/顶缘/宽度，高度 28 由主进程按
-   shared/capture.ts 常量确定性计算）。视觉（反馈轮五定稿）：chrome-toolbar 底 +
-   底缘 chrome-line 发丝线（Chrome 通知条语系、无圆角无阴影）——**条底保留，按钮
-   自身各态均无底色**（用户澄清：「反馈条的背景是要的，下载按钮不要有背景」）；
-   内容右对齐：文本 12px 次墨单行截断（路径保持 ltr）、danger 转错误红（地址栏
-   invalid 同源）；「下载」链接式钮（正墨 600 下划线）。「编辑」入口钮（截图编辑器
-   专项步骤 4，位次 2026-10-14 用户二轮批复「编辑入口显示在最右边」）：复用「下载」
-   链接式配方 + .chrome-capturebar-edit 修饰类（后续视觉轮微调挂点），copied/saved
-   态显示、danger 不显示；DOM 序列在「下载」钮之后即条最右端（saved 态无下载钮则
-   独占右端），与「下载」钮间距由条容器既有 gap:8px 提供，不加额外间距。左端常驻
-   关闭钮（2026-10-14 增量）：.chrome-tab-close 同款图标钮配方（CloseOutlined
-   18×18、hover 蒙版底转正墨），margin-right auto 吸收余宽把右组推回右缘——右对齐
-   不变、关闭居左（Chrome 通知条惯例；瞬态条上唯一主动收起入口，常驻可见不做
-   hover 才现）。显隐均瞬时（子窗 show/hide）；主题随 prefers-color-scheme 自动亮暗 */
+/* 悬浮截图反馈胶囊（macOS 通透重构定稿 2026-12-10）：原生子视图承载——透明视图
+   bounds = 胶囊 + 阴影环带（宿主 shell 按内容估宽、画布顶部居中、距顶 10 下发，
+   shared/capture.ts 常量与 CSS 同源配对）；胶囊本体在环带内绘制：--sheet 面、
+   圆角 16、紧投影（0 4px 12px，环带 12px 内归零不出硬边）。内容居中成组：关闭钮
+   居左（瞬态胶囊唯一主动收起入口，常驻可见）、文本 12px 次墨单行截断（路径 ltr）、
+   danger 转错误红、「下载」「编辑」链接式钮（正墨 600 下划线）。显隐均瞬时（视图
+   show/hide）；主题随 prefers-color-scheme 自动亮暗 */
 body[data-role='capture-feedback'] {
   background: transparent;
 }
 
 .chrome-capturebar {
   position: fixed;
-  inset: 0;
+  /* 环带 = 上下左右 12px（CAPTURE_FEEDBACK_RING 同源；高度 56 = 胶囊 32 + 环带×2） */
+  inset: 12px 12px auto;
+  height: 32px; /* CAPTURE_FEEDBACK_HEIGHT 同源 */
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 8px;
-  padding: 0 10px;
+  padding: 0 16px;
   box-sizing: border-box;
-  background: var(--bar);
-  border-bottom: 1px solid var(--bar-line);
+  border-radius: 16px; /* CAPTURE_FEEDBACK_RADIUS 同源 */
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.14),
+    0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
-/* 左端关闭钮（最左常驻）：.chrome-tab-close 同款配方；margin-right auto 吸收全部
-   余宽——关闭钉在左缘、文本与「下载」保持右对齐；danger 态图标仍次墨（错误红
+/* 关闭钮（胶囊左端常驻）：图标钮配方（CloseOutlined 18×18、hover 蒙版底转正墨）；
+   danger 态图标仍次墨（错误红
    只属于文本语义），focus-visible 蒙版底（右侧控件灰阶焦点惯例） */
 .chrome-capturebar-close {
   display: inline-flex;
@@ -2927,7 +2922,6 @@ body[data-role='capture-feedback'] {
   flex: none;
   width: 18px;
   height: 18px;
-  margin-right: auto;
   border: none;
   border-radius: 4px;
   background: transparent;
@@ -3297,7 +3291,7 @@ body[data-role='capture-editor'] {
   min-width: 28px;
   padding: 0 6px;
   border: none;
-  border-radius: 14px;
+  border-radius: 8px;
   background: transparent;
   color: var(--label-2);
   font-family: inherit;

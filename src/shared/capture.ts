@@ -61,16 +61,21 @@ export const CAPTURE_FEEDBACK_WINDOW_ROLE = 'capture-feedback'
  *  每张原始截图一窗——同图还原聚焦/异图新开/closed 自清） */
 export const CAPTURE_EDITOR_WINDOW_ROLE = 'capture-editor'
 
-/** 悬浮反馈条度量常量（与 app.css .chrome-capturebar 系同源配对，改一处必改另一处）：
- * 全宽通知条贴宿主内容区（chrome-body）顶缘——覆盖在网页上方、宿主布局零压缩；
- * 宽度随锚点（chrome-body 宽），仅高度为固定常量 */
-export const CAPTURE_FEEDBACK_HEIGHT = 28
+/** 悬浮反馈胶囊度量常量（与 app.css .chrome-capturebar 系同源配对，改一处必改另一处）：
+ * 画布顶部居中的悬浮胶囊（2026-12-10 定稿：高 32、圆角 16、距画布顶 10），覆盖在
+ * 网页上方、宿主布局零压缩；视图 bounds = 胶囊 + 阴影环带（环带内阴影归零），由
+ * 宿主 shell 按内容估宽后经 show-feedback 锚点下发 */
+export const CAPTURE_FEEDBACK_HEIGHT = 32
+export const CAPTURE_FEEDBACK_RADIUS = 16
+export const CAPTURE_FEEDBACK_RING = 12
+export const CAPTURE_FEEDBACK_TOP_GAP = 10
 
 export type CaptureFeedbackKind = 'copied' | 'saved' | 'danger'
 
 /** show-feedback 载荷：kind/text/actionLabel 为宿主 shell 组装好的展示数据（反馈子窗
- * 为纯展示零自治面）；anchorLeft/anchorTop/anchorWidth 为宿主内容区 chrome-body 的
- * 左缘/顶缘/宽度（客户端坐标 DIP）——反馈条贴顶全宽覆盖该区域 */
+ * 为纯展示零自治面）；anchorLeft/anchorTop/anchorWidth 为悬浮胶囊视图的左缘/顶缘/
+ * 宽度（客户端坐标 DIP，已含阴影环带；宿主 shell 按画布现算居中下发）——视图即
+ * 胶囊 + 环带，CSS 在环带内画胶囊本体 */
 export interface CaptureFeedbackShowPayload {
   kind: CaptureFeedbackKind
   text: string

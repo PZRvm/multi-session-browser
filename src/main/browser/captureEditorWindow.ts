@@ -98,7 +98,12 @@ export function createCaptureEditorWindowController(deps: {
       // y=16 = 48px 工具条垂直居中（(48−16)/2，反馈轮二用户裁决）；x=16 = 左缘留
       // 一段呼吸边距（反馈轮二续：8px 太贴左缘）——CSS 让位 padding-left 与之配对
       ...(darwin
-        ? { titleBarStyle: 'hidden' as const, trafficLightPosition: { x: 16, y: 16 } }
+        ? {
+            vibrancy: 'under-window' as const,
+            visualEffectState: 'active' as const,
+            titleBarStyle: 'hidden' as const,
+            trafficLightPosition: { x: 13, y: 14 }
+          }
         : {}),
       backgroundColor: getAppearanceBackgroundColor(resolvedTheme),
       ...(owner && !owner.isDestroyed() ? { parent: owner } : {}),

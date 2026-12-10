@@ -10,6 +10,8 @@ export interface DevToolsHost {
   attach: (window: BrowserWindow, bounds: Rectangle) => void
   detach: () => void
   setBounds: (bounds: Rectangle) => void
+  /** 停靠面圆角同步（macOS 通透重构：面板半径/HTML 全屏归零，同 manager.applyRect） */
+  setRadius: (radius: number) => void
   close: () => void
 }
 
@@ -297,6 +299,18 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
     setBounds(rect) {
       bounds = rect
       layout()
+    },
+    setRadius(radius) {
+      // 停靠面圆角同步（面板半径 / HTML 全屏归零）。宿主面设半径、页面子视图归零
+      // （macOS 实测：宿主 setBorderRadius 会裁切子视图四角，页面保持直角即可由
+      // 宿主裁出圆角外观——与计划风险 2 的实测口径一致，Phase 4 系统截屏复核）。
+      // 平台不支持时静默降级直角
+      try {
+        view.setBorderRadius(radius)
+        page.setBorderRadius(0)
+      } catch {
+        // 平台不支持：直角降级
+      }
     },
     close() {
       if (closed) return

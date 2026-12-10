@@ -340,7 +340,7 @@ function createWindow(): void {
   // Windows WCO（2026-10-30 专项，调研 notes/think-report/20261030130138 / DESIGN
   // 主窗窗体条目）：win32 同去系统标题条，窗口控制改 Windows 原生 overlay 按钮
   //（最小化/最大化/关闭，Win11 Snap Layouts 可用）浮于窗口右上角；overlay height
-  // 与顶区对齐契约（板头/Tab栏36px）强耦，改值须连校；
+  // 与顶区对齐契约（40px 顶栏带）强耦，改值须连校；
   // 配色单源 themeSystems（实色——Electron #48193 透明色 hover 渲染 bug）：底随
   // themeSolidShell（--win 的 RGB 外壳色）随亮暗翻转，经 onThemeSurfaceChanged 桥接
   // setTitleBarOverlay 同步，建窗初值此处现取；renderer 侧 Tab 栏以
@@ -356,12 +356,22 @@ function createWindow(): void {
     autoHideMenuBar: true,
     title: displayTitle,
     backgroundColor: getAppearanceBackgroundColor(appearance.resolvedTheme),
-    ...(darwin ? { titleBarStyle: 'hidden' as const, trafficLightPosition: { x: 14, y: 12 } } : {}),
+    // macOS 通透窗体（2026-12-10 定稿）：vibrancy 材质透出壁纸，窗底色 = 半透明
+    // 材质染色（--win）；visualEffectState active = 窗口失焦材质不变。档位经真机
+    // 对比在 sidebar/under-window/hud 三档中定（Phase 4 验证通道）
+    ...(darwin
+      ? {
+          vibrancy: 'under-window' as const,
+          visualEffectState: 'active' as const,
+          titleBarStyle: 'hidden' as const,
+          trafficLightPosition: { x: 14, y: 14 }
+        }
+      : {}),
     ...(process.platform === 'win32'
       ? {
           titleBarStyle: 'hidden' as const,
           titleBarOverlay: {
-            height: 36,
+            height: 40,
             color: themeSolidShell(appearance.resolvedTheme),
             symbolColor: chromeOverlaySymbol(appearance.resolvedTheme)
           }

@@ -269,15 +269,21 @@ export interface OkResult {
 
 /**
  * WebContentsView 页面首帧前兜底底色（亮暗成对）：主进程建视图时现取防透明闪烁，
- * 主题翻转经 appearance 广播链同步存量视图。**恒中性画布色、不随主题色三系**
- * （2026-10-30 chrome 表面主题化专项裁定：页面画布是浏览器内容的中性底，与随系化
- * 的 --chrome-surface token 解耦——原三处字面量对账随之退役，暗值恰与琥珀/雾蓝暗
- * surface 同值属巧合，苔绿暗 surface 不联动；裁定依据 DESIGN「兜底底色」条目）。
+ * 主题翻转经 appearance 广播链同步存量视图。恒中性画布色 = 新 token --content
+ * （亮 #FFFFFF / 暗 #1E1E1E，与 app.css 画布、themeSystems.ts 单源三处对账）。
  */
 export const BROWSER_VIEW_FALLBACK_BACKGROUND = {
   light: '#ffffff',
-  dark: '#202124'
+  dark: '#1e1e1e'
 } as const
+
+/**
+ * 原生网页视图圆角（macOS 通透空间感重构，2026-12-10）：与渲染层 CSS 面板圆角
+ * （.canvas-panel 12px）同源配对，改一处必改另一处。View.setBorderRadius 只收单个
+ * 数字、不支持逐角；HTML 全屏槽位存在时主进程归零，退出恢复。Windows/Linux 未验证，
+ * 调用点 try/catch 降级直角（画布退化为直角加投影）。
+ */
+export const BROWSER_VIEW_CORNER_RADIUS = 12
 
 /** 兜底底色取值：resolved 亮暗与 shared/appearance 的 ResolvedTheme 同构（'light' | 'dark'） */
 export function browserViewFallbackBackground(resolved: 'light' | 'dark'): string {
@@ -288,8 +294,8 @@ export function browserViewFallbackBackground(resolved: 'light' | 'dark'): strin
  * 页面加载失败错误卡配色（2026-10-20 交互修复专项）：主 frame 加载失败后 manager 向
  * 该 Tab view 注入自绘错误卡——Electron 无 Chromium 内建错误页资源，失败落
  * chrome-error 空白页（2026-10-20 探针实测），不自绘即与加载中不可区分的白屏。
- * bg 复用兜底底色单源；墨色/线色/蒙版与 app.css chrome-* token、DESIGN.md「Chrome 侧」
- * 色板三处字面量对账，改一处须同步其余两处。只随亮暗两态，主题色不入右区。
+ * bg 复用兜底底色单源；墨色/线色/蒙版与 app.css 新 token（--label 族/--line/--hover
+ * 族）与 themeSystems.ts 三处字面量对账，改一处须同步其余两处。只随亮暗两态。
  */
 export interface BrowserErrorCardPalette {
   bg: string
@@ -305,22 +311,22 @@ export function browserErrorCardPalette(resolved: 'light' | 'dark'): BrowserErro
   if (resolved === 'dark') {
     return {
       bg: BROWSER_VIEW_FALLBACK_BACKGROUND.dark,
-      ink: '#e8eaed',
-      inkDim: '#bdc1c6',
-      line: '#3c4043',
-      hoverVeil: 'rgba(232, 234, 237, 0.08)',
-      activeVeil: 'rgba(232, 234, 237, 0.14)',
-      selectVeil: 'rgba(232, 234, 237, 0.2)'
+      ink: 'rgba(255, 255, 255, 0.86)',
+      inkDim: 'rgba(255, 255, 255, 0.55)',
+      line: 'rgba(255, 255, 255, 0.09)',
+      hoverVeil: 'rgba(255, 255, 255, 0.07)',
+      activeVeil: 'rgba(255, 255, 255, 0.12)',
+      selectVeil: 'rgba(255, 255, 255, 0.2)'
     }
   }
   return {
     bg: BROWSER_VIEW_FALLBACK_BACKGROUND.light,
-    ink: '#3c4043',
-    inkDim: '#5f6368',
-    line: '#c7cbd1',
-    hoverVeil: 'rgba(60, 64, 67, 0.08)',
-    activeVeil: 'rgba(60, 64, 67, 0.1)',
-    selectVeil: 'rgba(60, 64, 67, 0.14)'
+    ink: 'rgba(0, 0, 0, 0.85)',
+    inkDim: 'rgba(0, 0, 0, 0.5)',
+    line: 'rgba(0, 0, 0, 0.08)',
+    hoverVeil: 'rgba(0, 0, 0, 0.055)',
+    activeVeil: 'rgba(0, 0, 0, 0.1)',
+    selectVeil: 'rgba(0, 0, 0, 0.14)'
   }
 }
 

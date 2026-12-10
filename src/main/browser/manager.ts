@@ -12,6 +12,7 @@ import { prepareStorePageSession, attachStorePageTarget } from '../extensions/st
 import type { Input, WebContents } from 'electron'
 import {
   WINDOW_ID_MAIN,
+  BROWSER_VIEW_CORNER_RADIUS,
   browserErrorCardPalette,
   pageErrorReasonKey,
   type BrowserErrorCardPalette,
@@ -424,14 +425,29 @@ export function createTabManager(
     return boundsByWindow.get(windowId) ?? HIDDEN_RECT
   }
 
+  /** 该窗口当前应有的视图圆角：HTML 全屏槽位存在时归零（画布扩满整窗），否则面板半径 */
+  function radiusFor(windowId: string): number {
+    return htmlFullscreenByWindow.has(windowId) ? 0 : BROWSER_VIEW_CORNER_RADIUS
+  }
+
   /** 对该窗口激活 view 应用矩形（解析激活槽 + destroyed 防御，无激活 Tab 时 no-op） */
   function applyRect(windowId: string, rect: SetBoundsPayload): void {
     const activeId = activeByWindow.get(windowId) ?? null
     if (activeId === null) return
     const tab = tabs.get(activeId)
     if (!tab || tab.view.webContents.isDestroyed()) return
-    if (tab.devtoolsHost) tab.devtoolsHost.setBounds(rect)
-    else tab.view.setBounds(rect)
+    const radius = radiusFor(windowId)
+    if (tab.devtoolsHost) {
+      tab.devtoolsHost.setRadius(radius)
+      tab.devtoolsHost.setBounds(rect)
+    } else {
+      try {
+        tab.view.setBorderRadius(radius)
+      } catch {
+        // 平台不支持：直角降级
+      }
+      tab.view.setBounds(rect)
+    }
   }
 
   /** 对该窗口激活 view 应用 currentRect 现值（HTML 全屏进出的收口应用点） */
@@ -458,6 +474,11 @@ export function createTabManager(
       if (tab.devtoolsHost) tab.devtoolsHost.attach(win, currentRect(tab.windowId))
       else {
         win.contentView.addChildView(tab.view)
+        try {
+          tab.view.setBorderRadius(radiusFor(tab.windowId))
+        } catch {
+          // 平台不支持：直角降级
+        }
         tab.view.setBounds(currentRect(tab.windowId))
       }
     }
@@ -589,8 +610,15 @@ export function createTabManager(
       // 只设分区，不设 preload/nodeIntegration/contextIsolation（网页内容不可信）
       webPreferences: { partition: opts.partition }
     })
-    // 页面加载前兜底底色（随当前亮暗取 chrome surface 族，单源 shared/browser.ts），防透明闪烁
+    // 页面加载前兜底底色（= --content 单源 shared/browser.ts），防透明闪烁
     view.setBackgroundColor(opts.getFallbackBackground())
+    // 面板圆角（BROWSER_VIEW_CORNER_RADIUS 与渲染层 CSS 面板圆角同源配对）；平台
+    // 不支持 setBorderRadius 时静默降级直角（Windows/Linux 未验证，风险缓解）
+    try {
+      view.setBorderRadius(BROWSER_VIEW_CORNER_RADIUS)
+    } catch {
+      // 降级直角
+    }
     const target = url ?? BLANK_URL
     const tab: TabEntry = {
       id,
