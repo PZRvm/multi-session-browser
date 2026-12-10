@@ -3,7 +3,6 @@ import type { RefObject } from 'react'
 import { App, Input, Tooltip } from 'antd'
 import { MoreOutlined } from '@ant-design/icons'
 import { Spinner } from './icons'
-import { identityColor } from './sessionIdentity'
 import { useT } from '../i18n'
 import { confirmDestructive } from '../dialogs'
 import { SESSION_NOTE_MAX } from '../../../shared/sessions'
@@ -254,14 +253,6 @@ function SessionRow({
           }
         }}
       >
-        {/* 行首身份色字块（2026-12-10 定稿稿）：首字 17px 圆角字块，色由会话 id 哈希
-            映射 8 色板（sessionIdentity.ts），纯展示 aria-hidden */}
-        <span
-          className="session-chip"
-          style={{ '--id': identityColor(session.id) } as React.CSSProperties}
-        >
-          {session.name.slice(0, 1)}
-        </span>
         {mode === 'name' ? (
           <Input
             className="session-rename"

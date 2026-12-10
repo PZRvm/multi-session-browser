@@ -86,8 +86,6 @@ export interface ThemeModeTokens {
   danger: string
   /** 录制信号 --rec */
   rec: string
-  /** 会话身份色 8 色板 --id-0 … --id-7（落在行首字块上） */
-  id: readonly [string, string, string, string, string, string, string, string]
   /** 面板的 .5px 外描边与内高光 --panel-edge / --panel-inner */
   panelEdge: string
   panelInner: string
@@ -139,7 +137,6 @@ export const THEME_TOKENS: Record<'light' | 'dark', ThemeModeTokens> = {
     accent: '#007aff',
     danger: '#d70015',
     rec: '#ff3b30',
-    id: ['#3478F6', '#30B0A6', '#4DAF55', '#E5A023', '#E8604C', '#D9598E', '#8E63D6', '#5590BE'],
     panelEdge: 'rgba(0, 0, 0, 0.14)',
     panelInner: 'rgba(255, 255, 255, 0.55)',
     panelShadow: '0 8px 8px rgba(0, 0, 0, 0.06), 0 14px 14px rgba(0, 0, 0, 0.10)',
@@ -185,7 +182,6 @@ export const THEME_TOKENS: Record<'light' | 'dark', ThemeModeTokens> = {
     accent: '#0a84ff',
     danger: '#ff6961',
     rec: '#ff453a',
-    id: ['#5A95F8', '#4FC7BC', '#6BC66F', '#F0B444', '#F07A66', '#E879A6', '#A882EA', '#74A8D4'],
     panelEdge: 'rgba(0, 0, 0, 0.65)',
     panelInner: 'rgba(255, 255, 255, 0.11)',
     panelShadow: '0 8px 8px rgba(0, 0, 0, 0.34), 0 14px 14px rgba(0, 0, 0, 0.28)',
@@ -241,14 +237,6 @@ export function themeCssVariables(resolved: 'light' | 'dark'): Record<string, st
     '--accent': t.accent,
     '--danger': t.danger,
     '--rec': t.rec,
-    '--id-0': t.id[0],
-    '--id-1': t.id[1],
-    '--id-2': t.id[2],
-    '--id-3': t.id[3],
-    '--id-4': t.id[4],
-    '--id-5': t.id[5],
-    '--id-6': t.id[6],
-    '--id-7': t.id[7],
     '--panel-edge': t.panelEdge,
     '--panel-inner': t.panelInner,
     '--panel-shadow': t.panelShadow,
