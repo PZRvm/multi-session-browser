@@ -71,6 +71,7 @@ export const browser: Dictionary['browser'] = {
     edit: '編輯'
   },
   capturePlugin: {
+    blankPageFailed: '空白分頁沒有可用的截圖畫面。開啟網頁後再試。',
     title: '截圖結果',
     copyFailed: '已擷取截圖，但無法複製到剪貼簿',
     copyUnavailable: '目前版本不支援背景複製圖片',
@@ -189,13 +190,8 @@ export const browser: Dictionary['browser'] = {
   extpanel: {
     aria: '擴充功能面板',
     title: '擴充功能',
-    closeAria: '關閉面板',
-    hintTitle: '無需存取權限',
-    hintBody: '這些外掛無需查看或變更此網站上的資訊。',
     empty: '還沒有安裝任何外掛，到設定的外掛頁安裝',
     noAction: '該外掛沒有彈出介面',
-    manage: '管理外掛',
-    pinAria: '釘選到工具列',
-    unpinAria: '從工具列取消釘選'
+    manage: '管理外掛'
   }
 }

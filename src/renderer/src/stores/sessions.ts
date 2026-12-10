@@ -158,6 +158,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
     initialized = true
     let offStatusChanged: (() => void) | null = null
     let offChanged: (() => void) | null = null
+    let offAnchorChanged: (() => void) | null = null
     try {
       offStatusChanged = window.api.sessions.onStatusChanged((payload) => {
         applyStatuses(set, payload)
@@ -170,6 +171,18 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
         adoptSnapshot(set, snapshot, get().sessions)
         void useBrowserStore.getState().resync()
       })
+      // 会话落盘锚点订阅（导航/标题去抖落盘成功后推送）：副标题（备注或页面标题）
+      // 的即时刷新链——按 id 只更新对应条目的 pageTitle/lastUrl 显示面，零 resync
+      //（结构性与锚点两通道互补不重叠，载荷见 shared SessionAnchorUpdate）
+      offAnchorChanged = window.api.sessions.onAnchorChanged((update) => {
+        set((state) => ({
+          sessions: state.sessions.map((item) =>
+            item.id === update.id
+              ? { ...item, pageTitle: update.pageTitle, lastUrl: update.lastUrl }
+              : item
+          )
+        }))
+      })
       const snapshot = await window.api.sessions.list()
       adoptSnapshot(set, snapshot, [])
       applyStatuses(set, await window.api.sessions.getStatuses())
@@ -177,6 +190,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
       // 失败复位标志，允许下次调用重试；已建立的订阅一并退订，防止重试后重复接收推送
       offStatusChanged?.()
       offChanged?.()
+      offAnchorChanged?.()
       initialized = false
       console.error('加载会话列表失败', error)
       set({

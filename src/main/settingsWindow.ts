@@ -14,9 +14,9 @@
 // query chrome=hidden-titlebar（仅 darwin 携带——renderer 不经 navigator 推断平台，
 // 对齐 get-app-info platform 单源纪律）门控 darwin 形态（拖拽带/顶部让位）。
 // Windows/Linux 不携带 query、保持系统框原形态（平台惯例沿用）。
-// 外观背景色：建窗经 getAppearanceBackgroundColor（resolvedTheme + themeColor 现取
-// 注入，主窗 index.ts 同款写法）；建窗 query 追加 sys = 建窗时刻主题色（renderer 求
-// 值期首帧注入防闪色，契约见 shared/themeSystems.ts 头注）。后续主题翻转无需本模块
+// 外观背景色：建窗经 getAppearanceBackgroundColor（resolvedTheme 现取
+// 注入，主窗 index.ts 同款写法）；主题首帧由 renderer bootstrap 读 matchMedia，
+// 不再走 query（sys 契约随主题色移除退役）。后续亮暗翻转无需本模块
 // 接线——appearance.ts 的 syncSnapshot 已对 BrowserWindow.getAllWindows() 逐窗
 // setBackgroundColor，设置窗创建后自动纳入广播；renderer 壳体主题走 CSS 媒体查询
 //（步骤四实现），零新增主题通道。
@@ -32,7 +32,6 @@ import { getAppearanceBackgroundColor } from './appearance'
 import { installShellInputGuard } from './inputGuard'
 import { getCurrentLanguage, onMainLanguageChanged, t } from './i18n'
 import type { ResolvedTheme } from '../shared/appearance'
-import type { ThemeSystemId } from '../shared/themeSystems'
 import { SETTINGS_CHANNELS, SETTINGS_WINDOW_ROLE } from '../shared/settings'
 import type { OkResult, SettingsAppInfo } from '../shared/settings'
 
@@ -59,8 +58,6 @@ export function createSettingsWindowController(deps: {
   getMainWindow: () => BrowserWindow | null
   /** 当前解析主题（建窗背景色，主窗 index.ts 同款注入） */
   getResolvedTheme: () => ResolvedTheme
-  /** 当前主题色（建窗背景色与 query sys 现取，主窗 index.ts 同款注入） */
-  getThemeColor: () => ThemeSystemId
 }): SettingsWindowController {
   let win: BrowserWindow | null = null
 
@@ -78,9 +75,8 @@ export function createSettingsWindowController(deps: {
     }
 
     const owner = deps.getMainWindow()
-    // 建窗时刻现取外观（背景色与 query sys 同源快照语义，主窗 index.ts 同款）
+    // 建窗时刻现取外观（背景色随亮暗派生，主窗 index.ts 同款）
     const resolvedTheme = deps.getResolvedTheme()
-    const themeColor = deps.getThemeColor()
     // macOS 窗体 chrome（头注三次裁决）：去标题条 + 禁用最小化/全屏能力（灯仍显示，
     // 见头注）；trafficLightPosition 对齐原自绘点裁决位；其余平台保持系统框
     const darwin = process.platform === 'darwin'
@@ -101,10 +97,12 @@ export function createSettingsWindowController(deps: {
             titleBarStyle: 'hidden' as const,
             minimizable: false,
             fullscreenable: false,
-            trafficLightPosition: { x: 8, y: 8 }
+            vibrancy: 'under-window' as const,
+            visualEffectState: 'active' as const,
+            trafficLightPosition: { x: 13, y: 14 }
           }
         : {}),
-      backgroundColor: getAppearanceBackgroundColor(resolvedTheme, themeColor),
+      backgroundColor: getAppearanceBackgroundColor(resolvedTheme),
       ...(owner && !owner.isDestroyed() ? { parent: owner } : {}),
       ...(process.platform === 'linux' ? { icon } : {}),
       webPreferences: {
@@ -139,14 +137,13 @@ export function createSettingsWindowController(deps: {
       if (win === created) win = null
     })
 
-    // 同 renderer 入口 + query 设置窗角色 + sys 主题色 + lang 当前语言（omniboxSuggest
+    // 同 renderer 入口 + query 设置窗角色 + lang 当前语言（omniboxSuggest
     // / windows.ts 双路径同款；lang 首帧语言注入防闪变，运行期变更经 settings:changed
     // 广播）+ chrome=custom-close（仅 darwin，renderer 据此渲染自绘关闭点与拖拽带）；
     // catch 静默关闭期在途加载的 ERR_ABORTED（close 触发 unload 的竞态，不成年抛错）
     if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
       const query = new URLSearchParams({
         role: SETTINGS_WINDOW_ROLE,
-        sys: themeColor,
         lang: getCurrentLanguage()
       })
       if (pane) query.set('pane', pane)
@@ -159,7 +156,6 @@ export function createSettingsWindowController(deps: {
         .loadFile(join(__dirname, '../renderer/index.html'), {
           query: {
             role: SETTINGS_WINDOW_ROLE,
-            sys: themeColor,
             lang: getCurrentLanguage(),
             ...(pane ? { pane } : {}),
             ...(darwin ? { chrome: 'hidden-titlebar' } : {})

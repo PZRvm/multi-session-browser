@@ -19,7 +19,6 @@ import { handleUpdateMutation } from './updatePreparation'
 import { BrowserWindow, dialog, ipcMain, Menu, MenuItem } from 'electron'
 import { isRecord } from '../shared/guards'
 import {
-  PAGE_TITLE_MAX,
   SESSION_ID_RE,
   type RowMenuActionKey,
   type WorkspaceMenuActionKey,
@@ -217,9 +216,10 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
             id,
             name: clampString(inputName || t('sessions.defaults.name', { n: seq }), NAME_MAX),
             note: clampString(inputNote, SESSION_NOTE_MAX),
-            // 创建时标题为构造期本地化占位文案（i18n 种子语义：语言切换前的存量值
-            // 不追溯），仍过一道截断以维持入口上限不变式
-            pageTitle: clampString(t('sessions.defaults.noPageTitle'), PAGE_TITLE_MAX),
+            // 创建时页面标题为空串（定稿语义「空备注不渲染任何占位」：i18n 占位种子
+            // 会露出到副标题且被克隆复制，2026-12-10 随副标题推送缺口修复一并退役；
+            // 存量落盘值不追溯）
+            pageTitle: '',
             // 阶段 4 契约（步骤 2 冻结）：新建会话无上次打开页，恒空串
             lastUrl: '',
             // 阶段 6 契约：新建会话无恢复集，懒创建时回退单空白 Tab

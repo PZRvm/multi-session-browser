@@ -804,7 +804,11 @@ export function registerBrowserIpc(
           : pick.kind === 'open'
             ? { kind: 'open', id: pick.id }
             : { kind: pick.kind }
-      if (pick.kind === 'manage') extensionsPanelWindows.hide(windowId)
+      // open/manage/close 均须在转发前同步隐藏面板子窗，避免 macOS 上子窗延迟 hide 抢回宿主焦点
+      // 导致随后弹出的扩展 action popup 立刻触发 blur 自毁
+      if (pick.kind === 'open' || pick.kind === 'manage' || pick.kind === 'close') {
+        extensionsPanelWindows.hide(windowId)
+      }
       owner.webContents.send(EXTENSIONS_PANEL_CHANNELS.picked, forward)
       return { ok: true }
     })

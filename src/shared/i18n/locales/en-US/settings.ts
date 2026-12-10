@@ -45,11 +45,7 @@ export const settings: Dictionary['settings'] = {
     desc: 'Light or dark mode for the app shell, native UI and DevTools',
     modeAria: 'Appearance mode'
   },
-  themeColorRow: {
-    label: 'Theme Color',
-    desc: 'Accent and background system of the left info board; the browsing area is not affected',
-    groupAria: 'Theme color'
-  },
+
   homepageRow: {
     label: 'Homepage',
     desc: 'Default address for new tabs',
@@ -123,8 +119,6 @@ export const settings: Dictionary['settings'] = {
     uninstallFailed: 'Uninstall failed',
     uninstall: 'Remove',
     uninstallAria: 'Remove extension {name}',
-    pinAria: 'Pin to toolbar',
-    unpinAria: 'Unpin from toolbar',
     empty: 'No extensions installed yet',
     loadedStat: 'Loaded in {n}/{m} sessions',
     hint: 'Install via store ID or import a local CRX2/CRX3 file; installs confirm once and apply to every session.',

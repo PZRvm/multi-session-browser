@@ -58,13 +58,6 @@ export const settings: Dictionary['settings'] = {
     modeAria: '外觀模式'
   },
 
-  /** 通用版面：主题色行（色样名琥珀/雾蓝/苔绿为配置自名不随语言翻译，不入字典） */
-  themeColorRow: {
-    label: '主題色',
-    desc: '左側資訊板的強調色與底色系統，右側瀏覽區不受影響',
-    /** radiogroup 的 aria-label */
-    groupAria: '主題色'
-  },
 
   /** 浏览版面：主页行 */
   homepageRow: {
@@ -147,8 +140,6 @@ export const settings: Dictionary['settings'] = {
     uninstallFailed: '解除安裝失敗',
     uninstall: '解除安裝',
     uninstallAria: '解除安裝外掛 {name}',
-    pinAria: '釘選到工具列',
-    unpinAria: '從工具列取消釘選',
     empty: '還沒有安裝任何外掛',
     loadedStat: '已載入 {n}/{m} 個工作階段',
     hint: '支援商店 ID 安裝與本地 CRX2/CRX3 匯入；安裝需確認，全部工作階段即時生效。',

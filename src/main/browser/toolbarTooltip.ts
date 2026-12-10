@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
 import {
   TOOLBAR_TOOLTIP_CHANNELS,
   TOOLTIP_FONT_STACK,
@@ -16,16 +16,23 @@ import { escapeHtml } from './html'
 // 单源常量（低-2 收敛：renderer 测量层同源消费，改度量只改 shared 一处）
 function tooltipHtml(payload: ToolbarTooltipPayload, arrowX: number): string {
   const m = TOOLTIP_METRICS
+  // 配色随亮暗（--sheet/--label token 对账，themeSystems.ts 单源）；圆角 4→6
+  const dark = nativeTheme.shouldUseDarkColors
+  const sheet = dark ? '#2b2b2d' : '#f1f1f3'
+  const label = dark ? 'rgba(255,255,255,0.86)' : 'rgba(0,0,0,0.85)'
+  const label2 = dark ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.5)'
+  const edge = dark ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.14)'
   return `<!doctype html><html><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
     <style>
       *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
       body{padding-top:${m.arrow}px;font:${m.fontSize}px/${m.lineHeight} ${TOOLTIP_FONT_STACK}}
       .tip{position:relative;display:flex;align-items:center;gap:${m.gap}px;padding:${m.paddingY}px ${m.paddingX}px;
-        border-radius:4px;background:rgba(0,0,0,.85);color:#fff;white-space:nowrap}
+        border-radius:6px;background:${sheet};color:${label};white-space:nowrap;
+        box-shadow:0 0 0 0.5px ${edge},0 4px 14px rgba(0,0,0,0.16)}
       .tip:before{content:'';position:absolute;bottom:100%;left:${arrowX}px;transform:translateX(-50%);
-        border:${m.arrow}px solid transparent;border-bottom-color:rgba(0,0,0,.85)}
-      .key{color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums}
+        border:${m.arrow}px solid transparent;border-bottom-color:${sheet}}
+      .key{color:${label2};font-variant-numeric:tabular-nums}
     </style></head><body><div class="tip"><span>${escapeHtml(payload.label)}</span>${
       payload.keyText ? `<span class="key">${escapeHtml(payload.keyText)}</span>` : ''
     }</div></body></html>`

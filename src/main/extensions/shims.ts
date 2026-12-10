@@ -117,16 +117,22 @@ function resolveExtensionId(event: ShimEvent, session: Session | undefined): str
 type ShimEvent = Electron.IpcMainInvokeEvent | Electron.IpcMainServiceWorkerInvokeEvent
 type ShimImpl = (event: ShimEvent, payload: unknown, session?: Session) => unknown
 
-async function capturePagePng(page: WebContents): Promise<Uint8Array<ArrayBuffer>> {
-  // 隐藏窗或首帧未合成时 capturePage 可能暂时返回空图。
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (page.isDestroyed()) throw new Error('NO_ACTIVE_TAB')
+async function capturePagePng(
+  page: WebContents,
+  isCurrent = (): boolean => !page.isDestroyed()
+): Promise<Uint8Array<ArrayBuffer>> {
+  // 空图与 UnknownVizError 都可能表示新视图尚未合成首帧。
+  const retryDelays = [0, 150, 200, 250, 300, 400]
+  for (const [attempt, delay] of retryDelays.entries()) {
+    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay))
+    if (!isCurrent()) throw new Error('NO_ACTIVE_TAB')
+    const context = `[extensions] 网页截图（网页 ${page.id}，第 ${attempt + 1}/${retryDelays.length} 次）`
     try {
       const image = await page.capturePage(undefined, { stayHidden: true, stayAwake: true })
       if (!image.isEmpty()) return new Uint8Array(image.toPNG())
-    } catch {
-      if (attempt === 2) break
-      await new Promise((resolve) => setTimeout(resolve, 150))
+      console.warn(`${context}返回空图`)
+    } catch (error) {
+      console.warn(`${context}采集异常`, error)
     }
   }
   throw new Error('CAPTURE_FAILED')
@@ -154,9 +160,10 @@ interface ScreenshotAction {
   windowId: number
   page: WebContents
   isCurrent: () => boolean
-  present: (params: URLSearchParams) => void
+  present: (params: URLSearchParams, blankPageFailed: boolean) => void
   taken: boolean
   outcome?: 'copied' | 'copy-failed' | 'capture-failed'
+  blankPageFailed?: boolean
   order: number
 }
 
@@ -171,7 +178,7 @@ export function authorizeScreenshotAction(
   windowId: number,
   page: WebContents,
   isCurrent: () => boolean,
-  present: (params: URLSearchParams) => void
+  present: (params: URLSearchParams, blankPageFailed: boolean) => void
 ): string | undefined {
   const session = page.session
   const permissions = session.extensions.getExtension(extensionId)?.manifest.permissions
@@ -219,9 +226,10 @@ const screenshotCopyImpl: ShimImpl = async (event, raw, session) => {
     !action.page.isDestroyed() &&
     !!session.extensions.getExtension(extensionId) &&
     action.isCurrent()
+  if (!isCurrent()) return { ok: false, error: 'NO_ACTIVE_TAB' }
+  const startedOnBlankPage = action.page.getURL() === 'about:blank'
   try {
-    if (!isCurrent()) return { ok: false, error: 'NO_ACTIVE_TAB' }
-    const png = await capturePagePng(action.page)
+    const png = await capturePagePng(action.page, isCurrent)
     if (!isCurrent()) return { ok: false, error: 'NO_ACTIVE_TAB' }
     let copied = false
     const copy = screenshotClipboardQueue.then(async () => {
@@ -242,6 +250,8 @@ const screenshotCopyImpl: ShimImpl = async (event, raw, session) => {
       dataUrl: 'data:image/png;base64,' + Buffer.from(png).toString('base64')
     }
   } catch {
+    if (!isCurrent()) return { ok: false, error: 'NO_ACTIVE_TAB' }
+    action.blankPageFailed = startedOnBlankPage && action.page.getURL() === 'about:blank'
     action.outcome = 'capture-failed'
     return { ok: false, error: 'CAPTURE_FAILED' }
   }
@@ -271,7 +281,12 @@ const screenshotResultImpl: ShimImpl = (event, raw, session) => {
   actions?.delete(token as string)
   const params = new URLSearchParams({ status, lang: getCurrentLanguage() })
   if (typeof captureId === 'string') params.set('captureId', captureId)
-  action.present(params)
+  action.present(
+    params,
+    action.blankPageFailed === true &&
+      !action.page.isDestroyed() &&
+      action.page.getURL() === 'about:blank'
+  )
   return { ok: true }
 }
 

@@ -29,7 +29,7 @@ import {
   type UninstallResult
 } from '../../shared/extensions/management'
 import { isValidExtensionId } from './install/manifest-store'
-import { getCurrentLanguage, onMainLanguageChanged } from '../i18n'
+import { getCurrentLanguage, onMainLanguageChanged, t } from '../i18n'
 import { isUsableExtensionName, resolveLocalizedName } from './localizedName'
 import { authorizeScreenshotAction } from './shims'
 
@@ -367,14 +367,26 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
     const PADDING = 5
     const positionAt = (): void => {
       if (win.isDestroyed() || mainWin.isDestroyed()) return
-      const winBounds = mainWin.getBounds()
+      const content = mainWin.getContentBounds()
       const viewBounds = win.getBounds()
-      let x = winBounds.x + anchor.x + 30 - viewBounds.width
-      let y = winBounds.y + anchor.y + 34 + PADDING
-      // 屏幕工作区钳制：popup 永不越过屏幕右缘/下缘（内容自适应前先按 MAX 预留，
-      // 自适应缩小后再次钳制，保证短内容弹出也不出屏）
       const workArea = screen.getDisplayMatching(mainWin.getBounds()).workArea
       const width = viewBounds.width
+      const winMinX = Math.max(workArea.x + 4, content.x + 8)
+      const winMaxX = Math.min(
+        workArea.x + workArea.width - width - 4,
+        content.x + content.width - width - 8
+      )
+      const rightAligned = content.x + anchor.x + 30 - width
+      const leftAligned = content.x + anchor.x
+      let x: number
+      if (rightAligned >= winMinX) {
+        x = rightAligned
+      } else if (winMinX <= winMaxX) {
+        x = Math.max(winMinX, Math.min(leftAligned, winMaxX))
+      } else {
+        x = leftAligned
+      }
+      let y = content.y + anchor.y + 34 + PADDING
       x = Math.floor(Math.max(workArea.x + 4, Math.min(x, workArea.x + workArea.width - width - 4)))
       y = Math.floor(
         Math.max(workArea.y + 4, Math.min(y, workArea.y + workArea.height - viewBounds.height - 4))
@@ -392,7 +404,10 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
     win.webContents.on('preferred-size-changed', (_e, size) => {
       applySize(size.width, size.height)
       positionAt()
-      if (!win.isVisible()) win.show()
+      if (!win.isVisible()) {
+        win.show()
+        win.focus()
+      }
     })
     win.on('blur', () => {
       // 与库PopupView一致：应用外的焦点切换、DevTools不销毁正在初始化的popup。
@@ -450,6 +465,7 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
       return { ok: true }
     }
     closeActivePopup()
+    if (!manifestCache.has(extensionId)) await refreshManifestCache()
     const popupPath = readPopupPath(extensionId)
     if (!popupPath) {
       // popup-less 插件（自研截图）：派发 chrome.action.onClicked（引擎
@@ -471,17 +487,34 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
         const current = deps.getPopupTarget(sender)
         return current?.win === mainWin && current.wc === wc
       }
-      const token = authorizeScreenshotAction(loadedId, mainWin.id, wc, isCurrent, (params) => {
-        if (request !== popupRequest || !isCurrent()) return
-        presentActionPopup(sender, {
-          mainWin,
-          wc,
-          extensionId,
-          loadedId,
-          anchor,
-          popupPath: 'result.html?' + params
-        })
-      })
+      const token = authorizeScreenshotAction(
+        loadedId,
+        mainWin.id,
+        wc,
+        isCurrent,
+        (params, blankPageFailed) => {
+          if (request !== popupRequest || !isCurrent()) return
+          if (blankPageFailed) {
+            void dialog
+              .showMessageBox(mainWin, {
+                type: 'info',
+                title: t('browser.capturePlugin.title'),
+                message: t('browser.capturePlugin.blankPageFailed'),
+                icon: dialogIconForDarwin()
+              })
+              .catch((error) => console.warn('[extensions] 空白页截图提示打开失败', error))
+            return
+          }
+          presentActionPopup(sender, {
+            mainWin,
+            wc,
+            extensionId,
+            loadedId,
+            anchor,
+            popupPath: 'result.html?' + params
+          })
+        }
+      )
       ctx.router.sendEvent(
         loadedId,
         'browserAction.onClicked',

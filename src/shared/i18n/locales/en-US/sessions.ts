@@ -11,16 +11,9 @@ export const sessions: Dictionary['sessions'] = {
   },
   defaults: {
     name: 'Session {n}',
-    noPageTitle: 'No page open',
     copySuffix: 'copy'
   },
   sessionRow: {
-    status: {
-      idle: 'Idle',
-      loading: 'Loading',
-      cloning: 'Cloning…'
-    },
-    noteEmpty: 'No note',
     noteInputAria: 'Session note',
     editFailed: 'Save failed, please try again',
     menuAria: 'Session actions',
@@ -38,7 +31,6 @@ export const sessions: Dictionary['sessions'] = {
     }
   },
   panel: {
-    countLabel: 'Sessions',
     settings: 'Settings',
     emptyAll: {
       title: 'No sessions yet',
@@ -58,15 +50,14 @@ export const sessions: Dictionary['sessions'] = {
     reorderFailed: 'Reorder failed; list order restored',
     moveFailed: 'Failed to move session'
   },
-  countTiles: {
-    aria: '{n} sessions'
-  },
   // batchBar / urlModal / batchFeedback sections were removed on 2026-10-23
   // along with the batch multi-select feature
   moveModal: {
+    targetLabel: 'Destination workspace',
     title: 'Move "{name}" to workspace',
     titleFallback: 'Move to workspace',
     moveOut: 'Move out (ungrouped)',
+    submitBtn: 'Move',
     currentTag: 'Current',
     emptyNone: 'No workspaces yet. Create one in the workspace switcher first.'
   },
@@ -136,7 +127,6 @@ export const sessions: Dictionary['sessions'] = {
     }
   },
   appearanceGroup: {
-    label: 'Appearance mode',
     title: 'Appearance mode: {mode}',
     modes: {
       system: 'Follow System',

@@ -12,6 +12,7 @@ import type { BrowserSnapshot, BrowserTabState } from '../../shared/browser'
 import {
   PAGE_TITLE_MAX,
   cloneTabs,
+  type SessionAnchorUpdate,
   type SessionsSnapshot,
   type StoredSession,
   type StoredTab
@@ -75,6 +76,13 @@ export function createSessionPersistence(deps: {
    * 据此静默跳过（会话已销毁/关闭）
    */
   listSessionSnapshots: (id: string) => BrowserSnapshot[] | null
+  /**
+   * 落盘锚点推送回调（registry 透传 index.ts 注入，最终 send sessions:anchor-changed
+   * 到主窗）：flushReport 写盘成功后以单会话锚点窄载荷触发，渲染层副标题据此即时
+   * 刷新（issue 2026-12-10 会话行副标题页面标题不随导航刷新的修复）。可选——不注入
+   * 即静默跳过（模块自身不含 IPC，推送出口由宿主装配）
+   */
+  onAnchorMutated?: (update: SessionAnchorUpdate) => void
 }): SessionPersistence {
   /** 各会话恢复集缓存（preload/ingest 读盘填充 + 上报写盘时同步） */
   const restoreSets = new Map<string, RestoreSet>()
@@ -173,9 +181,10 @@ export function createSessionPersistence(deps: {
       target.lastUrl = url.length > LAST_URL_MAX ? url.slice(0, LAST_URL_MAX) : url
       target.tabs = tabs
       target.activeTabIndex = activeTabIndex
-      return target.lastUrl
+      // 返回整条目标供成功回调组装锚点推送（undefined = 会话已移除的静默信号）
+      return target
     }, strict)
-      .then((saved) => {
+      .then((saved: StoredSession | undefined) => {
         if (saved === undefined) return
         // L2 定案守卫：destroySession 已同步清缓存时不再回填（防死条目——id 含时间戳
         // 不复用，回填即永存）；closeSession 保留 restoreSets，经此分支拿到刚写盘的
@@ -183,6 +192,9 @@ export function createSessionPersistence(deps: {
         if (!deps.hasManager(id) && !restoreSets.has(id)) return
         restoreSets.set(id, { tabs: cloneTabs(tabs), activeTabIndex })
         reported.set(id, { url, title, tabsKey })
+        // 落盘成功即推锚点窄载荷（渲染层副标题即时刷新）；频率 = 实际变化频率
+        //（recordSnapshot 判据把守，未变化不落盘不推送），收方零 resync
+        deps.onAnchorMutated?.({ id, pageTitle: saved.pageTitle, lastUrl: saved.lastUrl })
       })
       .catch((error: unknown) => {
         if (strict) throw error

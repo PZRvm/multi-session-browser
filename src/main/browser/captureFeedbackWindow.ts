@@ -18,6 +18,7 @@ import { getCurrentLanguage } from '../i18n'
 import {
   CAPTURE_CHANNELS,
   CAPTURE_FEEDBACK_HEIGHT,
+  CAPTURE_FEEDBACK_RING,
   CAPTURE_FEEDBACK_WINDOW_ROLE
 } from '../../shared/capture'
 import type {
@@ -25,7 +26,6 @@ import type {
   CaptureFeedbackDataPayload,
   CaptureFeedbackShowPayload
 } from '../../shared/capture'
-import type { ThemeSystemId } from '../../shared/themeSystems'
 
 export interface CaptureFeedbackWindows {
   /** 显示/更新反馈条（幂等）：懒创建子视图、重定位、内容就绪后显示（不夺焦） */
@@ -41,23 +41,22 @@ export interface CaptureFeedbackWindows {
   sendToHost(windowId: string, payload: CaptureFeedbackActionPayload): void
 }
 
-/** 视图 bounds：锚点为宿主内容区 chrome-body（左缘/顶缘/宽度，客户端坐标 DIP 与
- * 视图坐标系同值），贴其顶缘全宽覆盖（用户定稿：宽 100% 贴导航栏下方、盖在网页
- * 上方），高度为固定常量（shared/capture.ts 与 CSS 同源配对） */
+/** 视图 bounds = 悬浮胶囊 + 阴影环带：锚点由宿主 shell 现算（画布顶部居中、距顶
+ * 10、已含环带的左缘/顶缘/宽度，客户端坐标 DIP 与视图坐标系同值）；高度 = 胶囊
+ * 高 + 上下环带（shared/capture.ts 与 CSS 同源配对）。视图透明底，胶囊本体由 CSS
+ * 在环带内绘制（圆角 16 + 投影，环带即投影余量） */
 function boundsFor(anchor: CaptureFeedbackShowPayload): Electron.Rectangle {
   return {
     x: Math.round(anchor.anchorLeft),
     y: Math.round(anchor.anchorTop),
     width: Math.max(0, Math.round(anchor.anchorWidth)),
-    height: CAPTURE_FEEDBACK_HEIGHT
+    height: CAPTURE_FEEDBACK_HEIGHT + CAPTURE_FEEDBACK_RING * 2
   }
 }
 
 export function createCaptureFeedbackWindows(deps: {
   /** 宿主窗口解析：'main' → 主窗口显式引用，独立窗口 → 登记表现取（index.ts 注入） */
   getWindow: (windowId: string) => BrowserWindow | null
-  /** 当前主题色（建窗 query sys 现取，统一注入不特判；index.ts 注入） */
-  getThemeColor: () => ThemeSystemId
 }): CaptureFeedbackWindows {
   interface ViewEntry {
     view: WebContentsView
@@ -150,11 +149,9 @@ export function createCaptureFeedbackWindows(deps: {
     })
 
     // 同 renderer 入口 + query 子窗角色（omniboxSuggest 同款双路径）；catch 留痕后
-    // 静默（审查低-4 口径）。sys/lang 创建时刻注入（语言更新经 settings:changed 推送）
-    const sys = deps.getThemeColor()
+    // 静默（审查低-4 口径）。lang 创建时刻注入（语言更新经 settings:changed 推送）
     const query: Record<string, string> = {
       role: CAPTURE_FEEDBACK_WINDOW_ROLE,
-      sys,
       lang: getCurrentLanguage()
     }
     const onRejected = (error: unknown): void => {

@@ -68,6 +68,7 @@ export const browser = {
     edit: '编辑'
   },
   capturePlugin: {
+    blankPageFailed: '空白标签页没有可用的截图画面。打开网页后再试。',
     title: '截图结果',
     copyFailed: '截图已捕获，但未能复制到剪贴板',
     copyUnavailable: '当前版本不支持后台复制图片',
@@ -186,13 +187,8 @@ export const browser = {
   extpanel: {
     aria: '扩展程序面板',
     title: '扩展程序',
-    closeAria: '关闭面板',
-    hintTitle: '无需访问权限',
-    hintBody: '这些插件无需查看或更改此网站上的信息。',
     empty: '还没有安装任何插件，到设置的插件页安装',
     noAction: '该插件没有弹窗界面',
-    manage: '管理插件',
-    pinAria: '固定到工具栏',
-    unpinAria: '从工具栏取消固定'
+    manage: '管理插件'
   }
 }

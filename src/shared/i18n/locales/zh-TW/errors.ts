@@ -53,9 +53,8 @@ export const errors: Dictionary['errors'] = {
   factoryResetCleanupFailed: '部分會話資料清理失敗，已中止後續重置',
   factoryResetPreferenceWriteFailed: '恢復預設設定寫入失敗，已中止',
 
-  /** 外观域 handler（appearance.ts setMode/setThemeColor 守卫） */
+  /** 外观域 handler（appearance.ts setMode 守卫） */
   invalidAppearanceParams: '無效的外觀模式參數',
-  invalidThemeColorParams: '無效的主題色參數',
 
   /** 浏览器域命令作用域与迁移（browser/registry.ts，经 invoke 上浮 renderer） */
   sessionUnavailable: '會話已不可用',

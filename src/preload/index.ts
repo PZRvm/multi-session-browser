@@ -68,11 +68,7 @@ import type {
   CaptureStopResult
 } from '../shared/capture'
 import { APPEARANCE_CHANNELS } from '../shared/appearance'
-import type {
-  AppearanceSnapshot,
-  SetAppearanceModePayload,
-  SetThemeColorPayload
-} from '../shared/appearance'
+import type { AppearanceSnapshot, SetAppearanceModePayload } from '../shared/appearance'
 import { SESSIONS_CHANNELS } from '../shared/sessions'
 import type {
   BatchDeleteSessionsPayload,
@@ -89,6 +85,7 @@ import type {
   ProxyCheckResult,
   RenameSessionPayload,
   RowMenuActionPayload,
+  SessionAnchorUpdate,
   WorkspaceMenuActionPayload,
   RenameWorkspacePayload,
   ReorderSessionsPayload,
@@ -158,9 +155,6 @@ const api = {
     getState: (): Promise<AppearanceSnapshot> => ipcRenderer.invoke(APPEARANCE_CHANNELS.getState),
     setMode: (payload: SetAppearanceModePayload): Promise<AppearanceSnapshot> =>
       ipcRenderer.invoke(APPEARANCE_CHANNELS.setMode, payload),
-    // 主题色切换（设置专项阶段五）：载荷与返回快照经 appearance 域守卫，订阅复用 onChanged
-    setThemeColor: (payload: SetThemeColorPayload): Promise<AppearanceSnapshot> =>
-      ipcRenderer.invoke(APPEARANCE_CHANNELS.setThemeColor, payload),
     onChanged: (callback: (snapshot: AppearanceSnapshot) => void): (() => void) => {
       const listener = (_event: IpcRendererEvent, snapshot: AppearanceSnapshot): void => {
         callback(snapshot)
@@ -266,6 +260,17 @@ const api = {
       ipcRenderer.on(SESSIONS_CHANNELS.changed, listener)
       return () => {
         ipcRenderer.removeListener(SESSIONS_CHANNELS.changed, listener)
+      }
+    },
+    // 会话落盘锚点订阅（导航/标题去抖落盘成功后推送）：回调收单会话锚点窄载荷，
+    // 收方按 id 只更新对应条目的 pageTitle/lastUrl（零 resync）
+    onAnchorChanged: (callback: (update: SessionAnchorUpdate) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, update: SessionAnchorUpdate): void => {
+        callback(update)
+      }
+      ipcRenderer.on(SESSIONS_CHANNELS.anchorChanged, listener)
+      return () => {
+        ipcRenderer.removeListener(SESSIONS_CHANNELS.anchorChanged, listener)
       }
     }
   },

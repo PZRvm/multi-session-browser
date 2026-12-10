@@ -56,9 +56,9 @@ A typical day of multi-role testing: sign in to account A, and account B gets ki
 | **Per-session proxy**        | HTTP / SOCKS5 proxy per session with auth and one-click exit-IP check                                                 |
 | **Chrome data import**       | Detect local Chrome profiles, preview with dry-run, then import history and site data into a session                  |
 | **Screenshot & recording**   | Quick screenshot with a built-in editor, plus screen recording — saved straight to disk                               |
-| **Chrome extensions**        | Install by store ID or CRX, pin and reorder, run per session; manual proxy settings take priority                     |
+| **Chrome extensions**        | Install by store ID or CRX, run per session; manual proxy settings take priority                                      |
 | **In-app updates**           | Download progress, native release notes and restart confirmation; Sparkle on Mac, electron-updater on Windows         |
-| **Appearance**               | System / light / dark modes × amber / mist-blue / moss-green themes                                                   |
+| **Appearance**               | System / light / dark modes; a whole-window translucent look on macOS                                                 |
 | **Three languages**          | 简体中文 / 繁體中文 / English                                                                                         |
 | **Full persistence**         | Sessions, workspaces, pages and settings survive restarts                                                             |
 

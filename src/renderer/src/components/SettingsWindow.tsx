@@ -66,7 +66,6 @@ const HIDDEN_TITLEBAR_CHROME =
 
 export default function SettingsWindow(): React.JSX.Element {
   const resolvedTheme = useAppearanceStore((s) => s.resolvedTheme)
-  const themeColor = useAppearanceStore((s) => s.themeColor)
   const appearanceInitialized = useAppearanceStore((s) => s.initialized)
   // 界面语言（阶段六 i18n）：语言镜像按选择器订阅，语言行切换即时翻转 antd 内置文案
   const language = useI18nStore((s) => s.language)
@@ -75,11 +74,11 @@ export default function SettingsWindow(): React.JSX.Element {
 
   // 主题 token 重注：设置窗不经 App 包裹（main.tsx 分支独立渲染），需独立挂接——
   // 首帧与 OS 翻转归 theme.ts bootstrap；以 init 真值回填为门控（审查修复轮中 1，
-  // 与 App.tsx 同款），未初始化期间占位初值不得覆盖 bootstrap 按 sys 的首帧注入
+  // 与 App.tsx 同款），未初始化期间占位初值不得覆盖 bootstrap 的首帧注入
   useEffect(() => {
     if (!appearanceInitialized) return
-    applyThemeTokens(themeColor, resolvedTheme)
-  }, [appearanceInitialized, themeColor, resolvedTheme])
+    applyThemeTokens(resolvedTheme)
+  }, [appearanceInitialized, resolvedTheme])
 
   // 当前版面 id：组件本地瞬态（不落盘不进 IPC），默认「通用」，切换瞬切无动效
   // 初始版面：URL query pane 定位（工具栏面板「管理插件」深链），白名单校验
@@ -110,15 +109,13 @@ export default function SettingsWindow(): React.JSX.Element {
     }
   }, [factoryReset])
 
+  const switchTrackOn = 'color-mix(in srgb, var(--label-2) 80%, var(--ctrl-active))'
   return (
     <ConfigProvider
       locale={ANTD_LOCALES[language]}
       theme={{
         algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        // token 对齐 App.tsx 写法（borderRadius 6 + 系统栈字体），但不设 colorPrimary：
-        // 设置窗内容区零琥珀，antd 默认蓝也不进板面——组件配色全部经下方组件 token
-        // 走 CSS 变量融入板面（Segmented 配方同板头 AppearanceEntry 先例；导航选中位
-        // 琥珀反白是 DESIGN 双栏契约的显式例外，由自著 CSS 承担不经 antd）
+        // 基础尺寸和字体对齐 App，设置控件的配色由各组件 token 定义。
         token: {
           borderRadius: 6,
           fontFamily:
@@ -126,16 +123,21 @@ export default function SettingsWindow(): React.JSX.Element {
         },
         components: {
           Switch: {
-            colorPrimary: 'var(--accent)',
-            colorPrimaryHover: 'var(--accent-strong)'
+            trackMinWidth: 36,
+            handleShadow: '0 1px 2px rgba(0, 0, 0, 0.22)',
+            colorTextQuaternary: 'var(--label-3)',
+            colorTextTertiary: 'color-mix(in srgb, var(--label-3) 80%, var(--label-2))',
+            colorPrimary: switchTrackOn,
+            colorPrimaryHover: switchTrackOn,
+            colorPrimaryBorder: 'var(--label-2)'
           },
           Segmented: {
-            trackBg: 'var(--board-bg-raised)',
-            itemColor: 'var(--board-ink-dim)',
-            itemHoverColor: 'var(--board-ink)',
-            itemHoverBg: 'var(--board-hover-veil)',
-            itemSelectedBg: 'var(--board-segment-selected-bg)',
-            itemSelectedColor: 'var(--board-tile-ink)',
+            trackBg: 'var(--ctrl)',
+            itemColor: 'var(--label-2)',
+            itemHoverColor: 'var(--label)',
+            itemHoverBg: 'var(--hover)',
+            itemSelectedBg: 'var(--sheet-field)',
+            itemSelectedColor: 'var(--label)',
             borderRadius: 4
           },
           // 语言行受控下拉（阶段六 i18n，DESIGN「设置窗口」语言段定稿）：Select 板面化
@@ -150,14 +152,14 @@ export default function SettingsWindow(): React.JSX.Element {
             controlHeight: 26,
             borderRadius: 4,
             fontSize: 13,
-            colorText: 'var(--board-ink)',
-            colorBorder: 'var(--board-control-line)',
-            hoverBorderColor: 'var(--board-ink-dim)',
-            activeBorderColor: 'var(--board-ink-dim)',
+            colorText: 'var(--label)',
+            colorBorder: 'var(--line)',
+            hoverBorderColor: 'var(--label-2)',
+            activeBorderColor: 'var(--label-2)',
             activeOutlineColor: 'transparent',
             selectorBg: 'transparent',
             optionSelectedBg: 'transparent',
-            optionActiveBg: 'var(--board-hover-veil)'
+            optionActiveBg: 'var(--hover)'
           }
         }
       }}

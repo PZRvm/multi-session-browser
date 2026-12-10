@@ -5,7 +5,7 @@
 //（showInactive + focusable: false）、不进任务栏；生命周期严格限于拖拽窗口期
 //（dragStart 建、dragEnd/过期/接管即销毁，见 dragging.ts endSession 收口）。
 // 内容为 data URL 内联自包含样式（不依赖 renderer 包与 app.css），配色取
-// chrome-tab-active 亮暗两态，语义与 DESIGN.md 色板一致。
+// --sheet 面与新墨色亮暗两态（themeSystems.ts token 字面量对账），半径 10、旋转 2°。
 
 import { BrowserWindow } from 'electron'
 import type { TabDragPreviewPayload } from '../../shared/browser'
@@ -47,15 +47,15 @@ export function createDragPreview(): DragPreview {
 
   function renderHtml(payload: TabDragPreviewPayload): string {
     const dark = payload.theme === 'dark'
-    const bg = dark ? '#292a2d' : '#f1f3f4'
-    const ink = dark ? '#e8eaed' : '#3c4043'
+    const bg = dark ? '#2b2b2d' : '#f1f1f3' // --sheet token 对账（themeSystems.ts）
+    const ink = dark ? 'rgba(255,255,255,0.86)' : 'rgba(0,0,0,0.85)' // --label 对账
     // favicon 缺省不再画占位点（2026-11-20 用户裁决：标签条同款移除），虚影图标区留空
     const favicon = safeFavicon(payload.faviconUrl)
     const icon = favicon
       ? `<img src="${escapeHtml(favicon)}" alt="" style="width:16px;height:16px;flex:none" draggable="false">`
       : ''
     return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
-<div style="display:flex;align-items:center;gap:8px;height:100vh;padding:0 14px;box-sizing:border-box;background:${bg};border-radius:8px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif;font-size:12px;color:${ink};white-space:nowrap;overflow:hidden">${icon}<span style="overflow:hidden;text-overflow:ellipsis;flex:1">${escapeHtml(truncateTitle(payload.title))}</span></div>
+<div style="display:flex;align-items:center;gap:8px;height:100vh;padding:0 14px;box-sizing:border-box;background:${bg};border-radius:10px;transform:rotate(2deg);box-shadow:0 0 0 0.5px rgba(0,0,0,0.16),0 10px 30px rgba(0,0,0,0.18),0 2px 6px rgba(0,0,0,0.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Segoe UI Variable Text','Microsoft YaHei UI','Microsoft YaHei','Segoe UI',sans-serif;font-size:12px;color:${ink};white-space:nowrap;overflow:hidden">${icon}<span style="overflow:hidden;text-overflow:ellipsis;flex:1">${escapeHtml(truncateTitle(payload.title))}</span></div>
 </body></html>`
   }
 

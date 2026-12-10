@@ -19,6 +19,8 @@ vm.runInNewContext(bundle.outputFiles[0].text, {
   exports: themeModule.exports
 })
 const themes = themeModule.exports
+// 主题色三选已随 2026-12-10 通透重构退役：主题模块不再提供按主题色取色的旧入口
+assert.equal(themes.chromeTabbarSurface, undefined)
 const windowSource = await readFile('src/main/browser/windows.ts', 'utf8')
 const windowCode = (await transform(windowSource, { loader: 'ts', format: 'cjs' })).code
 const mainSource = await readFile('src/main/index.ts', 'utf8')
@@ -46,10 +48,8 @@ for (const platform of ['darwin', 'win32', 'linux']) {
   for (const dev of [true, false]) {
     const appearances =
       platform === 'win32'
-        ? ['amber', 'mist', 'moss'].flatMap((themeColor) =>
-            ['light', 'dark'].map((resolvedTheme) => ({ themeColor, resolvedTheme }))
-          )
-        : [{ themeColor: 'amber', resolvedTheme: 'light' }]
+        ? ['light', 'dark'].map((resolvedTheme) => ({ resolvedTheme }))
+        : [{ resolvedTheme: 'light' }]
     for (const appearance of appearances) {
       let options
       let query
@@ -82,20 +82,22 @@ for (const platform of ['darwin', 'win32', 'linux']) {
         displayTitle: '测试主窗',
         getAppearanceBackgroundColor: () => '#ffffff',
         isAgentDebug: false,
-        chromeTabbarSurface: themes.chromeTabbarSurface,
+        themeSolidShell: themes.themeSolidShell,
         chromeOverlaySymbol: themes.chromeOverlaySymbol
       }
       const checkOptions = () => {
         if (platform === 'darwin') {
           assert.equal(options.titleBarStyle, 'hidden')
+          assert.equal(options.vibrancy, 'under-window')
+          assert.equal(options.visualEffectState, 'active')
           assert.equal(options.trafficLightPosition.x, 14)
-          assert.equal(options.trafficLightPosition.y, 12)
+          assert.equal(options.trafficLightPosition.y, 14)
         } else if (platform === 'win32') {
           assert.equal(options.titleBarStyle, 'hidden')
-          assert.equal(options.titleBarOverlay.height, 36)
+          assert.equal(options.titleBarOverlay.height, 40)
           assert.equal(
             options.titleBarOverlay.color,
-            themes.chromeTabbarSurface(appearance.themeColor, appearance.resolvedTheme)
+            themes.themeSolidShell(appearance.resolvedTheme)
           )
           assert.equal(
             options.titleBarOverlay.symbolColor,
@@ -135,7 +137,6 @@ for (const platform of ['darwin', 'win32', 'linux']) {
       })
       const windows = module.exports.createIndependentWindows({
         getBackgroundColor: () => '#ffffff',
-        getThemeColor: () => appearance.themeColor,
         getResolvedTheme: () => appearance.resolvedTheme,
         onWindowReady() {
           return undefined
@@ -149,7 +150,8 @@ for (const platform of ['darwin', 'win32', 'linux']) {
       assert.equal(query.role, 'tab-window')
       assert.equal(query.session, 'session-test')
       assert.equal(query.windowId, '9')
-      assert.equal(query.sys, appearance.themeColor)
+      // 主题首帧由 renderer bootstrap 读 matchMedia，建窗 query 不带主题色
+      assert.equal(query.sys, undefined)
       assert.equal(query.lang, 'zh-CN')
       assert.equal(
         query.winc,
@@ -179,7 +181,7 @@ for (const platform of ['darwin', 'win32', 'linux']) {
       independentWindowsForAppearance: {
         listAll: () => [{ win: makeWindow('independent') }]
       },
-      chromeTabbarSurface: themes.chromeTabbarSurface,
+      themeSolidShell: themes.themeSolidShell,
       chromeOverlaySymbol: themes.chromeOverlaySymbol,
       console: {
         warn() {
@@ -188,14 +190,14 @@ for (const platform of ['darwin', 'win32', 'linux']) {
       }
     }
     const callback = vm.runInNewContext(callbackCode, context)
-    assert.doesNotThrow(() => callback({ resolvedTheme: 'dark', themeColor: 'amber' }))
+    assert.doesNotThrow(() => callback({ resolvedTheme: 'dark' }))
     assert.equal(fallbackCalls, 1)
     assert.deepEqual(
       calls.map((x) => x.name),
       platform !== 'win32' ? [] : mainState === 'live' ? ['main', 'independent'] : ['independent']
     )
     for (const { value } of calls) {
-      assert.equal(value.color, themes.chromeTabbarSurface('amber', 'dark'))
+      assert.equal(value.color, themes.themeSolidShell('dark'))
       assert.equal(value.symbolColor, themes.chromeOverlaySymbol('dark'))
     }
   }

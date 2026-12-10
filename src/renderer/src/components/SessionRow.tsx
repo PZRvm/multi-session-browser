@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, memo } from 'react'
 import type { RefObject } from 'react'
 import { App, Input, Tooltip } from 'antd'
 import { MoreOutlined } from '@ant-design/icons'
+import { Spinner } from './icons'
 import { useT } from '../i18n'
 import { confirmDestructive } from '../dialogs'
 import { SESSION_NOTE_MAX } from '../../../shared/sessions'
@@ -162,11 +163,6 @@ function SessionRow({
   } = useRowEditMode(session)
   const { noteRef, noteTip, measureNoteTruncated } = useNoteTip()
   const selected = activeId === session.id
-  // 状态字渲染期取词（i18n：模块级常量不得持有语言文案，原 statusText 常量随之入字典）
-  const statusText: Record<SessionItem['status'], string> = {
-    idle: t('sessions.sessionRow.status.idle'),
-    loading: t('sessions.sessionRow.status.loading')
-  }
 
   // 行菜单 = 主进程系统原生菜单（2026-10-15 反馈轮四，antd Dropdown 退役）：DOM
   // 菜单在壳层文档内，永远画在页面 WebContentsView 之下——锁进面板则被面板宽度
@@ -257,28 +253,31 @@ function SessionRow({
           }
         }}
       >
-        <div className="session-row-main">
-          <span className={`session-dot ${session.status}`} />
-          {mode === 'name' ? (
-            <Input
-              className="session-rename"
-              size="small"
-              value={nameDraft}
-              autoFocus
-              variant="borderless"
-              onClick={(e) => e.stopPropagation()}
-              onChange={(e) => setNameDraft(e.target.value)}
-              onPressEnter={commitNameEdit}
-              onBlur={commitNameEdit}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') cancelEdit()
-              }}
-            />
-          ) : (
-            <span className="session-name">{session.name}</span>
-          )}
-          <span className="session-page">{session.pageTitle}</span>
-        </div>
+        {mode === 'name' ? (
+          <Input
+            className="session-rename"
+            size="small"
+            value={nameDraft}
+            autoFocus
+            variant="borderless"
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => setNameDraft(e.target.value)}
+            onPressEnter={commitNameEdit}
+            onBlur={commitNameEdit}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') cancelEdit()
+            }}
+          />
+        ) : (
+          <span className="session-name">{session.name}</span>
+        )}
+        {(session.status === 'loading' || cloning) && (
+          // 加载中/克隆中：行尾 13px 步进转轮（macOS 惯例），不显示状态字（定稿：
+          // 空闲会话不显示状态）
+          <span className={`session-row-spin${cloning ? ' cloning' : ''}`}>
+            <Spinner />
+          </span>
+        )}
         <div className="session-row-sub">
           {wsTag !== null && <span className="ws-tag">{wsTag}</span>}
           {session.proxy !== null && (
@@ -349,11 +348,10 @@ function SessionRow({
               </span>
             </Tooltip>
           ) : (
-            <span className="session-note">{t('sessions.sessionRow.noteEmpty')}</span>
+            // 第二行兜底 = 页面标题（2026-12-10 定稿稿：有备注显备注，否则显页面标题，
+            // 两者不同时显示；空备注不渲染任何占位）
+            <span className="session-note">{session.pageTitle}</span>
           )}
-          <span className={`session-status ${cloning ? 'loading' : session.status}`}>
-            {cloning ? t('sessions.sessionRow.status.cloning') : statusText[session.status]}
-          </span>
           <button
             type="button"
             className="session-menu"
@@ -368,6 +366,8 @@ function SessionRow({
           >
             <MoreOutlined />
           </button>
+          {/* 克隆中转轮与加载转轮共用同一指示（渲染于第二行之外的列表项直接子元素，
+              非本行行尾）；克隆指示仅由 cloning prop 驱动 */}
         </div>
       </li>
     </>

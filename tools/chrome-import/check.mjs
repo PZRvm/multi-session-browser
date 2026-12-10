@@ -206,6 +206,22 @@ try {
   await waitFor('选择导入范围', () =>
     picker(() => document.querySelector('#chrome-import-profile') !== null)
   )
+  // 布局守卫（2026-12-11）：sheet 收窄到 260 后英文长标签会折行，窗口高度按真实文案
+  // 估算——勾选行不得叠上按钮行，按钮行不得出窗
+  assert.equal(
+    await picker(() => {
+      const foot = document.querySelector('.picker-foot')
+      const footTop = foot.getBoundingClientRect().top
+      return (
+        foot.getBoundingClientRect().bottom <= innerHeight &&
+        [...document.querySelectorAll('.picker-check')].every(
+          (row) => row.getBoundingClientRect().bottom <= footTop
+        )
+      )
+    }),
+    true,
+    '导入选择页的勾选行与按钮须完整落在窗口内'
+  )
   await picker(() => {
     for (const input of document.querySelectorAll('input[type=checkbox]')) {
       if (input.checked !== input.parentElement.textContent.includes('IndexedDB')) input.click()

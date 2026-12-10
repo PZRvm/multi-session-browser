@@ -1,13 +1,8 @@
 import { UpdateDetailsSheet } from './UpdateDetailsSheet'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  PICKER_LIST_PAD_TOP,
-  PICKER_MAX_VISIBLE_ROWS,
-  PICKER_ROW_GAP,
-  PICKER_ROW_HEIGHT,
-  type WorkspacePickerContext
-} from '../../../shared/dialog'
-import { chromeImportScopeLabelKey } from '../../../shared/chromeImport'
+import { type WorkspacePickerContext } from '../../../shared/dialog'
+import appIcon from '../../../../resources/icon.png'
+import { chromeConflictLine, chromeImportScopeLabelKey } from '../../../shared/chromeImport'
 import type {
   ChromeImportPolicy,
   ChromeImportProgress,
@@ -37,6 +32,9 @@ type ProxyCheckState =
   | { state: 'ok'; ip: string }
   | { state: 'fail'; reason: 'unreachable' | 'auth' | 'fetch' }
 
+/** 「移出（未分组）」哨兵值（弹出式按钮 option value；pick(null) 等价） */
+const MOVE_OUT_SENTINEL = '__move_out__'
+
 /**
  * 工作区模态框渲染端（第五角色 ?role=workspace-picker，原生 sheet；PRD 4.11）：
  * 纯受控零自治——展示上下文由主进程从权威快照现取（WorkspacePickerContext），
@@ -50,7 +48,7 @@ type ProxyCheckState =
  *（session-proxy，2026-10-15 增量）：协议/地址/端口/账号/密码表单预填现值
  *（currentProxy），「检测」钮按草稿归一值直调 sessions:check-proxy 探测出口 IP
  *（探测通道化，不经 sheet 结论），保存（携归一值）/清除（携 null）经 pick 结论
- * 返回后由 sessions:set-proxy 通道闭环；表单纵向度量与 SESSION_PROXY_* 常量同源
+ * 返回后由 sessions:set-proxy 通道闭环；表单纵向度量与 SHEET_FORM_* 常量同源
  * 配对。文案消费既有字典键
  * （选择 sessions.moveModal.*、重命名 sessions.workspaceSwitcher.renameModalTitle
  * 等，i18n 零新增）；列表封顶高度由 shared 度量常量合成（与主进程建窗高度同源
@@ -97,9 +95,11 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   })
   // 出口 IP 检测结论四态（结果行固定占位）；草稿变更即回占位（旧结论对新草稿失真）
   const [checkState, setCheckState] = useState<ProxyCheckState>({ state: 'idle' })
-  const firstOptionRef = useRef<HTMLButtonElement | null>(null)
   const renameInputRef = useRef<HTMLInputElement | null>(null)
   const proxyHostRef = useRef<HTMLInputElement | null>(null)
+  // 移动目标弹出式按钮草稿（2026-12-10 系统 sheet 形态）：载荷到达后由 effect 初始化
+  // 为首个可选目标（首个非当前归属项，无则移出哨兵）
+  const [moveDraft, setMoveDraft] = useState<string>(MOVE_OUT_SENTINEL)
 
   useEffect(() => {
     let disposed = false
@@ -111,6 +111,11 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
         // 随载荷一次性落定，不经 effect 同步（react-hooks/set-state-in-effect 禁区）
         if (payload) {
           setContext(payload)
+          // 移动草稿同点初始化（草稿是纯 sheet 本地瞬态，随载荷一次性落定）：首个非
+          // 当前归属项，无则「移出（未分组）」哨兵
+          if (payload.kind === 'workspace-move-single') {
+            setMoveDraft(payload.options.find((o) => !o.current)?.id ?? MOVE_OUT_SENTINEL)
+          }
           if (payload.currentName !== undefined) setDraft(payload.currentName)
           if (payload.chromeProfiles !== undefined) {
             setProfileDir(payload.chromeProfiles[0]?.dir ?? '')
@@ -146,17 +151,14 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   const isProxySheet = context?.kind === 'session-proxy'
 
   // 聚焦分流：重命名聚焦输入框并全选（改一个字即整词替换的最低成本路径）；
-  // 独立代理聚焦地址框（最常编辑位，不全选——预填值通常是完整地址）；选择场景
-  // 聚焦首个可选项（当前归属行禁用不参与；全禁用时聚焦移出行，再无则不聚焦）
-  const firstEnabledIdx = context?.options.findIndex((o) => !o.current) ?? -1
+  // 独立代理聚焦地址框（最常编辑位，不全选——预填值通常是完整地址）；重命名聚焦
+  // 输入框全选；移动场景的弹出式按钮聚焦系统原生处理（无 DOM 焦点承载，不抢）
   useEffect(() => {
     if (isRename) {
       renameInputRef.current?.focus()
       renameInputRef.current?.select()
     } else if (isProxySheet) {
       proxyHostRef.current?.focus()
-    } else {
-      firstOptionRef.current?.focus()
     }
   }, [context, isRename, isProxySheet])
 
@@ -322,6 +324,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     return (
       <div className="picker-body" role="dialog" aria-label={title}>
         <header className="picker-head">
+          <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
           <h1 className="picker-title">{title}</h1>
         </header>
         {detected ? (
@@ -403,21 +406,13 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     return (
       <div className="picker-body picker-body--conflict" role="dialog" aria-label={title}>
         <header className="picker-head">
+          <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
           <h1 className="picker-title">{t('chromeImport.conflict.title')}</h1>
           <p className="picker-conflict-desc">{t('chromeImport.conflict.baseDesc')}</p>
           <ul className="picker-conflict-lines">
             {(context.chromeConflictScopes ?? []).map((item) => (
               <li key={item.scope} className="picker-conflict-line">
-                {item.unit === 'sites'
-                  ? t('chromeImport.conflict.lineSites', {
-                      scope: scopeLabel(t, item.scope),
-                      count: item.conflicts
-                    })
-                  : t('chromeImport.conflict.lineRecords', {
-                      scope: scopeLabel(t, item.scope),
-                      count: item.conflicts,
-                      sites: item.conflictSites
-                    })}
+                {chromeConflictLine(item, t)}
               </li>
             ))}
           </ul>
@@ -481,6 +476,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     return (
       <div className="picker-body" role="dialog" aria-label={title}>
         <header className="picker-head">
+          <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
           <h1 className="picker-title">{title}</h1>
         </header>
         <div className="picker-form">
@@ -516,12 +512,10 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     )
   }
 
-  // 独立代理形态（session-proxy）：协议分段 + 地址端口同行 + 账号 + 密码 + 检测行
-  // + 结果行 + 三钮（清除代理/取消/保存）；纵向度量与 SESSION_PROXY_* 常量同源配对
-  //（协议 28 / 输入 36×3 / 检测 28 / 结果 20 / 按钮行 32，间距 12——建窗高度由
-  // pickerWindowHeight 按常量合成，CSS 行高与常量吻合即配对）；检测按草稿归一值
-  // 直调 check-proxy（不经 sheet 结论）；清除钮仅已配置时可用（pick null = 清除）；
-  // 结果行固定 20px 占位四态等高（空/检测中/成功墨色/失败 danger）
+  // 独立代理形态（session-proxy）：标签右对齐 + 控件左对齐的两列表单（协议分段 /
+  // 代理服务器地址 / 端口 / 账号 / 密码 / 检测结果）+ 底部检测、清除代理、取消与保存；
+  // 纵向度量与 shared/dialog.ts SHEET_FORM_* 常量同源配对；检测按草稿归一值直调 check-proxy
+  //（不经 sheet 结论）；清除钮仅已配置时可用（pick null = 清除）；结果行固定 18px 占位
   if (context?.kind === 'session-proxy') {
     const checking = checkState.state === 'checking'
     const resultText =
@@ -543,16 +537,19 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
           ? 'picker-proxy-result is-fail'
           : 'picker-proxy-result'
     return (
-      <div className="picker-body" role="dialog" aria-label={title}>
+      <div
+        className="picker-body picker-body--form picker-body--proxy"
+        role="dialog"
+        aria-label={title}
+      >
         <header className="picker-head">
           <h1 className="picker-title">{title}</h1>
         </header>
-        <div className="picker-form">
-          <div
-            className="picker-proxy-seg"
-            role="group"
-            aria-label={t('sessions.sessionProxy.protocolLabel')}
-          >
+        <div className="picker-proxy-rows">
+          <span className="picker-proxy-label" id="proxy-protocol-label">
+            {t('sessions.sessionProxy.protocolLabel')}
+          </span>
+          <div className="picker-proxy-seg" role="group" aria-labelledby="proxy-protocol-label">
             <button
               type="button"
               className="picker-proxy-seg-btn"
@@ -570,134 +567,159 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
               {t('sessions.sessionProxy.protocolSocks5')}
             </button>
           </div>
-          <div className="picker-proxy-hostport">
-            <input
-              ref={proxyHostRef}
-              className="picker-input picker-proxy-host"
-              type="text"
-              autoComplete="off"
-              value={proxyDraft.host}
-              aria-label={t('sessions.sessionProxy.hostLabel')}
-              placeholder={t('sessions.sessionProxy.hostPlaceholder')}
-              onChange={(e) => updateProxyDraft({ host: e.target.value })}
-            />
-            <input
-              className="picker-input picker-proxy-port"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={proxyDraft.port}
-              aria-label={t('sessions.sessionProxy.portLabel')}
-              placeholder={t('sessions.sessionProxy.portLabel')}
-              onChange={(e) => updateProxyDraft({ port: e.target.value.replace(/[^0-9]/g, '') })}
-            />
-          </div>
+
+          <label className="picker-proxy-label" htmlFor="proxy-host">
+            {t('sessions.sessionProxy.hostLabel')}
+          </label>
           <input
-            className="picker-input"
+            id="proxy-host"
+            ref={proxyHostRef}
+            className="picker-input picker-proxy-field"
+            type="text"
+            autoComplete="off"
+            value={proxyDraft.host}
+            placeholder={t('sessions.sessionProxy.hostPlaceholder')}
+            onChange={(e) => updateProxyDraft({ host: e.target.value })}
+          />
+
+          <label className="picker-proxy-label" htmlFor="proxy-port">
+            {t('sessions.sessionProxy.portLabel')}
+          </label>
+          <input
+            id="proxy-port"
+            className="picker-input picker-proxy-port"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={proxyDraft.port}
+            placeholder={t('sessions.sessionProxy.portLabel')}
+            onChange={(e) => updateProxyDraft({ port: e.target.value.replace(/[^0-9]/g, '') })}
+          />
+
+          <label className="picker-proxy-label" htmlFor="proxy-username">
+            {t('sessions.sessionProxy.usernameLabel')}
+          </label>
+          <input
+            id="proxy-username"
+            className="picker-input picker-proxy-field"
             type="text"
             autoComplete="off"
             value={proxyDraft.username}
-            aria-label={t('sessions.sessionProxy.usernameLabel')}
             placeholder={t('sessions.sessionProxy.usernamePlaceholder')}
             onChange={(e) => updateProxyDraft({ username: e.target.value })}
           />
+
+          <label className="picker-proxy-label" htmlFor="proxy-password">
+            {t('sessions.sessionProxy.passwordLabel')}
+          </label>
           <input
-            className="picker-input"
+            id="proxy-password"
+            className="picker-input picker-proxy-field"
             type="password"
             autoComplete="new-password"
             value={proxyDraft.password}
-            aria-label={t('sessions.sessionProxy.passwordLabel')}
             placeholder={t('sessions.sessionProxy.passwordPlaceholder')}
             onChange={(e) => updateProxyDraft({ password: e.target.value })}
           />
-          <div className="picker-proxy-checkrow">
-            <button
-              type="button"
-              className="picker-proxy-check-btn"
-              disabled={checking || !normalizedProxy}
-              onClick={runProxyCheck}
-            >
-              {checking
-                ? t('sessions.sessionProxy.checking')
-                : t('sessions.sessionProxy.checkButton')}
-            </button>
-          </div>
-          <p className={resultClass} role="status">
-            {resultText}
+
+          <p className={resultClass} role="status" title={resultText || undefined}>
+            <span className="picker-proxy-result-text">{resultText}</span>
           </p>
-          <div className="picker-foot">
-            <button
-              type="button"
-              className="picker-btn"
-              disabled={context.currentProxy == null}
-              onClick={() => submitProxy(null)}
-            >
-              {t('sessions.sessionProxy.clear')}
-            </button>
-            <button type="button" className="picker-btn" onClick={() => window.close()}>
-              {t('sessions.sessionProxy.cancel')}
-            </button>
-            <button
-              type="button"
-              className="picker-btn picker-btn-primary"
-              disabled={!normalizedProxy}
-              onClick={() => submitProxy(normalizedProxy)}
-            >
-              {t('sessions.sessionProxy.save')}
-            </button>
-          </div>
+        </div>
+        <div className="picker-foot">
+          <button
+            type="button"
+            className="picker-btn"
+            disabled={checking || !normalizedProxy}
+            onClick={runProxyCheck}
+          >
+            {checking
+              ? t('sessions.sessionProxy.checking')
+              : t('sessions.sessionProxy.checkButton')}
+          </button>
+          <button
+            type="button"
+            className="picker-btn"
+            disabled={context.currentProxy == null}
+            onClick={() => submitProxy(null)}
+          >
+            {t('sessions.sessionProxy.clear')}
+          </button>
+          <button type="button" className="picker-btn" onClick={() => window.close()}>
+            {t('sessions.sessionProxy.cancel')}
+          </button>
+          <button
+            type="button"
+            className="picker-btn picker-btn-primary"
+            disabled={!normalizedProxy}
+            onClick={() => submitProxy(normalizedProxy)}
+          >
+            {t('sessions.sessionProxy.save')}
+          </button>
         </div>
       </div>
     )
   }
 
+  // 移动到工作区（2026-12-10 系统 sheet 形态）：目标列表改弹出式按钮（PRD 验收 31
+  // 表述随迁）；当前归属项置灰并标「当前所在」，末项「移出（未分组）」；没有工作区
+  // 时附件区只显示「尚无工作区」提示句 + 仅取消钮（按钮区已含固定段）
   const hasAnyRow = (context?.options.length ?? 0) > 0 || (context?.showMoveOut ?? false)
   return (
-    <div className="picker-body" role="dialog" aria-label={title}>
+    <div className="picker-body picker-body--move" role="dialog" aria-label={title}>
       <header className="picker-head">
+        <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
         <h1 className="picker-title">{title}</h1>
       </header>
-      <div
-        className="picker-list"
-        style={{
-          maxHeight:
-            PICKER_LIST_PAD_TOP +
-            PICKER_MAX_VISIBLE_ROWS * PICKER_ROW_HEIGHT +
-            (PICKER_MAX_VISIBLE_ROWS - 1) * PICKER_ROW_GAP
-        }}
-      >
-        {context?.options.map((option, i) => (
-          <button
-            key={option.id}
-            ref={i === firstEnabledIdx ? firstOptionRef : undefined}
-            type="button"
-            className={`picker-option${option.current ? ' current' : ''}`}
-            disabled={option.current}
-            aria-current={option.current || undefined}
-            onClick={() => pick(option.id)}
-          >
-            <span className="picker-option-name">{option.name}</span>
-            {option.current && (
-              <span className="picker-option-tag">{t('sessions.moveModal.currentTag')}</span>
-            )}
-          </button>
-        ))}
-        {context?.showMoveOut && (
-          <button
-            ref={firstEnabledIdx === -1 ? firstOptionRef : undefined}
-            type="button"
-            className="picker-option"
-            onClick={() => pick(null)}
-          >
-            <span className="picker-option-name">{t('sessions.moveModal.moveOut')}</span>
-          </button>
-        )}
-        {/* 单条场景当前归属行已并入列表（current 标记），options 为空即完全无工作区
-            ——空态统一用 emptyNone（审查低 5：emptyOther 的「其他」是旧排除语义残留） */}
-        {context && !hasAnyRow && (
+      {context && hasAnyRow ? (
+        <>
+          <div className="picker-form">
+            <div className="picker-select-wrap">
+              <select
+                className="picker-input"
+                aria-label={t('sessions.moveModal.targetLabel')}
+                value={moveDraft}
+                onChange={(e) => setMoveDraft(e.target.value)}
+              >
+                {context.options.map((option) => (
+                  <option key={option.id} value={option.id} disabled={option.current}>
+                    {option.name}
+                    {option.current ? ` · ${t('sessions.moveModal.currentTag')}` : ''}
+                  </option>
+                ))}
+                {context.showMoveOut && (
+                  <option value={MOVE_OUT_SENTINEL}>{t('sessions.moveModal.moveOut')}</option>
+                )}
+              </select>
+              <span className="picker-select-chevron" aria-hidden />
+            </div>
+          </div>
+          <div className="picker-foot">
+            <button type="button" className="picker-btn" onClick={() => window.close()}>
+              {t('common.cancel')}
+            </button>
+            <button
+              type="button"
+              className="picker-btn picker-btn-primary"
+              onClick={() => {
+                if (moveDraft === MOVE_OUT_SENTINEL) pick(null)
+                else pick(moveDraft)
+              }}
+            >
+              {t('sessions.moveModal.submitBtn')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
           <p className="picker-empty">{t('sessions.moveModal.emptyNone')}</p>
-        )}
-      </div>
+          <div className="picker-foot">
+            <button type="button" className="picker-btn" onClick={() => window.close()}>
+              {t('common.cancel')}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }

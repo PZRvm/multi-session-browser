@@ -4,6 +4,7 @@ import './assets/app.css'
 import { Suspense, lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import OmniboxSuggestWindow from './components/browser/OmniboxSuggestWindow'
+import ExtensionsPanelWindow from './components/browser/ExtensionsPanelWindow'
 import { EXTENSIONS_PANEL_WINDOW_ROLE } from '../../shared/extensionsPanel'
 import { useAppearanceStore } from './stores/appearance'
 import { useBrowserStore, windowIdentity } from './stores/browser'
@@ -15,6 +16,7 @@ import { SETTINGS_WINDOW_ROLE } from '../../shared/settings'
 import { WORKSPACE_PICKER_WINDOW_ROLE } from '../../shared/dialog'
 import { CAPTURE_EDITOR_WINDOW_ROLE, CAPTURE_FEEDBACK_WINDOW_ROLE } from '../../shared/capture'
 import { attachCaptureFeedbackData } from './components/browser/captureFeedbackData'
+import { attachExtensionsPanelData } from './components/browser/extensionsPanelData'
 import { attachNativeEditing } from './nativeEditing'
 
 // App 惰性加载（审查修复轮低 8）：子窗角色（?role=omnibox-suggest / ?role=settings）
@@ -32,9 +34,8 @@ const WorkspacePickerWindow = lazy(() => import('./components/WorkspacePickerWin
 // 子窗形态的纯展示端
 const CaptureFeedbackWindow = lazy(() => import('./components/browser/CaptureFeedbackWindow'))
 
-// 扩展面板子窗渲染端（原生子窗口化，白屏根除专项，?role=extensions-panel）：同建议
-// 子窗形态的纯展示端（数据由宿主 shell 经 show 全量推送，pick 经主进程转发）
-const ExtensionsPanelWindow = lazy(() => import('./components/browser/ExtensionsPanelWindow'))
+// 扩展面板子窗渲染端（原生子窗口化，2026-12-10 图标网格重构）：零重依赖，直接同步引入避免首帧延时
+// （数据由宿主 shell 经 show 全量推送，pick 经主进程转发）
 
 // 截图编辑子窗渲染端（截图编辑器专项，?role=capture-editor）：独立 BrowserWindow
 // （settings 窗单例先例）挂本 renderer 包进入该角色——编辑器本体（Konva Stage 工具
@@ -42,16 +43,24 @@ const ExtensionsPanelWindow = lazy(() => import('./components/browser/Extensions
 // chunk 分流，不进主包
 const CaptureEditorWindow = lazy(() => import('./components/browser/captureEditor/EditorWindow'))
 
-// 主题 token 首帧注入（设置专项阶段五）：建窗 URL query 的 sys 是主进程建窗注入的
-// 首帧初始值契约（运行期主题变更不再读 query，一律经 appearance:changed 推送收敛）。
-// 求值期同步执行、先于 role 分流与 createRoot——设置窗 / 建议子窗 / 主窗与独立窗
-// 三分支全覆盖，首帧先于 React 提交，非琥珀主题开窗不闪琥珀缺省色
+// 主题 token 首帧注入（设置专项阶段五）：首帧亮暗由 renderer bootstrap 直接读
+// matchMedia 定值（建窗 query sys 契约已随主题色三选退役；运行期主题变更经
+// appearance:changed 推送收敛）。求值期同步执行、先于 role 分流与 createRoot——
+// 设置窗 / 建议子窗 / 主窗与独立窗分支全覆盖，首帧先于 React 提交
 bootstrapThemeTokens()
 
+// 平台窗体标记（建窗 query winc 转发为 body data 属性）：Windows（wco）的字距归零等
+// 平台分流样式经 body[data-winc] 消费；macOS/Linux 无 winc 不落标记
+const wincParam = new URLSearchParams(window.location.search).get('winc')
+if (wincParam) document.body.dataset.winc = wincParam
+
+// macOS 标记（sheet 圆角/材质等平台分流样式经 body[data-os] 消费）：建窗 query 无平台
+// 信息的子窗（sheet 家族）经 navigator.platform 判定——Electron 渲染进程恒同步可用
+if (navigator.platform.includes('Mac')) document.body.dataset.os = 'mac'
+
 // 语言首帧注入（设置专项阶段六 i18n）：建窗 URL query 的 lang 是主进程建窗注入的
-// 首帧初始值契约（sys 同点），求值期同步定 i18n 镜像初值——先于 role 分流与一切
-// 渲染，四角色全覆盖；isSupportedLanguage 校验，非法/缺省忽略走默认中文，英文窗
-// 首帧不闪中文
+// 首帧初始值契约，求值期同步定 i18n 镜像初值——先于 role 分流与一切渲染，四角色
+// 全覆盖；isSupportedLanguage 校验，非法/缺省忽略走默认中文，英文窗首帧不闪中文
 bootstrapLanguage(new URLSearchParams(window.location.search).get('lang'))
 
 const role = new URLSearchParams(window.location.search).get('role')
@@ -94,15 +103,14 @@ if (role === SETTINGS_WINDOW_ROLE) {
   )
 } else if (role === EXTENSIONS_PANEL_WINDOW_ROLE) {
   document.body.dataset.role = EXTENSIONS_PANEL_WINDOW_ROLE
+  attachExtensionsPanelData()
   // 扩展面板子窗（原生子窗口化专项）：同建议子窗形态——仅 init i18n 镜像（懒建复用
   // 池，语言切换经 settings:changed 推送），不初始化其他 store（内容由主进程 data
   // 推送，纯展示零自治；pick 上报经主进程转发回宿主 shell）
   void useI18nStore.getState().init()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <Suspense fallback={null}>
-        <ExtensionsPanelWindow />
-      </Suspense>
+      <ExtensionsPanelWindow />
     </StrictMode>
   )
 } else if (role === WORKSPACE_PICKER_WINDOW_ROLE) {

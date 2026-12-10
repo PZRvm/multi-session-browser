@@ -59,11 +59,7 @@ import type {
   ExtensionsPanelPickPayload,
   ExtensionsPanelShowPayload
 } from '../shared/extensionsPanel'
-import type {
-  AppearanceSnapshot,
-  SetAppearanceModePayload,
-  SetThemeColorPayload
-} from '../shared/appearance'
+import type { AppearanceSnapshot, SetAppearanceModePayload } from '../shared/appearance'
 import type {
   OkResult as SettingsOkResult,
   SetHomepagePayload,
@@ -96,6 +92,7 @@ import type {
   ProxyCheckResult,
   RenameSessionPayload,
   RowMenuActionPayload,
+  SessionAnchorUpdate,
   WorkspaceMenuActionPayload,
   RenameWorkspacePayload,
   ReorderSessionsPayload,
@@ -124,7 +121,6 @@ declare global {
       appearance: {
         getState(): Promise<AppearanceSnapshot>
         setMode(payload: SetAppearanceModePayload): Promise<AppearanceSnapshot>
-        setThemeColor(payload: SetThemeColorPayload): Promise<AppearanceSnapshot>
         onChanged(callback: (snapshot: AppearanceSnapshot) => void): () => void
       }
       sessions: {
@@ -137,6 +133,7 @@ declare global {
         getStatuses(): Promise<SessionStatusesPayload>
         onStatusChanged(callback: (payload: SessionStatusesPayload) => void): () => void
         onChanged(callback: (snapshot: SessionsSnapshot) => void): () => void
+        onAnchorChanged(callback: (update: SessionAnchorUpdate) => void): () => void
         clone(payload: CloneSessionPayload): Promise<StoredSession>
         deleteBatch(payload: BatchDeleteSessionsPayload): Promise<OkResult>
         reorder(payload: ReorderSessionsPayload): Promise<OkResult>
