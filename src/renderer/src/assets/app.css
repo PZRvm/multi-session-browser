@@ -2251,6 +2251,12 @@ img.chrome-tab-favicon {
   color: var(--label);
 }
 
+.chrome-omnibox-host,
+.chrome-omnibox-suggest-item {
+  --omnibox-leading-inset: 12px;
+  column-gap: 8px;
+}
+
 /* 地址栏：同色调内嵌圆角框（--field 底、聚焦/悬停加深一档，无描边） */
 .chrome-omnibox-host {
   position: relative;
@@ -2259,12 +2265,11 @@ img.chrome-tab-favicon {
   min-width: 0;
   height: 30px;
   margin: 0 6px 0 2px;
-  padding: 0 4px 0 10px;
+  padding: 0 4px 0 var(--omnibox-leading-inset);
   border: 0;
   border-radius: 8px;
   background: var(--field);
   align-items: center;
-  column-gap: 8px;
 }
 
 .chrome-omnibox-host:hover {
@@ -2348,14 +2353,14 @@ img.chrome-tab-favicon {
 }
 
 .chrome-omnibox-search-icon {
-  flex: 0 0 14px;
-  margin-left: 2px;
   color: var(--label);
 }
 
-.glyph.chrome-omnibox-search-icon {
-  width: 14px;
-  height: 14px;
+.glyph.chrome-omnibox-search-icon,
+.chrome-omnibox-suggest-favicon {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .chrome-omnibox-host:has(.chrome-omnibox:disabled) .chrome-omnibox-search-icon {
@@ -2424,9 +2429,8 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
 .chrome-omnibox-suggest-item {
   display: flex;
   align-items: center;
-  gap: 10px;
   height: 30px;
-  padding: 0 14px;
+  padding: 0 14px 0 var(--omnibox-leading-inset);
   cursor: default;
   user-select: none;
   transition: background-color 0.12s ease;
@@ -2440,19 +2444,12 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   background: var(--om-active);
 }
 
-.chrome-omnibox-suggest-favicon {
-  flex: none;
-  width: 16px;
-  height: 16px;
+img.chrome-omnibox-suggest-favicon {
   border-radius: 2px;
 }
 
 .chrome-omnibox-suggest-search {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   color: var(--label-2);
-  font-size: 16px;
 }
 
 .chrome-omnibox-suggest-title {

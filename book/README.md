@@ -152,6 +152,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-07-地址栏历史缓存与属性回归.md](changelogs/2026-12/2026-12-07-地址栏历史缓存与属性回归.md) — 缓存地址栏历史匹配字段、移除无调用代码，并将地址栏属性测试接入 CI
 - [2026-12-10-会话列表和设置页间距调整.md](changelogs/2026-12/2026-12-10-会话列表和设置页间距调整.md) — 拉开会话行间距、移除行首彩色图标，并调整设置详情的内容边距
 - [2026-12-10-加载动画与侧栏扩展区.md](changelogs/2026-12/2026-12-10-加载动画与侧栏扩展区.md) — 恢复加载转动和按钮手形光标，将主窗扩展区移到侧栏右上角
+- [2026-12-10-地址栏与历史建议图标对齐.md](changelogs/2026-12/2026-12-10-地址栏与历史建议图标对齐.md) — 地址栏与历史建议使用统一的 16 像素放大镜，图标和文字左对齐
 - [2026-12-10-地址栏与浏览设置样式修复.md](changelogs/2026-12/2026-12-10-地址栏与浏览设置样式修复.md) — 地址栏为放大镜和输入文字留出 8 像素间距，浏览设置的两个显隐开关对齐亮暗设计稿
 - [2026-12-10-外观菜单防遮挡.md](changelogs/2026-12/2026-12-10-外观菜单防遮挡.md) — 外观菜单在侧栏内向上右对齐展开，避免被网页遮挡
 - [2026-12-10-左栏会话行与工作区下拉修复.md](changelogs/2026-12/2026-12-10-左栏会话行与工作区下拉修复.md) — 修复左栏会话行文字重叠和工作区下拉错位
@@ -803,4 +804,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 666 documents -->
+<!-- 667 documents -->

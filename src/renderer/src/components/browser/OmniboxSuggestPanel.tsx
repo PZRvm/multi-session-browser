@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SearchOutlined } from '@ant-design/icons'
+import { Glyph, ICON_PATHS } from '../icons'
 import { useT } from '../../i18n'
 import { splitByQuery } from './omniboxSuggest'
 import type { OmniboxSuggestItemPayload } from '../../../../shared/omniboxSuggest'
@@ -9,13 +9,13 @@ import type { OmniboxSuggestItemPayload } from '../../../../shared/omniboxSugges
 // 视觉契约见 DESIGN.md「地址栏历史建议」条目（chrome 灰阶、无阴影、显隐瞬切）。
 
 /** 图标数据由主进程按会话获取；解码失败回退搜索图标，src 变化时由 key 重置失败态。 */
-function SuggestFavicon({ src }: { src: string }): React.JSX.Element {
+function SuggestFavicon({ src }: { src: string | null }): React.JSX.Element {
   const [failed, setFailed] = useState(false)
-  if (failed) {
+  if (!src || failed) {
     return (
-      <SearchOutlined
+      <Glyph
+        paths={ICON_PATHS.search}
         className="chrome-omnibox-suggest-favicon chrome-omnibox-suggest-search"
-        aria-hidden
       />
     )
   }
@@ -96,14 +96,7 @@ export default function OmniboxSuggestPanel({
           onMouseEnter={() => onHover(index)}
           onClick={() => onPick(url)}
         >
-          {faviconUrl ? (
-            <SuggestFavicon key={faviconUrl} src={faviconUrl} />
-          ) : (
-            <SearchOutlined
-              className="chrome-omnibox-suggest-favicon chrome-omnibox-suggest-search"
-              aria-hidden
-            />
-          )}
+          <SuggestFavicon key={faviconUrl} src={faviconUrl} />
           {title && (
             <HighlightedText text={title} query={query} className="chrome-omnibox-suggest-title" />
           )}
