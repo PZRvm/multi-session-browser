@@ -77,8 +77,8 @@
   /* 四周留白的独立面板整圈投影 */
   --panel-shadow-float: 0 2px 8px rgba(0, 0, 0, 0.06), 0 10px 26px rgba(0, 0, 0, 0.1);
   /* 浮层投影 */
-  --pop-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 10px 30px rgba(0, 0, 0, 0.18),
-    0 2px 6px rgba(0, 0, 0, 0.08);
+  --pop-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 10px 30px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
   /* 窗口自身描边与内高光 */
   --win-edge: rgba(0, 0, 0, 0.22);
   --win-inner: rgba(255, 255, 255, 0.5);
@@ -158,7 +158,8 @@
     --panel-inner: rgba(255, 255, 255, 0.11);
     --panel-shadow: 0 8px 8px rgba(0, 0, 0, 0.34), 0 14px 14px rgba(0, 0, 0, 0.28);
     --panel-shadow-float: 0 2px 10px rgba(0, 0, 0, 0.34), 0 10px 28px rgba(0, 0, 0, 0.28);
-    --pop-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 10px 30px rgba(0, 0, 0, 0.18),
+    --pop-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 10px 30px rgba(0, 0, 0, 0.18),
       0 2px 6px rgba(0, 0, 0, 0.08);
     --win-edge: rgba(0, 0, 0, 0.7);
     --win-inner: rgba(255, 255, 255, 0.16);
@@ -222,232 +223,182 @@ body[data-winc='wco'] {
   outline-offset: 2px;
 }
 
-/* ---------- 布局骨架 ---------- */
-
-.app-shell {
-  display: flex;
-  height: 100%;
-}
-
-.panel-left {
-  flex: none;
-  min-width: 220px;
-  max-width: 420px;
-}
-
-.panel-right {
-  flex: 1;
-  min-width: 0;
-}
-
-.panel-divider {
-  flex: none;
-  width: 5px;
-  margin: 0 -2px;
-  z-index: 10;
-  cursor: col-resize;
-  background: transparent;
-  touch-action: none;
-}
-
-.panel-divider::before {
-  content: '';
-  display: block;
-  width: 1px;
-  height: 100%;
-  margin-left: 2px;
-  background: var(--label-4);
-}
-
-.panel-divider:hover::before,
-body.col-resizing .panel-divider::before {
-  width: 2px;
-  background: var(--label-2);
-}
-
-body.col-resizing {
-  cursor: col-resize;
-}
-
-/* ---------- 计数砖 ---------- */
-
-.count-tiles {
-  display: inline-flex;
-  gap: 1px;
-}
-
-/* 静态计数数字（2026-09-20 用户二次裁决去砖形卡片）：裸数字与左侧「会话」label
-   同字号（11px，行高继承全局 1.5 → 高度一致）+ 700 加粗，信号色 tile-ink 保留，
-   mono 表格数字；变值即换字，无过渡 */
-.count-tile {
-  display: inline-flex;
-  align-items: center;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-
-/* ---------- 左侧：会话信息板 ---------- */
+/* ---------- 左侧：安静侧栏（顶栏带 + 工作区选择器 + 会话列表 + 底栏） ---------- */
 
 .session-panel {
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--win);
+  background: transparent;
 }
 
-.board-head {
+/* 顶栏带（侧栏段，40px 拖拽带）：无底色落在窗体材质上；macOS 左端 70px 让位
+   原生三灯（trafficLightPosition {x:14,y:14} 中轴），随后后退/前进/扩展三钮；
+   Windows 无三灯，标题行前置品牌图形。交互钮自带 no-drag */
+.sb-top {
+  flex: none;
+  height: 40px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  /* 与标签栏同高36px；下方工作区栏和工具栏均40px，两列顶区总高76px。
-     原生三灯保留y=12，与标签内容对齐；Windows控制区同步为36px。 */
-  height: 36px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--line);
-  /* 主窗 macOS（winc=traffic 门控）：板头整行即窗口拖拽带（原生标题条已去，原生
-     三灯区域由系统接管）——行内按钮/计数等交互元素所在区不受拖拽影响。Windows/
-     独立窗（无 winc query）本规则冗余生效：原生标题栏并存下空白区拖窗为无害增益，
-     冻结现状不加门控（review 20260920161302 低-2 定案） */
+  gap: 2px;
+  padding: 0 8px;
   -webkit-app-region: drag;
 }
 
-/* 原生三灯占位（主窗 macOS，winc=traffic 门控）：三灯由系统绘制浮于内容上方
-   （trafficLightPosition 定位到板头左端），页面内容避让即可，不参与交互 */
 .traffic-spacer {
   flex: none;
-  width: 60px;
+  width: 70px;
 }
 
-.board-title {
+.sb-top .board-title {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--label);
 }
 
-/* Windows 主窗板头品牌 icon（winc=wco 门控，2026-10-30 无底图标专项）：16px 去底
-   品牌图形前置标题文本（36px板头行内垂直居中由父级inline-flex承担），与文字
-   间距沿用 .board-title 既有 gap 6px；flex none 防窄栏挤压形变 */
-.board-title-icon {
+.sb-top .board-title-icon {
   flex: none;
   width: 16px;
   height: 16px;
 }
 
-.board-title-text {
+.sb-top .board-title-text {
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.board-count {
+.sb-actions {
   display: inline-flex;
-  /* 基线对齐（align-items center 下 mono 数字与中文字形重心不同，视觉高低错位
-     ——2026-09-20 用户反馈「数字与会话没对齐」）：两者文字沿同一基线共线 */
-  align-items: baseline;
-  gap: 6px;
-  flex: none;
+  align-items: center;
+  gap: 2px;
+  -webkit-app-region: no-drag;
 }
 
-.board-count-label {
-  font-size: 11px;
+.sb-top .grow {
+  flex: 1;
+}
+
+/* 顶栏带功能钮（后退/前进/扩展）：26×24 小图标钮 */
+.sb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--label-2);
+  -webkit-app-region: no-drag;
+}
+
+.sb-btn .glyph {
+  width: 14px;
+  height: 14px;
+}
+
+.sb-btn:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--label);
+}
+
+.sb-btn:not(:disabled):active {
+  background: var(--pressed);
+}
+
+.sb-btn:disabled {
+  color: var(--label-4);
+}
+
+/* 工作区选择器行：选择器下方独立一行（定稿稿第五轮微调终态） */
+.sb-head {
+  flex: none;
+  padding: 7px 10px 9px;
+}
+
+/* 安静行选择器：--ctrl 底、圆角 7、字重 500，图标 + 名称 + 下箭头 */
+.ws-combobox {
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ctrl);
+  color: var(--label);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: default;
+  transition: background-color 0.12s ease;
+}
+
+.ws-combobox:hover {
+  background: var(--ctrl-hover);
+}
+
+.ws-combobox:active,
+.ws-combobox.open {
+  background: var(--ctrl-active);
+}
+
+.ws-ico {
+  flex: none;
+  display: inline-flex;
   color: var(--label-2);
 }
 
-/* ---------- 工作区切换框（工作区专项；形态与视觉定稿见 DESIGN.md 条目） ---------- */
-
-/* 条：板头下第二行，切换框 + 新建钮；切换框面板绝对锚定在本条内（宽随左栏，
-   恒不越分隔条——右区是 WebContentsView 原生层，越界即被遮挡） */
-.workspace-bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  /* 顶区对齐契约：高 40px 与右区工具栏（.chrome-toolbar 40px，border-box 含 1px
-     底线）同高——条底线 = 工具栏底线，两栏顶区总高 36+40=76 封口；26px 切换框随
-     align-items 居中（上下留白 6.5px，原 8px 内距的紧凑化，板头 36px 同批裁决） */
-  height: 40px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--line);
-}
-
-.ws-combobox {
-  flex: 1;
-  min-width: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--label);
-  font-size: 13px;
-  cursor: pointer;
-  transition:
-    border-color 0.12s ease,
-    background-color 0.12s ease;
-}
-
-.ws-combobox:hover,
-.ws-combobox.open {
-  border-color: var(--label-2);
-}
-
-.ws-combobox.open {
-  background: var(--sheet);
+.ws-ico .glyph {
+  width: 14px;
+  height: 14px;
 }
 
 .ws-combobox-label {
+  flex: 1;
   min-width: 0;
-  font-weight: 500;
-  white-space: nowrap;
+  text-align: left;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .ws-combobox-caret {
   flex: none;
   display: inline-flex;
-  font-size: 10px;
   color: var(--label-2);
-  transition: transform 0.12s ease;
 }
 
-.ws-combobox.open .ws-combobox-caret {
-  transform: rotate(180deg);
+.ws-combobox-caret .glyph {
+  width: 10px;
+  height: 10px;
 }
 
-/* 下拉面板：抬升层底 + 发丝线 + 6px 圆角 + 无阴影（板面语系），顶部过滤输入 + 选项列表 */
+/* 工作区下拉面板：--sheet 面 + 浮层投影 + 圆角 10（不再描发丝线） */
 .ws-panel {
   position: absolute;
-  left: 14px;
-  right: 14px;
+  left: 10px;
+  right: 10px;
   top: calc(100% + 4px);
   z-index: 30;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--sheet);
+  box-shadow: var(--pop-shadow);
 }
 
-/* 过滤行（2026-09-20 用户裁决：原「边框盒 + 独立底色」像原生输入框落在菜单上，
-   与板面弹层语系相悖）：无框静默行融入抬升层——图标 + 输入即整行，行下一条发丝线
-   分隔过滤区与选项区（行式栅格语言）；聚焦态以图标升主墨 + 分隔线升控件线表达，
-   不再描框 */
+/* 过滤行：无框静默行 + 下缘发丝线 */
 .ws-search-host {
   position: relative;
   flex: none;
@@ -460,17 +411,21 @@ body.col-resizing {
 }
 
 .ws-search-host:focus-within {
-  border-bottom-color: var(--line);
+  border-bottom-color: var(--label-2);
 }
 
 .ws-search-icon {
   position: absolute;
   left: 8px;
   display: inline-flex;
-  font-size: 11px;
   color: var(--label-2);
   pointer-events: none;
   transition: color 0.12s ease;
+}
+
+.ws-search-icon .glyph {
+  width: 12px;
+  height: 12px;
 }
 
 .ws-search-host:focus-within .ws-search-icon {
@@ -480,8 +435,6 @@ body.col-resizing {
 .ws-panel .ant-input {
   font-size: 12px;
   color: var(--label);
-  /* 边界完全由宿主 .ws-search-host 承担（发丝线框 + focus-within 加深）：
-     压掉 antd 聚焦态自带的琥珀描边与 box-shadow，防双框 */
   border: none;
   outline: none;
   box-shadow: none;
@@ -498,14 +451,13 @@ body.col-resizing {
 }
 
 .ws-panel .ant-input::placeholder {
-  /* 次墨原色不再叠 0.75 透明度：抬升层上混合后对比跌破 4.5:1（craft 底线） */
   color: var(--label-2);
 }
 
 .ws-options {
   max-height: 224px;
   overflow-y: auto;
-  padding: 2px 4px 4px;
+  padding: 4px;
 }
 
 .ws-options::-webkit-scrollbar {
@@ -517,6 +469,7 @@ body.col-resizing {
   border-radius: 4px;
 }
 
+/* 选项行 28px、当前项对勾（强调色） */
 .ws-option {
   position: relative;
   display: flex;
@@ -525,19 +478,13 @@ body.col-resizing {
   width: 100%;
   height: 28px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--label);
   font-size: 12px;
-  cursor: pointer;
+  cursor: default;
   white-space: nowrap;
 }
 
-/* 工作区下拉拖拽排序（拖动排序专项 2026-09-21）：手势语言与会话列表同族——源行
-   opacity 0.45（drag-source）、插入指示线为目标行上/下缘 2px 墨级实线（板面自己的
-   墨，亮暗随 token 切换），全灰阶琥珀零参与（纯结构操作）。伪元素绝对定位不推挤行
-   （position: relative 锚在 .ws-option 上）、pointer-events 关闭、显隐瞬切（离散
-   跳变对齐插入指示器先例）；仅拖拽启用态（面板展开且无过滤词）设 user-select: none
-   防拖动选字。瞬态由 useWorkspaceDragReorder 本地持有，不进 store、不进 IPC */
 .ws-options.drag-enabled .ws-option {
   user-select: none;
 }
@@ -565,249 +512,9 @@ body.col-resizing {
   bottom: -1px;
 }
 
-/* 工作区选择模态框（原生 sheet 专项 2026-09-21，?role=workspace-picker；同日用户
-   反馈轮放大疏朗 + 焦点语言修正）：板面语系——抬升层底 + 发丝线 + 无阴影。尺寸由
-   shared/dialog.ts 度量常量单源（360 宽 / 40 行高 / 行间 4px / 列表上内距 4px /
-   头部 68·88）与主进程建窗高度同源配对，本段不写宽度与总高字面量；列表区纵向
-   增量只允许 PICKER_ROW_GAP 与 PICKER_LIST_PAD_TOP（均入高度公式，改值即失配）。
-   键盘焦点语言 = veil 底（与切换框键盘高亮同族）——全局琥珀 focus ring 被列表
-   滚动容器裁剪后呈「底部一条线」，用户裁决弃用，行内 outline 显式归零。
-   当前归属行 = 「当前所在」tile-ink 徽标 + 禁用态（位置指示，不参与点选/聚焦/hover）。
-   亮暗随 CSS 媒体查询；模态由窗口系统承担，本页不参与 overlay 登记 */
-body[data-role='workspace-picker'] {
-  overflow: hidden;
-  background: var(--sheet);
-}
-
-.picker-body {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  padding: 16px 18px;
-  background: var(--sheet);
-  color: var(--label);
-}
-
-.picker-head {
-  flex: none;
-  margin-bottom: 12px;
-}
-
-.picker-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 22px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.picker-sub {
-  margin: 4px 0 0;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--label-2);
-}
-
-.picker-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px; /* PICKER_ROW_GAP（入建窗高度公式，改值多处对账） */
-  padding-top: 4px; /* PICKER_LIST_PAD_TOP（首项与上方分隔线的间距，入高度公式） */
-  overflow-y: auto;
-  border-top: 1px solid var(--line);
-}
-
-.picker-list::-webkit-scrollbar {
-  width: 8px;
-}
-
-.picker-list::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 4px;
-}
-
-.picker-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--label);
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.picker-option:hover,
-.picker-option:focus-visible {
-  outline: none;
-  background: var(--hover);
-}
-
-.picker-option:disabled {
-  cursor: default;
-}
-
-.picker-option:disabled:hover {
-  background: transparent;
-}
-
-.picker-option-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 「当前所在」徽标（信号色 tile-ink——状态指示属信号用法，与切换框对勾同源） */
-.picker-option-tag {
-  flex: none;
-  font-size: 11px;
-  color: var(--accent);
-}
-
-.picker-option-count {
-  flex: none;
-  font-size: 11px;
-  color: var(--label-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.picker-empty {
-  margin: 0;
-  padding: 14px 12px;
-  font-size: 12px;
-  color: var(--label-2);
-}
-
-/* 重命名形态（2026-09-21 增量，workspace-rename kind）：头部沿用 picker-head，
-   表单区 = 发丝线分隔（与 picker-list 上缘同语言）+ 输入行 + 按钮行；纵向度量与
-   shared/dialog.ts RENAME_* 常量同源配对（建窗高度公式 = 68 + 12 + 36 + 12 + 32，
-   改值多处对账；内容栈实和 159 + body 底内距 16 内 1px 松弛，与选择场景同口径）。
-   输入行 focus 语言 = 边框升墨级（veil 焦点同族，琥珀不参与——sheet 无反白语境）；
-   主钮 = 主题色砖面（accent-strong/press、accent-ink 字——板脚主钮位同款供色），
-   禁用态降透明 */
-.picker-form {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px; /* RENAME_FORM_GAP（入建窗高度公式，改值多处对账） */
-  padding-top: 12px; /* RENAME_FORM_GAP（发丝线后输入行的间距，入高度公式） */
-  border-top: 1px solid var(--line);
-}
-
-.picker-input {
-  flex: none;
-  height: 36px; /* RENAME_INPUT_HEIGHT（入建窗高度公式，改值多处对账） */
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--sheet);
-  color: var(--label);
-  font-size: 13px;
-  outline: none;
-}
-
-.picker-input:focus {
-  border-color: var(--label);
-}
-
-/* profile 下拉（导入 sheet，2026-09-30 反馈轮）：UA 箭头绘制在边框内缘不受
-   padding 约束（贴边即缺陷）——appearance none 后以 wrapper 内 border chevron
-   自绘（颜色走 board-ink-dim 变量随主题系/亮暗自动），定位 right 12px 与左内距
-   呼应；文字避让箭头留 32px 右内距 */
-.picker-select-wrap {
-  position: relative;
-}
-
-select.picker-input {
-  appearance: none;
-  width: 100%;
-  padding-right: 32px;
-}
-
-.picker-select-chevron {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  border-right: 1.5px solid var(--label-2);
-  border-bottom: 1.5px solid var(--label-2);
-  transform: translateY(-70%) rotate(45deg);
-  pointer-events: none;
-}
-
-.picker-foot {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  height: 32px; /* RENAME_FOOT_HEIGHT（入建窗高度公式，改值多处对账） */
-}
-
-.picker-btn {
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--label);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.picker-btn:hover {
-  background: var(--hover);
-}
-
-.picker-btn-primary {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-}
-
-.picker-btn-primary:hover {
-  background: var(--accent);
-}
-
-.picker-btn-primary:disabled {
-  opacity: 0.45;
-  cursor: default;
-  background: var(--accent);
-}
-
-/* 次级钮禁用态（独立代理 sheet「清除代理」未配置时禁用，2026-10-15）：降透明 +
-   去 hover 面，对齐主钮禁用语言；:not(primary) 防高特异性覆盖主钮禁用底色 */
-.picker-btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.picker-btn:not(.picker-btn-primary):disabled:hover {
-  background: transparent;
-}
-
 .ws-option:hover,
 .ws-option.active {
   background: var(--hover);
-}
-
-.ws-option-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .ws-option.current {
@@ -817,7 +524,12 @@ select.picker-input {
 .ws-option-check {
   flex: none;
   display: inline-flex;
-  font-size: 11px;
+  color: var(--accent);
+}
+
+.ws-option-create .ws-create-icon {
+  flex: none;
+  display: inline-flex;
   color: var(--accent);
 }
 
@@ -827,22 +539,13 @@ select.picker-input {
   color: var(--label-2);
 }
 
-.ws-option-create .ws-create-icon {
-  flex: none;
-  display: inline-flex;
-  font-size: 10px;
-  color: var(--accent);
-}
-
-/* 会话行归属标记：「全部会话」视野第二行行首的小方 tag（工作区名或「未分组」）；
-   反白行内随次级信息降透明度（Inversion Rule） */
+/* 会话行归属标记 / 代理徽标：--sheet-field 小标签（无描边） */
 .ws-tag {
   flex: none;
   display: inline-flex;
   align-items: center;
   height: 16px;
   padding: 0 5px;
-  border: 1px solid var(--line);
   border-radius: 3px;
   background: var(--sheet-field);
   color: var(--label-2);
@@ -851,33 +554,14 @@ select.picker-input {
   white-space: nowrap;
 }
 
-.session-row.selected .ws-tag {
-  background: transparent;
-  /* 边框恢复可见（用户反馈 2026-09-18）：透明边在琥珀反白行上让标签失去形状；
-     取强调色上的墨（Inversion Rule 同色系），背景保持透明的次级降格不变 */
-  border-color: var(--on-accent);
-  color: var(--on-accent);
-  opacity: 0.72;
-}
-
-/* 移动到工作区弹层：目标列表（antd Modal 内，块级按钮纵列） */
-.ws-move-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 4px;
-}
-
-.ws-move-empty {
-  margin: 0;
-  font-size: 12px;
-  color: var(--label-2);
-}
+/* ---------- 会话列表：安静行（无行线、悬停提亮、选中色调填充） ---------- */
 
 .session-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   list-style: none;
+  padding: 0 10px;
 }
 
 .session-list::-webkit-scrollbar {
@@ -899,35 +583,37 @@ select.picker-input {
 
 .session-row {
   position: relative;
-  padding: 10px 12px 9px 14px;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-rows: 16px 15px;
+  column-gap: 9px;
+  row-gap: 1px;
+  align-items: center;
+  padding: 5px 10px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  cursor: default;
   transition: background-color 0.12s ease;
 }
 
 .session-row:hover {
-  background: var(--sheet);
+  background: var(--row-hover);
 }
 
-/* 选中行：机场信息屏的高亮航班——琥珀反白 */
+/* 选中：Zen 式色调填充，无描边（固定样式，不做焦点态） */
 .session-row.selected {
-  background: var(--accent);
+  background: var(--sel);
 }
 
-/* 会话列表拖拽排序（视觉定稿见 DESIGN.md「会话列表拖拽排序」条目）：全灰阶，
-   琥珀零参与（排序是纯结构操作，非「航班信息」级信号） */
-/* 可拖行禁文本选择（防拖动选字；编辑态/批量态行不设，保证重命名输入可选可编辑） */
 .session-row[draggable='true'] {
   user-select: none;
 }
 
-/* 源行：拖拽中半透明（与 Tab Drag 源 Tab 同语言，不引入新色）；激活行反白随原会话保持 */
 .session-row.drag-source {
   opacity: 0.45;
 }
 
-/* 插入指示线：目标行上/下缘 2px 墨级实线（板面自己的墨，亮暗随 token 切换），
-   伪元素绝对定位不推挤行、pointer-events 关闭、显隐瞬切（离散跳变） */
+/* 插入指示线：目标行上/下缘 2px 墨级实线（伪元素不推挤行） */
 .session-row[data-drop-pos='before']::before,
 .session-row[data-drop-pos='after']::after {
   content: '';
@@ -947,114 +633,81 @@ select.picker-input {
   bottom: -1px;
 }
 
-.session-row-main {
+/* 行首身份色字块（17px，--id-N 哈希映射） */
+.session-chip {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  justify-self: center;
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.session-dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.session-dot.idle {
-  background: var(--idle);
-}
-
-.session-dot.loading {
-  background: var(--accent);
-  animation: dot-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes dot-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  background: var(--id);
+  color: rgba(255, 255, 255, 0.96);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
 }
 
 .session-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--label);
-  white-space: nowrap;
+  grid-column: 2;
+  grid-row: 1;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
+  font-weight: 400;
+  color: var(--label);
 }
 
-.session-page {
-  margin-left: auto;
-  flex: none;
-  max-width: 45%;
-  font-size: 12px;
+/* 加载中/克隆中：行尾 13px 步进转轮（macOS 惯例），空闲无状态显示 */
+.session-row-spin {
+  grid-column: 3;
+  grid-row: 1;
+  display: inline-flex;
   color: var(--label-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.session-row-spin .spin {
+  width: 13px;
+  height: 13px;
+  animation: spin 1s steps(12) infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-row-spin .spin {
+    animation: none;
+  }
 }
 
 .session-row-sub {
+  grid-column: 2 / 4;
+  grid-row: 2;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 3px;
-  padding-left: 15px;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--label-2);
 }
 
 .session-note {
-  font-size: 12px;
-  color: var(--label-2);
-  white-space: nowrap;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* 备注悬停 Tooltip（2026-09-18 增量）：板面弹层语系（.ws-panel 同源）——抬升层底 +
-   发丝线 + 圆角 + 无阴影（Hairline Rule：全应用 0 box-shadow；例外：地址栏融合体
-   阴影——2026-10-29 用户裁决，见 .chrome-omnibox-fused / 建议面板双层 box-shadow）；token 随主题系统
-   注入，暗色自动跟随。弹层经 getPopupContainer 锁挂 .session-panel 内（外观入口
-   惯例），不越左栏即不被右区 WebContentsView 原生层遮挡。
-   注意 antd 6 正文类名是 -container（-inner 是 v5 旧名，选择器落空即退回默认黑）。
-   箭头底色 = antd 6 的 --ant-tooltip-arrow-background-color（在 .ant-tooltip 根上
-   定义、箭头 ::before 消费）；此处三重特异性覆写为抬升层，与正文同色 */
-.session-note-tip.ant-tooltip {
-  box-shadow: none;
-  --ant-tooltip-arrow-background-color: var(--sheet);
-}
-
-.session-note-tip .ant-tooltip-container {
-  padding: 5px 10px;
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  color: var(--label);
-  font-size: 12px;
-  line-height: 1.5;
-  box-shadow: none;
-  /* 长无空格串（纯数字备注等）可换行，不撑破 maxWidth 封顶 */
-  overflow-wrap: anywhere;
-}
-
-.session-status {
-  margin-left: auto;
-  flex: none;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-}
-
-.session-status.idle {
-  color: var(--label-2);
-}
-
-.session-status.loading {
-  color: var(--accent);
-}
-
+/* ⋮ 菜单钮：悬停显（行尾，覆盖 sub 行溢出省略） */
 .session-menu {
   flex: none;
   display: none;
@@ -1067,7 +720,8 @@ select.picker-input {
   background: transparent;
   color: var(--label-2);
   font-size: 13px;
-  cursor: pointer;
+  cursor: default;
+  margin-left: auto;
 }
 
 .session-row:hover .session-menu,
@@ -1081,59 +735,34 @@ select.picker-input {
 }
 
 .session-rename {
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
-  flex: 1;
-  font-weight: 600;
 }
 
-/* 备注编辑态（2026-09-18 增量）：与 .session-rename 同语系占满行内余宽；
-   无加粗——备注常态是次级弱色文字，编辑态保持同一字重 */
 .session-note-edit {
   min-width: 0;
   flex: 1;
 }
 
-/* 反白行内的文字与控件配色 */
-.session-row.selected .session-name,
-.session-row.selected .session-note,
-.session-row.selected .session-page {
-  color: var(--on-accent);
+/* 备注悬停 Tooltip：--sheet 面 + 发丝线 */
+.session-note-tip.ant-tooltip {
+  box-shadow: none;
+  --ant-tooltip-arrow-background-color: var(--sheet);
 }
 
-.session-row.selected .session-note,
-.session-row.selected .session-page {
-  opacity: 0.72;
+.session-note-tip .ant-tooltip-container {
+  padding: 5px 10px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  color: var(--label);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: none;
+  overflow-wrap: anywhere;
 }
 
-.session-row.selected .session-status {
-  color: var(--on-accent);
-}
-
-/* 选中会话（琥珀反白行）内的选中文本：全局琥珀 ::selection 与行背景同色导致
-   选区不可辨（用户反馈 2026-09-18）——行级单独覆盖为浏览器默认蓝色高亮（亮暗
-   主题通吃：蓝底白字在琥珀反白底上对比恒定） */
-.session-row.selected ::selection {
-  background: #3390ff;
-  color: #fff;
-}
-
-.session-row.selected .session-dot.idle {
-  background: var(--on-accent);
-}
-
-.session-row.selected .session-menu {
-  color: var(--on-accent);
-}
-
-.session-row.selected .session-menu:hover {
-  background: var(--hover);
-}
-
-.session-row.selected .ant-input {
-  color: var(--on-accent);
-}
-
-/* 空态 */
+/* 空态：居中两行说明 */
 .session-empty {
   flex: 1;
   display: flex;
@@ -1156,136 +785,72 @@ select.picker-input {
   color: var(--label-2);
 }
 
-/* 底部新建 */
-.board-foot {
-  padding: 12px;
-  border-top: 1px solid var(--line);
-}
-
-.new-session {
+/* 底栏：新建会话居左（备忘录式幽灵钮），外观与设置两图标钮居右 */
+.sb-foot {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  height: 34px;
-  border: none;
+  gap: 2px;
+  padding: 6px 10px 10px 12px;
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
   border-radius: 6px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: transparent;
+  color: var(--label-2);
+  font-family: inherit;
   font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.12s ease;
+  cursor: default;
 }
 
-.new-session:hover {
-  background: var(--accent);
-}
-
-.new-session:active {
-  background: var(--accent);
-}
-
-/* ---------- 板头控件带 ---------- */
-
-/* 板头右端分组：外观入口与会话计数同组靠右
-   （批量入口已于 2026-10-23 随批量多选功能退役删除） */
-.board-head-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  /* 板头整行是拖拽带（主窗 macOS，.board-head）——本组按钮/分段控件不豁免会被
-     app-region: drag 吞掉点击（同 .chrome-tab 先例）；中部弹性空隙仍归板头承担拖拽 */
-  -webkit-app-region: no-drag;
-}
-
-/* 板头外观入口：20×20 度量 */
-.appearance-toggle {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--label-2);
-  font-size: 12px;
-  cursor: pointer;
-  /* 拖拽带板头内的交互钮自带 no-drag（仅靠 .board-head-right 豁免不改变光标命中——
-     拖拽区命中判定吞 cursor 更新，反馈轮六用户实测三钮 hover 非手型） */
-  -webkit-app-region: no-drag;
-  transition: background-color 0.12s ease;
-}
-
-.appearance-toggle:not(:disabled):hover {
-  background: var(--sheet);
-}
-
-/* 外观保存中的禁用态 */
-.appearance-toggle:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-
-/* 板头设置齿轮（设置专项阶段一）：度量镜像板头外观入口（20×20 / 4px 圆角 /
-   12px 图标字阶），hover 走蒙版抬升 + 主墨（设置专项定稿态：次墨 → hover
-   board-hover-veil + board-ink）；无禁用态——入口恒可用（单例开窗无失效场景，
-   亦不随左栏宽度降级），:focus-visible 走全局强调色外框规则 */
-.settings-toggle {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--label-2);
-  font-size: 12px;
-  cursor: pointer;
-  /* 拖拽带板头内的交互钮自带 no-drag（同 .batch-toggle 注） */
-  -webkit-app-region: no-drag;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
-}
-
-.settings-toggle:hover {
+.ghost:hover:not(:disabled) {
   background: var(--hover);
   color: var(--label);
 }
 
-/* 三段外观分段控件（左栏 ≥390px 时替换图标入口；阈值随 AppearanceEntry 常量同源）：
-   图标 12px 对齐相邻板头入口字阶，配色经 ConfigProvider 组件 token 走信息板色阶 */
-.appearance-segmented {
-  flex: none;
-  font-size: 12px;
+.ghost:active:not(:disabled) {
+  background: var(--pressed);
 }
 
-/* 外观下拉菜单（类经 Dropdown menu.className 挂载，窄栏形态）：板面弹层语系
-   （ws-panel / 备注 Tooltip / 语言下拉同先例）——抬升层底 + 1px 发丝线 + 6px 圆角 +
-   无阴影，token 随主题系统注入昼夜自动翻转。antd 默认「colorPrimaryBg 底 + colorPrimary
-   字」选中态在琥珀系昼夜两态均不可读（用户反馈 2026-09-20）：选中压回板面蒙版 +
-   主墨 + 600 字重，选中信号由字重与常驻蒙版承担（ws-panel 当前视野行同语言）。
-   行度量对齐板面选项行：28px 高、12px 字、4px 圆角、容器 4px 内距 */
+.ghost .glyph {
+  width: 16px;
+  height: 16px;
+}
+
+.ghost.icon {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+.sb-foot .grow {
+  flex: 1;
+}
+
+.ghost:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 外观下拉菜单（类经 Dropdown menu.className 挂载）：--sheet 面 + 浮层投影 +
+   选中态蒙版底 + 600 字重（antd 默认强调浅底不进浮层） */
 .session-panel .appearance-menu.ant-dropdown-menu {
   padding: 4px;
   background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  box-shadow: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: var(--pop-shadow);
 }
 
-/* 特异性注记：以 .session-panel 前缀 + 双类挂点抬到 (0,4,0)，压过 antd 菜单项
-   基础字色规则（否则暗色算法下未选中项回落 antd colorText，板墨 token 失效） */
 .session-panel .appearance-menu.ant-dropdown-menu .ant-dropdown-menu-item.ant-dropdown-menu-item {
   padding: 5px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--label);
   font-size: 12px;
   line-height: 18px;
@@ -1314,7 +879,7 @@ select.picker-input {
   font-weight: 600;
 }
 
-/* 纯图标控件的中文可访问名称（分段控件各瓣的实际朗读文本） */
+/* 纯图标控件的中文可访问名称（读屏文本） */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -1323,10 +888,6 @@ select.picker-input {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
-/* 批量态行（.session-check/.session-row.batch-checked/.batch-bar 族/.ws-move 旧弹层）
-   样式已于 2026-10-23 随批量多选功能退役删除 */
-
 /* 导入 Chrome 数据 sheet（导入专项反馈轮原生化，chrome-import-select/conflict kind）：
    复用 picker-form/foot/btn 语系；纵向度量与 shared/dialog.ts CHROME_IMPORT_* 常量
    同源配对（select = 68+20+12+36+12+28+8+28+12+32；conflict = 68+20+8+40+12+28+8+28
@@ -2009,7 +1570,7 @@ select.picker-input {
   color: var(--danger);
 }
 
-/* ---------- 右侧：Chrome 浏览器框架 ---------- */
+/* ---------- 右侧：顶栏融壳（标签条归毛玻璃窗体，「工具栏 + 网页」为悬浮圆角面板） ---------- */
 
 .browser-frame {
   /* 弹层定位锚：Tab 右键菜单经 getPopupContainer 锁挂在本框架内（惯例同 .session-panel） */
@@ -2017,64 +1578,65 @@ select.picker-input {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--content);
+  min-width: 0;
+  background: transparent;
 }
 
+/* 悬浮面板容器：四周留 8px 的圆角面板（顶边贴标签条、无上边距——激活标签与面板
+   由同一实色 --bar 拼接融壳）；内含工具栏、查找条与内容锚点；投影只落两侧与底部，
+   不上越顶边（2026-12-10 裁决） */
+.canvas-panel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 8px 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--content);
+  box-shadow:
+    0 0 0 0.5px var(--panel-edge),
+    var(--panel-shadow);
+}
+
+/* 首标签激活时面板左上角直落连入标签条（定稿稿 :has 同法） */
+.browser-frame:has(.chrome-tab.active:first-child) .canvas-panel {
+  border-top-left-radius: 0;
+}
+
+/* 标签条：壳层 40px 顶栏带（透明底落毛玻璃），红绿灯/侧栏顶行/标签同水平中轴；
+   右端按 WCO overlay 宽度动态避让（env fallback 天然平台门控）；栏空白区即拖拽带 */
 .chrome-tabs {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  height: 40px;
   display: flex;
   align-items: flex-end;
-  gap: 4px;
-  /* 顶区对齐契约（2026-11-16）：主窗和独立窗均高36px，标签距顶6px、高30px；
-     主窗左侧板头同步36px。Windows原生控制区在建窗配置中同步此高度。
-     2026-10-29 融合裁决：栏底横向发丝线退役（选中 Tab 改色后与工具栏连成同色
-     连续面，线会切断融合；左栏板头底线与右区工具栏底线不受影响） */
-  height: 36px;
-  /* WCO 避让（2026-10-30 Windows 去标题栏专项）：右侧按窗口控制 overlay 宽度动态
-     预留。基准必须用 100vw（视口宽，与 env 同基准）而非 100%——本栏在右列，padding
-     百分比相对列宽（窗口宽 - 左栏 - 分隔条），会少避让左栏整宽；100vw -
-     env(titlebar-area-width) 恰为 overlay 占宽（env 值浏览器维护，最大化/拖宽自动
-     跟随），外加原 10px 呼吸位。Tab 溢出靠既有 flex 收缩在避让线内完成，无一 Tab
-     钻入按钮区。fallback 100vw 时 calc 恒为 10px——mac/Linux（无 overlay）
-     零行为变化，天然平台门控不新增 query */
+  gap: 6px;
   padding: 6px calc(10px + 100vw - env(titlebar-area-width, 100vw)) 0 10px;
-  background: var(--bar);
-  /* Tab 栏底线退役（2026-10-30 用户裁决，WCO 专项收尾）：右上角窗口控制区把线的
-     右端遮断、残线观感不完整，整条退役——Tab 栏与工具栏改由色差分界（tabbar →
-     toolbar 灰阶阶梯，Chrome 原生同法）；Tab底缘对齐板头底线
-     反而更精确（原内容底 39 + 1px 线）；左栏板头底线（board-hairline）另属板面
-     发丝线语系、保持不动（板头块对齐契约注释随改）。融合专项同日独立裁定同一
-     退役（见上方契约注释——选中 Tab 改色后与工具栏连成连续面），双裁决殊途同归 */
-  /* 插入指示竖线（阶段 10）的绝对定位锚；不影响弹层锚——那由 .browser-frame 承担 */
-  position: relative;
-  /* 悬停落点高亮经背景色阶切换，沿用 0.12s 背景色过渡惯例 */
-  transition: background-color 0.12s ease;
-  /* 主窗 macOS（winc=traffic 门控）：栏空白区即窗口拖拽带（Chrome 同构——不另设
-     拖拽行不破版）；Tab/新建钮/窗口控制钮 no-drag 保持交互。drag 区吞鼠标事件，
-     子元素必须逐个 no-drag 才可点 */
+  background: transparent;
   -webkit-app-region: drag;
 }
 
-.independent-traffic > .chrome-tabs {
-  /* 原生三灯从x=14开始，预留整组按钮及与首个标签之间的拖窗空白。 */
-  padding-left: 94px;
+/* 独立窗 macOS：原生三灯占左端（trafficLightPosition {x:14,y:14}），预留整组宽度 */
+.independent-traffic > .canvas-panel {
+  margin-top: 0;
 }
 
-/* Tab 序列裁切层（2026-10-30 WCO 修复轮，审查 20261030135910 低-3）：Tab 压至内容
-   下限（favicon + 关闭钮）后仍溢出的尾段在本层内横向滚动裁切，不再钻入右上角 WCO
-   按钮区；新建钮在外层恒显于避让线内。滚动条全隐（Chrome tabstrip 无滚动条观感，
-   滚轮横滚）；min-width: 0 允许本层在右列布局中收缩让位新建钮；对齐与 Tab 间距
-   同外栏（flex-end 底对齐 + gap 4）；左右两缘各留 8px 裙边绘制区并以负外边距
-   补偿外侧间距——末位右侧原有（3355eba），首位左侧对称补齐（审查
-   20261030162931 中-1：overflow 在 padding box 裁切，左侧无补偿时首个选中 Tab 的
-   左下角凹弧被切呈直角，恰在 Tab 栏最显眼位置违背裙边定稿）。负外边距使两缘
-   裙边区不扩张占位、新建钮与首末 Tab 间距不变；滚动态下首末 Tab 裙边完整可见 */
+.independent-traffic .chrome-tabs {
+  padding-left: 70px;
+}
+
+/* Tab 序列裁切层：溢出尾段横向滚动裁切（WCO 避让线内），首末 Tab 外伸的 8px 裙边
+   留出裁切空间（负外边距补偿外侧间距） */
 .chrome-tabs-list {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
+  gap: 6px;
   flex: 0 1 auto;
   min-width: 0;
-  /* 首末 Tab 外伸的 8px 裙边留出裁切空间，负外边距保持外侧既有间距（左右对称） */
   padding-right: 8px;
   margin-right: -8px;
   padding-left: 8px;
@@ -2087,202 +1649,200 @@ select.picker-input {
   display: none;
 }
 
+/* 标签：弹性宽 232（最小 96）、上两角 10、底留 6px 裙边通道（内容中轴 = 顶部 28px） */
 .chrome-tab {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  gap: 8px;
-  /* 默认等宽，标题和图标不参与定宽；空间不足时沿用flex收缩及列表裁切。 */
-  width: 200px;
-  height: 30px;
-  /* 右内边距窄于左（8 vs 14）：关闭钮贴近右缘（Chrome 对齐），右缘留白与栏内
-     8px 间隙同律；左侧保持内容呼吸位 */
-  padding: 0 8px 0 14px;
-  /* 拖拽带内保持交互（主窗 macOS）：Tab 手势与点击不被 app-region 吞掉 */
-  -webkit-app-region: no-drag;
-  border-radius: 8px 8px 0 0;
+  gap: 10px;
+  flex: 0 1 232px;
+  min-width: 96px;
+  height: 34px;
+  padding: 0 6px 6px 8px;
+  border-radius: 10px 10px 0 0;
   background: transparent;
-  min-width: 0;
-  cursor: pointer;
-  /* 指针拖拽手势（无 HTML5 DnD）：禁文本选择与触控滚动默认行为，拖动不产生选区 */
+  cursor: default;
   user-select: none;
   touch-action: none;
-  /* 分隔线伪元素（相邻非活动 Tab 间）与重排跟手位移的定位锚 */
-  position: relative;
-  transition:
-    background-color 0.12s ease,
-    opacity 0.12s ease;
+  -webkit-app-region: no-drag;
+  transition: opacity 0.12s ease;
 }
 
-/* Tab 分隔线（Chrome 对齐，2026-09-18）：仅相邻两个 Tab 均为非活动态时呈现于其间
-   （相邻选择器天然保证活动 Tab 两侧无线——活动 Tab 是前缀则后邻无线、自身无线）；
-   1px × 16px 垂直居中，锚定 4px 栏内间隙的几何中心 */
-.chrome-tab:not(.active) + .chrome-tab:not(.active)::before {
+/* 悬停胶囊：28px 高、10px 圆角，底留 6px 给相邻激活标签的裙边通道 */
+.chrome-tab:not(.active)::before {
   content: '';
   position: absolute;
-  left: -2.5px;
-  top: 50%;
-  width: 1px;
-  height: 16px;
-  transform: translateY(-50%);
-  background: var(--tab-sep);
-}
-
-/* 选中 Tab（2026-10-29 融合终态）：底色与工具栏同值连成连续面；z-index 提层防
-   后邻 Tab 悬停蒙版盖住下角外延（伪元素随宿主 Tab 参与层叠）。重排拖动态
-   .reordering z-index: 2 仍在其上，drag-target/dragging 态不受影响 */
-.chrome-tab.active {
-  background: var(--bar);
-  z-index: 1;
-}
-
-/* 选中 Tab 左右下角的裙边衔接（Chrome 同构，2026-10-30 参考图定稿）：以 active 底色
-   在 Tab 外侧下角画凹向内的相切圆弧——填充方块外上角为圆心、8px 半径（与顶部圆角
-   同量级），径向渐变内圈透明挖空：弧线在 Tab 侧边处切线垂直、在工具栏顶边处切线
-   水平，两侧都平滑相接（初版 border-radius 方案的弧线两端均为直角相交，读作突兀
-   小鼓包，用户判不对已替换）。外延 8px 越过 4px 栏内间隙的部分压在邻 Tab 下，
-   由上方 .active z-index:1 提层兜住；pointer-events 关闭不扰点击与拖拽手势。
-   自身 ::before/::after 空闲可用（分隔线伪元素只挂在非活动 Tab 上，见上） */
-.chrome-tab.active::before,
-.chrome-tab.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  width: 8px;
-  height: 8px;
-  pointer-events: none;
-}
-
-.chrome-tab.active::before {
-  left: -8px;
-  background: radial-gradient(circle 8px at 0 0, transparent 7.5px, var(--bar) 8px);
-}
-
-.chrome-tab.active::after {
-  right: -8px;
-  background: radial-gradient(
-    circle 8px at 100% 0,
-    transparent 7.5px,
-    var(--bar) 8px
-  );
-}
-
-/* 栏内重排拖动中：与 tear-off 拖出（.dragging）同款半透明跟手语系；跟手位移由
-   JS 内联 translateX 写入（零 transition 保零延迟），z-index 提层防邻 Tab 覆盖，
-   关闭钮隐藏防拖动中误点 */
-.chrome-tab.reordering {
-  opacity: 0.45;
-  cursor: grabbing;
-  z-index: 2;
-  transition: none;
-}
-
-.chrome-tab.reordering .chrome-tab-close {
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 6px;
+  border-radius: 10px;
+  background: var(--tab-hover);
   opacity: 0;
+  transition: opacity 0.1s;
 }
 
-/* 非激活 tab 悬停 / 键盘聚焦：半透明蒙版加深，不引入新色 */
-.chrome-tab:not(.active):hover,
-.chrome-tab:not(.active):focus-visible {
-  background: var(--hover);
+.chrome-tab:not(.active):hover::before,
+.chrome-tab:not(.active):focus-visible::before {
+  opacity: 1;
 }
 
-/* 右侧控件不使用全局琥珀焦点环，聚焦反馈由蒙版 / 描边承担 */
 .chrome-tab:focus-visible {
   outline: none;
 }
 
-.chrome-tab-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 180px;
-  font-size: 12px;
-  color: var(--label);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* 间隔线：居中于 6px 间隙（2×16 圆头）——两未选中相邻及末位未选中右侧显示，
+   紧邻激活/悬停标签两侧隐藏（Chrome 画法） */
+.chrome-tab:not(.active)::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 6px;
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--tab-sep);
+  pointer-events: none;
+}
+
+.chrome-tab:not(.active):has(+ .active)::after,
+.chrome-tab:not(.active):hover::after,
+.chrome-tab:not(.active):has(+ .chrome-tab:not(.active):hover)::after {
+  display: none;
 }
 
 .chrome-tab-favicon {
-  display: inline-flex;
+  flex: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  flex: none;
   width: 16px;
   height: 16px;
-  font-size: 12px;
-  color: var(--label-2);
+  color: var(--tab-text);
 }
 
 img.chrome-tab-favicon {
   object-fit: contain;
 }
 
-/* 关闭钮：悬停所在 tab 时显现（始终占位，不引发标题回流）；最后一个 tab 禁用 */
+.chrome-tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--tab-text);
+}
+
+/* 激活标签：与工具栏同一实色 --bar（杜绝裙边接缝色差），两侧 10px 内凹弧汇入面板 */
+.chrome-tab.active {
+  background: var(--bar);
+  z-index: 2;
+  filter: drop-shadow(0 -0.5px 0.25px var(--panel-edge));
+}
+
+.chrome-tab.active .chrome-tab-title {
+  color: var(--label);
+}
+
+.chrome-tab.active .chrome-tab-favicon {
+  color: var(--label);
+}
+
+/* 裙边：激活标签两侧 10px 内凹弧，从邻标签下方 6px 通道滑出与工具栏无缝衔接 */
+.chrome-tab.active::before,
+.chrome-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.chrome-tab.active::before {
+  left: -10px;
+  background: radial-gradient(circle 10px at 0 0, transparent 9.5px, var(--bar) 10px);
+}
+
+.chrome-tab.active::after {
+  right: -10px;
+  background: radial-gradient(circle 10px at 100% 0, transparent 9.5px, var(--bar) 10px);
+}
+
+/* 关闭钮：宽标签常驻圆形（Chrome 等比），悬停 --pressed 底 */
 .chrome-tab-close {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: none;
   width: 18px;
   height: 18px;
-  border: none;
-  border-radius: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
-  color: var(--label-2);
-  font-size: 10px;
-  cursor: pointer;
-  opacity: 0;
+  color: var(--tab-x);
+  cursor: default;
   transition:
-    opacity 0.12s ease,
-    background-color 0.12s ease;
-}
-
-.chrome-tab:hover .chrome-tab-close,
-.chrome-tab-close:focus-visible {
-  opacity: 1;
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .chrome-tab-close:focus-visible {
   outline: none;
 }
 
+.chrome-tab-close .glyph {
+  width: 14px;
+  height: 14px;
+}
+
 .chrome-tab-close:not(:disabled):hover {
-  background: var(--hover);
+  background: var(--pressed);
   color: var(--label);
 }
 
 .chrome-tab-close:disabled {
-  cursor: not-allowed;
+  color: var(--label-4);
+  cursor: default;
 }
 
-.chrome-tab:hover .chrome-tab-close:disabled {
-  opacity: 0.4;
-}
-
+/* 新建钮：28×28 圆形，与内容中轴齐平（底部 6px 裙边通道） */
 .chrome-newtab {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  align-self: center;
-  /* 标签挤满时，按钮右侧仍保留一块属于 .chrome-tabs 的窗口拖动区。 */
-  margin-right: 32px;
-  /* 拖拽带内保持可点（主窗 macOS，同 .chrome-tab） */
-  -webkit-app-region: no-drag;
-  border: none;
+  width: 28px;
+  height: 28px;
+  margin: 0 0 6px 1px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--label-2);
-  font-size: 13px;
-  cursor: pointer;
+  color: var(--tab-text);
+  cursor: default;
+  -webkit-app-region: no-drag;
   transition: background-color 0.12s ease;
+}
+
+.chrome-newtab .glyph {
+  width: 15px;
+  height: 15px;
 }
 
 .chrome-newtab:hover {
   background: var(--hover);
   color: var(--label);
+}
+
+.chrome-newtab:active {
+  background: var(--pressed);
 }
 
 .chrome-newtab:focus-visible {
@@ -2291,26 +1851,20 @@ img.chrome-tab-favicon {
   color: var(--label);
 }
 
-/* 零会话时新建钮禁用：灰阶弱化，沿用右侧控件既有禁用基调 */
 .chrome-newtab:disabled {
   color: var(--label-4);
-  cursor: not-allowed;
+  cursor: default;
 }
 
-/* ---------- 拖拽手势视觉（阶段 9）---------- */
+/* ---------- 拖拽手势视觉 ---------- */
 
-/* 悬停落点高亮：同会话拖拽悬停到本窗时整条 Tab 栏抬升一档色阶，示意「松手并入
-   此处」；灰阶语义 token（--chrome-tabbar-drag-target），强调色不进右侧 */
+/* 悬停落点高亮：同会话拖拽悬停到本窗时整条标签带抬升一档（灰阶语义 token） */
 .chrome-tabs.drag-target {
   background: var(--ctrl-active);
+  border-radius: 10px;
 }
 
-/* 拖拽插入指示竖线（阶段 10）：标示被拖 Tab 将落入的位次。单元素绝对定位位移——
-   不进列表流、不推挤 Tab、不参与手势命中（pointer-events 关闭），与既有三态
-   （drag-target 高亮 / dragging 半透明 / drag-rejected 回弹）零叠加冲突；2px 墨级
-   灰阶线、无阴影；上缘齐 Tab 顶（6px = Tab 栏 padding-top）、下缘齐 Tab 栏底，
-   全高恰为 Tab 的 30px；left 由 TabStrip 按中点判定写入（邻接 Tab 边界中点），
-   margin 负半宽让线心对齐边界；显隐瞬切不设过渡——插入位本就随光标离散跳变 */
+/* 拖拽插入指示竖线：2px 墨级线、上缘齐标签顶（6px = 栏 padding-top）、下缘齐栏底 */
 .chrome-tab-insert {
   position: absolute;
   top: 6px;
@@ -2321,16 +1875,24 @@ img.chrome-tab-favicon {
   pointer-events: none;
 }
 
-/* 拖拽中的源 Tab：半透明示意「已随光标离手」，瞬态随手势起止置撤；不引入新色，
-   透明度即反馈；光标切 grabbing（指针捕获期间由本元素决定光标语境） */
+/* 拖拽中的源标签：半透明示意「已随光标离手」 */
+.chrome-tab.reordering {
+  opacity: 0.45;
+  cursor: grabbing;
+  z-index: 3;
+  transition: none;
+}
+
+.chrome-tab.reordering .chrome-tab-close {
+  opacity: 0;
+}
+
 .chrome-tab.dragging {
   opacity: 0.45;
   cursor: grabbing;
 }
 
-/* 拒绝回弹：异会话释放被拒，源 Tab 原位水平小幅回弹——右侧唯一允许的位移动效，
-   0.32s 两级回落（短于翻牌 0.4s 动效上限），缓动与翻牌同款指数缓出（无弹性
-   过冲曲线）；类由 animationend/超时移除，可重触发 */
+/* 拒绝回弹：异会话释放被拒，源标签原位水平小幅回弹（右侧唯一允许的位移动效） */
 .chrome-tab.drag-rejected {
   animation: chrome-tab-reject-return 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2348,14 +1910,17 @@ img.chrome-tab-favicon {
   }
 }
 
+/* 工具栏：面板顶条 44px，--bar 实色（与激活标签同色融壳） */
 .chrome-toolbar {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: 44px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 12px;
+  gap: 2px;
+  padding: 0 8px;
   background: var(--bar);
-  border-bottom: 1px solid var(--bar-line);
 }
 
 .chrome-nav {
@@ -2364,25 +1929,19 @@ img.chrome-tab-favicon {
   gap: 2px;
 }
 
-/* 截图/录屏工具钮（快速截图与快速录屏专项）：置于地址栏与 DevTools 开关之间，
-   与导航四键同一图标钮语言（28px 圆形、悬停蒙版、灰阶焦点），故共用按钮规则 */
+/* 截图/录屏工具钮：置于地址栏与扩展胶囊之间，与导航键同一图标钮语言 */
 .chrome-tools {
   display: flex;
   align-items: center;
   gap: 2px;
 }
 
-/* 空工具组不占位（2026-11-13 七轮）：显隐配置把截图/录屏钮全关后 .chrome-tools
-   为空 div，仍吃掉工具栏两个 10px gap——URL 框与扩展区胶囊被撑到 20px 间距；
-   空组 display:none 收敛回单 gap 10px */
 .chrome-tools:empty {
   display: none;
 }
 
 /* 工具栏气泡统一由透明原生子窗显示在图标下方（toolbarTooltip.ts）。
-   本 DOM 只精确测量文字与键帽尺寸，始终隐藏，不参与页面交互。度量（字体栈/
-   字号/行高/内距/间距）经 shared/toolbarTooltip.ts 单源常量由组件内联注入
-  （审查 20261030162931 低-2 收敛，与主进程渲染层同源；此处只留定位与命中面） */
+   本 DOM 只精确测量文字与键帽尺寸，始终隐藏，不参与页面交互 */
 .chrome-tools-pop {
   position: fixed;
   visibility: hidden;
@@ -2395,27 +1954,27 @@ img.chrome-tab-favicon {
   font-variant-numeric: tabular-nums;
 }
 
+/* 图标钮统一配方（nav/tools/ext/devtools）：30×28 圆角 6，线性图标 1.75 描边 */
 .chrome-nav button,
 .chrome-tools button,
-.chrome-ext-bar button {
+.chrome-ext-bar button,
+.chrome-devtools-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  width: 30px;
   height: 28px;
-  border: none;
-  border-radius: 50%;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: var(--label-4);
-  font-size: 16px;
-  cursor: not-allowed;
+  color: var(--label-2);
+  cursor: default;
 }
 
 .chrome-nav button:not(:disabled),
 .chrome-tools button:not(:disabled),
-.chrome-ext-bar button:not(:disabled) {
-  color: var(--label-2);
-  cursor: pointer;
+.chrome-ext-bar button:not(:disabled),
+.chrome-devtools-toggle:not(:disabled) {
   transition:
     background-color 0.12s ease,
     color 0.12s ease;
@@ -2423,39 +1982,66 @@ img.chrome-tab-favicon {
 
 .chrome-nav button:not(:disabled):hover,
 .chrome-tools button:not(:disabled):hover,
-.chrome-ext-bar button:not(:disabled):hover {
+.chrome-ext-bar button:not(:disabled):hover,
+.chrome-devtools-toggle:not(:disabled):hover {
   background: var(--hover);
+  color: var(--label);
+}
+
+.chrome-nav button:not(:disabled):active,
+.chrome-tools button:not(:disabled):active,
+.chrome-ext-bar button:not(:disabled):active,
+.chrome-devtools-toggle:not(:disabled):active {
+  background: var(--pressed);
   color: var(--label);
 }
 
 .chrome-nav button:focus-visible,
 .chrome-tools button:focus-visible,
-.chrome-ext-bar button:focus-visible {
+.chrome-ext-bar button:focus-visible,
+.chrome-devtools-toggle:focus-visible {
   outline: none;
 }
 
 .chrome-nav button:not(:disabled):focus-visible,
 .chrome-tools button:not(:disabled):focus-visible,
-.chrome-ext-bar button:not(:disabled):focus-visible {
+.chrome-ext-bar button:not(:disabled):focus-visible,
+.chrome-devtools-toggle:not(:disabled):focus-visible {
   background: var(--pressed);
   color: var(--label);
 }
 
-/* 扩展区胶囊（插件固定专项 2026-11-13，用户截图形态）：固定图标 + 拼图按钮收进圆角
-   胶囊——常态无边框透明底（2026-11-13 五轮用户裁决：默认素净，hover 只现 hairline
-   描边、不显底色）。高度对齐（2026-11-13 样式修复二轮）：
-   胶囊与地址栏 .chrome-omnibox-host 同高 28px；内部按钮 20px + 图标 12px，
-   上下各留 3px 呼吸边（26px 内容区 − 20px 钮，align-items: center 居中），
-   槽位间距随动：EXT_PIN_PITCH = 20 按钮宽 + 8 gap = 28（useExtPinReorder.ts
-   常量），padding 只衬两端不进间距（2026-11-13 三轮：左右 2→6px；四轮：左右
-   8px、插件图标 18→16px；五轮：默认无边框 hover 现边框；六轮：gap 4→8px） */
+.chrome-nav button:disabled,
+.chrome-tools button:disabled,
+.chrome-ext-bar button:disabled,
+.chrome-devtools-toggle:disabled {
+  color: var(--label-4);
+  cursor: default;
+}
+
+.chrome-nav button .glyph,
+.chrome-tools button .glyph,
+.chrome-ext-bar button .glyph,
+.chrome-devtools-toggle .glyph {
+  width: 18px;
+  height: 18px;
+}
+
+/* 开发者工具开关（2026-12-10 定稿：文字钮改 </> 图标钮）：按下态 --ctrl-active 持续示意 */
+.chrome-devtools-toggle[aria-pressed='true'],
+.chrome-devtools-toggle[aria-pressed='true']:hover {
+  background: var(--ctrl-active);
+  color: var(--label);
+}
+
+/* 扩展区胶囊（插件固定专项沿用）：固定图标 + 拼图按钮收进圆角胶囊，高度对齐
+   地址栏 30px；默认无边框透明底，hover 只现发丝线描边 */
 .chrome-ext-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 28px;
-  padding: 0 8px;
-  /* 五轮：默认无边框（transparent 保 1px 占位防高度跳动），hover 现边框不显底 */
+  height: 30px;
+  padding: 0 6px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
@@ -2468,25 +2054,21 @@ img.chrome-tab-favicon {
   border-color: var(--bar-line);
 }
 
-/* 胶囊内按钮尺寸覆盖（高度对齐修复二轮）：上方 .chrome-tools button 组选择器给的是
-   28px 圆钮，胶囊内 20px + 图标 12px——首轮 22px/14px 用户验收嫌大且顶边，本轮
-   再缩一档并保上下 3px 呼吸边（色彩/悬停/聚焦语言沿用组选择器不动，只覆盖度量） */
+/* 胶囊内按钮尺寸（20px + 图标 12px，上下呼吸边由容器高度承担） */
 .chrome-ext-bar button {
   width: 20px;
   height: 20px;
-  font-size: 12px;
 }
 
-/* TooltipSlot 包装 span 紧包按钮：chrome-tools 里 span 行高（22px）恒小于 28px
-   按钮无感；胶囊内按钮 20px < 行高 22px 时 span 被行高撑到 22px、按钮顶部对齐
-   产生 1px 视觉偏上——flex 化让 span 高度收敛到按钮本身，上下居中归位 */
+.chrome-ext-bar button .glyph {
+  width: 12px;
+  height: 12px;
+}
+
 .chrome-ext-bar > span {
   display: flex;
 }
 
-/* 拖拽滑移动画（useExtPinReorder 槽位 transform）：邻居钮 transform 过渡承担 Chrome
-   式让位滑移；拖动钮（.dragging）跟手零过渡；提交落地帧容器 settle 类全组禁过渡
-   （DOM 位移与 transform 清零等效换位，放任过渡会「先滑回再跳位」伪动画） */
 .chrome-ext-pin {
   transition:
     background-color 0.12s ease,
@@ -2502,30 +2084,35 @@ img.chrome-tab-favicon {
   transition: none;
 }
 
-/* 真实地址栏输入框：flex:1 填满导航组与开发者工具开关之间的剩余宽度（Chrome 同款），
-   完整 URL 展示（不做 scheme 折叠），聚焦后描边加深示意焦点 */
+/* 地址栏：同色调内嵌圆角框（--field 底、聚焦/悬停加深一档，无描边） */
 .chrome-omnibox-host {
   position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
-  height: 28px;
-  border: 1px solid var(--bar-line);
+  height: 30px;
+  margin: 0 6px 0 2px;
+  padding: 0 4px 0 10px;
+  border: 0;
   border-radius: 8px;
   background: var(--field);
   align-items: center;
+}
+
+.chrome-omnibox-host:hover {
+  background: var(--field-hover);
 }
 
 .chrome-omnibox {
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 13px 0 8px;
+  padding: 0 13px 0 0;
   border: 0;
   border-radius: inherit;
   background: transparent;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--label);
   text-align: left;
   cursor: text;
@@ -2547,39 +2134,31 @@ img.chrome-tab-favicon {
 
 .chrome-omnibox-host:focus-within {
   outline: none;
-  border-color: var(--label-2);
+  background: var(--field-hover);
 }
 
-/* 输入无效行内提示：边框短暂转当前 Chrome 主题错误色，2.5s 自动消退或下次输入即消 */
+/* 输入无效行内提示：边框短暂转危险色（2.5s 自动消退）——内嵌框改为底色加深的
+   世界里，无效态以描边示意（唯一保留描边的地址栏状态） */
 .chrome-omnibox-host.chrome-omnibox-invalid {
-  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
 }
 
-/* 融合态（2026-10-28 融合专项，DESIGN「地址栏历史建议」融合态契约）：建议面板呈现
-   期由 shell 按 show 回执 canPresent 加持 .chrome-omnibox-fused——输入框下角归零、
-   与零间距上角直角的面板拼合为连续整体；面板收起/拒绝展示即摘类恢复四角药丸 */
+/* 融合态（2026-10-28 融合专项照现状）：建议面板呈现期地址栏下角归零、底色切内容
+   面色，与零间距拼合的子窗面板连成连续整体；阴影与面板侧无缝续接 */
 .chrome-omnibox-host.chrome-omnibox-fused {
-  border-radius: 8px 14px 0 0;
-  /* 融合体阴影（输入框侧半场）：与子窗面板侧 drop-shadow 观感对齐——上/左右在
-   * 工具栏背景上可见；下方溢出工具栏的部分被页面原生层遮挡，由子窗侧阴影从
-   * 接缝处无缝续接 */
+  border-radius: 8px 8px 0 0;
   box-shadow:
     0 10px 12px rgba(0, 0, 0, 0.08),
     0 3px 6px rgba(0, 0, 0, 0.05);
-  /* 边框整体隐去（2026-10-28 用户裁决修订：融合态下输入框与建议面板浑然一体、
-     不再保留输入框自身描边——先前「三边着色 + 底边发丝线接缝」方案退役）。
-     border-color 透明而非去 border：占位不变、高度公式与融合几何不受扰动 */
-  border-color: transparent;
+  background: var(--content);
 }
 
-/* 聚焦/无效态在融合态下一并保持无边框（面板展开本身即聚焦指示；无效提示仍由
-   title 与收起后的整框红显承担） */
 .chrome-omnibox-host.chrome-omnibox-fused:focus-within {
-  border-color: transparent;
+  background: var(--content);
 }
 
 .chrome-omnibox-host.chrome-omnibox-fused.chrome-omnibox-invalid {
-  border-color: transparent;
+  box-shadow: none;
 }
 
 .chrome-omnibox:focus-visible {
@@ -2603,26 +2182,21 @@ img.chrome-tab-favicon {
 
 .chrome-omnibox-search-icon {
   flex: 0 0 14px;
-  margin-left: 12px;
+  margin-left: 2px;
   color: var(--label);
-  font-size: 14px;
-  pointer-events: none;
+}
+
+.chrome-omnibox-search-icon .glyph {
+  width: 14px;
+  height: 14px;
 }
 
 .chrome-omnibox-host:has(.chrome-omnibox:disabled) .chrome-omnibox-search-icon {
   color: var(--label-4);
 }
 
-/* 地址栏历史建议下拉（impeccable 定稿）：Chrome 灰阶语系——surface 底 + line 发丝线
-   分层（无阴影，发丝线规则）、hover/active 蒙版阶梯（选中态升一档 hover-veil →
-   active-veil，与导航钮同阶梯）、亮暗成对。行 = favicon + 标题 + 网址（标题缺失时
-   单行只示网址），单行省略；滚动条主题化（chrome 系细滚动条，板面惯例的右侧语系
-   版）。显隐瞬切（离散跳变对齐插入指示器先例，不引入位移动效）。承载：主进程
-   原生子窗口渲染（原生子窗口化专项定稿，替代 overlayDepth 整页收起）——面板打开
-   期间页面保持可见；下方 body[data-role] 作用域为子窗满窗承载态，shell 内不再
-   内联渲染本面板。融合态（2026-10-28 融合专项）：面板紧贴输入框下沿零间距拼合为
-   连续整体——上角直角（0 0 8px 8px）、不绘顶边框（接缝线由输入框底边框单独承担，
-   纵向边框合计 1px 与 shared/omniboxSuggest.ts 高度公式同源配对） */
+/* 地址栏建议下拉（原生子窗承载照现状）：--content 面、上角直角下角 8、无描边，
+   融合态与地址栏零间距拼合；阴影环带照现状（SUGGEST_SHADOW_MARGIN） */
 .chrome-omnibox-suggest {
   position: absolute;
   top: 100%;
@@ -2631,39 +2205,24 @@ img.chrome-tab-favicon {
   z-index: 30;
   max-height: 298px;
   overflow-y: auto;
-  /* 无边框（2026-10-28 用户裁决：下拉面板整体去边框——与输入框融合态无边框一致，
-     面板以 surface 底色 + 蒙版分层自明边界；高度公式 SUGGEST_PANEL_BORDER 同步归零） */
   border: 0;
-  /* 上角显式直角（2026-10-28 用户裁决：融合态无上圆弧）；下角与输入框圆角同值
-     14px（2026-10-28 用户裁决：融合体上下端弧度统一，单源对齐 .chrome-omnibox） */
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   border-bottom-left-radius: 8px;
   border-bottom-right-radius: 8px;
   background: var(--content);
   scrollbar-width: thin;
-  scrollbar-color: var(--bar-line) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
-/* 建议子窗承载态（原生子窗口化专项）：窗口边界即面板边界（宽 = omnibox host 宽、
-   高 = 行数 × 30 + 1 封顶 298，由主进程按 shared/omniboxSuggest.ts 同源常量确定性
-   计算，工作区下方不足时按整行收窄）；透明窗体 + 底部 8px 圆角透出页面，主题随
-   nativeTheme 的 prefers-color-scheme 自动亮暗。子窗渲染端为
-   OmniboxSuggestWindow（纯展示零自治） */
 body[data-role='omnibox-suggest'] {
   background: transparent;
 }
 
 body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   position: fixed;
-  /* 阴影环带布局（2026-10-29 终态）：子窗边界已含 SUGGEST_SHADOW_MARGIN=24 环带，
-     面板缩进同值锚回输入框正下方——双层短模糊 box-shadow 跟随 CSS 圆角形状绘制
-     阴影（方角窗内的角落三角被阴影填充，根除白角；blur 12/6 的 3σ 衰减在环带
-     24px 内自然归零，不产生边界硬切亮线；原生窗口阴影 roundedCorners:false 下跟
-     方角轮廓且上缘有 ambient 线，退役）；向上阴影被窗口上缘（= 输入框下缘 −1）
-     裁掉，不在融合体内部投影 */
   top: 0;
-  left: 24px; /* SUGGEST_SHADOW_MARGIN（双层短模糊 3σ ≤ 24px，环带内归零无切线） */
+  left: 24px; /* SUGGEST_SHADOW_MARGIN */
   right: 24px;
   bottom: 24px;
   max-height: none;
@@ -2678,11 +2237,11 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
 
 .chrome-omnibox-suggest::-webkit-scrollbar-thumb {
   border-radius: 3px;
-  background: var(--bar-line);
+  background: var(--scrollbar-thumb);
 }
 
 .chrome-omnibox-suggest::-webkit-scrollbar-thumb:hover {
-  background: var(--label-2);
+  background: var(--scrollbar-thumb-hover);
 }
 
 .chrome-omnibox-suggest::-webkit-scrollbar-track {
@@ -2700,13 +2259,10 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   transition: background-color 0.12s ease;
 }
 
-/* 鼠标悬停兜底蒙版（键盘/悬停统一经 is-active，:hover 覆盖指针在非高亮行的即时反馈） */
 .chrome-omnibox-suggest-item:hover {
-  background: var(--hover);
+  background: var(--om-hover);
 }
 
-/* 键盘/悬停选中态：专用 select 蒙版（阶梯之上再升一档——白底上的选中须一眼可辨，
-   Chrome 同强；悬停统一经 is-active，:hover 兜底非高亮行的指针即时反馈） */
 .chrome-omnibox-suggest-item.is-active {
   background: var(--om-active);
 }
@@ -2747,12 +2303,10 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   color: var(--label-2);
 }
 
-/* 命中子串加粗（Chrome omnibox 同款）：同色仅升字重，命中段即刻可辨 */
 .chrome-omnibox-suggest-hit {
   font-weight: 600;
 }
 
-/* 无标题行（历史条目标题未就绪）：单行只示网址，左对齐恢复 LTR、墨色升主级 */
 .chrome-omnibox-suggest-item.chrome-omnibox-suggest-item-untitled {
   justify-content: flex-start;
 }
@@ -2764,114 +2318,7 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   color: var(--label);
 }
 
-/* 开发者工具开关按钮：沿用提示字样 11px 灰阶基调，开启态以浅灰蒙版持续示意 */
-.chrome-devtools-toggle {
-  flex: none;
-  height: 22px;
-  padding: 0 8px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  font-family: inherit;
-  font-size: 11px;
-  color: var(--label-2);
-  cursor: pointer;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
-}
-
-.chrome-devtools-toggle[aria-pressed='true'] {
-  background: var(--ctrl-active);
-  color: var(--label);
-}
-
-.chrome-devtools-toggle:not(:disabled):hover {
-  background: var(--hover);
-  color: var(--label);
-}
-
-/* 右区控件不使用全局琥珀焦点环，聚焦反馈由蒙版承担 */
-.chrome-devtools-toggle:focus-visible {
-  outline: none;
-  background: var(--pressed);
-  color: var(--label);
-}
-
-.chrome-devtools-toggle:disabled {
-  color: var(--label-4);
-  cursor: not-allowed;
-}
-
-/* 录制态胶囊（录屏线步骤 4，impeccable 定稿）：录屏钮在录制/暂停态的变形——22px 高
-   与 DevTools 开关同节奏、4px 圆角（右区直角语言）、内红点＋mono 时长；点击＝停止。
-   红点是录制信号色（Chrome 系红，非左板主题强调色——右区灰阶世界仅放行这一枚
-   语义红，屏幕占比极小）；时长 tabular-nums（计数数字即信号语言） */
-.chrome-tools .chrome-record-pill {
-  flex: none;
-  width: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 22px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 4px;
-  background: var(--hover);
-  font-family: inherit;
-  font-size: 11px;
-  color: var(--label);
-  cursor: pointer;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
-}
-
-.chrome-record-pill:hover {
-  background: var(--pressed);
-}
-
-.chrome-record-pill:focus-visible {
-  outline: none;
-  background: var(--pressed);
-}
-
-.chrome-record-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--rec);
-  flex: none;
-}
-
-.chrome-record-dot.pulsing {
-  animation: chrome-record-pulse 1.5s ease-in-out infinite;
-}
-
-}
-
-@keyframes chrome-record-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-.chrome-record-time {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-
-/* 页内查找栏（会话网页内查找开发计划步骤 4，impeccable 定稿）：chrome-body 顶部停靠条
-   ——toolbar 底 + 底缘发丝线（无阴影规则）、高 36px 与 Tab 栏同节奏、内容右对齐
-   （Chrome find bar 位感）；查找框 28px（地址栏同度量）+ 4px 圆角（区别于地址栏药丸，
-   Chrome find 框观感），聚焦边框灰阶加深（右侧控件 focus 灰阶化惯例，强调色不进右侧）；
-   计数 12px tabular-nums 对位不跳，无匹配转错误红；关闭钮 20×20 灰阶蒙版阶梯。
-   显隐瞬切无动效——停靠让位是结构性布局变化（离散跳变先例） */
+/* 页内查找栏：面板内停靠条 36px、--bar 底、下缘 --bar-line；右对齐的查找框 */
 .chrome-findbar {
   flex: none;
   height: 36px;
@@ -2883,6 +2330,85 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   border-bottom: 1px solid var(--bar-line);
 }
 
+.chrome-findbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  background: var(--sheet-field);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition: border-color 0.12s;
+}
+
+.chrome-findbox:focus-within {
+  border-color: var(--label-2);
+}
+
+.chrome-find-input {
+  width: 232px;
+  max-width: 40vw;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--label);
+  user-select: text;
+}
+
+.chrome-find-input::placeholder {
+  color: var(--label-3);
+}
+
+.chrome-find-input:focus-visible {
+  outline: none;
+}
+
+.chrome-find-count {
+  flex: none;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+  padding-right: 2px;
+}
+
+.chrome-find-count.is-missing {
+  color: var(--danger);
+}
+
+.chrome-find-close {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--label-2);
+  font-size: 12px;
+  cursor: default;
+  transition: background-color 0.12s;
+}
+
+.chrome-find-close:hover {
+  background: var(--hover);
+  color: var(--label);
+}
+
+.chrome-find-close:active {
+  background: var(--pressed);
+}
+
+.chrome-find-close:focus-visible {
+  outline: none;
+  background: var(--pressed);
+}
 /* 悬浮截图反馈胶囊（macOS 通透重构定稿 2026-12-10）：原生子视图承载——透明视图
    bounds = 胶囊 + 阴影环带（宿主 shell 按内容估宽、画布顶部居中、距顶 10 下发，
    shared/capture.ts 常量与 CSS 同源配对）；胶囊本体在环带内绘制：--sheet 面、
@@ -3361,20 +2887,8 @@ body[data-role='capture-editor'] {
   overflow: auto;
   background-color: var(--bar);
   background-image:
-    linear-gradient(
-      45deg,
-      var(--hover) 25%,
-      transparent 25%,
-      transparent 75%,
-      var(--hover) 75%
-    ),
-    linear-gradient(
-      45deg,
-      var(--hover) 25%,
-      transparent 25%,
-      transparent 75%,
-      var(--hover) 75%
-    );
+    linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%),
+    linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%);
   background-size: 16px 16px;
   background-position:
     0 0,
@@ -3829,11 +3343,14 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   background: var(--chrome-tab-active);
 }
 
-/* 更新入口位于整个浏览器壳右上角；沿用Tab栏WCO避让，不进入tablist。 */
+/* 更新入口：标签条右端 28px 圆钮（--ctrl 底、--label-2 图标；有更新时强调色圆点
+   角标由 UpdateEntry 的 fill 层承担；下载进度自下而上 --ctrl-active 填充）。
+   沿用标签条 WCO 避让，不进入 tablist */
 .update-entry {
   flex: 0 0 auto;
   margin-left: auto;
-  align-self: center;
+  align-self: flex-end;
+  margin-bottom: 6px;
   -webkit-app-region: no-drag;
 }
 .update-button {
@@ -3845,20 +3362,20 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--ctrl);
+  color: var(--label-2);
   font-size: 14px;
-  cursor: pointer;
+  cursor: default;
 }
 .update-button:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--ctrl-hover);
 }
 .update-button:active:not(:disabled) {
-  background: var(--accent);
+  background: var(--ctrl-active);
 }
 .update-button:focus-visible {
-  outline: 2px solid var(--label);
-  outline-offset: 2px;
+  outline: none;
+  background: var(--pressed);
 }
 .update-button:disabled {
   cursor: default;
@@ -3880,7 +3397,7 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   pointer-events: none;
 }
 .update-progress-fill-vertical {
-  background: var(--on-accent);
+  background: var(--label);
   opacity: 0.3;
   transform-origin: bottom;
 }

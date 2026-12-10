@@ -15,12 +15,6 @@ export const sessions: Dictionary['sessions'] = {
     copySuffix: 'copy'
   },
   sessionRow: {
-    status: {
-      idle: 'Idle',
-      loading: 'Loading',
-      cloning: 'Cloning…'
-    },
-    noteEmpty: 'No note',
     noteInputAria: 'Session note',
     editFailed: 'Save failed, please try again',
     menuAria: 'Session actions',
@@ -38,7 +32,6 @@ export const sessions: Dictionary['sessions'] = {
     }
   },
   panel: {
-    countLabel: 'Sessions',
     settings: 'Settings',
     emptyAll: {
       title: 'No sessions yet',
@@ -57,9 +50,6 @@ export const sessions: Dictionary['sessions'] = {
     // removed on 2026-10-23 along with the sidebar collapse feature
     reorderFailed: 'Reorder failed; list order restored',
     moveFailed: 'Failed to move session'
-  },
-  countTiles: {
-    aria: '{n} sessions'
   },
   // batchBar / urlModal / batchFeedback sections were removed on 2026-10-23
   // along with the batch multi-select feature

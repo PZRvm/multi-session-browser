@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-  AppstoreOutlined,
-  CameraOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-  SearchOutlined,
-  VideoCameraOutlined
-} from '@ant-design/icons'
+import { Glyph, ICON_PATHS } from '../icons'
 import { useBrowserStore, windowIdentity } from '../../stores/browser'
 import { useCaptureStore, formatElapsed } from '../../stores/capture'
 import { useSettingsStore } from '../../stores/settings'
@@ -295,7 +288,7 @@ function ExtPinButton({
           draggable={false}
         />
       ) : (
-        <AppstoreOutlined />
+        <Glyph paths={ICON_PATHS.puzzle} strokeWidth={1.6} />
       )}
     </button>
   )
@@ -948,8 +941,10 @@ function Toolbar(): React.JSX.Element {
       {/* 导航三键（步骤 2：自绘 glyph + 悬停气泡 TooltipSlot 槽，.chrome-tools 同构——
           四件套单点接线；React 焦点事件按 focusin/focusout 冒泡，内层 button 聚焦
           即达 span。原生 title 提示退役，气泡 label 渲染期经 kind 动态取——刷新/停止
-          共用一槽，加载态翻转时按钮与文案即时跟随） */}
-      <div className="chrome-nav">
+          共用一槽，加载态翻转时按钮与文案即时跟随）。
+          主窗口：后退/前进已移侧栏顶行（第八轮「顶栏融壳」），本条整组隐藏——独立
+          窗口无侧栏，导航三键保持本条 */}
+      <div className="chrome-nav" hidden={windowIdentity.mode === 'main'}>
         <TooltipSlot label={backLabel} onEnter={showToolsPop} onLeave={hideToolsPop}>
           <button
             type="button"
@@ -992,7 +987,11 @@ function Toolbar(): React.JSX.Element {
         className={`chrome-omnibox-host${invalid ? ' chrome-omnibox-invalid' : ''}${suggestPresented ? ' chrome-omnibox-fused' : ''}`}
         ref={hostRef}
       >
-        <SearchOutlined className="chrome-omnibox-search-icon" aria-hidden="true" />
+        <Glyph
+          className="chrome-omnibox-search-icon"
+          paths={ICON_PATHS.search}
+          strokeWidth={1.75}
+        />
         {searchLabel && (
           <span className="chrome-omnibox-engine" title={searchLabel}>
             {searchLabel}
@@ -1108,7 +1107,7 @@ function Toolbar(): React.JSX.Element {
               disabled={!activeTab}
               onClick={() => void capture()}
             >
-              <CameraOutlined />
+              <Glyph paths={ICON_PATHS.camera} strokeWidth={1.6} />
             </button>
           </TooltipSlot>
         )}
@@ -1124,7 +1123,7 @@ function Toolbar(): React.JSX.Element {
                   void beginRecording()
                 }}
               >
-                <VideoCameraOutlined />
+                <Glyph paths={ICON_PATHS.video} strokeWidth={1.6} />
               </button>
             </TooltipSlot>
           ) : (
@@ -1154,7 +1153,11 @@ function Toolbar(): React.JSX.Element {
                     void (recState.status === 'paused' ? resumeRecording() : pauseRecording())
                   }
                 >
-                  {recState.status === 'paused' ? <PlayCircleOutlined /> : <PauseCircleOutlined />}
+                  {recState.status === 'paused' ? (
+                    <Glyph paths={ICON_PATHS.play} />
+                  ) : (
+                    <Glyph paths={ICON_PATHS.pause} />
+                  )}
                 </button>
               </TooltipSlot>
               {/* 录制胶囊：红点（录制中脉动/暂停静止）＋ mono 时长，点击＝停止
@@ -1249,26 +1252,32 @@ function Toolbar(): React.JSX.Element {
             onMouseDown={extPanel.onButtonMouseDown}
             onClick={extPanel.onButtonClick}
           >
-            <AppstoreOutlined />
+            <Glyph paths={ICON_PATHS.puzzle} strokeWidth={1.6} />
           </button>
         </TooltipSlot>
       </div>
-      {/* 开发者工具开关：按下态跟随主进程快照 devtoolsOpen，点击经 IPC 切换，不乐观更新 */}
-      <button
-        type="button"
-        className="chrome-devtools-toggle"
-        aria-label={t('browser.toolbar.devtools')}
-        aria-pressed={devtoolsOpen}
-        title={
+      {/* 开发者工具开关（2026-12-10 定稿：文字钮改 </> 图标钮 + 悬停气泡）：按下态
+          跟随主进程快照 devtoolsOpen，点击经 IPC 切换，不乐观更新 */}
+      <TooltipSlot
+        label={
           devtoolsOpen
             ? t('browser.toolbar.devtoolsCloseTitle')
             : t('browser.toolbar.devtoolsOpenTitle')
         }
-        disabled={!activeTab}
-        onClick={() => void toggleDevTools()}
+        onEnter={showToolsPop}
+        onLeave={hideToolsPop}
       >
-        {t('browser.toolbar.devtools')}
-      </button>
+        <button
+          type="button"
+          className="chrome-devtools-toggle"
+          aria-label={t('browser.toolbar.devtools')}
+          aria-pressed={devtoolsOpen}
+          disabled={!activeTab}
+          onClick={() => void toggleDevTools()}
+        >
+          <Glyph paths={ICON_PATHS.code} strokeWidth={1.6} />
+        </button>
+      </TooltipSlot>
       {windowIdentity.mode === 'independent' && (
         <div className="chrome-tools">
           <TooltipSlot

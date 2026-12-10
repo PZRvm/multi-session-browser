@@ -21,12 +21,6 @@ export const sessions: Dictionary['sessions'] = {
   },
   /** 会话行（SessionPanel 内 SessionRow）：状态字/备注/行菜单/删除确认 */
   sessionRow: {
-    status: {
-      idle: '閒置',
-      loading: '載入中',
-      cloning: '克隆中…'
-    },
-    noteEmpty: '未填寫備註',
     noteInputAria: '會話備註',
     editFailed: '儲存失敗，請重試',
     menuAria: '會話操作',
@@ -44,7 +38,6 @@ export const sessions: Dictionary['sessions'] = {
   },
   /** 信息板骨架（SessionPanel）：板头/空态/板脚新建/整面板失败反馈 */
   panel: {
-    countLabel: '會話',
     settings: '設定',
     emptyAll: {
       title: '尚無會話',
@@ -63,10 +56,6 @@ export const sessions: Dictionary['sessions'] = {
     // 2026-10-23 側邊欄收起態退役刪除
     reorderFailed: '會話排序失敗，列表順序已恢復',
     moveFailed: '移動會話失敗'
-  },
-  /** 計數磚（CountTiles） */
-  countTiles: {
-    aria: '{n} 個會話'
   },
   /** 批量操作栏（batchBar）/打开测试地址弹层（urlModal）/批量移动反馈条（batchFeedback）
    * 三段已于 2026-10-23 随批量多选功能退役删除 */

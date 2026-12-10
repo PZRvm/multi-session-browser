@@ -18,12 +18,6 @@ export const sessions = {
   },
   /** 会话行（SessionPanel 内 SessionRow）：状态字/备注/行菜单/删除确认 */
   sessionRow: {
-    status: {
-      idle: '空闲',
-      loading: '加载中',
-      cloning: '克隆中…'
-    },
-    noteEmpty: '未填写备注',
     /** 备注编辑态输入框 aria（2026-09-18 增量） */
     noteInputAria: '会话备注',
     /** 名称/备注行内保存失败的行内反馈（2026-09-18 审查修复） */
@@ -43,7 +37,6 @@ export const sessions = {
   },
   /** 信息板骨架（SessionPanel）：板头/空态/板脚新建/整面板失败反馈 */
   panel: {
-    countLabel: '会话',
     settings: '设置',
     emptyAll: {
       title: '尚无会话',
@@ -62,10 +55,6 @@ export const sessions = {
     // 2026-10-23 侧边栏收起态退役删除
     reorderFailed: '会话排序失败，列表顺序已恢复',
     moveFailed: '移动会话失败'
-  },
-  /** 计数砖（CountTiles） */
-  countTiles: {
-    aria: '{n} 个会话'
   },
   /** 批量操作栏（batchBar）/打开测试地址弹层（urlModal）/批量移动反馈条（batchFeedback）
    * 三段已于 2026-10-23 随批量多选功能退役删除 */

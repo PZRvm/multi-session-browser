@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { DownloadOutlined, ReloadOutlined } from '@ant-design/icons'
+import { Glyph, ICON_PATHS } from './icons'
 import { TOOLTIP_FONT_STACK, TOOLTIP_METRICS } from '../../../shared/toolbarTooltip'
 import { useUpdatesStore } from '../stores/updates'
 import { useT } from '../i18n'
@@ -82,7 +82,11 @@ function HeaderUpdateButton({
             style={{ transform: `scaleY(${progress / 100})` }}
           />
         )}
-        {downloaded ? <ReloadOutlined /> : <DownloadOutlined />}
+        {downloaded ? (
+          <Glyph paths={ICON_PATHS.reload} strokeWidth={1.9} />
+        ) : (
+          <Glyph paths={ICON_PATHS.download} strokeWidth={1.9} />
+        )}
       </button>
       {anchor && (
         <div

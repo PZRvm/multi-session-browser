@@ -1,7 +1,7 @@
 import { UpdateEntry } from '../UpdateEntry'
 import { useEffect, useRef, useState } from 'react'
 import { useTabInsertIndicator } from './useTabInsertIndicator'
-import { CloseOutlined, LoadingOutlined, PlusOutlined } from '@ant-design/icons'
+import { Glyph, ICON_PATHS, Spinner } from '../icons'
 import type { BrowserTabState } from '../../../../shared/browser'
 import { useAppearanceStore } from '../../stores/appearance'
 import { useBrowserStore, windowIdentity } from '../../stores/browser'
@@ -359,7 +359,7 @@ function TabItem({
       }}
     >
       {tab.loading ? (
-        <LoadingOutlined spin className="chrome-tab-favicon" />
+        <Spinner className="chrome-tab-favicon" />
       ) : tab.faviconUrl ? (
         // favicon 禁止自身成为拖拽源（img 原生可拖会劫持手势），保证整 Tab 拖拽一致
         <img className="chrome-tab-favicon" src={tab.faviconUrl} alt="" draggable={false} />
@@ -380,7 +380,7 @@ function TabItem({
         // preventDefault 吞掉按钮原生激活，导致键盘永远关不掉标签页
         onKeyDown={(e) => e.stopPropagation()}
       >
-        <CloseOutlined />
+        <Glyph paths={ICON_PATHS.x} strokeWidth={1.9} />
       </button>
     </div>
   )
@@ -479,7 +479,7 @@ function TabStrip(): React.JSX.Element {
         disabled={sessionId === null}
         onClick={() => newTab()}
       >
-        <PlusOutlined />
+        <Glyph paths={ICON_PATHS.plus} strokeWidth={1.9} />
       </button>
       <UpdateEntry />
     </div>

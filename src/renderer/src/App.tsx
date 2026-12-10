@@ -12,7 +12,9 @@ import { applyThemeTokens } from './theme'
 
 const PANEL_MIN = 220
 const PANEL_MAX = 420
-const PANEL_DEFAULT = 280
+// 左栏默认宽度（2026-12-10 定稿稿比例 240；已保存宽度的用户不受影响——持久化宽
+// 度经由 macOS 关窗重建链路恢复，本常量只管首建默认）
+const PANEL_DEFAULT = 240
 
 // 主窗口 shell：左会话面板 + 分隔条 + 右浏览器区；面板拖拽逻辑内聚于此——
 // 独立窗口形态不渲染本组件，分隔条与其全局指针监听也随之不挂接。
@@ -61,7 +63,7 @@ function MainShell(): React.JSX.Element {
     <div className="app-shell">
       {!htmlFullscreen && (
         <div className="panel-left" style={{ width: panelWidth }}>
-          <SessionPanel panelWidth={panelWidth} />
+          <SessionPanel />
         </div>
       )}
       {!htmlFullscreen && (
