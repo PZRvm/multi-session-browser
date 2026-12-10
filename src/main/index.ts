@@ -195,7 +195,7 @@ const appearanceController = createAppearanceController({
       if (!win || win.isDestroyed()) continue
       // 原生 API 边界调用包 try-catch（dock.setIcon 同款先例，审查 20261030135910
       // 中-1）：overlay 配色是纯视觉增益，失败仅中文告警——不得阻断主题切换（路径一
-      // 经 setMode/setThemeColor 上抛即 IPC 拒绝），更不得沿 nativeTheme updated 事件
+      // 经 setMode 上抛即 IPC 拒绝），更不得沿 nativeTheme updated 事件
       // 路径（handleNativeThemeUpdated → syncSnapshot → 本回调）以未捕获异常崩进程
       try {
         win.setTitleBarOverlay({

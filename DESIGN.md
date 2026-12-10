@@ -29,9 +29,9 @@ macos-native-sheets.html（用户裁决：不加动画）。
 
 `src/shared/themeSystems.ts` 单系亮暗两态，运行期由 theme.ts 注入为 CSS 变量；
 app.css :root/暗色块是缺省值对账基准（改一处必改另一处）。主进程窗口底色经
-themeWindowMaterial（macOS）/themeSolidShell（Windows/Linux）派生。扩展面板消费的
---chrome-surface/ink/ink-dim/line/tab-active/hover-veil 六变量原样保留、取值冻结
-（2026-12-10 用户裁决「与现状完全一致」）。
+themeWindowMaterial（macOS）/themeSolidShell（Windows/Linux）派生。扩展面板冻结值
+裁决已随通透重构退役：原 --chrome-* 六变量已从 app.css 删除，扩展面板改用注入 token
+（截图插件自带同名变量副本，见 extensions/screenshot/plugin-theme.css）。
 
 关键 token（亮/暗）：
 

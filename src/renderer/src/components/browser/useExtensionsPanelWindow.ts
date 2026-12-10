@@ -28,8 +28,8 @@ export function useExtensionsPanelWindow(available: boolean): ExtensionsPanelCon
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   // 面板实际呈现态（主进程 canPresent 裁定的镜像）
   const [presented, setPresented] = useState(false)
-  // 面板刷新计数（插件固定专项 2026-11-13）：面板钉子 togglePin 后 +1 重跑开面板
-  // effect（list 现取 → show 全量），面板不关、钉态即时翻转（Chrome 菜单语义）
+  // 面板刷新计数：插件集合变更（onChanged 推送）时 +1 重跑开面板 effect
+  //（list 现取 → show 全量），面板开着即时刷新且不关
   const [refreshTick, setRefreshTick] = useState(0)
   const listRequestRef = useRef(0)
   const openRef = useRef(open)
@@ -49,7 +49,7 @@ export function useExtensionsPanelWindow(available: boolean): ExtensionsPanelCon
   }
 
   // 开面板：现读按钮 rect（打开瞬时的视口坐标）→ list 现取 → show 全量
-  //（refreshTick 变化即重跑：面板钉子 togglePin 后刷新钉态，面板保持打开）
+  //（refreshTick 变化即重跑：插件集合变更后刷新列表，面板保持打开）
   useEffect(() => {
     if (!open) return
     let alive = true

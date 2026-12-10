@@ -128,7 +128,6 @@ export const sessions: Dictionary['sessions'] = {
     }
   },
   appearanceGroup: {
-    label: 'Appearance mode',
     title: 'Appearance mode: {mode}',
     modes: {
       system: 'Follow System',

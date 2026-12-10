@@ -66,7 +66,6 @@ export const CAPTURE_EDITOR_WINDOW_ROLE = 'capture-editor'
  * 网页上方、宿主布局零压缩；视图 bounds = 胶囊 + 阴影环带（环带内阴影归零），由
  * 宿主 shell 按内容估宽后经 show-feedback 锚点下发 */
 export const CAPTURE_FEEDBACK_HEIGHT = 32
-export const CAPTURE_FEEDBACK_RADIUS = 16
 export const CAPTURE_FEEDBACK_RING = 12
 export const CAPTURE_FEEDBACK_TOP_GAP = 10
 

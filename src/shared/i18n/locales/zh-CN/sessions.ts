@@ -134,7 +134,6 @@ export const sessions = {
   },
   /** 外观三态入口（AppearanceEntry；设置窗外观行按同键路径消费——簇间契约） */
   appearanceGroup: {
-    label: '外观模式',
     title: '外观模式：{mode}',
     modes: {
       system: '跟随系统',

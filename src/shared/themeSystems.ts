@@ -14,10 +14,10 @@
 //   白天/黑夜」；建窗 query sys 注入契约随之退役（首帧亮暗由 renderer bootstrap
 //   直接读 matchMedia，运行期变更经 appearance:changed 广播）。
 //
-// 扩展面板冻结值注记：扩展面板按 2026-12-10 用户裁决「与现状完全一致」，消费的
-// --chrome-surface / --chrome-ink / --chrome-ink-dim / --chrome-line /
-// --chrome-tab-active / --chrome-hover-veil 六个变量在 app.css 原样保留、取值冻结
-// （雾蓝系表面族原值），不在本文件注入范围。
+// 扩展面板冻结值裁决已随通透重构退役：原冻结的 --chrome-surface / --chrome-ink /
+// --chrome-ink-dim / --chrome-line / --chrome-tab-active / --chrome-hover-veil 六个
+// 变量已从 app.css 删除，扩展面板改用本文件的注入 token；截图插件自带的同名变量副本
+// （extensions/screenshot/plugin-theme.css）是插件自己的样式，不受影响。
 
 export interface ThemeModeTokens {
   /** 窗体材质 --win：顶栏带、侧栏、面板以外的全部（macOS 半透明材质色，叠 vibrancy

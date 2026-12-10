@@ -36,17 +36,6 @@ const NAV_CHEVRON_PATHS = {
   right: 'M9 6 15 12 9 18'
 } as const
 
-/** 刷新/停止自绘 glyph 路径（2026-10-29 步骤 2）：antd Reload/Close 观感偏大偏重，
- * 统一换 chevron 同语言——几何 extent 收在约 13px 内对齐轻量语系。刷新 = 缺口圆弧 +
- * 箭头（lucide rotate-cw 缩放 0.7 定居中）；停止 = 收小 X（原 CloseOutlined 显大）。
- * 主页屋形 glyph 已随工具栏主页按钮 2026-10-30 用户裁决退役删除 */
-const TOOL_GLYPH_PATHS = {
-  reloadArc: 'M18.3 12a6.3 6.3 0 1 1-6.3-6.3c1.76 0 3.45 0.7 4.72 1.92L18.3 9.2',
-  reloadHead: 'M18.3 5.7v3.5h-3.5',
-  stopA: 'M8.5 8.5 15.5 15.5',
-  stopB: 'M15.5 8.5 8.5 15.5'
-} as const
-
 /** 刷新键帽键位单源（步骤 2）：BROWSER_SHORTCUTS reload 首键位（字母键）拼
  * CmdOrCtrl 加速键串，经 shortcutDisplay 平台派生（⌘R / Ctrl+R）；F5 次键位不进
  * 键帽（悬停提示只显主键位，Chrome 同口径） */
@@ -69,25 +58,6 @@ function NavChevron({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
-  )
-}
-
-/** 多 path 自绘 glyph（刷新/主页/停止）：描边参数与 NavChevron 逐字相同，path 组
- * 由调用方按图标拼装 */
-function ToolGlyph({ paths }: { paths: readonly string[] }): React.JSX.Element {
-  return (
-    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      {paths.map((d) => (
-        <path
-          key={d}
-          d={d}
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ))}
     </svg>
   )
 }
@@ -725,11 +695,11 @@ function Toolbar({
         >
           {activeTab?.loading ? (
             <button type="button" aria-label={stopLabel} onClick={stop}>
-              <ToolGlyph paths={[TOOL_GLYPH_PATHS.stopA, TOOL_GLYPH_PATHS.stopB]} />
+              <Glyph paths={ICON_PATHS.stop} strokeWidth={2} />
             </button>
           ) : (
             <button type="button" aria-label={reloadLabel} disabled={!activeTab} onClick={reload}>
-              <ToolGlyph paths={[TOOL_GLYPH_PATHS.reloadArc, TOOL_GLYPH_PATHS.reloadHead]} />
+              <Glyph paths={ICON_PATHS.reload} strokeWidth={2} />
             </button>
           )}
         </TooltipSlot>

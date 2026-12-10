@@ -366,7 +366,8 @@ function SessionRow({
           >
             <MoreOutlined />
           </button>
-          {/* 克隆中转轮与加载转轮同位（行尾）：克隆指示仅由 cloning prop 驱动 */}
+          {/* 克隆中转轮与加载转轮共用同一指示（渲染于第二行之外的列表项直接子元素，
+              非本行行尾）；克隆指示仅由 cloning prop 驱动 */}
         </div>
       </li>
     </>

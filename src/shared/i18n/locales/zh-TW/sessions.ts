@@ -135,7 +135,6 @@ export const sessions: Dictionary['sessions'] = {
   },
   /** 外观三态入口（AppearanceEntry；设置窗外观行按同键路径消费——簇间契约） */
   appearanceGroup: {
-    label: '外觀模式',
     title: '外觀模式：{mode}',
     modes: {
       system: '跟隨系統',

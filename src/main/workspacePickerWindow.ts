@@ -16,7 +16,7 @@ import type { UpdateSnapshot } from '../shared/updates'
 // 会话快照写入与分区；移动执行仍由 workspaces:move-session / move-sessions-batch
 // 既有通道闭环。窗口形态与度量（sheet-smoke 实测 + DIP 常量）：darwin frame:false
 // 无框 sheet（模态呈现与定位由 macOS 托管，本机呈父窗居中卡片），win/linux 系统
-// 框 + resizable false + 字典取词标题；建窗 query 带 role/sys/lang（设置窗先例，
+// 框 + resizable false + 字典取词标题；建窗 query 带 role/lang（设置窗先例，
 // 语言首帧注入防闪变），后续亮暗翻转由 appearance 广播链自动覆盖
 //（getAllWindows setBackgroundColor，设置窗同款零接线）。
 
@@ -694,7 +694,7 @@ function openSheet(
     }
   })
 
-  // 同 renderer 入口 + role/sys/lang query（设置窗同款首帧注入；无框 sheet 无需
+  // 同 renderer 入口 + role/lang query（设置窗同款首帧注入；无框 sheet 无需
   // chrome 参数）；catch 静默关闭期在途加载的 ERR_ABORTED（close 触发 unload 竞态）
   const query = new URLSearchParams({
     role: WORKSPACE_PICKER_WINDOW_ROLE,
