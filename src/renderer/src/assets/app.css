@@ -380,6 +380,10 @@ body.col-resizing {
   padding: 7px 10px 9px;
 }
 
+.workspace-bar {
+  position: relative;
+}
+
 /* 安静行选择器：--ctrl 底、圆角 7、字重 500，图标 + 名称 + 下箭头 */
 .ws-combobox {
   width: 100%;

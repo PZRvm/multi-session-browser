@@ -254,41 +254,39 @@ function SessionRow({
           }
         }}
       >
-        <div className="session-row-main">
-          {/* 行首身份色字块（2026-12-10 定稿稿）：首字 17px 圆角字块，色由会话 id 哈希
-              映射 8 色板（sessionIdentity.ts），纯展示 aria-hidden */}
-          <span
-            className="session-chip"
-            style={{ '--id': identityColor(session.id) } as React.CSSProperties}
-          >
-            {session.name.slice(0, 1)}
+        {/* 行首身份色字块（2026-12-10 定稿稿）：首字 17px 圆角字块，色由会话 id 哈希
+            映射 8 色板（sessionIdentity.ts），纯展示 aria-hidden */}
+        <span
+          className="session-chip"
+          style={{ '--id': identityColor(session.id) } as React.CSSProperties}
+        >
+          {session.name.slice(0, 1)}
+        </span>
+        {mode === 'name' ? (
+          <Input
+            className="session-rename"
+            size="small"
+            value={nameDraft}
+            autoFocus
+            variant="borderless"
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => setNameDraft(e.target.value)}
+            onPressEnter={commitNameEdit}
+            onBlur={commitNameEdit}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') cancelEdit()
+            }}
+          />
+        ) : (
+          <span className="session-name">{session.name}</span>
+        )}
+        {(session.status === 'loading' || cloning) && (
+          // 加载中/克隆中：行尾 13px 步进转轮（macOS 惯例），不显示状态字（定稿：
+          // 空闲会话不显示状态）
+          <span className={`session-row-spin${cloning ? ' cloning' : ''}`}>
+            <Spinner />
           </span>
-          {mode === 'name' ? (
-            <Input
-              className="session-rename"
-              size="small"
-              value={nameDraft}
-              autoFocus
-              variant="borderless"
-              onClick={(e) => e.stopPropagation()}
-              onChange={(e) => setNameDraft(e.target.value)}
-              onPressEnter={commitNameEdit}
-              onBlur={commitNameEdit}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') cancelEdit()
-              }}
-            />
-          ) : (
-            <span className="session-name">{session.name}</span>
-          )}
-          {(session.status === 'loading' || cloning) && (
-            // 加载中/克隆中：行尾 13px 步进转轮（macOS 惯例），不显示状态字（定稿：
-            // 空闲会话不显示状态）
-            <span className={`session-row-spin${cloning ? ' cloning' : ''}`}>
-              <Spinner />
-            </span>
-          )}
-        </div>
+        )}
         <div className="session-row-sub">
           {wsTag !== null && <span className="ws-tag">{wsTag}</span>}
           {session.proxy !== null && (
