@@ -94,7 +94,7 @@ npm run build:linux   # Linux
 npm run build:unpack  # 解压版，快速验证打包
 ```
 
-electron-release-kit 调用 electron-builder 将编译产物打包到 `dist/`。在 macOS 上打包需要本机 `clang` 与 `SPARKLE_PUBLIC_ED_KEY`、`SPARKLE_PRIVATE_KEY` 密钥对，打包时编译并嵌入 Sparkle 原生桥接模块。
+electron-release-kit 调用 electron-builder 将编译产物打包到 `dist/`。在 macOS 上打包需要本机 `clang` 和公钥 `SPARKLE_PUBLIC_ED_KEY`，打包时编译并嵌入 Sparkle 原生桥接模块；私钥 `SPARKLE_PRIVATE_KEY` 只在收尾命令 `erk mac-artifacts` 签发 appcast 时使用。
 
 正式发布由 GitHub Actions 执行。macOS 使用 Sparkle 的 EdDSA 签名工具为更新 ZIP 签名，并为 Apple Silicon 和 Intel 分别生成 appcast。Windows 通过 NSIS 安装包和 `electron-updater` 更新。详见[发布流程](./.github/RELEASING.md)。
 
