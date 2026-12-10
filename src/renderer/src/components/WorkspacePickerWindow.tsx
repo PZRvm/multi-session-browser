@@ -522,7 +522,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   }
 
   // 独立代理形态（session-proxy）：标签右对齐 + 控件左对齐的两列表单（协议分段 /
-  // 代理服务器地址 / 端口 / 账号 / 密码 / 检测与结果占位）+ 右下三钮（清除代理/取消/保存）；
+  // 代理服务器地址 / 端口 / 账号 / 密码 / 检测结果）+ 底部检测、清除代理、取消与保存；
   // 纵向度量与 shared/dialog.ts SHEET_FORM_* 常量同源配对；检测按草稿归一值直调 check-proxy
   //（不经 sheet 结论）；清除钮仅已配置时可用（pick null = 清除）；结果行固定 18px 占位
   if (context?.kind === 'session-proxy') {
@@ -546,7 +546,11 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
           ? 'picker-proxy-result is-fail'
           : 'picker-proxy-result'
     return (
-      <div className="picker-body picker-body--form" role="dialog" aria-label={title}>
+      <div
+        className="picker-body picker-body--form picker-body--proxy"
+        role="dialog"
+        aria-label={title}
+      >
         <header className="picker-head">
           <h1 className="picker-title">{title}</h1>
         </header>
@@ -627,25 +631,21 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
             onChange={(e) => updateProxyDraft({ password: e.target.value })}
           />
 
-          <div className="picker-proxy-check-block">
-            <div className="picker-proxy-checkrow">
-              <button
-                type="button"
-                className="picker-btn picker-proxy-check-btn"
-                disabled={checking || !normalizedProxy}
-                onClick={runProxyCheck}
-              >
-                {checking
-                  ? t('sessions.sessionProxy.checking')
-                  : t('sessions.sessionProxy.checkButton')}
-              </button>
-            </div>
-            <p className={resultClass} role="status" title={resultText || undefined}>
-              <span className="picker-proxy-result-text">{resultText}</span>
-            </p>
-          </div>
+          <p className={resultClass} role="status" title={resultText || undefined}>
+            <span className="picker-proxy-result-text">{resultText}</span>
+          </p>
         </div>
         <div className="picker-foot">
+          <button
+            type="button"
+            className="picker-btn"
+            disabled={checking || !normalizedProxy}
+            onClick={runProxyCheck}
+          >
+            {checking
+              ? t('sessions.sessionProxy.checking')
+              : t('sessions.sessionProxy.checkButton')}
+          </button>
           <button
             type="button"
             className="picker-btn"
@@ -675,7 +675,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   // 时附件区只显示「尚无工作区」提示句 + 仅取消钮（按钮区已含固定段）
   const hasAnyRow = (context?.options.length ?? 0) > 0 || (context?.showMoveOut ?? false)
   return (
-    <div className="picker-body" role="dialog" aria-label={title}>
+    <div className="picker-body picker-body--move" role="dialog" aria-label={title}>
       <header className="picker-head">
         <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
         <h1 className="picker-title">{title}</h1>

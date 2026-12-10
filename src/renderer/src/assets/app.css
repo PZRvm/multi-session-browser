@@ -1020,9 +1020,21 @@ body[data-os='mac'] .picker-body {
   gap: 8px;
 }
 
-/* 表单式（session-proxy）：标题下距 16、行距 10，按钮行上距 16，与 SHEET_FORM_* 对账。 */
-.picker-body--form > .picker-head {
-  margin-bottom: 16px;
+/* 代理表单的纵向尺寸与 SHEET_FORM_* 对账。 */
+.picker-body--proxy {
+  padding-top: 16px;
+}
+
+.picker-body--proxy > .picker-head {
+  margin-bottom: 12px;
+}
+
+.picker-body--move > .picker-form {
+  margin-top: 8px; /* SHEET_MOVE_ATTACH_GAP */
+}
+
+.picker-body--move .picker-btn-primary {
+  min-width: 84px;
 }
 
 .picker-body--form .picker-foot {
@@ -1032,6 +1044,14 @@ body[data-os='mac'] .picker-body {
 
 .picker-body--form .picker-foot .picker-btn {
   min-width: 76px;
+}
+
+.picker-body--proxy .picker-foot {
+  margin-top: 10px;
+}
+
+.picker-body--proxy .picker-foot .picker-btn {
+  padding-inline: 10px;
 }
 
 /* 控件统一 24 高：文本框/弹出式按钮（--sheet-field 底，0.5px 描边，聚焦 3px 强调色环） */
@@ -1240,29 +1260,10 @@ select.picker-input {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
-.picker-proxy-check-block {
-  grid-column: 2;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.picker-proxy-checkrow {
-  display: flex;
-  align-items: center;
-  height: 24px; /* SHEET_FORM_ROW 同源 */
-}
-
-/* 检测钮：继承 .picker-btn 胶囊样式，仅收窄最小宽与字号 */
-.picker-proxy-check-btn {
-  min-width: 68px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
 /* 结果行固定 18 占位（SHEET_FORM_CHECK_RESULT_HEIGHT 同源）：成功墨色+绿点 / 检测中与占位次级 / 失败 danger */
 .picker-proxy-result {
+  grid-column: 2;
+  min-width: 0;
   height: 18px;
   margin: 0;
   display: flex;

@@ -749,6 +749,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-07-performance-invariants.md](plans/2026-12-07-performance-invariants.md) — 记录项目优化首轮的地址栏基准、源码删减、回归属性与不变量验证
 - [2026-12-07-删除最后一个会话后保留分组.md](plans/2026-12-07-删除最后一个会话后保留分组.md) — 删除分组内最后一个会话后保留当前分组和右侧留白
 - [2026-12-09-macOS通透空间感UI重构.md](plans/2026-12-09-macOS通透空间感UI重构.md) — 把全部应用自有界面重构为「毛玻璃窗体 + 悬浮面板 + 安静侧栏」的 macOS 原生通透风格——设计 token、原生网页视图圆角、主题色退役、逐界面方案与文件清单的 L 级计划
+- [2026-12-10-代理与移动工作区弹窗布局.md](plans/2026-12-10-代理与移动工作区弹窗布局.md) — 将代理检测移到底部按钮行并压缩表单，缩小移动工作区下拉框上距和主按钮宽度
 - [2026-12-10-代理弹窗圆角与输入宽度.md](plans/2026-12-10-代理弹窗圆角与输入宽度.md) — 接续代理设置弹窗样式改动，验证原生圆角并收窄两列表单控件
 - [2026-12-10-加载动画与侧栏扩展区.md](plans/2026-12-10-加载动画与侧栏扩展区.md) — 恢复标签加载动画，统一按钮手形光标，并将主窗固定扩展图标与拼图入口移到侧栏
 - [2026-12-10-扩展截图采集重试.md](plans/2026-12-10-扩展截图采集重试.md) — 修正扩展截图在空图和首帧未就绪时的重试行为，验证 macOS 可见窗口的三个插件
@@ -820,4 +821,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 683 documents -->
+<!-- 684 documents -->

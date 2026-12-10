@@ -299,25 +299,28 @@ export const SHEET_DESC_LINE = 17
 export const SHEET_CONTROL_HEIGHT = 24
 /** 附件区上距（说明/上一控件 → 附件） */
 export const SHEET_ATTACH_GAP = 16
+/** 移动工作区的目标下拉上距。 */
+export const SHEET_MOVE_ATTACH_GAP = 8
 /** 勾选/单选行高与行距 */
 export const SHEET_CHECK_HEIGHT = 14
 export const SHEET_CHECK_GAP = 8
 /** 表单式内距/标题/行高/行距/检测结果占位/按钮行上距 */
-export const SHEET_FORM_PAD_TOP = 20
+export const SHEET_FORM_PAD_TOP = 16
 export const SHEET_FORM_PAD_BOTTOM = 16
 export const SHEET_FORM_TITLE_HEIGHT = 18
-export const SHEET_FORM_TITLE_GAP = 16
+export const SHEET_FORM_TITLE_GAP = 12
 export const SHEET_FORM_ROW = 24
 export const SHEET_FORM_ROW_GAP = 10
-export const SHEET_FORM_CHECK_RESULT_GAP = 6
 export const SHEET_FORM_CHECK_RESULT_HEIGHT = 18
-export const SHEET_FORM_FOOT_GAP = 16
+export const SHEET_FORM_FOOT_GAP = 10
 
 /** 由上下文合成窗口内容高度（主进程建窗用；与上述常量同源，公式变更只改此处） */
 export function pickerWindowHeight(context: WorkspacePickerContext): number {
   if (context.kind === 'app-update') return UPDATE_DETAILS_HEIGHT
-  // 提示式：移动到工作区 / 重命名工作区 = 固定段 + 弹出式按钮/文本框附件（各 24 高）
-  if (context.kind === 'workspace-move-single' || context.kind === 'workspace-rename') {
+  if (context.kind === 'workspace-move-single') {
+    return SHEET_PROMPT_BASE + SHEET_MOVE_ATTACH_GAP + SHEET_CONTROL_HEIGHT
+  }
+  if (context.kind === 'workspace-rename') {
     return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + SHEET_CONTROL_HEIGHT
   }
   if (context.kind === 'chrome-import-select') {
@@ -346,13 +349,13 @@ export function pickerWindowHeight(context: WorkspacePickerContext): number {
     )
   }
   if (context.kind === 'session-proxy') {
-    // 20 + 18 + 16 + (5×24 + (24+6+18) + 5×10) + 16 + 24 + 16 = 328
+    // 16 + 18 + 12 + (5×24 + 18 + 5×10) + 10 + 24 + 16 = 284
     return (
       SHEET_FORM_PAD_TOP +
       SHEET_FORM_TITLE_HEIGHT +
       SHEET_FORM_TITLE_GAP +
       5 * SHEET_FORM_ROW +
-      (SHEET_FORM_ROW + SHEET_FORM_CHECK_RESULT_GAP + SHEET_FORM_CHECK_RESULT_HEIGHT) +
+      SHEET_FORM_CHECK_RESULT_HEIGHT +
       5 * SHEET_FORM_ROW_GAP +
       SHEET_FORM_FOOT_GAP +
       SHEET_CONTROL_HEIGHT +
