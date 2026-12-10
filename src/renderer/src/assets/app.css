@@ -209,6 +209,13 @@ body {
 }
 
 /* Windows（wco）正文字距归零：-.08px 是 macOS 观感，Segoe UI 不受益 */
+.glyph {
+  width: 1em;
+  height: 1em;
+  display: block;
+  flex: none;
+}
+
 body[data-winc='wco'] {
   letter-spacing: 0;
 }
@@ -221,6 +228,54 @@ body[data-winc='wco'] {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* ---------- 布局骨架 ---------- */
+
+.app-shell {
+  display: flex;
+  height: 100%;
+}
+
+.panel-left {
+  flex: none;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.panel-right {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-divider {
+  flex: none;
+  width: 5px;
+  margin: 0 -2px;
+  z-index: 10;
+  cursor: col-resize;
+  background: transparent;
+  touch-action: none;
+}
+
+/* 分隔条（2026-12-10 定稿）：去掉常驻实线，悬停/拖拽时显示 2px 竖线——安静分隔 */
+.panel-divider::before {
+  content: '';
+  display: block;
+  width: 2px;
+  height: 100%;
+  margin-left: 1.5px;
+  border-radius: 1px;
+  background: transparent;
+}
+
+.panel-divider:hover::before,
+body.col-resizing .panel-divider::before {
+  background: var(--label-2);
+}
+
+body.col-resizing {
+  cursor: col-resize;
 }
 
 /* ---------- 左侧：安静侧栏（顶栏带 + 工作区选择器 + 会话列表 + 底栏） ---------- */
@@ -359,7 +414,7 @@ body[data-winc='wco'] {
   color: var(--label-2);
 }
 
-.ws-ico .glyph {
+.glyph.ws-ico {
   width: 14px;
   height: 14px;
 }
@@ -2066,6 +2121,10 @@ img.chrome-tab-favicon {
   background: var(--bar);
 }
 
+.chrome-nav[hidden] {
+  display: none;
+}
+
 .chrome-nav {
   display: flex;
   align-items: center;
@@ -2329,7 +2388,7 @@ img.chrome-tab-favicon {
   color: var(--label);
 }
 
-.chrome-omnibox-search-icon .glyph {
+.glyph.chrome-omnibox-search-icon {
   width: 14px;
   height: 14px;
 }

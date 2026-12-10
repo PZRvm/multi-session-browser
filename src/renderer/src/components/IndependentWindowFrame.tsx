@@ -18,14 +18,18 @@ function IndependentWindowFrame(): React.JSX.Element {
 
   return (
     <section className={`browser-frame${windowTrafficControls ? ' independent-traffic' : ''}`}>
+      {/* 标签条在壳层 40px 顶栏带（顶栏融壳）；「工具栏 + 查找条 + 锚点」包进四周
+          8px 的悬浮圆角面板容器（canvas-panel，2026-12-10 定稿） */}
       {!htmlFullscreen && <TabStrip />}
-      {!htmlFullscreen && <Toolbar />}
-      <div className="chrome-body">
-        {/* 查找栏停靠在锚点上方：挂载即压缩锚点，bounds 重报让位原生层（零新增布局
-            机制）；HTML 全屏期间不可达，全屏态不渲染兜底。截图反馈条随反馈轮三迁
-            原生子窗悬浮（盖在网页上方、内容区零压缩），不再挂载壳内 */}
-        {!htmlFullscreen && <FindBar />}
-        <BrowserContentAnchor />
+      <div className="canvas-panel">
+        {!htmlFullscreen && <Toolbar />}
+        <div className="chrome-body">
+          {/* 查找栏停靠在锚点上方：挂载即压缩锚点，bounds 重报让位原生层（零新增布局
+              机制）；HTML 全屏期间不可达，全屏态不渲染兜底。截图反馈条随反馈轮三迁
+              原生子窗悬浮（盖在网页上方、内容区零压缩），不再挂载壳内 */}
+          {!htmlFullscreen && <FindBar />}
+          <BrowserContentAnchor />
+        </div>
       </div>
     </section>
   )

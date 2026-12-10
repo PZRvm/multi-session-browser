@@ -21,11 +21,9 @@ export function Glyph({ paths, strokeWidth = 1.75, className }: GlyphProps): Rea
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-    >
-      {paths.map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </svg>
+      // 路径以完整 <path> 元素字符串单源（rect/circle 等混合形状亦可表达），整段注入
+      dangerouslySetInnerHTML={{ __html: paths.join('') }}
+    />
   )
 }
 
