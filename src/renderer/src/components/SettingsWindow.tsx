@@ -13,7 +13,6 @@ import { useI18nStore } from '../stores/i18n'
 import { useSettingsStore } from '../stores/settings'
 import { ANTD_LOCALES, useT } from '../i18n'
 import { applyThemeTokens } from '../theme'
-import { THEME_TOKENS } from '../../../shared/themeSystems'
 import type { DictKey } from '../../../shared/i18n'
 import { PaneGeneral } from './settings/PaneGeneral'
 import { PaneExtensions } from './settings/PaneExtensions'
@@ -110,6 +109,7 @@ export default function SettingsWindow(): React.JSX.Element {
     }
   }, [factoryReset])
 
+  const switchTrackOn = 'color-mix(in srgb, var(--label-2) 80%, var(--ctrl-active))'
   return (
     <ConfigProvider
       locale={ANTD_LOCALES[language]}
@@ -125,11 +125,11 @@ export default function SettingsWindow(): React.JSX.Element {
           Switch: {
             trackMinWidth: 36,
             handleShadow: '0 1px 2px rgba(0, 0, 0, 0.22)',
-            colorTextQuaternary: 'var(--ctrl-active)',
-            colorTextTertiary: 'var(--label-3)',
-            colorPrimary: THEME_TOKENS[resolvedTheme].accent,
-            colorPrimaryHover: THEME_TOKENS[resolvedTheme].accent,
-            colorPrimaryBorder: THEME_TOKENS[resolvedTheme].accent
+            colorTextQuaternary: 'var(--label-3)',
+            colorTextTertiary: 'color-mix(in srgb, var(--label-3) 80%, var(--label-2))',
+            colorPrimary: switchTrackOn,
+            colorPrimaryHover: switchTrackOn,
+            colorPrimaryBorder: 'var(--label-2)'
           },
           Segmented: {
             trackBg: 'var(--ctrl)',

@@ -158,6 +158,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-左栏会话行与工作区下拉修复.md](changelogs/2026-12/2026-12-10-左栏会话行与工作区下拉修复.md) — 修复左栏会话行文字重叠和工作区下拉错位
 - [2026-12-10-扩展截图采集重试.md](changelogs/2026-12/2026-12-10-扩展截图采集重试.md) — 扩展截图遇到空图和首帧采集异常时退避重试，空白页持续无画面时给出原生提示
 - [2026-12-10-浏览器界面布局回归修复.md](changelogs/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 修整浏览器接缝、标签宽度、分组下拉和设置间距，并恢复左上扩展入口
+- [2026-12-10-浏览设置开关中性配色.md](changelogs/2026-12/2026-12-10-浏览设置开关中性配色.md) — 浏览设置的截图和录屏开关使用亮暗主题的中性色，增强关闭态轨道对比
 - [2026-12-10-滚动条与独立窗红绿灯间距修复.md](changelogs/2026-12/2026-12-10-滚动条与独立窗红绿灯间距修复.md) — 全局自绘滚动条改用细胶囊样式并避让设置页圆角，独立窗恢复红绿灯右侧留白
 - [2026-12-10-线性图标与扩展弹窗修复.md](changelogs/2026-12/2026-12-10-线性图标与扩展弹窗修复.md) — 合并回主窗口图标与插件入口图标改用线性风格，并修复经扩展网格面板打开插件弹窗失效与越界问题
 - [2026-12-10-网页上直角与扩展网格面板.md](changelogs/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页视图仅保留底两角圆角、多标签右端留白拖动，以及新扩展图标与无固定图标网格面板
@@ -804,4 +805,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 667 documents -->
+<!-- 668 documents -->
