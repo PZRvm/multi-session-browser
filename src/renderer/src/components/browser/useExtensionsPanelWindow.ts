@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import type { RefObject } from 'react'
+import type { MouseEvent } from 'react'
+
+export interface ExtensionsPanelControl {
+  presented: boolean
+  onButtonMouseDown: () => void
+  onButtonClick: (event: MouseEvent<HTMLButtonElement>) => void
+}
 
 /**
  * 扩展面板原生子窗口编排 hook（原生子窗口化，白屏根除专项；建议子窗 hook 同构，
@@ -17,12 +23,9 @@ import type { RefObject } from 'react'
  * 页面保持可见可交互（overlayDepth 不再登记，原生层零触碰）。
  * 返回 presented：面板当前实际呈现态（aria-expanded 用）。
  */
-export function useExtensionsPanelWindow(hostRef: RefObject<HTMLButtonElement | null>): {
-  presented: boolean
-  onButtonMouseDown: () => void
-  onButtonClick: () => void
-} {
+export function useExtensionsPanelWindow(available: boolean): ExtensionsPanelControl {
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
   // 面板实际呈现态（主进程 canPresent 裁定的镜像）
   const [presented, setPresented] = useState(false)
   // 面板刷新计数（插件固定专项 2026-11-13）：面板钉子 togglePin 后 +1 重跑开面板
@@ -39,6 +42,7 @@ export function useExtensionsPanelWindow(hostRef: RefObject<HTMLButtonElement | 
 
   // open 翻 false 即渲染期拍收回呈现态（无 effect 二段帧；建议子窗 hook 同款先例）
   const [prevOpen, setPrevOpen] = useState(open)
+  if (open && !available) setOpen(false)
   if (prevOpen !== open) {
     setPrevOpen(open)
     if (!open) setPresented(false)
@@ -50,11 +54,12 @@ export function useExtensionsPanelWindow(hostRef: RefObject<HTMLButtonElement | 
     if (!open) return
     let alive = true
     const request = ++listRequestRef.current
-    const rect = hostRef.current?.getBoundingClientRect()
-    if (!rect) {
+    const trigger = triggerRef.current
+    if (!trigger?.isConnected) {
       setOpen(false)
       return
     }
+    const rect = trigger.getBoundingClientRect()
     anchorRef.current = { x: Math.round(rect.left), y: Math.round(rect.top) }
     void window.api.extensions
       .list()
@@ -85,7 +90,7 @@ export function useExtensionsPanelWindow(hostRef: RefObject<HTMLButtonElement | 
     return () => {
       alive = false
     }
-  }, [open, refreshTick, hostRef])
+  }, [open, refreshTick])
 
   useEffect(() => {
     return window.api.extensions.onChanged(() => {
@@ -138,11 +143,14 @@ export function useExtensionsPanelWindow(hostRef: RefObject<HTMLButtonElement | 
   const onButtonMouseDown = (): void => {
     wasOpenRef.current = openRef.current
   }
-  const onButtonClick = (): void => {
-    if (wasOpenRef.current) {
-      wasOpenRef.current = false
+  const onButtonClick = (event: MouseEvent<HTMLButtonElement>): void => {
+    const wasOpen = event.detail > 0 && wasOpenRef.current
+    wasOpenRef.current = false
+    if (wasOpen || openRef.current) {
+      setOpen(false)
       return
     }
+    triggerRef.current = event.currentTarget
     setOpen(true)
   }
 

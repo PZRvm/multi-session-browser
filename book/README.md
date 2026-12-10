@@ -151,6 +151,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-07-删空分组后保留视野.md](changelogs/2026-12/2026-12-07-删空分组后保留视野.md) — 删除当前分组最后一个会话后保留分组，右侧浏览内容区留白
 - [2026-12-07-地址栏历史缓存与属性回归.md](changelogs/2026-12/2026-12-07-地址栏历史缓存与属性回归.md) — 缓存地址栏历史匹配字段、移除无调用代码，并将地址栏属性测试接入 CI
 - [2026-12-10-左栏会话行与工作区下拉修复.md](changelogs/2026-12/2026-12-10-左栏会话行与工作区下拉修复.md) — 修复左栏会话行文字重叠和工作区下拉错位
+- [2026-12-10-浏览器界面布局回归修复.md](changelogs/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 修整浏览器接缝、标签宽度、分组下拉和设置间距，并恢复左上扩展入口
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -496,6 +497,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-09-原生网页视图圆角与原生层验收通道.md](notes/learn/2026-12/2026-12-09-原生网页视图圆角与原生层验收通道.md) — 原生网页视图用 setBorderRadius 做圆角只接受数字，隐藏窗与 CDP 截图都拍不到原生层，要用系统截屏验收
 - [2026-12-09-并行重写单文件demo的做法.md](notes/learn/2026-12/2026-12-09-并行重写单文件demo的做法.md) — 多个 subagent 并行重写一个单文件 demo 时拆成底座加页面模块加构建脚本，各写各的文件；交付截图可能与最终源码不同步，汇总后必须自己重拍
 - [2026-12-10-大段CSS重构的片段拼接做法.md](notes/learn/2026-12/2026-12-10-大段CSS重构的片段拼接做法.md) — app.css 3951 行重构用「锚点行号区间替换 + 独立片段文件 + 括号平衡校验」的做法，以及四处实施坑（骨架段误删、Glyph path 注入、[hidden] 被覆盖、worktree install-scripts）
+- [2026-12-10-标签列表等宽与收缩.md](notes/learn/2026-12/2026-12-10-标签列表等宽与收缩.md) — 自动宽度的弹性标签列表怎样同时实现默认等宽、拥挤时收缩和横向滚动
 - [2026-12-10-用真实源码渲染基准图来复刻现有界面.md](notes/learn/2026-12/2026-12-10-用真实源码渲染基准图来复刻现有界面.md) — 要把界面做得和项目现状完全一致时，用真实的样式表、主题变量和图标渲染一张基准图，再和复刻结果逐像素对齐比较
 - [2026-12-10-量取macOS系统原生控件的真实尺寸.md](notes/learn/2026-12/2026-12-10-量取macOS系统原生控件的真实尺寸.md) — 量取 macOS 系统原生控件真实尺寸的做法——用 JXA 弹出真实 sheet、导出视图层级坐标、不抢焦点地截图，以及四条走不通的路
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
@@ -650,6 +652,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle原生窗口试用.md](notes/summary/2026-12/2026-12-04-electron-sparkle原生窗口试用.md) — 验证多会话浏览器在隔离包中使用 electron-sparkle 原生窗口从 90.0.1 自动安装并启动到 90.0.2
 - [2026-12-04-electron-sparkle正式接入验证.md](notes/summary/2026-12/2026-12-04-electron-sparkle正式接入验证.md) — 正式 macOS 构建迁移到 Sparkle 标准窗口，两架构签名通过，验证旧版迁移与取消保护
 - [2026-12-07-性能与不变量首轮.md](notes/summary/2026-12/2026-12-07-性能与不变量首轮.md) — 给出地址栏历史查询的冷暖基准、源码净减、历史缺陷属性测试及两项反例
+- [2026-12-10-浏览器界面布局回归修复.md](notes/summary/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 标签和画布接缝、等宽下拉、设置面板间距及扩展双入口的实现与 macOS 验收
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
@@ -713,6 +716,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-07-performance-invariants.md](plans/2026-12-07-performance-invariants.md) — 记录项目优化首轮的地址栏基准、源码删减、回归属性与不变量验证
 - [2026-12-07-删除最后一个会话后保留分组.md](plans/2026-12-07-删除最后一个会话后保留分组.md) — 删除分组内最后一个会话后保留当前分组和右侧留白
 - [2026-12-09-macOS通透空间感UI重构.md](plans/2026-12-09-macOS通透空间感UI重构.md) — 把全部应用自有界面重构为「毛玻璃窗体 + 悬浮面板 + 安静侧栏」的 macOS 原生通透风格——设计 token、原生网页视图圆角、主题色退役、逐界面方案与文件清单的 L 级计划
+- [2026-12-10-浏览器界面布局回归修复.md](plans/2026-12-10-浏览器界面布局回归修复.md) — 修复标签与画布接缝、工作区下拉和设置页间距，并接通侧栏扩展入口
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -778,4 +782,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 641 documents -->
+<!-- 645 documents -->

@@ -331,14 +331,12 @@ body.col-resizing {
 }
 
 .sb-actions {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  margin-left: auto;
   -webkit-app-region: no-drag;
-}
-
-.sb-top .grow {
-  flex: 1;
 }
 
 /* 顶栏带功能钮（后退/前进/扩展）：26×24 小图标钮 */
@@ -446,8 +444,7 @@ body.col-resizing {
 /* 工作区下拉面板：--sheet 面 + 浮层投影 + 圆角 10（不再描发丝线） */
 .ws-panel {
   position: absolute;
-  left: 10px;
-  right: 10px;
+  inset-inline: 0;
   top: calc(100% + 4px);
   z-index: 30;
   display: flex;
@@ -1306,25 +1303,19 @@ select.picker-input {
   color: var(--label);
 }
 
-/* macOS 窗体 chrome（原生标题条已去，红绿灯移 40px 顶栏带中轴 {x:13,y:14}）：顶部
-   拖拽带承担窗口拖动，高 40px 覆盖两栏顶部（侧栏分类起始位让位见下方覆盖块） */
+/* macOS 红绿灯和窗口拖拽带在侧栏顶部，详情区可从面板顶端开始滚动。 */
 .settings-drag-strip {
   position: absolute;
   top: 0;
-  right: 0;
   left: 0;
   z-index: 10;
+  width: 168px;
   height: 40px;
   -webkit-app-region: drag;
 }
 
-/* chrome-custom 顶部让位：侧栏分类起始位 = 红绿灯带（40px）之下 8px；详情面板顶让
-   出拖拽带，四周 8px 的面板从 48px 起落 */
+/* 侧栏分类从 40px 红绿灯带下方 8px 处开始。 */
 .settings-window-chrome-custom .settings-sidebar {
-  padding-top: 48px;
-}
-
-.settings-window-chrome-custom .settings-detail {
   padding-top: 48px;
 }
 
@@ -1404,20 +1395,18 @@ select.picker-input {
   color: #ffffff;
 }
 
-/* 详情区 = 悬浮面板：四周留 8px（macOS 与左让 0 组合成 0 8px 8px 0）、圆角 12、
-   --content 面 + 整圈投影（--panel-shadow-float）；滚动职责独占（主题化滚动条镜像
-   会话列表）；留白 22px 28px */
+/* 详情面板紧邻左栏，另外三边留 8px；滚动由详情面板独占。 */
 .settings-detail {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
-  margin: 0 8px 8px 0;
+  margin: 8px 8px 8px 0;
   border-radius: 12px;
   background: var(--content);
   box-shadow:
     0 0 0 0.5px var(--panel-edge),
     var(--panel-shadow-float);
-  padding: 22px 28px;
+  padding: 12px 28px 22px;
 }
 .settings-detail::-webkit-scrollbar {
   width: 8px;
@@ -1802,8 +1791,8 @@ select.picker-input {
     var(--panel-shadow);
 }
 
-/* 首标签激活时面板左上角直落连入标签条（定稿稿 :has 同法） */
-.browser-frame:has(.chrome-tab.active:first-child) .canvas-panel {
+/* 首标签与面板左缘齐时，去掉左裙边并直落接入面板。 */
+.browser-frame:not(.independent-traffic):has(.chrome-tab.active:first-child) .canvas-panel {
   border-top-left-radius: 0;
 }
 
@@ -1817,7 +1806,7 @@ select.picker-input {
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  padding: 6px calc(10px + 100vw - env(titlebar-area-width, 100vw)) 0 10px;
+  padding: 6px calc(10px + 100vw - env(titlebar-area-width, 100vw)) 0 8px;
   background: transparent;
   -webkit-app-region: drag;
 }
@@ -1851,14 +1840,15 @@ select.picker-input {
   display: none;
 }
 
-/* 标签：弹性宽 232（最小 96）、上两角 10、底留 6px 裙边通道（内容中轴 = 顶部 28px） */
+/* 标签：默认等宽 240px，空间不足一起缩到 96px，剩余溢出仍可横向滚动。 */
 .chrome-tab {
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 0 1 232px;
+  flex: 0 1 auto;
+  width: 240px;
   min-width: 96px;
   height: 34px;
   padding: 0 6px 6px 8px;
@@ -1969,6 +1959,10 @@ img.chrome-tab-favicon {
 .chrome-tab.active::before {
   left: -10px;
   background: radial-gradient(circle 10px at 0 0, transparent 9.5px, var(--bar) 10px);
+}
+
+.browser-frame:not(.independent-traffic) .chrome-tab.active:first-child::before {
+  display: none;
 }
 
 .chrome-tab.active::after {
@@ -2819,6 +2813,13 @@ body[data-role='capture-feedback'] {
   flex: 1;
   min-height: 0;
   background: var(--content);
+}
+
+/* 用工具栏底色衔接原生网页视图的上圆角，底角保持与内容面板同色。 */
+.chrome-toolbar + .chrome-body .chrome-content {
+  background-image: linear-gradient(var(--bar), var(--bar));
+  background-size: 100% 12px;
+  background-repeat: no-repeat;
 }
 
 /* 零会话空态：静态事实陈述（唯一新建入口在左栏板脚，右侧不重复），无图标无插画

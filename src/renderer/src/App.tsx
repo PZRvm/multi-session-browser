@@ -4,6 +4,10 @@ import { THEME_TOKENS } from '../../shared/themeSystems'
 import BrowserFrame from './components/BrowserFrame'
 import IndependentWindowFrame from './components/IndependentWindowFrame'
 import SessionPanel from './components/SessionPanel'
+import {
+  useExtensionsPanelWindow,
+  type ExtensionsPanelControl
+} from './components/browser/useExtensionsPanelWindow'
 import { useAppearanceStore } from './stores/appearance'
 import { useBrowserStore, windowIdentity } from './stores/browser'
 import { useI18nStore } from './stores/i18n'
@@ -22,7 +26,11 @@ const PANEL_DEFAULT = 240
 // 驱动）；panel-right flex:1 自然占满整宽，退出后随快照回落复原。
 // 侧边栏收起态（collapsed，2026-09-28 专项）已于 2026-10-23 用户裁决整体退役删除，
 // 左栏宽度回归 panelWidth 单源。
-function MainShell(): React.JSX.Element {
+function MainShell({
+  extensionsPanel
+}: {
+  extensionsPanel: ExtensionsPanelControl
+}): React.JSX.Element {
   const [panelWidth, setPanelWidth] = useState(PANEL_DEFAULT)
   const dragging = useRef(false)
   const t = useT()
@@ -63,7 +71,7 @@ function MainShell(): React.JSX.Element {
     <div className="app-shell">
       {!htmlFullscreen && (
         <div className="panel-left" style={{ width: panelWidth }}>
-          <SessionPanel />
+          <SessionPanel extensionsPanel={extensionsPanel} />
         </div>
       )}
       {!htmlFullscreen && (
@@ -76,7 +84,7 @@ function MainShell(): React.JSX.Element {
         />
       )}
       <div className="panel-right">
-        <BrowserFrame />
+        <BrowserFrame extensionsPanel={extensionsPanel} />
       </div>
     </div>
   )
@@ -86,6 +94,8 @@ function MainShell(): React.JSX.Element {
 // IndependentWindowFrame（无左栏/分隔条），主窗口渲染既有 shell；两形态共用同一
 // ConfigProvider/AntdApp 上下文——主题与 antd 弹层行为跨窗口一致
 function App(): React.JSX.Element {
+  const canOpenExtensions = useBrowserStore((s) => s.activeTabId !== null && !s.htmlFullscreen)
+  const extensionsPanel = useExtensionsPanelWindow(canOpenExtensions)
   const resolvedTheme = useAppearanceStore((s) => s.resolvedTheme)
   const appearanceInitialized = useAppearanceStore((s) => s.initialized)
   // 界面语言（阶段六 i18n）：语言镜像按选择器订阅，切换即时翻转 antd 组件内置文案
@@ -113,7 +123,11 @@ function App(): React.JSX.Element {
       }}
     >
       <AntdApp>
-        {windowIdentity.mode === 'independent' ? <IndependentWindowFrame /> : <MainShell />}
+        {windowIdentity.mode === 'independent' ? (
+          <IndependentWindowFrame extensionsPanel={extensionsPanel} />
+        ) : (
+          <MainShell extensionsPanel={extensionsPanel} />
+        )}
       </AntdApp>
     </ConfigProvider>
   )

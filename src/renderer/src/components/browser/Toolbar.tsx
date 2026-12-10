@@ -3,7 +3,7 @@ import { Glyph, ICON_PATHS } from '../icons'
 import { useBrowserStore, windowIdentity } from '../../stores/browser'
 import { useCaptureStore, formatElapsed } from '../../stores/capture'
 import { useSettingsStore } from '../../stores/settings'
-import { useExtensionsPanelWindow } from './useExtensionsPanelWindow'
+import type { ExtensionsPanelControl } from './useExtensionsPanelWindow'
 import { ENGAGE_RADIUS_PX, EXT_PIN_PITCH, useExtPinReorder } from './useExtPinReorder'
 import type { ExtPinReorderApi } from './useExtPinReorder'
 import { useT } from '../../i18n'
@@ -310,7 +310,11 @@ function omniboxScopeKey(sessionId: string | null, tabId: string | null): string
 // 检索零 IPC），下拉面板由主进程原生子窗口承载（原生子窗口化专项——面板打开期间
 // 页面保持可见，不再经 overlayDepth 收起原生层）；子窗开合/锚点/数据推送/鼠标转发
 // 消费的编排整体在 useOmniboxSuggestWindow hook，本组件只供状态机与回调。
-function Toolbar(): React.JSX.Element {
+function Toolbar({
+  extensionsPanel
+}: {
+  extensionsPanel: ExtensionsPanelControl
+}): React.JSX.Element {
   const t = useT()
   const [merging, setMerging] = useState(false)
   // 按需订阅（结构共享前置下才有效）：activeTab 引用未变即不重渲染——整数组订阅
@@ -319,12 +323,6 @@ function Toolbar(): React.JSX.Element {
   const tabCount = useBrowserStore((s) => s.tabs.length)
   const activeTabId = useBrowserStore((s) => s.activeTabId)
   const devtoolsOpen = useBrowserStore((s) => s.devtoolsOpen)
-  // 扩展面板（Chrome 拼图菜单还原，原生子窗口化——白屏根除专项）：编排整体在
-  // useExtensionsPanelWindow hook（开面板现读 rect 锚点 + list 现取 + show 全量，
-  // pick 三语义与 blur 关闭的 mousedown-toggle 竞态处理均在 hook），本组件只供
-  // 按钮事件与 presented 镜像；页面保持可见，不再经 overlayDepth 收起原生层
-  const extBtnRef = useRef<HTMLButtonElement | null>(null)
-  const extPanel = useExtensionsPanelWindow(extBtnRef)
   // 插件固定（Chrome 钉子交互，2026-11-13）：list 现取 + changed 广播订阅重取
   //（list 恒唯一数据源）；拖拽进行中抑制重取（dragActiveRef 镜像，防覆盖本地预览序）。
   // pinnedItems 按 pins 全序渲染（顺序即工具栏显示顺序），拖拽预览由 useExtPinReorder
@@ -1245,12 +1243,11 @@ function Toolbar(): React.JSX.Element {
         >
           <button
             type="button"
-            ref={extBtnRef}
             aria-label={t('browser.toolbar.extensions')}
-            aria-expanded={extPanel.presented}
+            aria-expanded={extensionsPanel.presented}
             disabled={!activeTab}
-            onMouseDown={extPanel.onButtonMouseDown}
-            onClick={extPanel.onButtonClick}
+            onMouseDown={extensionsPanel.onButtonMouseDown}
+            onClick={extensionsPanel.onButtonClick}
           >
             <Glyph paths={ICON_PATHS.puzzle} strokeWidth={1.6} />
           </button>

@@ -15,12 +15,16 @@ import { THEME_TOKENS } from '../../../shared/themeSystems'
 import { useAppearanceStore } from '../stores/appearance'
 import { useSessionsStore } from '../stores/sessions'
 import type { SessionItem } from '../stores/sessions'
+import type { ExtensionsPanelControl } from './browser/useExtensionsPanelWindow'
 
-function SessionPanel(): React.JSX.Element {
+function SessionPanel({
+  extensionsPanel
+}: {
+  extensionsPanel: ExtensionsPanelControl
+}): React.JSX.Element {
   const t = useT()
   const resolvedTheme = useAppearanceStore((s) => s.resolvedTheme)
-  // 侧栏顶行功能键（第八轮「顶栏融壳」定稿）：后退/前进作用于主窗激活 Tab；扩展钮
-  // 只作入口示意（扩展面板定位锚仍是工具栏拼图钮，见 useExtensionsPanelWindow）
+  // 侧栏顶行功能键作用于主窗激活 Tab，两个扩展入口共用原生面板。
   const goBack = useBrowserStore((s) => s.goBack)
   const goForward = useBrowserStore((s) => s.goForward)
   const activeTab = useBrowserStore((s) => s.tabs.find((tab) => tab.id === s.activeTabId))
@@ -262,11 +266,18 @@ function SessionPanel(): React.JSX.Element {
             >
               <Glyph paths={ICON_PATHS.fwd} strokeWidth={2.1} />
             </button>
-            <button type="button" className="sb-btn" aria-label={t('browser.toolbar.extensions')}>
+            <button
+              type="button"
+              className="sb-btn"
+              aria-label={t('browser.toolbar.extensions')}
+              aria-expanded={extensionsPanel.presented}
+              disabled={!activeTab}
+              onMouseDown={extensionsPanel.onButtonMouseDown}
+              onClick={extensionsPanel.onButtonClick}
+            >
               <Glyph paths={ICON_PATHS.puzzle} strokeWidth={1.6} />
             </button>
           </span>
-          <span className="grow" />
         </header>
         <div className="sb-head">
           <WorkspaceSwitcher />
