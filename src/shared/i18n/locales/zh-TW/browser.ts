@@ -71,6 +71,7 @@ export const browser: Dictionary['browser'] = {
     edit: '編輯'
   },
   capturePlugin: {
+    blankPageFailed: '空白分頁沒有可用的截圖畫面。開啟網頁後再試。',
     title: '截圖結果',
     copyFailed: '已擷取截圖，但無法複製到剪貼簿',
     copyUnavailable: '目前版本不支援背景複製圖片',

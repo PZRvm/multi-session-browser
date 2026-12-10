@@ -29,7 +29,7 @@ import {
   type UninstallResult
 } from '../../shared/extensions/management'
 import { isValidExtensionId } from './install/manifest-store'
-import { getCurrentLanguage, onMainLanguageChanged } from '../i18n'
+import { getCurrentLanguage, onMainLanguageChanged, t } from '../i18n'
 import { isUsableExtensionName, resolveLocalizedName } from './localizedName'
 import { authorizeScreenshotAction } from './shims'
 
@@ -487,17 +487,34 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
         const current = deps.getPopupTarget(sender)
         return current?.win === mainWin && current.wc === wc
       }
-      const token = authorizeScreenshotAction(loadedId, mainWin.id, wc, isCurrent, (params) => {
-        if (request !== popupRequest || !isCurrent()) return
-        presentActionPopup(sender, {
-          mainWin,
-          wc,
-          extensionId,
-          loadedId,
-          anchor,
-          popupPath: 'result.html?' + params
-        })
-      })
+      const token = authorizeScreenshotAction(
+        loadedId,
+        mainWin.id,
+        wc,
+        isCurrent,
+        (params, blankPageFailed) => {
+          if (request !== popupRequest || !isCurrent()) return
+          if (blankPageFailed) {
+            void dialog
+              .showMessageBox(mainWin, {
+                type: 'info',
+                title: t('browser.capturePlugin.title'),
+                message: t('browser.capturePlugin.blankPageFailed'),
+                icon: dialogIconForDarwin()
+              })
+              .catch((error) => console.warn('[extensions] 空白页截图提示打开失败', error))
+            return
+          }
+          presentActionPopup(sender, {
+            mainWin,
+            wc,
+            extensionId,
+            loadedId,
+            anchor,
+            popupPath: 'result.html?' + params
+          })
+        }
+      )
       ctx.router.sendEvent(
         loadedId,
         'browserAction.onClicked',

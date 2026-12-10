@@ -54,6 +54,7 @@ export const browser: Dictionary['browser'] = {
     edit: 'Edit'
   },
   capturePlugin: {
+    blankPageFailed: 'No screenshot is available for this blank tab. Open a webpage and try again.',
     title: 'Screenshot',
     copyFailed: 'Screenshot captured. Could not copy to the clipboard.',
     copyUnavailable: 'Background image copying is unavailable in this version',
