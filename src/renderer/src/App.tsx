@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { App as AntdApp, ConfigProvider, theme } from 'antd'
-import { THEME_SYSTEMS } from '../../shared/themeSystems'
+import { THEME_TOKENS } from '../../shared/themeSystems'
 import BrowserFrame from './components/BrowserFrame'
 import IndependentWindowFrame from './components/IndependentWindowFrame'
 import SessionPanel from './components/SessionPanel'
@@ -85,18 +85,17 @@ function MainShell(): React.JSX.Element {
 // ConfigProvider/AntdApp 上下文——主题与 antd 弹层行为跨窗口一致
 function App(): React.JSX.Element {
   const resolvedTheme = useAppearanceStore((s) => s.resolvedTheme)
-  const themeColor = useAppearanceStore((s) => s.themeColor)
   const appearanceInitialized = useAppearanceStore((s) => s.initialized)
   // 界面语言（阶段六 i18n）：语言镜像按选择器订阅，切换即时翻转 antd 组件内置文案
   const language = useI18nStore((s) => s.language)
 
   // 运行期主题 token 重注（首帧与 OS 翻转归 theme.ts bootstrap）：以 init 真值回填为
-  // 门控（审查修复轮中 1）——未初始化期间 store 的 'amber' 占位初值不得覆盖 bootstrap
-  // 按 sys 注入的首帧；themeColor 与 resolvedTheme 任一变化即重注
+  // 门控（审查修复轮中 1）——未初始化期间 store 的亮暗占位初值不得覆盖 bootstrap
+  // 首帧；亮暗变化即重注
   useEffect(() => {
     if (!appearanceInitialized) return
-    applyThemeTokens(themeColor, resolvedTheme)
-  }, [appearanceInitialized, themeColor, resolvedTheme])
+    applyThemeTokens(resolvedTheme)
+  }, [appearanceInitialized, resolvedTheme])
 
   return (
     <ConfigProvider
@@ -104,9 +103,8 @@ function App(): React.JSX.Element {
       theme={{
         algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          // 主色取主题配置单源（shared/themeSystems.ts），随主题色镜像动态切换；
-          // accent 落在昼夜两态 token 内（该层形状由冻结契约决定，非顶层字段）
-          colorPrimary: THEME_SYSTEMS[themeColor][resolvedTheme].accent,
+          // 主色取主题配置单源（shared/themeSystems.ts，macOS 系统蓝）
+          colorPrimary: THEME_TOKENS[resolvedTheme].accent,
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif'
         }

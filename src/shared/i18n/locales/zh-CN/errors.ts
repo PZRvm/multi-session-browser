@@ -55,9 +55,8 @@ export const errors = {
   factoryResetCleanupFailed: '部分会话数据清理失败，已中止后续重置',
   factoryResetPreferenceWriteFailed: '恢复默认设置落盘失败，已中止',
 
-  /** 外观域 handler（appearance.ts setMode/setThemeColor 守卫） */
+  /** 外观域 handler（appearance.ts setMode 守卫） */
   invalidAppearanceParams: '无效的外观模式参数',
-  invalidThemeColorParams: '无效的主题色参数',
 
   /** 浏览器域命令作用域与迁移（browser/registry.ts，经 invoke 上浮 renderer） */
   sessionUnavailable: '会话已不可用',

@@ -33,7 +33,6 @@ import type {
   OmniboxSuggestDataPayload,
   OmniboxSuggestShowPayload
 } from '../../shared/omniboxSuggest'
-import type { ThemeSystemId } from '../../shared/themeSystems'
 
 interface SuggestIcons {
   scope: string
@@ -104,8 +103,6 @@ function computeBounds(
 export function createOmniboxSuggestWindows(deps: {
   /** 宿主窗口解析：'main' → 主窗口显式引用，独立窗口 → 登记表现取（index.ts 注入） */
   getWindow: (windowId: string) => BrowserWindow | null
-  /** 当前主题色（建窗 query sys 现取，统一注入不特判；index.ts 注入） */
-  getThemeColor: () => ThemeSystemId
 }): OmniboxSuggestWindows {
   interface ChildEntry {
     win: BrowserWindow
@@ -327,14 +324,12 @@ export function createOmniboxSuggestWindows(deps: {
 
     // 同 renderer 入口 + query 子窗角色（windows.ts 独立窗同款双路径）；catch 静默
     // dispose 销毁期在途加载的 ERR_ABORTED（与 loadLoadFailure 的静默口径一致）。
-    // sys 统一注入不特判（面板为 chrome 侧配色不随主题变，但 renderer 求值期首帧
-    // bootstrap 全窗统一执行——契约见 shared/themeSystems.ts 头注）；lang = 建窗时刻
+    // 主题首帧由 renderer bootstrap 读 matchMedia，不再走 query（sys 契约退役）；
+    // lang = 建窗时刻
     // 语言（阶段六首帧语言注入；懒建池已存活子窗的语言更新走 settings:changed 推送）
-    const sys = deps.getThemeColor()
     if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
       const query = new URLSearchParams({
         role: 'omnibox-suggest',
-        sys,
         lang: getCurrentLanguage()
       })
       win
@@ -343,7 +338,7 @@ export function createOmniboxSuggestWindows(deps: {
     } else {
       win
         .loadFile(join(__dirname, '../renderer/index.html'), {
-          query: { role: 'omnibox-suggest', sys, lang: getCurrentLanguage() }
+          query: { role: 'omnibox-suggest', lang: getCurrentLanguage() }
         })
         .catch(() => undefined)
     }

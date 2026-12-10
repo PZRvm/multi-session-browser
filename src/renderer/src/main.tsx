@@ -48,6 +48,11 @@ const CaptureEditorWindow = lazy(() => import('./components/browser/captureEdito
 // 三分支全覆盖，首帧先于 React 提交，非琥珀主题开窗不闪琥珀缺省色
 bootstrapThemeTokens()
 
+// 平台窗体标记（建窗 query winc 转发为 body data 属性）：Windows（wco）的字距归零等
+// 平台分流样式经 body[data-winc] 消费；macOS/Linux 无 winc 不落标记
+const wincParam = new URLSearchParams(window.location.search).get('winc')
+if (wincParam) document.body.dataset.winc = wincParam
+
 // 语言首帧注入（设置专项阶段六 i18n）：建窗 URL query 的 lang 是主进程建窗注入的
 // 首帧初始值契约（sys 同点），求值期同步定 i18n 镜像初值——先于 role 分流与一切
 // 渲染，四角色全覆盖；isSupportedLanguage 校验，非法/缺省忽略走默认中文，英文窗

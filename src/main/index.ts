@@ -72,7 +72,7 @@ import {
 } from '../shared/sessions'
 import { getAppDisplayNameForOS } from '../shared/appDisplay'
 import { WINDOW_ID_MAIN, browserViewFallbackBackground } from '../shared/browser'
-import { chromeOverlaySymbol, chromeTabbarSurface, THEME_SYSTEMS } from '../shared/themeSystems'
+import { chromeOverlaySymbol, themeSolidShell, THEME_TOKENS } from '../shared/themeSystems'
 import type { TFunc } from '../shared/i18n'
 import { NATIVE_EDITING_CHANNELS, type NativeEditCommand } from '../shared/nativeEditing'
 
@@ -199,7 +199,7 @@ const appearanceController = createAppearanceController({
       // 路径（handleNativeThemeUpdated → syncSnapshot → 本回调）以未捕获异常崩进程
       try {
         win.setTitleBarOverlay({
-          color: chromeTabbarSurface(snapshot.themeColor, snapshot.resolvedTheme),
+          color: themeSolidShell(snapshot.resolvedTheme),
           symbolColor: chromeOverlaySymbol(snapshot.resolvedTheme)
         })
       } catch (error) {
@@ -315,9 +315,9 @@ function installAppMenu(t: TFunc): void {
 }
 
 function createWindow(): void {
-  // 建窗外观现取一份快照：背景色与 query sys（renderer 求值期首帧主题注入，防非琥珀
-  // 主题开窗闪色，契约见 shared/themeSystems.ts 头注）同源；macOS 关窗重开
-  //（activate → createWindow）时取到的是当前偏好而非启动时旧值
+  // 建窗外观现取一份快照：背景色随亮暗派生（macOS 材质色 / Windows·Linux 实色外壳，
+  // 见 shared/themeSystems.ts）；macOS 关窗重开（activate → createWindow）时取到的
+  // 是当前偏好而非启动时旧值
   const appearance = appearanceController.getSnapshot()
   // 主窗标题 = OS 展示名（2026-09-18 用户裁决：Dock/任务栏 hover 名随操作系统语言
   // 取短名，契约见 shared/appDisplay.ts；Windows 任务栏 hover 显示的即窗口标题）。
@@ -342,9 +342,8 @@ function createWindow(): void {
   //（最小化/最大化/关闭，Win11 Snap Layouts 可用）浮于窗口右上角；overlay height
   // 与顶区对齐契约（板头/Tab栏36px）强耦，改值须连校；
   // 配色单源 themeSystems（实色——Electron #48193 透明色 hover 渲染 bug）：底随
-  // chromeTabbar token 随主题色三系（2026-10-30 主题化扩签，与 renderer --chrome-tabbar
-  // 同源），亮暗翻转或切系经 onThemeSurfaceChanged 桥接 setTitleBarOverlay 同步，
-  // 建窗初值此处现取（themeBoardBackground 先例）；renderer 侧 Tab 栏以
+  // themeSolidShell（--win 的 RGB 外壳色）随亮暗翻转，经 onThemeSurfaceChanged 桥接
+  // setTitleBarOverlay 同步，建窗初值此处现取；renderer 侧 Tab 栏以
   // env(titlebar-area-width) 避让（app.css，fallback 天然平台门控），无 query。
   // Linux 保持系统框原形态
   const darwin = process.platform === 'darwin'
@@ -356,14 +355,14 @@ function createWindow(): void {
     show: false,
     autoHideMenuBar: true,
     title: displayTitle,
-    backgroundColor: getAppearanceBackgroundColor(appearance.resolvedTheme, appearance.themeColor),
+    backgroundColor: getAppearanceBackgroundColor(appearance.resolvedTheme),
     ...(darwin ? { titleBarStyle: 'hidden' as const, trafficLightPosition: { x: 14, y: 12 } } : {}),
     ...(process.platform === 'win32'
       ? {
           titleBarStyle: 'hidden' as const,
           titleBarOverlay: {
             height: 36,
-            color: chromeTabbarSurface(appearance.themeColor, appearance.resolvedTheme),
+            color: themeSolidShell(appearance.resolvedTheme),
             symbolColor: chromeOverlaySymbol(appearance.resolvedTheme)
           }
         }
@@ -421,13 +420,12 @@ function createWindow(): void {
 
   // HMR for renderer base on electron-vite cli.
   // Load the remote URL for development or the local html file for production.
-  // query sys = 建窗时刻主题色（renderer 求值期消费作首帧初始值；运行期变更一律经
-  // appearance:changed 广播，query 不再被读取）；query lang = 建窗时刻语言（阶段六
-  // 首帧语言注入，防英文用户首帧中文闪变；运行期变更经 settings:changed 广播）
+  // query lang = 建窗时刻语言（阶段六首帧语言注入，防英文用户首帧中文闪变；运行期
+  // 变更经 settings:changed 广播）。主题首帧由 renderer bootstrap 读 matchMedia，
+  // 不再走 query（建窗 query sys 契约随主题色移除退役）
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     // dev 路径与其余三处建窗同为 URLSearchParams 形态（审查修复轮低 6，防御式一致）
     const query = new URLSearchParams({
-      sys: appearance.themeColor,
       lang: getCurrentLanguage(),
       ...(darwin ? { winc: 'traffic' } : {}),
       ...(process.platform === 'win32' ? { winc: 'wco' } : {})
@@ -436,7 +434,6 @@ function createWindow(): void {
   } else {
     win.loadFile(join(__dirname, '../renderer/index.html'), {
       query: {
-        sys: appearance.themeColor,
         lang: getCurrentLanguage(),
         ...(darwin ? { winc: 'traffic' } : {}),
         ...(process.platform === 'win32' ? { winc: 'wco' } : {})
@@ -519,10 +516,8 @@ app.whenReady().then(async () => {
   const independentWindows = createIndependentWindows({
     getBackgroundColor: () => {
       const appearance = appearanceController.getSnapshot()
-      return getAppearanceBackgroundColor(appearance.resolvedTheme, appearance.themeColor)
+      return getAppearanceBackgroundColor(appearance.resolvedTheme)
     },
-    // 建窗 query sys 现取（独立窗 renderer 首帧主题注入，主窗同款契约）
-    getThemeColor: () => appearanceController.getSnapshot().themeColor,
     getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme,
     onWindowReady: (sessionId: string, windowId: string): void => {
       registry?.onIndependentWindowReady(sessionId, windowId)
@@ -539,9 +534,7 @@ app.whenReady().then(async () => {
   // 建议子窗池（原生子窗口化专项）：每宿主窗口至多一个透明无框子窗承载地址栏建议
   //（懒创建/隐藏复用/宿主 move-resize 跟随），宿主窗口解析与 registry 同源
   suggestWindows = createOmniboxSuggestWindows({
-    getWindow: resolveHostWindow,
-    // 建窗 query sys 现取（子窗统一注入不特判，主窗/独立窗同款契约）
-    getThemeColor: () => appearanceController.getSnapshot().themeColor
+    getWindow: resolveHostWindow
   })
 
   // 扩展面板子窗池（原生子窗口化，白屏根除专项）：拼图菜单面板原生子窗承载（页面
@@ -549,16 +542,14 @@ app.whenReady().then(async () => {
   // move-resize 跟随/closed 级联）；分歧 focusable+blur 关闭与 preferred-size 自适应
   // 见 extensions/panel.ts 头注
   extensionsPanelWindows = createExtensionsPanelWindows({
-    getWindow: resolveHostWindow,
-    getThemeColor: () => appearanceController.getSnapshot().themeColor
+    getWindow: resolveHostWindow
   })
 
   // 截图反馈子窗池（快速截图专项反馈轮三）：悬浮反馈条原生子窗承载（盖在网页上方，
   // 宿主内容区零压缩），机制同建议子窗池（懒创建/隐藏复用/宿主 move-resize 跟随/
   // closed 级联）
   captureFeedbackWindows = createCaptureFeedbackWindows({
-    getWindow: resolveHostWindow,
-    getThemeColor: () => appearanceController.getSnapshot().themeColor
+    getWindow: resolveHostWindow
   })
 
   // 设置窗控制器（设置专项阶段一）：单例设置子窗——应用菜单「设置… ⌘,」直连
@@ -567,8 +558,7 @@ app.whenReady().then(async () => {
   // 逐窗 setBackgroundColor，设置窗创建后即纳入），无需本控制器额外接线
   settingsWindowController = createSettingsWindowController({
     getMainWindow: () => mainWindow,
-    getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme,
-    getThemeColor: () => appearanceController.getSnapshot().themeColor
+    getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme
   })
 
   // 截图编辑子窗控制器（截图编辑器增量步骤 3）：单例编辑子窗——宿主 open-editor IPC
@@ -577,8 +567,7 @@ app.whenReady().then(async () => {
   // 广播链自动覆盖（getAllWindows 逐窗 setBackgroundColor），无需本控制器额外接线
   captureEditorWindowController = createCaptureEditorWindowController({
     getMainWindow: () => mainWindow,
-    getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme,
-    getThemeColor: () => appearanceController.getSnapshot().themeColor
+    getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme
   })
 
   // 会话浏览器注册表：每会话一个独立分区（persist:sess-<id>）的 TabManager，命令按
@@ -843,8 +832,7 @@ app.whenReady().then(async () => {
     cancelRelaunch: () => updateTestContext.clear(),
     showDetails: (owner, state) =>
       showUpdateDetailsWindow(owner, state, {
-        getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme,
-        getThemeColor: () => appearanceController.getSnapshot().themeColor
+        getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme
       })
   })
   routeBrowserLifecycleToRecording(created, recordingHooks)
@@ -859,8 +847,7 @@ app.whenReady().then(async () => {
   // 建窗主题/语言注入与设置窗同源（appearanceController 现取）
   registerWorkspacePickerIpc({
     getMainWindow: () => mainWindow,
-    getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme,
-    getThemeColor: () => appearanceController.getSnapshot().themeColor
+    getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme
   })
 
   // 会话状态推送：注册表聚合的全量状态 map 直连主窗口（status-changed 通道不经
@@ -942,10 +929,7 @@ app.whenReady().then(async () => {
   await import('./extensions/management')
     .then(({ registerExtensionsManagement }) =>
       registerExtensionsManagement({
-        getStoreTheme: () => {
-          const appearance = appearanceController.getSnapshot()
-          return THEME_SYSTEMS[appearance.themeColor][appearance.resolvedTheme]
-        },
+        getStoreTheme: () => THEME_TOKENS[appearanceController.getSnapshot().resolvedTheme],
         forgetUnloadedExtensionProxies: (ids) => engine.forgetUnloadedExtensionProxies(ids),
         removeExtensionProxy: (target, id) => engine.removeExtensionProxy(target, id),
         getMainWindow: () => (mainWindow && !mainWindow.isDestroyed() ? mainWindow : null),

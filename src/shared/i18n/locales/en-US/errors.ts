@@ -54,7 +54,6 @@ export const errors: Dictionary['errors'] = {
   factoryResetPreferenceWriteFailed: 'Failed to persist default settings; aborted',
 
   invalidAppearanceParams: 'Invalid appearance mode parameters',
-  invalidThemeColorParams: 'Invalid theme color parameters',
 
   sessionUnavailable: 'Session is no longer available',
   moveTargetSameWindow: 'Target window is the same as the source window',

@@ -1,140 +1,179 @@
 /* ============================================================
-   多会话测试浏览器 — 到发信息板设计系统
-   左：站台信息板（亮暗行式栅格） · 右：列车本身（Chrome 亮暗语法）
+   多会话测试浏览器 — macOS 通透空间感设计系统
+   整窗一块毛玻璃落在壁纸上；只有「工具栏 + 网页」是悬浮圆角面板，
+   侧栏是安静列表。token 单源 src/shared/themeSystems.ts。
    ============================================================ */
 
 :root {
-  /* color-scheme：全局常量，不随主题系统 */
+  /* color-scheme：全局常量 */
   color-scheme: light;
 
-  /* 信息板板面族 + 信号族：缺省值 = 琥珀系，与 src/shared/themeSystems.ts 逐值对账，
-     运行时注入覆盖（改一处必改另一处）。亮色暖灰世界：翻牌砖白天呈浅色砖面 +
-     深琥珀数字（夜间才回到暗砖亮字） */
-  /* --board-bg 同时是主进程窗口背景色单源（themeSystems.ts themeBoardBackground 派生） */
-  --board-bg: #f6f4ee;
-  --board-bg-raised: #ede9df;
-  --board-hairline: #d8d2c5;
-  --board-tile: #ede9df;
-  --board-tile-line: #d8d2c5;
-  --board-tile-ink: #9a5f00;
-  --board-scrollbar-thumb: #c9c1b2;
-  --board-ink: #1e2329;
-  --board-ink-dim: #616974;
-  /* 板头外观分段控件选中瓣：亮色取纯白抬升瓣（分段控件惯例——暖灰轨道上浮起白瓣），
-     昼夜各按自家轨道抬升，砖面暗瓣只属于黑夜 */
-  --board-segment-selected-bg: #ffffff;
-  --board-hover-veil: rgba(30, 35, 41, 0.08);
-  --board-scrollbar-hover: #bcb4a6;
-  /* 工作区专项：板面表单控件描边（切换框/搜索框边界；与滚动条 hover 同值异义 token） */
-  --board-control-line: #bcb4a6;
-  --panel-divider: #c7c1b5;
-  /* 强调色族（由琥珀专名改为语义名的六个变量，语义 = 默认强调色而非琥珀专属） */
-  --accent: #ffb000;
-  --accent-strong: #ffc133;
-  --accent-press: #e6a000;
-  --accent-ink: #221a00;
-  /* 缺省值为琥珀系推导，未随主题系统配置（零引用，启用前需入配置单源） */
-  --accent-ink-dim: #4a3a00;
-  --accent-veil: rgba(34, 26, 0, 0.12);
-  /* 状态点灰：全局常量，不随主题系统 */
-  --idle: #6b7280;
-  /* 加载信号：主题配置族（亮 = accentDeep / 暗 = accentBase，昼夜翻转） */
-  --loading: #9a5f00;
-  /* 设置专项阶段二：危险色域——全局常量，不随主题系统（DESIGN「设置窗口」——
-     危险区专用〔两步确认弹层已随 2026-10-31 原生化退役〕；亮值对齐 antd danger
-     红阶 red-7、暗值 red-5，历久经 antd danger 供色先例；veil 为危险钮 hover
-     蒙版（0.08 档，对齐板面 hover 蒙版惯例）） */
-  --danger: #d4380d;
-  --danger-veil: rgba(212, 56, 13, 0.08);
-  /* 弹层遮罩：全局常量，不随主题系统（暗态加重一档，见暗色块） */
-  --mask: rgba(0, 0, 0, 0.45);
+  /* ---- 主题 token（与 themeSystems.ts 逐值对账，运行时注入覆盖）---- */
+  /* 窗体材质：顶栏带、侧栏、面板以外的全部（macOS 叠 vibrancy 透出壁纸；
+     Windows/Linux 实色窗底取其 RGB） */
+  --win: rgba(228, 231, 237, 0.76);
+  /* 工具栏、激活标签、查找条（同一实色） */
+  --bar: #f5f5f7;
+  /* 网页画布、行内重命名框、设置详情面板；页面视图兜底暗值同值 */
+  --content: #ffffff;
+  /* 不透明浮层：菜单、下拉、提示气泡 */
+  --sheet: #f1f1f3;
+  --sheet-field: #ffffff;
+  /* 模态 sheet 材质（配 40px 背景模糊） */
+  --sheet-material: rgba(228, 228, 230, 0.93);
+  --sheet-pill: rgba(255, 255, 255, 0.52);
+  --sheet-ctl: rgba(255, 255, 255, 0.56);
+  --sheet-on: rgba(0, 0, 0, 0.075);
+  --sheet-pop: rgba(0, 0, 0, 0.035);
+  /* 地址栏建议行悬停/选中蒙版 */
+  --om-hover: rgba(0, 0, 0, 0.08);
+  --om-active: rgba(0, 0, 0, 0.14);
+  /* 墨族：主文字 / 次级文字图标 / 占位符分区标题 / 禁用图标 */
+  --label: rgba(0, 0, 0, 0.85);
+  --label-2: rgba(0, 0, 0, 0.5);
+  --label-3: rgba(0, 0, 0, 0.26);
+  --label-4: rgba(0, 0, 0, 0.14);
+  /* 行填充：选中 / 悬停 */
+  --sel: rgba(0, 0, 0, 0.08);
+  --row-hover: rgba(0, 0, 0, 0.045);
+  /* 图标钮、菜单行悬停与按下 */
+  --hover: rgba(0, 0, 0, 0.055);
+  --pressed: rgba(0, 0, 0, 0.1);
+  /* 地址栏底色与聚焦加深 */
+  --field: rgba(0, 0, 0, 0.05);
+  --field-hover: rgba(0, 0, 0, 0.08);
+  /* 控件底：工作区选择器、更新钮、分段控件 */
+  --ctrl: rgba(0, 0, 0, 0.052);
+  --ctrl-hover: rgba(0, 0, 0, 0.08);
+  --ctrl-active: rgba(0, 0, 0, 0.115);
+  /* 标签族：悬停胶囊 / 标题图标 / 关闭钮 / 间隔线 */
+  --tab-hover: rgba(255, 255, 255, 0.48);
+  --tab-text: rgba(0, 0, 0, 0.72);
+  --tab-x: rgba(0, 0, 0, 0.54);
+  --tab-x-on: rgba(0, 0, 0, 0.68);
+  --tab-sep: rgba(0, 0, 0, 0.18);
+  /* 工具栏与画布之间发丝线 / 浮层内分隔线 */
+  --bar-line: rgba(0, 0, 0, 0.1);
+  --line: rgba(0, 0, 0, 0.08);
+  /* 默认动作、开关、选中瓣、更新角标、对勾（macOS 系统蓝） */
+  --accent: #007aff;
+  /* 危险区、错误 / 录制信号 */
+  --danger: #d70015;
+  --rec: #ff3b30;
+  /* 会话身份色 8 色板（落在行首字块上） */
+  --id-0: #3478f6;
+  --id-1: #30b0a6;
+  --id-2: #4daf55;
+  --id-3: #e5a023;
+  --id-4: #e8604c;
+  --id-5: #d9598e;
+  --id-6: #8e63d6;
+  --id-7: #5590be;
+  /* 面板描边与内高光 */
+  --panel-edge: rgba(0, 0, 0, 0.14);
+  --panel-inner: rgba(255, 255, 255, 0.55);
+  /* 主区域面板投影（纵偏移 ≥ 模糊半径，投影不上越顶边） */
+  --panel-shadow: 0 8px 8px rgba(0, 0, 0, 0.06), 0 14px 14px rgba(0, 0, 0, 0.1);
+  /* 四周留白的独立面板整圈投影 */
+  --panel-shadow-float: 0 2px 8px rgba(0, 0, 0, 0.06), 0 10px 26px rgba(0, 0, 0, 0.1);
+  /* 浮层投影 */
+  --pop-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 10px 30px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+  /* 窗口自身描边与内高光 */
+  --win-edge: rgba(0, 0, 0, 0.22);
+  --win-inner: rgba(255, 255, 255, 0.5);
 
-  /* Chrome 右侧 · 亮色。表面族（tabbar/toolbar/tab-active/line/tab-separator/
-     surface/omnibox-bg/drag-target）为主题配置族：2026-10-30 主题化专项起随三系整套
-     切换，此处为琥珀系缺省值 + 对账基准（与 src/shared/themeSystems.ts 琥珀系逐值
-     对账，改一处须同步另一处；原「全局常量恒中性灰阶」表述随专项退役）；墨族/veil/
-     错误色仍为全局常量不随主题。--chrome-ink 另被主进程 WCO overlay 符号色消费
-     （chromeOverlaySymbol） */
-  --chrome-tabbar: #e8e4d9;
-  --chrome-toolbar: #f9f6ef;
-  --chrome-line: #d3cbbd;
-  /* Tab 分隔线（Chromium tabstrip separator 同值）：仅相邻非活动 Tab 间呈现 */
-  --chrome-tab-separator: #c2bfb4;
+  /* ---- 全局常量（不随亮暗注入）---- */
+  /* 强调色上的文字（恒白） */
+  --on-accent: #ffffff;
+  /* 状态点灰（加载转轮期保留） */
+  --idle: #6b7280;
+  /* 危险钮悬停蒙版 */
+  --danger-veil: rgba(215, 0, 21, 0.08);
+  /* 弹层遮罩 */
+  --mask: rgba(0, 0, 0, 0.45);
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
+  /* 拖拽插入指示线 */
+  --tab-insert: #3c4043;
+  /* 扩展面板冻结值（2026-12-10 用户裁决「与现状完全一致」；消费方仅 .chrome-ext-panel-*，
+     雾蓝系表面族原值） */
+  --chrome-surface: #ffffff;
   --chrome-ink: #3c4043;
   --chrome-ink-dim: #5f6368;
-  --chrome-disabled: #b0b4b9;
-  --chrome-surface: #ffffff;
-  /* 选中 Tab 底色（2026-10-29 融合裁决）：与工具栏同值连成连续面（原 #ffffff）；
-     主题化后同值关系不变（themeCssVariables 中为 chromeToolbar 的别名映射） */
-  --chrome-tab-active: #f9f6ef;
-  --chrome-omnibox-bg: #ffffff;
+  --chrome-line: #c7cbd1;
+  --chrome-tab-active: #f1f3f4;
   --chrome-hover-veil: rgba(60, 64, 67, 0.08);
-  --chrome-active-veil: rgba(60, 64, 67, 0.1);
-  --chrome-pressed-veil: rgba(60, 64, 67, 0.12);
-  --chrome-select-veil: rgba(60, 64, 67, 0.14);
-  --chrome-error: #d93025;
-  /* 拖拽落点高亮（阶段 9，Tab 栏层）：比常态 tabbar 深一档（落点信号须强于普通
-     悬停），随表面族主题化逐系落值（= tabbar − 26/通道，推导见 themeSystems 头注） */
-  --chrome-tabbar-drag-target: #cecabf;
-  /* 拖拽插入指示线（阶段 10，Tab 栏层）：墨级灰阶线，与 --chrome-ink 同值源但语义
-     分开命名（先例：--loading 与 --accent 同值异名）——须从常态 tabbar 与 drag-target
-     高亮底上双双立得住 */
-  --chrome-tab-insert: #3c4043;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* color-scheme：全局常量，不随主题系统 */
     color-scheme: dark;
 
-    /* 信息板板面族 + 信号族暗态覆盖：缺省值 = 琥珀系，与 src/shared/themeSystems.ts
-       逐值对账，运行时注入覆盖（改一处必改另一处）。既有近黑蓝 */
-    --board-bg: #101418;
-    --board-bg-raised: #1a2026;
-    --board-hairline: #232830;
-    --board-ink: #f5f0e8;
-    --board-ink-dim: #9aa3ad;
-    /* 计数砖黑夜维持暗砖 + 琥珀数字（与亮色浅砖互为昼夜两态） */
-    --board-tile: #1a2026;
-    --board-tile-line: #2a313a;
-    --board-tile-ink: #ffb000;
-    --board-scrollbar-thumb: #2a313a;
-    /* 暗色轨道已是砖面同值（raised），选中瓣需抬升一档才能从轨道中辨认 */
-    --board-segment-selected-bg: #2a313a;
-    --board-hover-veil: rgba(255, 255, 255, 0.08);
-    --board-scrollbar-hover: #3a434e;
-    --board-control-line: #3a434e;
-    --panel-divider: #0b0e11;
-    /* 加载信号：主题配置族（暗 = accentBase，昼夜翻转） */
-    --loading: #ffb000;
-    /* 危险色域 · 暗：全局常量，不随主题系统（red-5 提亮保暗底可读；veil 提一档至 0.12） */
-    --danger: #ff7875;
-    --danger-veil: rgba(255, 120, 117, 0.12);
-    /* 弹层遮罩 · 暗：全局常量，不随主题系统（近黑蓝底上加重一档保遮罩可辨） */
-    --mask: rgba(0, 0, 0, 0.6);
+    --win: rgba(36, 36, 40, 0.76);
+    --bar: #36363a;
+    --content: #1e1e1e;
+    --sheet: #2b2b2d;
+    --sheet-field: #1b1b1d;
+    --sheet-material: rgba(40, 40, 42, 0.94);
+    --sheet-pill: rgba(255, 255, 255, 0.12);
+    --sheet-ctl: rgba(255, 255, 255, 0.11);
+    --sheet-on: rgba(255, 255, 255, 0.18);
+    --sheet-pop: rgba(255, 255, 255, 0.07);
+    --om-hover: rgba(255, 255, 255, 0.08);
+    --om-active: rgba(255, 255, 255, 0.2);
+    --label: rgba(255, 255, 255, 0.86);
+    --label-2: rgba(255, 255, 255, 0.55);
+    --label-3: rgba(255, 255, 255, 0.26);
+    --label-4: rgba(255, 255, 255, 0.14);
+    --sel: rgba(255, 255, 255, 0.1);
+    --row-hover: rgba(255, 255, 255, 0.055);
+    --hover: rgba(255, 255, 255, 0.07);
+    --pressed: rgba(255, 255, 255, 0.12);
+    --field: rgba(255, 255, 255, 0.08);
+    --field-hover: rgba(255, 255, 255, 0.12);
+    --ctrl: rgba(255, 255, 255, 0.08);
+    --ctrl-hover: rgba(255, 255, 255, 0.12);
+    --ctrl-active: rgba(255, 255, 255, 0.2);
+    --tab-hover: rgba(255, 255, 255, 0.095);
+    --tab-text: rgba(255, 255, 255, 0.78);
+    --tab-x: rgba(255, 255, 255, 0.64);
+    --tab-x-on: rgba(255, 255, 255, 0.82);
+    --tab-sep: rgba(255, 255, 255, 0.17);
+    --bar-line: rgba(0, 0, 0, 0.55);
+    --line: rgba(255, 255, 255, 0.09);
+    --accent: #0a84ff;
+    --danger: #ff6961;
+    --rec: #ff453a;
+    --id-0: #5a95f8;
+    --id-1: #4fc7bc;
+    --id-2: #6bc66f;
+    --id-3: #f0b444;
+    --id-4: #f07a66;
+    --id-5: #e879a6;
+    --id-6: #a882ea;
+    --id-7: #74a8d4;
+    --panel-edge: rgba(0, 0, 0, 0.65);
+    --panel-inner: rgba(255, 255, 255, 0.11);
+    --panel-shadow: 0 8px 8px rgba(0, 0, 0, 0.34), 0 14px 14px rgba(0, 0, 0, 0.28);
+    --panel-shadow-float: 0 2px 10px rgba(0, 0, 0, 0.34), 0 10px 28px rgba(0, 0, 0, 0.28);
+    --pop-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 10px 30px rgba(0, 0, 0, 0.18),
+      0 2px 6px rgba(0, 0, 0, 0.08);
+    --win-edge: rgba(0, 0, 0, 0.7);
+    --win-inner: rgba(255, 255, 255, 0.16);
 
-    /* Chrome 右侧 · 暗色。表面族同亮色块为主题配置族（此处为琥珀系暗态缺省值——
-       琥珀暗板为近黑蓝系与雾蓝暗板同族，表面取与雾蓝同值，推导见 themeSystems 头注；
-       对账纪律同亮色块）；墨族/veil/错误色仍为全局常量 */
-    --chrome-tabbar: #202124;
-    --chrome-toolbar: #292a2d;
-    --chrome-line: #3c4043;
-    --chrome-tab-separator: #3c4043;
+    --danger-veil: rgba(255, 105, 97, 0.12);
+    --mask: rgba(0, 0, 0, 0.6);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.28);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.42);
+    --tab-insert: #e8eaed;
+    --chrome-surface: #202124;
     --chrome-ink: #e8eaed;
     --chrome-ink-dim: #bdc1c6;
-    --chrome-disabled: #5f6368;
-    --chrome-surface: #202124;
+    --chrome-line: #3c4043;
     --chrome-tab-active: #292a2d;
-    --chrome-omnibox-bg: #202124;
     --chrome-hover-veil: rgba(232, 234, 237, 0.08);
-    --chrome-active-veil: rgba(232, 234, 237, 0.1);
-    --chrome-pressed-veil: rgba(232, 234, 237, 0.14);
-    --chrome-select-veil: rgba(232, 234, 237, 0.2);
-    --chrome-error: #f28b82;
-    /* 拖拽落点高亮 · 暗：tabbar 叠 18% 亮墨蒙版的合成色（与亮色档位对齐的一档抬升） */
-    --chrome-tabbar-drag-target: #444548;
-    /* 拖拽插入指示线 · 暗：同值源亮墨（drag-target 底 #444548 上清晰可读） */
-    --chrome-tab-insert: #e8eaed;
   }
 }
 
@@ -155,19 +194,27 @@ body,
 
 body {
   overflow: hidden;
-  background: var(--board-bg);
+  background: var(--win);
   line-height: 1.5;
+  /* 字距 -.08px（macOS 观感；Windows 归零见 body[data-winc='wco'] 覆盖块） */
+  letter-spacing: -0.08px;
   font-family:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI Variable Text',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', sans-serif;
   font-size: 13px;
-  color: var(--board-ink);
+  color: var(--label);
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Windows（wco）正文字距归零：-.08px 是 macOS 观感，Segoe UI 不受益 */
+body[data-winc='wco'] {
+  letter-spacing: 0;
+}
+
 ::selection {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
 }
 
 :focus-visible {
@@ -209,13 +256,13 @@ body {
   width: 1px;
   height: 100%;
   margin-left: 2px;
-  background: var(--panel-divider);
+  background: var(--label-4);
 }
 
 .panel-divider:hover::before,
 body.col-resizing .panel-divider::before {
   width: 2px;
-  background: var(--accent);
+  background: var(--label-2);
 }
 
 body.col-resizing {
@@ -239,7 +286,7 @@ body.col-resizing {
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--board-tile-ink);
+  color: var(--accent);
 }
 
 /* ---------- 左侧：会话信息板 ---------- */
@@ -249,7 +296,7 @@ body.col-resizing {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--board-bg);
+  background: var(--win);
 }
 
 .board-head {
@@ -261,7 +308,7 @@ body.col-resizing {
      原生三灯保留y=12，与标签内容对齐；Windows控制区同步为36px。 */
   height: 36px;
   padding: 0 14px;
-  border-bottom: 1px solid var(--board-hairline);
+  border-bottom: 1px solid var(--line);
   /* 主窗 macOS（winc=traffic 门控）：板头整行即窗口拖拽带（原生标题条已去，原生
      三灯区域由系统接管）——行内按钮/计数等交互元素所在区不受拖拽影响。Windows/
      独立窗（无 winc query）本规则冗余生效：原生标题栏并存下空白区拖窗为无害增益，
@@ -284,7 +331,7 @@ body.col-resizing {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--board-ink);
+  color: var(--label);
 }
 
 /* Windows 主窗板头品牌 icon（winc=wco 门控，2026-10-30 无底图标专项）：16px 去底
@@ -314,7 +361,7 @@ body.col-resizing {
 
 .board-count-label {
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* ---------- 工作区切换框（工作区专项；形态与视觉定稿见 DESIGN.md 条目） ---------- */
@@ -331,7 +378,7 @@ body.col-resizing {
      align-items 居中（上下留白 6.5px，原 8px 内距的紧凑化，板头 36px 同批裁决） */
   height: 40px;
   padding: 0 14px;
-  border-bottom: 1px solid var(--board-hairline);
+  border-bottom: 1px solid var(--line);
 }
 
 .ws-combobox {
@@ -343,10 +390,10 @@ body.col-resizing {
   gap: 8px;
   height: 26px;
   padding: 0 10px;
-  border: 1px solid var(--board-control-line);
+  border: 1px solid var(--line);
   border-radius: 4px;
   background: transparent;
-  color: var(--board-ink);
+  color: var(--label);
   font-size: 13px;
   cursor: pointer;
   transition:
@@ -356,11 +403,11 @@ body.col-resizing {
 
 .ws-combobox:hover,
 .ws-combobox.open {
-  border-color: var(--board-ink-dim);
+  border-color: var(--label-2);
 }
 
 .ws-combobox.open {
-  background: var(--board-bg-raised);
+  background: var(--sheet);
 }
 
 .ws-combobox-label {
@@ -375,7 +422,7 @@ body.col-resizing {
   flex: none;
   display: inline-flex;
   font-size: 10px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   transition: transform 0.12s ease;
 }
 
@@ -392,9 +439,9 @@ body.col-resizing {
   z-index: 30;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--board-hairline);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--board-bg-raised);
+  background: var(--sheet);
 }
 
 /* 过滤行（2026-09-20 用户裁决：原「边框盒 + 独立底色」像原生输入框落在菜单上，
@@ -409,11 +456,11 @@ body.col-resizing {
   height: 28px;
   margin: 2px 6px 0;
   padding: 0 8px 0 26px;
-  border-bottom: 1px solid var(--board-hairline);
+  border-bottom: 1px solid var(--line);
 }
 
 .ws-search-host:focus-within {
-  border-bottom-color: var(--board-control-line);
+  border-bottom-color: var(--line);
 }
 
 .ws-search-icon {
@@ -421,18 +468,18 @@ body.col-resizing {
   left: 8px;
   display: inline-flex;
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   pointer-events: none;
   transition: color 0.12s ease;
 }
 
 .ws-search-host:focus-within .ws-search-icon {
-  color: var(--board-ink);
+  color: var(--label);
 }
 
 .ws-panel .ant-input {
   font-size: 12px;
-  color: var(--board-ink);
+  color: var(--label);
   /* 边界完全由宿主 .ws-search-host 承担（发丝线框 + focus-within 加深）：
      压掉 antd 聚焦态自带的琥珀描边与 box-shadow，防双框 */
   border: none;
@@ -452,7 +499,7 @@ body.col-resizing {
 
 .ws-panel .ant-input::placeholder {
   /* 次墨原色不再叠 0.75 透明度：抬升层上混合后对比跌破 4.5:1（craft 底线） */
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 .ws-options {
@@ -466,7 +513,7 @@ body.col-resizing {
 }
 
 .ws-options::-webkit-scrollbar-thumb {
-  background: var(--board-scrollbar-thumb);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
@@ -479,7 +526,7 @@ body.col-resizing {
   height: 28px;
   padding: 0 8px;
   border-radius: 4px;
-  color: var(--board-ink);
+  color: var(--label);
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
@@ -506,7 +553,7 @@ body.col-resizing {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--board-ink);
+  background: var(--label);
   pointer-events: none;
 }
 
@@ -529,7 +576,7 @@ body.col-resizing {
    亮暗随 CSS 媒体查询；模态由窗口系统承担，本页不参与 overlay 登记 */
 body[data-role='workspace-picker'] {
   overflow: hidden;
-  background: var(--board-bg-raised);
+  background: var(--sheet);
 }
 
 .picker-body {
@@ -537,8 +584,8 @@ body[data-role='workspace-picker'] {
   flex-direction: column;
   height: 100vh;
   padding: 16px 18px;
-  background: var(--board-bg-raised);
-  color: var(--board-ink);
+  background: var(--sheet);
+  color: var(--label);
 }
 
 .picker-head {
@@ -560,7 +607,7 @@ body[data-role='workspace-picker'] {
   margin: 4px 0 0;
   font-size: 11px;
   line-height: 16px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 .picker-list {
@@ -569,7 +616,7 @@ body[data-role='workspace-picker'] {
   gap: 4px; /* PICKER_ROW_GAP（入建窗高度公式，改值多处对账） */
   padding-top: 4px; /* PICKER_LIST_PAD_TOP（首项与上方分隔线的间距，入高度公式） */
   overflow-y: auto;
-  border-top: 1px solid var(--board-hairline);
+  border-top: 1px solid var(--line);
 }
 
 .picker-list::-webkit-scrollbar {
@@ -577,7 +624,7 @@ body[data-role='workspace-picker'] {
 }
 
 .picker-list::-webkit-scrollbar-thumb {
-  background: var(--board-scrollbar-thumb);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
@@ -592,7 +639,7 @@ body[data-role='workspace-picker'] {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--board-ink);
+  color: var(--label);
   font-size: 12px;
   text-align: left;
   cursor: pointer;
@@ -602,7 +649,7 @@ body[data-role='workspace-picker'] {
 .picker-option:hover,
 .picker-option:focus-visible {
   outline: none;
-  background: var(--board-hover-veil);
+  background: var(--hover);
 }
 
 .picker-option:disabled {
@@ -624,13 +671,13 @@ body[data-role='workspace-picker'] {
 .picker-option-tag {
   flex: none;
   font-size: 11px;
-  color: var(--board-tile-ink);
+  color: var(--accent);
 }
 
 .picker-option-count {
   flex: none;
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
 
@@ -638,7 +685,7 @@ body[data-role='workspace-picker'] {
   margin: 0;
   padding: 14px 12px;
   font-size: 12px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* 重命名形态（2026-09-21 增量，workspace-rename kind）：头部沿用 picker-head，
@@ -654,23 +701,23 @@ body[data-role='workspace-picker'] {
   flex-direction: column;
   gap: 12px; /* RENAME_FORM_GAP（入建窗高度公式，改值多处对账） */
   padding-top: 12px; /* RENAME_FORM_GAP（发丝线后输入行的间距，入高度公式） */
-  border-top: 1px solid var(--board-hairline);
+  border-top: 1px solid var(--line);
 }
 
 .picker-input {
   flex: none;
   height: 36px; /* RENAME_INPUT_HEIGHT（入建窗高度公式，改值多处对账） */
   padding: 0 10px;
-  border: 1px solid var(--board-hairline);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--board-bg-raised);
-  color: var(--board-ink);
+  background: var(--sheet);
+  color: var(--label);
   font-size: 13px;
   outline: none;
 }
 
 .picker-input:focus {
-  border-color: var(--board-ink);
+  border-color: var(--label);
 }
 
 /* profile 下拉（导入 sheet，2026-09-30 反馈轮）：UA 箭头绘制在边框内缘不受
@@ -693,8 +740,8 @@ select.picker-input {
   top: 50%;
   width: 8px;
   height: 8px;
-  border-right: 1.5px solid var(--board-ink-dim);
-  border-bottom: 1.5px solid var(--board-ink-dim);
+  border-right: 1.5px solid var(--label-2);
+  border-bottom: 1.5px solid var(--label-2);
   transform: translateY(-70%) rotate(45deg);
   pointer-events: none;
 }
@@ -711,33 +758,33 @@ select.picker-input {
 .picker-btn {
   height: 32px;
   padding: 0 14px;
-  border: 1px solid var(--board-hairline);
+  border: 1px solid var(--line);
   border-radius: 6px;
   background: transparent;
-  color: var(--board-ink);
+  color: var(--label);
   font-size: 12px;
   cursor: pointer;
 }
 
 .picker-btn:hover {
-  background: var(--board-hover-veil);
+  background: var(--hover);
 }
 
 .picker-btn-primary {
   border-color: transparent;
-  background: var(--accent-strong);
-  color: var(--accent-ink);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
 .picker-btn-primary:hover {
-  background: var(--accent-press);
+  background: var(--accent);
 }
 
 .picker-btn-primary:disabled {
   opacity: 0.45;
   cursor: default;
-  background: var(--accent-strong);
+  background: var(--accent);
 }
 
 /* 次级钮禁用态（独立代理 sheet「清除代理」未配置时禁用，2026-10-15）：降透明 +
@@ -753,7 +800,7 @@ select.picker-input {
 
 .ws-option:hover,
 .ws-option.active {
-  background: var(--board-hover-veil);
+  background: var(--hover);
 }
 
 .ws-option-name {
@@ -771,20 +818,20 @@ select.picker-input {
   flex: none;
   display: inline-flex;
   font-size: 11px;
-  color: var(--board-tile-ink);
+  color: var(--accent);
 }
 
 .ws-option-empty {
   padding: 10px 10px 12px;
   font-size: 12px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 .ws-option-create .ws-create-icon {
   flex: none;
   display: inline-flex;
   font-size: 10px;
-  color: var(--board-tile-ink);
+  color: var(--accent);
 }
 
 /* 会话行归属标记：「全部会话」视野第二行行首的小方 tag（工作区名或「未分组」）；
@@ -795,10 +842,10 @@ select.picker-input {
   align-items: center;
   height: 16px;
   padding: 0 5px;
-  border: 1px solid var(--board-tile-line);
+  border: 1px solid var(--line);
   border-radius: 3px;
-  background: var(--board-tile);
-  color: var(--board-ink-dim);
+  background: var(--sheet-field);
+  color: var(--label-2);
   font-size: 10px;
   letter-spacing: 0.05em;
   white-space: nowrap;
@@ -808,8 +855,8 @@ select.picker-input {
   background: transparent;
   /* 边框恢复可见（用户反馈 2026-09-18）：透明边在琥珀反白行上让标签失去形状；
      取强调色上的墨（Inversion Rule 同色系），背景保持透明的次级降格不变 */
-  border-color: var(--accent-ink);
-  color: var(--accent-ink);
+  border-color: var(--on-accent);
+  color: var(--on-accent);
   opacity: 0.72;
 }
 
@@ -824,7 +871,7 @@ select.picker-input {
 .ws-move-empty {
   margin: 0;
   font-size: 12px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 .session-list {
@@ -838,12 +885,12 @@ select.picker-input {
 }
 
 .session-list::-webkit-scrollbar-thumb {
-  background: var(--board-scrollbar-thumb);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 .session-list::-webkit-scrollbar-thumb:hover {
-  background: var(--board-scrollbar-hover);
+  background: var(--scrollbar-thumb-hover);
 }
 
 .session-list::-webkit-scrollbar-track {
@@ -853,13 +900,13 @@ select.picker-input {
 .session-row {
   position: relative;
   padding: 10px 12px 9px 14px;
-  border-bottom: 1px solid var(--board-hairline);
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
 
 .session-row:hover {
-  background: var(--board-bg-raised);
+  background: var(--sheet);
 }
 
 /* 选中行：机场信息屏的高亮航班——琥珀反白 */
@@ -888,7 +935,7 @@ select.picker-input {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--board-ink);
+  background: var(--label);
   pointer-events: none;
 }
 
@@ -918,7 +965,7 @@ select.picker-input {
 }
 
 .session-dot.loading {
-  background: var(--loading);
+  background: var(--accent);
   animation: dot-pulse 1.2s ease-in-out infinite;
 }
 
@@ -935,7 +982,7 @@ select.picker-input {
 .session-name {
   font-size: 13px;
   font-weight: 600;
-  color: var(--board-ink);
+  color: var(--label);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -946,7 +993,7 @@ select.picker-input {
   flex: none;
   max-width: 45%;
   font-size: 12px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -962,7 +1009,7 @@ select.picker-input {
 
 .session-note {
   font-size: 12px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -978,14 +1025,14 @@ select.picker-input {
    定义、箭头 ::before 消费）；此处三重特异性覆写为抬升层，与正文同色 */
 .session-note-tip.ant-tooltip {
   box-shadow: none;
-  --ant-tooltip-arrow-background-color: var(--board-bg-raised);
+  --ant-tooltip-arrow-background-color: var(--sheet);
 }
 
 .session-note-tip .ant-tooltip-container {
   padding: 5px 10px;
-  background: var(--board-bg-raised);
-  border: 1px solid var(--board-hairline);
-  color: var(--board-ink);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  color: var(--label);
   font-size: 12px;
   line-height: 1.5;
   box-shadow: none;
@@ -1001,11 +1048,11 @@ select.picker-input {
 }
 
 .session-status.idle {
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 .session-status.loading {
-  color: var(--loading);
+  color: var(--accent);
 }
 
 .session-menu {
@@ -1018,7 +1065,7 @@ select.picker-input {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-size: 13px;
   cursor: pointer;
 }
@@ -1029,8 +1076,8 @@ select.picker-input {
 }
 
 .session-menu:hover {
-  background: var(--board-hover-veil);
-  color: var(--board-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .session-rename {
@@ -1050,7 +1097,7 @@ select.picker-input {
 .session-row.selected .session-name,
 .session-row.selected .session-note,
 .session-row.selected .session-page {
-  color: var(--accent-ink);
+  color: var(--on-accent);
 }
 
 .session-row.selected .session-note,
@@ -1059,7 +1106,7 @@ select.picker-input {
 }
 
 .session-row.selected .session-status {
-  color: var(--accent-ink);
+  color: var(--on-accent);
 }
 
 /* 选中会话（琥珀反白行）内的选中文本：全局琥珀 ::selection 与行背景同色导致
@@ -1071,19 +1118,19 @@ select.picker-input {
 }
 
 .session-row.selected .session-dot.idle {
-  background: var(--accent-ink);
+  background: var(--on-accent);
 }
 
 .session-row.selected .session-menu {
-  color: var(--accent-ink);
+  color: var(--on-accent);
 }
 
 .session-row.selected .session-menu:hover {
-  background: var(--accent-veil);
+  background: var(--hover);
 }
 
 .session-row.selected .ant-input {
-  color: var(--accent-ink);
+  color: var(--on-accent);
 }
 
 /* 空态 */
@@ -1101,18 +1148,18 @@ select.picker-input {
 .session-empty-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--board-ink);
+  color: var(--label);
 }
 
 .session-empty-desc {
   font-size: 12px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* 底部新建 */
 .board-foot {
   padding: 12px;
-  border-top: 1px solid var(--board-hairline);
+  border-top: 1px solid var(--line);
 }
 
 .new-session {
@@ -1125,7 +1172,7 @@ select.picker-input {
   border: none;
   border-radius: 6px;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -1133,11 +1180,11 @@ select.picker-input {
 }
 
 .new-session:hover {
-  background: var(--accent-strong);
+  background: var(--accent);
 }
 
 .new-session:active {
-  background: var(--accent-press);
+  background: var(--accent);
 }
 
 /* ---------- 板头控件带 ---------- */
@@ -1165,7 +1212,7 @@ select.picker-input {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-size: 12px;
   cursor: pointer;
   /* 拖拽带板头内的交互钮自带 no-drag（仅靠 .board-head-right 豁免不改变光标命中——
@@ -1175,7 +1222,7 @@ select.picker-input {
 }
 
 .appearance-toggle:not(:disabled):hover {
-  background: var(--board-bg-raised);
+  background: var(--sheet);
 }
 
 /* 外观保存中的禁用态 */
@@ -1198,7 +1245,7 @@ select.picker-input {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-size: 12px;
   cursor: pointer;
   /* 拖拽带板头内的交互钮自带 no-drag（同 .batch-toggle 注） */
@@ -1209,8 +1256,8 @@ select.picker-input {
 }
 
 .settings-toggle:hover {
-  background: var(--board-hover-veil);
-  color: var(--board-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 /* 三段外观分段控件（左栏 ≥390px 时替换图标入口；阈值随 AppearanceEntry 常量同源）：
@@ -1228,8 +1275,8 @@ select.picker-input {
    行度量对齐板面选项行：28px 高、12px 字、4px 圆角、容器 4px 内距 */
 .session-panel .appearance-menu.ant-dropdown-menu {
   padding: 4px;
-  background: var(--board-bg-raised);
-  border: 1px solid var(--board-hairline);
+  background: var(--sheet);
+  border: 1px solid var(--line);
   border-radius: 6px;
   box-shadow: none;
 }
@@ -1239,7 +1286,7 @@ select.picker-input {
 .session-panel .appearance-menu.ant-dropdown-menu .ant-dropdown-menu-item.ant-dropdown-menu-item {
   padding: 5px 8px;
   border-radius: 4px;
-  color: var(--board-ink);
+  color: var(--label);
   font-size: 12px;
   line-height: 18px;
 }
@@ -1257,8 +1304,8 @@ select.picker-input {
 .session-panel
   .appearance-menu.ant-dropdown-menu
   .ant-dropdown-menu-item.ant-dropdown-menu-item.ant-dropdown-menu-item-selected {
-  background: var(--board-hover-veil);
-  color: var(--board-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .session-panel
@@ -1289,7 +1336,7 @@ select.picker-input {
   height: 20px; /* CHROME_IMPORT_LABEL_HEIGHT */
   line-height: 20px;
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 .picker-check-row {
@@ -1304,12 +1351,12 @@ select.picker-input {
   gap: 8px;
   height: 28px; /* CHROME_IMPORT_SCOPE_HEIGHT / CHROME_IMPORT_RADIO_HEIGHT */
   font-size: 12px;
-  color: var(--board-ink);
+  color: var(--label);
   cursor: pointer;
 }
 
 .picker-check input {
-  accent-color: var(--accent-strong);
+  accent-color: var(--accent);
   margin: 0;
 }
 
@@ -1321,7 +1368,7 @@ select.picker-input {
   margin: 8px 0 0;
   line-height: 18px;
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   overflow-wrap: anywhere;
 }
 
@@ -1334,7 +1381,7 @@ select.picker-input {
 .picker-conflict-line {
   line-height: 18px;
   font-size: 11px;
-  color: var(--board-ink);
+  color: var(--label);
   overflow-wrap: anywhere;
 }
 
@@ -1343,7 +1390,7 @@ select.picker-input {
   min-width: 0;
   font-size: 11px;
   line-height: 15px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -1364,9 +1411,9 @@ select.picker-input {
   gap: 2px;
   height: 28px; /* SESSION_PROXY_PROTOCOL_HEIGHT（入建窗高度公式，改值多处对账） */
   padding: 2px;
-  border: 1px solid var(--board-hairline);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--board-bg);
+  background: var(--win);
 }
 
 .picker-proxy-seg-btn {
@@ -1377,28 +1424,28 @@ select.picker-input {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-size: 12px;
   cursor: pointer;
 }
 
 /* 未选中 hover：悬停面 + 升墨（选中段不吃 hover 面，:not 防覆写） */
 .picker-proxy-seg-btn:hover:not([aria-pressed='true']) {
-  background: var(--board-hover-veil);
-  color: var(--board-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 /* 选中段：墨底反白（轨道内实心段，板面灰阶反白——亮态深墨底浅字/暗态浅底深字随 token 对称） */
 .picker-proxy-seg-btn[aria-pressed='true'] {
-  background: var(--board-ink);
-  color: var(--board-bg);
+  background: var(--label);
+  color: var(--win);
   font-weight: 600;
   cursor: default;
 }
 
 /* 键盘焦点可见（分段钮是真实按钮，独立于 hover/选中态） */
 .picker-proxy-seg-btn:focus-visible {
-  outline: 1px solid var(--board-ink);
+  outline: 1px solid var(--label);
   outline-offset: 1px;
 }
 
@@ -1431,14 +1478,14 @@ select.picker-input {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-size: 12px;
   cursor: pointer;
 }
 
 .picker-proxy-check-btn:hover:not(:disabled) {
-  background: var(--board-hover-veil);
-  color: var(--board-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .picker-proxy-check-btn:disabled {
@@ -1451,14 +1498,14 @@ select.picker-input {
   margin: 0;
   font-size: 11px;
   line-height: 20px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .picker-proxy-result.is-ok {
-  color: var(--board-ink);
+  color: var(--label);
 }
 
 .picker-proxy-result.is-fail {
@@ -1485,8 +1532,8 @@ select.picker-input {
   position: relative;
   display: flex;
   height: 100%;
-  background: var(--board-bg);
-  color: var(--board-ink);
+  background: var(--win);
+  color: var(--label);
 }
 
 /* macOS 窗体 chrome（2026-09-20 二次裁决：原生标题条已去、窗口关闭用系统原生
@@ -1526,8 +1573,8 @@ select.picker-input {
   gap: 2px;
   width: 176px;
   padding: 10px 8px;
-  background: var(--board-bg-raised);
-  border-right: 1px solid var(--board-hairline);
+  background: var(--sheet);
+  border-right: 1px solid var(--line);
 }
 
 /* 分类行：34px、6px 圆角、15px 图标 + 13px 文字、9px 间隙、左内距 10px；
@@ -1544,7 +1591,7 @@ select.picker-input {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--board-ink);
+  color: var(--label);
   font-family: inherit;
   font-size: 13px;
   text-align: left;
@@ -1559,21 +1606,21 @@ select.picker-input {
   flex: none;
   display: inline-flex;
   font-size: 15px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 .settings-side-cat:hover {
-  background: var(--board-hover-veil);
+  background: var(--hover);
 }
 
 .settings-side-cat[aria-current='page'] {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
 .settings-side-cat[aria-current='page'] .settings-side-cat-icon {
-  color: var(--accent-ink);
+  color: var(--on-accent);
 }
 
 /* 恢复出厂分类：沉底（margin-top: auto）恒 danger 色（字与图标），hover 走危险
@@ -1614,12 +1661,12 @@ select.picker-input {
 }
 
 .settings-detail::-webkit-scrollbar-thumb {
-  background: var(--board-scrollbar-thumb);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 .settings-detail::-webkit-scrollbar-thumb:hover {
-  background: var(--board-scrollbar-hover);
+  background: var(--scrollbar-thumb-hover);
 }
 
 .settings-detail::-webkit-scrollbar-track {
@@ -1631,7 +1678,7 @@ select.picker-input {
   margin: 0 0 2px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--board-ink);
+  color: var(--label);
 }
 
 /* 版面说明：11px 次墨，说明下 8px 接行区 */
@@ -1639,7 +1686,7 @@ select.picker-input {
   margin: 0 0 8px;
   font-size: 11px;
   line-height: 1.45;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* 控件行（44px 行体系，双栏契约）：min-height 44px、底部发丝线分隔（末行无）、
@@ -1653,7 +1700,7 @@ select.picker-input {
   gap: 20px;
   min-height: 44px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--board-hairline);
+  border-bottom: 1px solid var(--line);
 }
 
 .settings-pane > .settings-row:last-child {
@@ -1670,13 +1717,13 @@ select.picker-input {
 .settings-row-label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--board-ink);
+  color: var(--label);
 }
 
 .settings-row-desc {
   font-size: 11px;
   line-height: 1.45;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 .settings-row-control {
@@ -1707,48 +1754,6 @@ select.picker-input {
   justify-content: center;
 }
 
-/* 主题色行色板（设置专项阶段五）：三枚砖形色样单选——26px 方砖、1px 控件线描边、
-   4px 圆角（语言展示态选择框同族度量）；色底 = 各主题系统 swatch、对勾色 = 各系统
-   自己的 accentInk，均经内联样式取自 shared/themeSystems.ts 配置单源（色样是内容
-   色，不违内容区零强调色；CSS 零硬编码色值）；hover 描边转次墨；选中 = 2px 板墨
-   outline 环（不推挤布局，demo 页 .on 描边语言同源）；radiogroup 语义 roving
-   tabindex（键盘 ↑↓←→ 循环，Tab 只达选中项） */
-.settings-theme-swatches {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.settings-theme-swatch {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 1px solid var(--board-control-line);
-  border-radius: 4px;
-  font-size: 11px;
-  cursor: pointer;
-  transition: border-color 0.12s ease;
-}
-
-.settings-theme-swatch:hover {
-  border-color: var(--board-ink-dim);
-}
-
-.settings-theme-swatch[aria-checked='true'] {
-  outline: 2px solid var(--board-ink);
-  outline-offset: 1px;
-}
-
-/* 键盘聚焦与选中恒同一元素（roving tabindex）：聚焦态以强调色环区别于选中墨环
-   （审查修复轮低 2——否则选中项聚焦时焦点环不可辨） */
-.settings-theme-swatch[aria-checked='true']:focus-visible {
-  outline-color: var(--accent);
-}
-
 /* 语言行受控下拉（设置专项阶段六点亮，DESIGN「设置窗口」语言段定稿）：antd Select
    板面化——几何（26px 高 / 1px 控件线 / 4px 圆角 / 13px 字）与全部颜色态经
    SettingsWindow 的 Select 组件 token 走信息板语义 token（描边 hover/激活转次墨、
@@ -1770,16 +1775,16 @@ select.picker-input {
 }
 
 .settings-language-select.ant-select .ant-select-selector .ant-select-suffix {
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-size: 10px;
 }
 
 /* 下拉弹层（类经 Select classNames.popup.root 挂载）：抬升层底 + 1px 发丝线 +
    6px 圆角、无阴影（板面弹层先例，antd 默认色底投影不进板面） */
 .settings-language-dropdown.ant-select-dropdown {
-  border: 1px solid var(--board-hairline);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--board-bg-raised);
+  background: var(--sheet);
   box-shadow: none;
 }
 
@@ -1796,7 +1801,7 @@ select.picker-input {
   flex: none;
   display: inline-flex;
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* 选中项悬停叠加态：antd 默认走强调色浅底（蓝不进板面）——压回板面蒙版，选中
@@ -1805,7 +1810,7 @@ select.picker-input {
   .ant-select-item.ant-select-item-option-selected.ant-select-item-option-active:not(
     .ant-select-item-option-disabled
   ) {
-  background: var(--board-hover-veil);
+  background: var(--hover);
 }
 
 /* 关于版面数据目录「打开」行动钮（阶段三点亮）：与语言展示态选择框同度量器件族
@@ -1815,10 +1820,10 @@ select.picker-input {
   flex: none;
   height: 26px;
   padding: 0 10px;
-  border: 1px solid var(--board-control-line);
+  border: 1px solid var(--line);
   border-radius: 4px;
   background: transparent;
-  color: var(--board-ink);
+  color: var(--label);
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -1826,7 +1831,7 @@ select.picker-input {
 }
 
 .settings-action-button:hover {
-  background: var(--board-hover-veil);
+  background: var(--hover);
 }
 
 /* 快捷键键帽（双栏契约）：高 22px、min-width 26px、0 7px 内距、砖底 + 砖线 +
@@ -1857,17 +1862,17 @@ select.picker-input {
   min-width: 26px;
   height: 22px;
   padding: 0 7px;
-  border: 1px solid var(--board-tile-line);
+  border: 1px solid var(--line);
   border-radius: 3px;
-  background: var(--board-tile);
-  color: var(--board-ink);
+  background: var(--sheet-field);
+  color: var(--label);
   font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
   font-size: 11px;
 }
 
 .settings-kbd-plus {
   font-size: 10px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* 关于版面居中签名：产品名 15/600 + letter-spacing 0.02em（板头产品名同语言），
@@ -1892,13 +1897,13 @@ select.picker-input {
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--board-ink);
+  color: var(--label);
 }
 
 .settings-about-version {
   margin-top: 4px;
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* 引擎信息次行（阶段三版本三元组定稿）：紧随版本行、间隔号 · 分隔，
@@ -1906,7 +1911,7 @@ select.picker-input {
 .settings-about-engines {
   margin-top: 2px;
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* antd Input 板面化覆写（设置窗主页行输入；原两步确认第二步输入已随 2026-10-31
@@ -1919,27 +1924,27 @@ select.picker-input {
   width: 100%;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--board-control-line);
+  border: 1px solid var(--line);
   border-radius: 4px;
   background: transparent;
-  color: var(--board-ink);
+  color: var(--label);
   font-size: 13px;
   transition: border-color 0.12s ease;
 }
 
 .settings-input.ant-input:hover {
-  border-color: var(--board-ink-dim);
+  border-color: var(--label-2);
 }
 
 .settings-input.ant-input:focus,
 .settings-input.ant-input-focused {
-  border-color: var(--board-ink-dim);
+  border-color: var(--label-2);
   outline: none;
   box-shadow: none;
 }
 
 .settings-input.ant-input::placeholder {
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   opacity: 0.75;
 }
 
@@ -1971,7 +1976,7 @@ select.picker-input {
 .settings-danger-note {
   font-size: 11px;
   line-height: 1.5;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 
 /* danger 描边钮（恢复出厂设置…）：1px --danger 描边 + --danger 字 + 6px 圆角，
@@ -2012,7 +2017,7 @@ select.picker-input {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--chrome-surface);
+  background: var(--content);
 }
 
 .chrome-tabs {
@@ -2032,7 +2037,7 @@ select.picker-input {
      钻入按钮区。fallback 100vw 时 calc 恒为 10px——mac/Linux（无 overlay）
      零行为变化，天然平台门控不新增 query */
   padding: 6px calc(10px + 100vw - env(titlebar-area-width, 100vw)) 0 10px;
-  background: var(--chrome-tabbar);
+  background: var(--bar);
   /* Tab 栏底线退役（2026-10-30 用户裁决，WCO 专项收尾）：右上角窗口控制区把线的
      右端遮断、残线观感不完整，整条退役——Tab 栏与工具栏改由色差分界（tabbar →
      toolbar 灰阶阶梯，Chrome 原生同法）；Tab底缘对齐板头底线
@@ -2119,14 +2124,14 @@ select.picker-input {
   width: 1px;
   height: 16px;
   transform: translateY(-50%);
-  background: var(--chrome-tab-separator);
+  background: var(--tab-sep);
 }
 
 /* 选中 Tab（2026-10-29 融合终态）：底色与工具栏同值连成连续面；z-index 提层防
    后邻 Tab 悬停蒙版盖住下角外延（伪元素随宿主 Tab 参与层叠）。重排拖动态
    .reordering z-index: 2 仍在其上，drag-target/dragging 态不受影响 */
 .chrome-tab.active {
-  background: var(--chrome-tab-active);
+  background: var(--bar);
   z-index: 1;
 }
 
@@ -2149,7 +2154,7 @@ select.picker-input {
 
 .chrome-tab.active::before {
   left: -8px;
-  background: radial-gradient(circle 8px at 0 0, transparent 7.5px, var(--chrome-tab-active) 8px);
+  background: radial-gradient(circle 8px at 0 0, transparent 7.5px, var(--bar) 8px);
 }
 
 .chrome-tab.active::after {
@@ -2157,7 +2162,7 @@ select.picker-input {
   background: radial-gradient(
     circle 8px at 100% 0,
     transparent 7.5px,
-    var(--chrome-tab-active) 8px
+    var(--bar) 8px
   );
 }
 
@@ -2178,7 +2183,7 @@ select.picker-input {
 /* 非激活 tab 悬停 / 键盘聚焦：半透明蒙版加深，不引入新色 */
 .chrome-tab:not(.active):hover,
 .chrome-tab:not(.active):focus-visible {
-  background: var(--chrome-hover-veil);
+  background: var(--hover);
 }
 
 /* 右侧控件不使用全局琥珀焦点环，聚焦反馈由蒙版 / 描边承担 */
@@ -2191,7 +2196,7 @@ select.picker-input {
   min-width: 0;
   max-width: 180px;
   font-size: 12px;
-  color: var(--chrome-ink);
+  color: var(--label);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2205,7 +2210,7 @@ select.picker-input {
   width: 16px;
   height: 16px;
   font-size: 12px;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
 }
 
 img.chrome-tab-favicon {
@@ -2223,7 +2228,7 @@ img.chrome-tab-favicon {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-size: 10px;
   cursor: pointer;
   opacity: 0;
@@ -2242,8 +2247,8 @@ img.chrome-tab-favicon {
 }
 
 .chrome-tab-close:not(:disabled):hover {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .chrome-tab-close:disabled {
@@ -2269,26 +2274,26 @@ img.chrome-tab-favicon {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-size: 13px;
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
 
 .chrome-newtab:hover {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .chrome-newtab:focus-visible {
   outline: none;
-  background: var(--chrome-pressed-veil);
-  color: var(--chrome-ink);
+  background: var(--pressed);
+  color: var(--label);
 }
 
 /* 零会话时新建钮禁用：灰阶弱化，沿用右侧控件既有禁用基调 */
 .chrome-newtab:disabled {
-  color: var(--chrome-disabled);
+  color: var(--label-4);
   cursor: not-allowed;
 }
 
@@ -2297,7 +2302,7 @@ img.chrome-tab-favicon {
 /* 悬停落点高亮：同会话拖拽悬停到本窗时整条 Tab 栏抬升一档色阶，示意「松手并入
    此处」；灰阶语义 token（--chrome-tabbar-drag-target），强调色不进右侧 */
 .chrome-tabs.drag-target {
-  background: var(--chrome-tabbar-drag-target);
+  background: var(--ctrl-active);
 }
 
 /* 拖拽插入指示竖线（阶段 10）：标示被拖 Tab 将落入的位次。单元素绝对定位位移——
@@ -2312,7 +2317,7 @@ img.chrome-tab-favicon {
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  background: var(--chrome-tab-insert);
+  background: var(--tab-insert);
   pointer-events: none;
 }
 
@@ -2349,8 +2354,8 @@ img.chrome-tab-favicon {
   gap: 10px;
   height: 40px;
   padding: 0 12px;
-  background: var(--chrome-toolbar);
-  border-bottom: 1px solid var(--chrome-line);
+  background: var(--bar);
+  border-bottom: 1px solid var(--bar-line);
 }
 
 .chrome-nav {
@@ -2401,7 +2406,7 @@ img.chrome-tab-favicon {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--chrome-disabled);
+  color: var(--label-4);
   font-size: 16px;
   cursor: not-allowed;
 }
@@ -2409,7 +2414,7 @@ img.chrome-tab-favicon {
 .chrome-nav button:not(:disabled),
 .chrome-tools button:not(:disabled),
 .chrome-ext-bar button:not(:disabled) {
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   cursor: pointer;
   transition:
     background-color 0.12s ease,
@@ -2419,8 +2424,8 @@ img.chrome-tab-favicon {
 .chrome-nav button:not(:disabled):hover,
 .chrome-tools button:not(:disabled):hover,
 .chrome-ext-bar button:not(:disabled):hover {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .chrome-nav button:focus-visible,
@@ -2432,8 +2437,8 @@ img.chrome-tab-favicon {
 .chrome-nav button:not(:disabled):focus-visible,
 .chrome-tools button:not(:disabled):focus-visible,
 .chrome-ext-bar button:not(:disabled):focus-visible {
-  background: var(--chrome-pressed-veil);
-  color: var(--chrome-ink);
+  background: var(--pressed);
+  color: var(--label);
 }
 
 /* 扩展区胶囊（插件固定专项 2026-11-13，用户截图形态）：固定图标 + 拼图按钮收进圆角
@@ -2460,7 +2465,7 @@ img.chrome-tab-favicon {
 }
 
 .chrome-ext-bar:hover {
-  border-color: var(--chrome-line);
+  border-color: var(--bar-line);
 }
 
 /* 胶囊内按钮尺寸覆盖（高度对齐修复二轮）：上方 .chrome-tools button 组选择器给的是
@@ -2505,9 +2510,9 @@ img.chrome-tab-favicon {
   flex: 1;
   min-width: 0;
   height: 28px;
-  border: 1px solid var(--chrome-line);
+  border: 1px solid var(--bar-line);
   border-radius: 14px;
-  background: var(--chrome-omnibox-bg);
+  background: var(--field);
   align-items: center;
 }
 
@@ -2521,33 +2526,33 @@ img.chrome-tab-favicon {
   background: transparent;
   font-family: inherit;
   font-size: 12px;
-  color: var(--chrome-ink);
+  color: var(--label);
   text-align: left;
   cursor: text;
   user-select: text;
 }
 
 .chrome-omnibox::placeholder {
-  color: var(--chrome-ink-dim);
+  color: var(--label-3);
 }
 
 .chrome-omnibox:disabled::placeholder {
-  color: var(--chrome-disabled);
+  color: var(--label-4);
 }
 
 .chrome-omnibox:disabled {
-  color: var(--chrome-disabled);
+  color: var(--label-4);
   cursor: default;
 }
 
 .chrome-omnibox-host:focus-within {
   outline: none;
-  border-color: var(--chrome-ink-dim);
+  border-color: var(--label-2);
 }
 
 /* 输入无效行内提示：边框短暂转当前 Chrome 主题错误色，2.5s 自动消退或下次输入即消 */
 .chrome-omnibox-host.chrome-omnibox-invalid {
-  border-color: var(--chrome-error);
+  border-color: var(--danger);
 }
 
 /* 融合态（2026-10-28 融合专项，DESIGN「地址栏历史建议」融合态契约）：建议面板呈现
@@ -2590,8 +2595,8 @@ img.chrome-tab-favicon {
   white-space: nowrap;
   margin-left: 8px;
   padding-right: 10px;
-  border-right: 1px solid var(--chrome-line);
-  color: var(--chrome-ink);
+  border-right: 1px solid var(--bar-line);
+  color: var(--label);
   font-size: 12px;
   font-weight: 500;
 }
@@ -2599,13 +2604,13 @@ img.chrome-tab-favicon {
 .chrome-omnibox-search-icon {
   flex: 0 0 14px;
   margin-left: 12px;
-  color: var(--chrome-ink);
+  color: var(--label);
   font-size: 14px;
   pointer-events: none;
 }
 
 .chrome-omnibox-host:has(.chrome-omnibox:disabled) .chrome-omnibox-search-icon {
-  color: var(--chrome-disabled);
+  color: var(--label-4);
 }
 
 /* 地址栏历史建议下拉（impeccable 定稿）：Chrome 灰阶语系——surface 底 + line 发丝线
@@ -2635,9 +2640,9 @@ img.chrome-tab-favicon {
   border-top-right-radius: 0;
   border-bottom-left-radius: 14px;
   border-bottom-right-radius: 14px;
-  background: var(--chrome-surface);
+  background: var(--content);
   scrollbar-width: thin;
-  scrollbar-color: var(--chrome-line) transparent;
+  scrollbar-color: var(--bar-line) transparent;
 }
 
 /* 建议子窗承载态（原生子窗口化专项）：窗口边界即面板边界（宽 = omnibox host 宽、
@@ -2673,11 +2678,11 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
 
 .chrome-omnibox-suggest::-webkit-scrollbar-thumb {
   border-radius: 3px;
-  background: var(--chrome-line);
+  background: var(--bar-line);
 }
 
 .chrome-omnibox-suggest::-webkit-scrollbar-thumb:hover {
-  background: var(--chrome-ink-dim);
+  background: var(--label-2);
 }
 
 .chrome-omnibox-suggest::-webkit-scrollbar-track {
@@ -2697,13 +2702,13 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
 
 /* 鼠标悬停兜底蒙版（键盘/悬停统一经 is-active，:hover 覆盖指针在非高亮行的即时反馈） */
 .chrome-omnibox-suggest-item:hover {
-  background: var(--chrome-hover-veil);
+  background: var(--hover);
 }
 
 /* 键盘/悬停选中态：专用 select 蒙版（阶梯之上再升一档——白底上的选中须一眼可辨，
    Chrome 同强；悬停统一经 is-active，:hover 兜底非高亮行的指针即时反馈） */
 .chrome-omnibox-suggest-item.is-active {
-  background: var(--chrome-select-veil);
+  background: var(--om-active);
 }
 
 .chrome-omnibox-suggest-favicon {
@@ -2717,7 +2722,7 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-size: 16px;
 }
 
@@ -2728,7 +2733,7 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: var(--chrome-ink);
+  color: var(--label);
 }
 
 .chrome-omnibox-suggest-url {
@@ -2739,7 +2744,7 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   white-space: nowrap;
   text-align: right;
   font-size: 12px;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
 }
 
 /* 命中子串加粗（Chrome omnibox 同款）：同色仅升字重，命中段即刻可辨 */
@@ -2756,7 +2761,7 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   flex: 1 1 auto;
   text-align: left;
   direction: ltr;
-  color: var(--chrome-ink);
+  color: var(--label);
 }
 
 /* 开发者工具开关按钮：沿用提示字样 11px 灰阶基调，开启态以浅灰蒙版持续示意 */
@@ -2769,7 +2774,7 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   background: transparent;
   font-family: inherit;
   font-size: 11px;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   cursor: pointer;
   transition:
     background-color 0.12s ease,
@@ -2777,24 +2782,24 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
 }
 
 .chrome-devtools-toggle[aria-pressed='true'] {
-  background: var(--chrome-active-veil);
-  color: var(--chrome-ink);
+  background: var(--ctrl-active);
+  color: var(--label);
 }
 
 .chrome-devtools-toggle:not(:disabled):hover {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 /* 右区控件不使用全局琥珀焦点环，聚焦反馈由蒙版承担 */
 .chrome-devtools-toggle:focus-visible {
   outline: none;
-  background: var(--chrome-pressed-veil);
-  color: var(--chrome-ink);
+  background: var(--pressed);
+  color: var(--label);
 }
 
 .chrome-devtools-toggle:disabled {
-  color: var(--chrome-disabled);
+  color: var(--label-4);
   cursor: not-allowed;
 }
 
@@ -2812,10 +2817,10 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   padding: 0 10px;
   border: none;
   border-radius: 4px;
-  background: var(--chrome-hover-veil);
+  background: var(--hover);
   font-family: inherit;
   font-size: 11px;
-  color: var(--chrome-ink);
+  color: var(--label);
   cursor: pointer;
   transition:
     background-color 0.12s ease,
@@ -2823,19 +2828,19 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
 }
 
 .chrome-record-pill:hover {
-  background: var(--chrome-pressed-veil);
+  background: var(--pressed);
 }
 
 .chrome-record-pill:focus-visible {
   outline: none;
-  background: var(--chrome-pressed-veil);
+  background: var(--pressed);
 }
 
 .chrome-record-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #d93025;
+  background: var(--rec);
   flex: none;
 }
 
@@ -2843,10 +2848,6 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   animation: chrome-record-pulse 1.5s ease-in-out infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  .chrome-record-dot {
-    background: #f28b82;
-  }
 }
 
 @keyframes chrome-record-pulse {
@@ -2878,8 +2879,8 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
   align-items: center;
   justify-content: flex-end;
   padding: 0 10px;
-  background: var(--chrome-toolbar);
-  border-bottom: 1px solid var(--chrome-line);
+  background: var(--bar);
+  border-bottom: 1px solid var(--bar-line);
 }
 
 /* 悬浮截图反馈条（快速截图专项反馈轮三定稿，同日两轮复核修正）：原生子窗承载——
@@ -2912,8 +2913,8 @@ body[data-role='capture-feedback'] {
   gap: 8px;
   padding: 0 10px;
   box-sizing: border-box;
-  background: var(--chrome-toolbar);
-  border-bottom: 1px solid var(--chrome-line);
+  background: var(--bar);
+  border-bottom: 1px solid var(--bar-line);
 }
 
 /* 左端关闭钮（最左常驻）：.chrome-tab-close 同款配方；margin-right auto 吸收全部
@@ -2930,7 +2931,7 @@ body[data-role='capture-feedback'] {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-size: 10px;
   cursor: pointer;
   transition:
@@ -2940,8 +2941,8 @@ body[data-role='capture-feedback'] {
 
 .chrome-capturebar-close:hover,
 .chrome-capturebar-close:focus-visible {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .chrome-capturebar-close:focus-visible {
@@ -2956,11 +2957,11 @@ body[data-role='capture-feedback'] {
   direction: ltr;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
 }
 
 .chrome-capturebar.is-danger .chrome-capturebar-text {
-  color: var(--chrome-error);
+  color: var(--danger);
 }
 
 /* 「下载」链接式次动作钮：无边框无底、正墨 600 常驻下划线（与反馈次墨文本拉开
@@ -2976,7 +2977,7 @@ body[data-role='capture-feedback'] {
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: var(--chrome-ink);
+  color: var(--label);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -2984,16 +2985,16 @@ body[data-role='capture-feedback'] {
 }
 
 .chrome-capturebar-save:not(:disabled):hover {
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
 }
 
 .chrome-capturebar-save:focus-visible {
   outline: none;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
 }
 
 .chrome-capturebar-save:disabled {
-  color: var(--chrome-disabled);
+  color: var(--label-4);
   text-decoration: none;
   cursor: not-allowed;
 }
@@ -3004,14 +3005,14 @@ body[data-role='capture-feedback'] {
   gap: 6px;
   height: 28px;
   padding: 0 4px 0 10px;
-  background: var(--chrome-surface);
-  border: 1px solid var(--chrome-line);
+  background: var(--content);
+  border: 1px solid var(--bar-line);
   border-radius: 4px;
   transition: border-color 0.12s;
 }
 
 .chrome-findbox:focus-within {
-  border-color: var(--chrome-ink-dim);
+  border-color: var(--label-2);
 }
 
 .chrome-find-input {
@@ -3023,12 +3024,12 @@ body[data-role='capture-feedback'] {
   font-family: inherit;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--chrome-ink);
+  color: var(--label);
   user-select: text;
 }
 
 .chrome-find-input::placeholder {
-  color: var(--chrome-disabled);
+  color: var(--label-3);
 }
 
 .chrome-find-input:focus-visible {
@@ -3039,13 +3040,13 @@ body[data-role='capture-feedback'] {
   flex: none;
   font-size: 12px;
   line-height: 1;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-variant-numeric: tabular-nums;
   padding-right: 2px;
 }
 
 .chrome-find-count.is-missing {
-  color: var(--chrome-error);
+  color: var(--danger);
 }
 
 .chrome-find-close {
@@ -3058,25 +3059,25 @@ body[data-role='capture-feedback'] {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-size: 12px;
   cursor: pointer;
   transition: background-color 0.12s;
 }
 
 .chrome-find-close:hover {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .chrome-find-close:active {
-  background: var(--chrome-pressed-veil);
+  background: var(--pressed);
 }
 
 /* 右侧控件 focus-visible 灰阶化（强调色不进右侧）：选中蒙版加深代替强调色外框 */
 .chrome-find-close:focus-visible {
   outline: none;
-  background: var(--chrome-select-veil);
+  background: var(--om-active);
 }
 
 /* 内容容器：页面锚点始终占满；原生 DevTools 在 WebContentsView 内部自行停靠 */
@@ -3091,7 +3092,7 @@ body[data-role='capture-feedback'] {
 .chrome-content {
   flex: 1;
   min-height: 0;
-  background: var(--chrome-surface);
+  background: var(--content);
 }
 
 /* 零会话空态：静态事实陈述（唯一新建入口在左栏板脚，右侧不重复），无图标无插画
@@ -3104,21 +3105,21 @@ body[data-role='capture-feedback'] {
   justify-content: center;
   gap: 8px;
   padding: 32px;
-  background: var(--chrome-surface);
+  background: var(--content);
 }
 
 .chrome-empty-title {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--chrome-ink);
+  color: var(--label);
 }
 
 .chrome-empty-hint {
   font-size: 12px;
   font-weight: 400;
   line-height: 1.5;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
 }
 
 /* .batch-url-invalid（URL 弹层行内错误提示）已于 2026-10-23 随批量多选退役删除 */
@@ -3139,8 +3140,8 @@ body[data-role='capture-feedback'] {
    ============================================================ */
 
 body[data-role='capture-editor'] {
-  background: var(--chrome-toolbar);
-  color: var(--chrome-ink);
+  background: var(--bar);
+  color: var(--label);
 }
 
 .chrome-capture-editor {
@@ -3154,11 +3155,11 @@ body[data-role='capture-editor'] {
   align-items: center;
   justify-content: center;
   font-size: 13px;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
 }
 
 .chrome-capture-editor-boot-error {
-  color: var(--chrome-error);
+  color: var(--danger);
 }
 
 /* 顶部工具条行：左侧六工具/档位/色板/撤销重做，右端产出钮组（margin-left auto
@@ -3171,8 +3172,8 @@ body[data-role='capture-editor'] {
   min-height: 48px;
   padding: 0 8px;
   box-sizing: border-box;
-  background: var(--chrome-toolbar);
-  border-bottom: 1px solid var(--chrome-line);
+  background: var(--bar);
+  border-bottom: 1px solid var(--bar-line);
 }
 
 .chrome-capture-editor-toolbar {
@@ -3194,7 +3195,7 @@ body[data-role='capture-editor'] {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-size: 16px;
   cursor: pointer;
   transition:
@@ -3203,13 +3204,13 @@ body[data-role='capture-editor'] {
 }
 
 .chrome-capture-editor-iconbtn:disabled {
-  color: var(--chrome-disabled);
+  color: var(--label-4);
   cursor: not-allowed;
 }
 
 .chrome-capture-editor-iconbtn:not(:disabled):hover {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .chrome-capture-editor-iconbtn:focus-visible {
@@ -3217,15 +3218,15 @@ body[data-role='capture-editor'] {
 }
 
 .chrome-capture-editor-iconbtn:not(:disabled):focus-visible {
-  background: var(--chrome-pressed-veil);
-  color: var(--chrome-ink);
+  background: var(--pressed);
+  color: var(--label);
 }
 
 .chrome-capture-editor-iconbtn.is-active,
 .chrome-capture-editor-iconbtn.is-active:not(:disabled):hover,
 .chrome-capture-editor-iconbtn.is-active:not(:disabled):focus-visible {
-  background: var(--chrome-select-veil);
-  color: var(--chrome-ink);
+  background: var(--om-active);
+  color: var(--label);
 }
 
 /* 工具组间竖分隔线 */
@@ -3234,7 +3235,7 @@ body[data-role='capture-editor'] {
   width: 1px;
   height: 20px;
   margin: 0 6px;
-  background: var(--chrome-line);
+  background: var(--bar-line);
 }
 
 /* 档位选择器（细/中/粗）：共用图标钮配方，内容为递增圆点（显示像素 6/8/10） */
@@ -3263,22 +3264,22 @@ body[data-role='capture-editor'] {
   width: 16px;
   height: 16px;
   padding: 0;
-  border: 1px solid var(--chrome-line);
+  border: 1px solid var(--bar-line);
   border-radius: 50%;
   cursor: pointer;
 }
 
 .chrome-capture-editor-colorbtn.is-active {
   box-shadow:
-    0 0 0 2px var(--chrome-toolbar),
-    0 0 0 3px var(--chrome-ink);
+    0 0 0 2px var(--bar),
+    0 0 0 3px var(--label);
 }
 
 .chrome-capture-editor-colorbtn:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 2px var(--chrome-toolbar),
-    0 0 0 3px var(--chrome-ink-dim);
+    0 0 0 2px var(--bar),
+    0 0 0 3px var(--label-2);
 }
 
 /* 文字字号档（仅文字工具激活时显示）：文字型小钮，tabular-nums 对位 */
@@ -3298,7 +3299,7 @@ body[data-role='capture-editor'] {
   border: none;
   border-radius: 14px;
   background: transparent;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-family: inherit;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -3309,8 +3310,8 @@ body[data-role='capture-editor'] {
 }
 
 .chrome-capture-editor-fontbtn:not(:disabled):hover {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .chrome-capture-editor-fontbtn:focus-visible {
@@ -3320,8 +3321,8 @@ body[data-role='capture-editor'] {
 .chrome-capture-editor-fontbtn.is-active,
 .chrome-capture-editor-fontbtn.is-active:hover,
 .chrome-capture-editor-fontbtn.is-active:focus-visible {
-  background: var(--chrome-select-veil);
-  color: var(--chrome-ink);
+  background: var(--om-active);
+  color: var(--label);
 }
 
 /* 右端产出钮组 + inline 成功反馈短文案（2.5s 淡出，不弹浮层不自动关窗） */
@@ -3335,7 +3336,7 @@ body[data-role='capture-editor'] {
 .chrome-capture-editor-flash {
   margin-right: 6px;
   font-size: 12px;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   white-space: nowrap;
   transition: opacity 0.45s ease;
 }
@@ -3350,9 +3351,9 @@ body[data-role='capture-editor'] {
   padding: 4px 12px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--chrome-error);
-  background: var(--chrome-toolbar);
-  border-bottom: 1px solid var(--chrome-line);
+  color: var(--danger);
+  background: var(--bar);
+  border-bottom: 1px solid var(--bar-line);
 }
 
 /* 中部画布区：居中 + checker 底（图像边界可辨；hover-veil 两次 45° 铺贴出隐格），
@@ -3364,21 +3365,21 @@ body[data-role='capture-editor'] {
   align-items: center;
   justify-content: center;
   overflow: auto;
-  background-color: var(--chrome-toolbar);
+  background-color: var(--bar);
   background-image:
     linear-gradient(
       45deg,
-      var(--chrome-hover-veil) 25%,
+      var(--hover) 25%,
       transparent 25%,
       transparent 75%,
-      var(--chrome-hover-veil) 75%
+      var(--hover) 75%
     ),
     linear-gradient(
       45deg,
-      var(--chrome-hover-veil) 25%,
+      var(--hover) 25%,
       transparent 25%,
       transparent 75%,
-      var(--chrome-hover-veil) 75%
+      var(--hover) 75%
     );
   background-size: 16px 16px;
   background-position:
@@ -3426,8 +3427,8 @@ body[data-role='capture-editor'] {
   gap: 2px;
   padding: 3px;
   border-radius: 4px;
-  background: var(--chrome-toolbar);
-  border: 1px solid var(--chrome-line);
+  background: var(--bar);
+  border: 1px solid var(--bar-line);
 }
 
 .chrome-capture-editor-cropbtn {
@@ -3436,7 +3437,7 @@ body[data-role='capture-editor'] {
   border: none;
   border-radius: 3px;
   background: transparent;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   font-family: inherit;
   font-size: 12px;
   line-height: 1;
@@ -3448,8 +3449,8 @@ body[data-role='capture-editor'] {
 
 .chrome-capture-editor-cropbtn:hover,
 .chrome-capture-editor-cropbtn:focus-visible {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
 }
 
 .chrome-capture-editor-cropbtn:focus-visible {
@@ -3460,26 +3461,26 @@ body[data-role='capture-editor'] {
    琥珀/雾蓝/苔绿随主题系统换色）+ 深主题字（--accent-ink，板面主钮同款供色）；
    取消 = 红色（chrome-error 同源红字透明底，与确认实底成主次） */
 .chrome-capture-editor-cropbtn.is-primary {
-  background: var(--accent-strong);
-  color: var(--accent-ink);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
 .chrome-capture-editor-cropbtn.is-primary:hover,
 .chrome-capture-editor-cropbtn.is-primary:focus-visible {
-  background: var(--accent-strong);
-  color: var(--accent-ink);
+  background: var(--accent);
+  color: var(--on-accent);
   opacity: 0.88;
 }
 
 .chrome-capture-editor-cropbtn.is-danger {
-  color: var(--chrome-error);
+  color: var(--danger);
 }
 
 .chrome-capture-editor-cropbtn.is-danger:hover,
 .chrome-capture-editor-cropbtn.is-danger:focus-visible {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-error);
+  background: var(--hover);
+  color: var(--danger);
 }
 
 /* 圆形字形（反馈轮一 2026-10-14 用户裁决：椭圆工具 = 单纯圆形）：图集 6.3.4 无
@@ -3523,18 +3524,18 @@ body[data-role='capture-editor'] {
   border-radius: 4px;
   font-family: inherit;
   font-size: 12px;
-  color: var(--chrome-ink-dim);
+  color: var(--label-2);
   cursor: pointer;
   transition: color 0.12s ease;
 }
 
 .chrome-capture-editor-modebtn:hover {
-  color: var(--chrome-ink);
+  color: var(--label);
 }
 
 .chrome-capture-editor-modebtn.is-active {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+  background: var(--hover);
+  color: var(--label);
   font-weight: 600;
 }
 
@@ -3555,7 +3556,7 @@ body[data-role='capture-editor'] {
   font-size: 11px;
   line-height: 1.5;
   margin: 6px 0 0;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 .settings-ext-notice-danger {
   color: var(--danger);
@@ -3571,10 +3572,10 @@ body[data-role='capture-editor'] {
   gap: 12px;
   min-height: 44px;
   padding: 6px 0;
-  border-top: 1px solid var(--board-hairline);
+  border-top: 1px solid var(--line);
 }
 .settings-ext-item:last-child {
-  border-bottom: 1px solid var(--board-hairline);
+  border-bottom: 1px solid var(--line);
 }
 .settings-ext-item-icon {
   display: inline-flex;
@@ -3583,8 +3584,8 @@ body[data-role='capture-editor'] {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: var(--board-bg-raised);
-  color: var(--board-ink-dim);
+  background: var(--sheet);
+  color: var(--label-2);
   font-size: 14px;
   flex: none;
 }
@@ -3598,14 +3599,14 @@ body[data-role='capture-editor'] {
 .settings-ext-item-name {
   font-size: 13px;
   font-weight: 500;
-  color: var(--board-ink);
+  color: var(--label);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .settings-ext-item-meta {
   font-size: 11px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
 }
 .settings-ext-item .ant-btn-dangerous {
   flex: none;
@@ -3617,9 +3618,9 @@ body[data-role='capture-editor'] {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-size: 12px;
-  border: 1px dashed var(--board-hairline);
+  border: 1px dashed var(--line);
   border-radius: 8px;
 }
 .settings-ext-empty :first-child {
@@ -3631,7 +3632,7 @@ body[data-role='capture-editor'] {
 .settings-ext-hint {
   font-size: 11px;
   line-height: 1.6;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   margin: 14px 0 0;
 }
 
@@ -3648,18 +3649,18 @@ body[data-role='capture-editor'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed var(--board-control-line, var(--board-ink-dim));
+  border: 2px dashed var(--line);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--board-bg-raised, var(--board-bg)) 82%, transparent);
+  background: color-mix(in srgb, var(--sheet) 82%, transparent);
   pointer-events: none;
 }
 .settings-ext-drop-mask-text {
   font-size: 15px;
   font-weight: 500;
-  color: var(--board-ink, var(--board-ink-dim));
+  color: var(--label);
   padding: 10px 18px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--board-bg-raised, var(--board-bg)) 92%, transparent);
+  background: color-mix(in srgb, var(--sheet) 92%, transparent);
 }
 
 /* 扩展面板（2026-11-11，Chrome 拼图菜单还原）：chrome 表面族世界，亮暗随
@@ -3851,18 +3852,18 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   border: 0;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   font-size: 14px;
   cursor: pointer;
 }
 .update-button:hover:not(:disabled) {
-  background: var(--accent-strong);
+  background: var(--accent);
 }
 .update-button:active:not(:disabled) {
-  background: var(--accent-press);
+  background: var(--accent);
 }
 .update-button:focus-visible {
-  outline: 2px solid var(--chrome-ink);
+  outline: 2px solid var(--label);
   outline-offset: 2px;
 }
 .update-button:disabled {
@@ -3885,7 +3886,7 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   pointer-events: none;
 }
 .update-progress-fill-vertical {
-  background: var(--accent-ink);
+  background: var(--on-accent);
   opacity: 0.3;
   transform-origin: bottom;
 }
@@ -3906,7 +3907,7 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
 }
 .update-details-version {
   margin: 8px 0 0;
-  color: var(--board-ink-dim);
+  color: var(--label-2);
   font-size: 12px;
 }
 .update-release-notes {
@@ -3914,7 +3915,7 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   min-height: 0;
   overflow-y: auto;
   overflow-wrap: anywhere;
-  color: var(--board-ink);
+  color: var(--label);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -3946,6 +3947,6 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
 }
 .update-details > .picker-foot {
   flex: 0 0 auto;
-  border-top: 1px solid var(--board-hairline);
+  border-top: 1px solid var(--line);
   padding-top: 12px;
 }

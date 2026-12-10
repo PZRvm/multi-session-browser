@@ -56,14 +56,6 @@ export const settings = {
     modeAria: '外观模式'
   },
 
-  /** 通用版面：主题色行（色样名琥珀/雾蓝/苔绿为 themeSystems 配置自名，同语言自名
-   * 惯例不随界面语言翻译，不入字典） */
-  themeColorRow: {
-    label: '主题色',
-    desc: '左侧信息板的强调色与底色系统，右侧浏览区不受影响',
-    /** radiogroup 的 aria-label */
-    groupAria: '主题色'
-  },
 
   /** 浏览版面：主页行（主进程守卫拒绝消息归 errors 命名空间随拒绝上浮，此处只放
    * renderer 侧自产文案） */

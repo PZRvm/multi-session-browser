@@ -12,7 +12,7 @@ import { useT } from '../i18n'
 import { closeWorkspacePicker, showWorkspacePicker } from '../dialogs'
 import { WORKSPACE_VIEW_ALL, WORKSPACE_VIEW_UNGROUPED } from '../../../shared/sessions'
 import type { ChromeImportPolicy } from '../../../shared/chromeImport'
-import { THEME_SYSTEMS } from '../../../shared/themeSystems'
+import { THEME_TOKENS } from '../../../shared/themeSystems'
 import { useAppearanceStore } from '../stores/appearance'
 import { useSessionsStore } from '../stores/sessions'
 import type { SessionItem } from '../stores/sessions'
@@ -24,7 +24,6 @@ interface SessionPanelProps {
 function SessionPanel({ panelWidth }: SessionPanelProps): React.JSX.Element {
   const t = useT()
   const resolvedTheme = useAppearanceStore((s) => s.resolvedTheme)
-  const themeColor = useAppearanceStore((s) => s.themeColor)
   const sessions = useSessionsStore((s) => s.sessions)
   const workspaces = useSessionsStore((s) => s.workspaces)
   const activeWorkspaceId = useSessionsStore((s) => s.activeWorkspaceId)
@@ -206,10 +205,9 @@ function SessionPanel({ panelWidth }: SessionPanelProps): React.JSX.Element {
       theme={{
         algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          // 与 App 根 ConfigProvider 同源：主色经同一 store 镜像取主题配置单源
-          //（accent 落在昼夜两态 token 内，取当前 resolvedTheme 态）
-          colorPrimary: THEME_SYSTEMS[themeColor][resolvedTheme].accent,
-          colorInfo: THEME_SYSTEMS[themeColor][resolvedTheme].accent,
+          // 与 App 根 ConfigProvider 同源：主色经同一 store 镜像取 token 单源
+          colorPrimary: THEME_TOKENS[resolvedTheme].accent,
+          colorInfo: THEME_TOKENS[resolvedTheme].accent,
           borderRadius: 6,
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif'

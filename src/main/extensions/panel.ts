@@ -35,7 +35,6 @@ import type {
   ExtensionsPanelDataPayload,
   ExtensionsPanelShowPayload
 } from '../../shared/extensionsPanel'
-import type { ThemeSystemId } from '../../shared/themeSystems'
 
 export interface ExtensionsPanelWindows {
   /**
@@ -95,8 +94,6 @@ function computeBounds(
 export function createExtensionsPanelWindows(deps: {
   /** 宿主窗口解析：'main' → 主窗口显式引用，独立窗口 → 登记表现取（index.ts 注入） */
   getWindow: (windowId: string) => BrowserWindow | null
-  /** 当前主题色（建窗 query sys 现取，统一注入不特判；index.ts 注入） */
-  getThemeColor: () => ThemeSystemId
 }): ExtensionsPanelWindows {
   interface ChildEntry {
     win: BrowserWindow
@@ -273,8 +270,7 @@ export function createExtensionsPanelWindows(deps: {
 
     // 同 renderer 入口 + query 子窗角色（建议子窗同款双路径）；catch 静默 dispose 销毁
     // 期在途加载的 ERR_ABORTED
-    const sys = deps.getThemeColor()
-    const query = { role: EXTENSIONS_PANEL_WINDOW_ROLE, sys, lang: getCurrentLanguage() }
+    const query = { role: EXTENSIONS_PANEL_WINDOW_ROLE, lang: getCurrentLanguage() }
     if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
       const qs = new URLSearchParams(query)
       win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}?${qs.toString()}`).catch(() => undefined)

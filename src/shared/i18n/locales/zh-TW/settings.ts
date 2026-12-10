@@ -58,13 +58,6 @@ export const settings: Dictionary['settings'] = {
     modeAria: '外觀模式'
   },
 
-  /** 通用版面：主题色行（色样名琥珀/雾蓝/苔绿为配置自名不随语言翻译，不入字典） */
-  themeColorRow: {
-    label: '主題色',
-    desc: '左側資訊板的強調色與底色系統，右側瀏覽區不受影響',
-    /** radiogroup 的 aria-label */
-    groupAria: '主題色'
-  },
 
   /** 浏览版面：主页行 */
   homepageRow: {

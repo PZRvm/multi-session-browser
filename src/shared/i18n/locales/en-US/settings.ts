@@ -45,11 +45,7 @@ export const settings: Dictionary['settings'] = {
     desc: 'Light or dark mode for the app shell, native UI and DevTools',
     modeAria: 'Appearance mode'
   },
-  themeColorRow: {
-    label: 'Theme Color',
-    desc: 'Accent and background system of the left info board; the browsing area is not affected',
-    groupAria: 'Theme color'
-  },
+
   homepageRow: {
     label: 'Homepage',
     desc: 'Default address for new tabs',

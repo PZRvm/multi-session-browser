@@ -11,7 +11,6 @@ import { getCurrentLanguage, t } from '../i18n'
 import { dialogIconForDarwin } from '../dialogs'
 import { CAPTURE_EDITOR_WINDOW_ROLE } from '../../shared/capture'
 import type { ResolvedTheme } from '../../shared/appearance'
-import type { ThemeSystemId } from '../../shared/themeSystems'
 
 // 窗口度量锚点（DIP）：编辑窗是内容随图的工具窗，宽度/高度按开窗图像现算（见 open），
 // 此处持工作区留边、工具栏余量与尺寸下限
@@ -48,8 +47,6 @@ export function createCaptureEditorWindowController(deps: {
   getMainWindow: () => BrowserWindow | null
   /** 当前解析主题（建窗背景色，主窗 index.ts 同款注入） */
   getResolvedTheme: () => ResolvedTheme
-  /** 当前主题色（建窗背景色与 query sys 现取，主窗 index.ts 同款注入） */
-  getThemeColor: () => ThemeSystemId
 }): CaptureEditorWindowController {
   const entries = new Map<string, { window: BrowserWindow; snapshot: CaptureEditorSnapshot }>()
 
@@ -64,9 +61,8 @@ export function createCaptureEditorWindowController(deps: {
     const size = nativeImage.createFromBuffer(snapshot.png).getSize()
 
     const owner = deps.getMainWindow()
-    // 建窗时刻现取外观（背景色与 query sys 同源快照语义，主窗 index.ts 同款）
+    // 建窗时刻现取外观（背景色随亮暗派生，主窗 index.ts 同款）
     const resolvedTheme = deps.getResolvedTheme()
-    const themeColor = deps.getThemeColor()
 
     // 尺寸自适应：可用区 = 主屏工作区四周留边（高度另扣工具栏预留），
     // 显示缩放系数 = min(1, 可用宽/图宽, 可用高/图高)——只缩不放；窗度量 = 画布显示
@@ -74,7 +70,6 @@ export function createCaptureEditorWindowController(deps: {
     // scale/imgWidth/imgHeight 仅编辑窗显示层消费，导出链不缩放
     const query: Record<string, string> = {
       role: CAPTURE_EDITOR_WINDOW_ROLE,
-      sys: themeColor,
       lang: getCurrentLanguage()
     }
     // darwin 去标题条保留红绿灯：renderer 经 chrome query 让位（settings
@@ -105,7 +100,7 @@ export function createCaptureEditorWindowController(deps: {
       ...(darwin
         ? { titleBarStyle: 'hidden' as const, trafficLightPosition: { x: 16, y: 16 } }
         : {}),
-      backgroundColor: getAppearanceBackgroundColor(resolvedTheme, themeColor),
+      backgroundColor: getAppearanceBackgroundColor(resolvedTheme),
       ...(owner && !owner.isDestroyed() ? { parent: owner } : {}),
       ...(process.platform === 'linux' ? { icon } : {}),
       webPreferences: {

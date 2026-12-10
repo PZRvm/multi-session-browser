@@ -83,9 +83,9 @@ export function registerStorePageIpc(deps: StorePageDeps): void {
     if (!valid || typeof id !== 'string') return null
     const installed = await deps.installed(id)
     if (!valid()) return null
-    const { accent, accentStrong, accentPress, accentInk, raised, inkDim } = deps.theme()
+    const { accent, sheet, label2 } = deps.theme()
     return {
-      theme: { accent, accentStrong, accentPress, accentInk, raised, inkDim },
+      theme: { accent, sheet, label2 },
       installed,
       installing: deps.installing(id),
       installLabel: t('storePage.install'),

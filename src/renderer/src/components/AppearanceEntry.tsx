@@ -66,12 +66,12 @@ function AppearanceEntry({ panelWidth }: AppearanceEntryProps): React.JSX.Elemen
       theme={{
         components: {
           Segmented: {
-            trackBg: 'var(--board-bg-raised)',
-            itemColor: 'var(--board-ink-dim)',
-            itemHoverColor: 'var(--board-ink)',
-            itemHoverBg: 'var(--board-hover-veil)',
-            itemSelectedBg: 'var(--board-segment-selected-bg)',
-            itemSelectedColor: 'var(--board-tile-ink)',
+            trackBg: 'var(--ctrl)',
+            itemColor: 'var(--label-2)',
+            itemHoverColor: 'var(--label)',
+            itemHoverBg: 'var(--hover)',
+            itemSelectedBg: 'var(--sheet-field)',
+            itemSelectedColor: 'var(--label)',
             borderRadius: 4
           }
         }

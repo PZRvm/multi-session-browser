@@ -11,7 +11,7 @@ import {
   type ResolvedTheme
 } from '../shared/appearance'
 import { isRecord } from '../shared/guards'
-import { isThemeSystemId, themeBoardBackground, type ThemeSystemId } from '../shared/themeSystems'
+import { themeSolidShell, themeWindowMaterial } from '../shared/themeSystems'
 
 const PREFERENCES_VERSION = 1
 // 透明浮层不能套用板面实色底；弱引用随窗口释放，不影响外观快照的全窗广播。
@@ -20,23 +20,21 @@ const transparentWindows = new WeakSet<BrowserWindow>()
 export function preserveWindowTransparency(window: BrowserWindow): void {
   transparentWindows.add(window)
 }
-// 窗口首帧背景色的单源在 src/shared/themeSystems.ts：themeBoardBackground(系统, 态)
-// 即该系统该态的纸面底（--board-bg），主进程不持有色值副本（原亮/暗背景色常量随主题
-// 系统化退役）；app.css 的 :root / 暗色块保留琥珀系缺省值与之对账，两处字面量改一处
-// 须同步另一处。
+
+// 窗口首帧背景色的单源在 src/shared/themeSystems.ts：macOS = themeWindowMaterial
+//（vibrancy 材质之上的半透明染色，材质透出壁纸），Windows/Linux = themeSolidShell
+//（--win 的 RGB 实色外壳）。app.css 的 :root / 暗色块保留缺省值与之对账，两处
+// 字面量改一处须同步另一处。
 
 interface StoredPreferences {
   version: typeof PREFERENCES_VERSION
   appearanceMode: AppearanceMode
-  /** 主题色（设置专项阶段五 v1 增键）：缺键补默认、坏值回退，不升 version */
-  themeColor: ThemeSystemId
 }
 
 export interface AppearanceController {
   init(): Promise<void>
   getSnapshot(): AppearanceSnapshot
   setMode(mode: AppearanceMode): Promise<AppearanceSnapshot>
-  setThemeColor(themeColor: ThemeSystemId): Promise<AppearanceSnapshot>
   /** 恢复出厂（阶段七）：写回默认偏好并复位内存态与 nativeTheme，随写队列串行执行 */
   resetToDefaults(): Promise<AppearanceSnapshot>
 }
@@ -46,46 +44,37 @@ function preferencesPath(): string {
 }
 
 function snapshotEquals(left: AppearanceSnapshot, right: AppearanceSnapshot): boolean {
-  return (
-    left.mode === right.mode &&
-    left.resolvedTheme === right.resolvedTheme &&
-    left.themeColor === right.themeColor
-  )
+  return left.mode === right.mode && left.resolvedTheme === right.resolvedTheme
 }
 
-function backgroundColorFor(resolvedTheme: ResolvedTheme, themeColor: ThemeSystemId): string {
-  return themeBoardBackground(themeColor, resolvedTheme)
+/** 窗口底色按平台派生：macOS 材质色、其余实色外壳（themeSystems 单源派生） */
+function windowBackgroundFor(resolved: ResolvedTheme): string {
+  return process.platform === 'darwin' ? themeWindowMaterial(resolved) : themeSolidShell(resolved)
 }
 
-/** 整文件级失败（读失败 / 坏 JSON / 非对象 / 未知 version）：两键一并回退默认 */
+/** 整文件级失败（读失败 / 坏 JSON / 非对象 / 未知 version）：回退默认 */
 function warnInvalidPreferences(reason: string): void {
-  console.warn(`[appearance] 外观偏好校验失败（${reason}），已回退默认（跟随系统 + 琥珀）`)
+  console.warn(`[appearance] 外观偏好校验失败（${reason}），已回退默认（跟随系统）`)
 }
 
 /** 默认骨架（每次新对象：调用方持有返回值改写不得污染共享常量） */
 function defaultPreferences(): StoredPreferences {
-  return { version: PREFERENCES_VERSION, appearanceMode: 'system', themeColor: 'amber' }
+  return { version: PREFERENCES_VERSION, appearanceMode: 'system' }
 }
 
-/** 外观模式键读取：坏值只回退本键（themeColor 照常读取），对齐 v1 既有容错语义 */
+/** 外观模式键读取：坏值只回退本键，对齐既有容错语义 */
 function readAppearanceMode(data: Record<string, unknown>): AppearanceMode {
   if (isAppearanceMode(data.appearanceMode)) return data.appearanceMode
-  console.warn('[appearance] appearanceMode 非法，已回退“跟随系统”（themeColor 照常读取）')
+  console.warn('[appearance] appearanceMode 非法，已回退“跟随系统”')
   return 'system'
 }
 
-/** 主题色键读取：缺键（v1 增键前的存量文件）静默补默认——合法兼容路径不告警；坏值
- * 中文告警回退“琥珀”且不影响 appearanceMode 的判定（settings.ts readHomepageUrl 同款） */
-function readThemeColor(data: Record<string, unknown>): ThemeSystemId {
-  const value = data.themeColor
-  if (value === undefined) return 'amber'
-  if (!isThemeSystemId(value)) {
-    console.warn(
-      `[appearance] themeColor 非法（${JSON.stringify(value)}），已回退“琥珀”（appearanceMode 不受影响）`
-    )
-    return 'amber'
-  }
-  return value
+/** 旧 preferences.json 里的 themeColor 键：读到时忽略——2026-12-10 起外观只有
+ *  亮暗两态，主题色三选已移除；键不回写、不告警，静默兼容存量文件 */
+function stripLegacyThemeColor(data: Record<string, unknown>): Record<string, unknown> {
+  const rest: Record<string, unknown> = { ...data }
+  delete rest['themeColor']
+  return rest
 }
 
 async function loadPreferences(): Promise<StoredPreferences> {
@@ -94,7 +83,7 @@ async function loadPreferences(): Promise<StoredPreferences> {
     raw = await readFile(preferencesPath(), 'utf-8')
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return defaultPreferences()
-    console.warn('[appearance] 读取外观偏好失败，已回退默认（跟随系统 + 琥珀）:', error)
+    console.warn('[appearance] 读取外观偏好失败，已回退默认（跟随系统）:', error)
     return defaultPreferences()
   }
 
@@ -115,34 +104,30 @@ async function loadPreferences(): Promise<StoredPreferences> {
     return defaultPreferences()
   }
 
-  // version 通过后逐键构造：单键坏值只回退该键默认，另一键照常读取
+  // version 通过后剥离遗留 themeColor 键再逐键构造
+  const cleaned = stripLegacyThemeColor(data)
   return {
     version: PREFERENCES_VERSION,
-    appearanceMode: readAppearanceMode(data),
-    themeColor: readThemeColor(data)
+    appearanceMode: readAppearanceMode(cleaned)
   }
 }
 
 async function savePreferences(preferences: StoredPreferences): Promise<void> {
-  // 原子写走 fs-utils.atomicWriteJson 单源（审查遗留低 1 修复——store.ts / settings.ts /
-  // history.ts 同族先例；tmp+rename 与失败清理语义一致，父目录自动递归创建）
+  // 原子写走 fs-utils.atomicWriteJson 单源（store.ts / settings.ts / history.ts
+  // 同族先例；tmp+rename 与失败清理语义一致，父目录自动递归创建）
   await atomicWriteJson(preferencesPath(), preferences)
 }
 
 class NativeAppearanceController implements AppearanceController {
   private mode: AppearanceMode = 'system'
-  private themeColor: ThemeSystemId = 'amber'
   private lastPublishedSnapshot: AppearanceSnapshot | null = null
-  /** 主题表面变化主进程侧出口（2026-09-25 立项为亮暗翻转；2026-10-30 chrome 表面
-   *  主题化专项扩义：亮暗或 themeColor 任一变化即通知）：index.ts 桥接 registry
-   *  同步存量 WebContentsView 兜底底色与 win32 主窗 WCO overlay 配色 */
+  /** 主题表面变化主进程侧出口（亮暗翻转即通知）：index.ts 桥接 registry 同步
+   *  存量 WebContentsView 兜底底色与 win32 主窗 WCO overlay 配色 */
   private readonly onThemeSurfaceChanged?: (snapshot: AppearanceSnapshot) => void
-  /** 上次已通知的（亮暗, 主题色）对（去重：init 首发一次，其后仅该对真变化时发；
-   *  mode 变化不翻转亮暗或不改主题色时不触发——表面派生只消费这两元） */
-  private lastNotifiedSurface: { resolvedTheme: ResolvedTheme; themeColor: ThemeSystemId } | null =
-    null
-  // setMode 与 setThemeColor 共用的持久化串行队列：并发写偏好依序落盘，落盘恒写全
-  // 两键（无部分键覆盖路径），队列吞错只保序不吞调用方结果
+  /** 上次已通知的亮暗（去重：init 首发一次，其后仅亮暗真变化时发；mode 变化
+   *  不翻转亮暗时不触发——表面派生只消费亮暗一元） */
+  private lastNotifiedSurface: ResolvedTheme | null = null
+  // setMode 的持久化串行队列：并发写偏好依序落盘，队列吞错只保序不吞调用方结果
   private writeQueue: Promise<unknown> = Promise.resolve()
   private isListening = false
 
@@ -154,11 +139,9 @@ class NativeAppearanceController implements AppearanceController {
     try {
       const preferences = await loadPreferences()
       this.mode = preferences.appearanceMode
-      this.themeColor = preferences.themeColor
       nativeTheme.themeSource = this.mode
     } catch (error) {
       this.mode = 'system'
-      this.themeColor = 'amber'
       console.warn('[appearance] 初始化外观失败，已回退默认并继续启动:', error)
       try {
         nativeTheme.themeSource = 'system'
@@ -177,8 +160,7 @@ class NativeAppearanceController implements AppearanceController {
   getSnapshot(): AppearanceSnapshot {
     return {
       mode: this.mode,
-      resolvedTheme: nativeTheme.shouldUseDarkColors ? 'dark' : 'light',
-      themeColor: this.themeColor
+      resolvedTheme: nativeTheme.shouldUseDarkColors ? 'dark' : 'light'
     }
   }
 
@@ -190,43 +172,15 @@ class NativeAppearanceController implements AppearanceController {
     const run = async (): Promise<AppearanceSnapshot> => {
       if (mode === this.mode) return this.getSnapshot()
 
-      // 持久化携带当前 themeColor：落盘恒写全两键，模式切换不会抹掉主题色偏好
+      // 持久化串行队列内落盘；主题色随域收缩不再落键
       await savePreferences({
         version: PREFERENCES_VERSION,
-        appearanceMode: mode,
-        themeColor: this.themeColor
+        appearanceMode: mode
       })
       this.mode = mode
       nativeTheme.themeSource = mode
-      // Electron 会为 themeSource 变化发送 updated；这里复用同一同步入口作为兜底，
-      // 同步事件与后续异步事件都会被完整 snapshot 去重。
-      this.syncSnapshot(true)
-      return this.getSnapshot()
-    }
-
-    const result = this.writeQueue.then(run, run)
-    this.writeQueue = result.catch(() => undefined)
-    return result
-  }
-
-  setThemeColor(themeColor: ThemeSystemId): Promise<AppearanceSnapshot> {
-    if (!isThemeSystemId(themeColor)) {
-      return Promise.reject(new Error(t('errors.invalidThemeColorParams')))
-    }
-
-    const run = async (): Promise<AppearanceSnapshot> => {
-      // 同值短路：不落盘不广播，直接返回当前快照（对齐 setMode 语义）
-      if (themeColor === this.themeColor) return this.getSnapshot()
-
-      await savePreferences({
-        version: PREFERENCES_VERSION,
-        appearanceMode: this.mode,
-        themeColor
-      })
-      this.themeColor = themeColor
-      // nativeTheme 不为主题色变化发 updated：背景色随系统底色族变化，这里显式走
-      // 同一同步入口——setBackgroundColor 循环按新快照派生底色，changed 广播由
-      // snapshotEquals 的 themeColor 比较去重
+      // Electron 会为 themeSource 变化发送 updated；这里复用同一同步入口作兜底，
+      // 同步事件与后续异步事件都会被完整 snapshot 去重
       this.syncSnapshot(true)
       return this.getSnapshot()
     }
@@ -237,10 +191,9 @@ class NativeAppearanceController implements AppearanceController {
   }
 
   /**
-   * 恢复出厂重置（阶段七，factoryReset 编排调用）：写回默认偏好（跟随系统 + 琥珀）
-   * 并复位内存态与 nativeTheme.themeSource，经 syncSnapshot(true) 走既有收尾——
-   * 全窗 setBackgroundColor 循环 + changed 去重广播（全部窗口镜像、底色、亮暗自动
-   * 跟随，无需调用方额外接线）。与 setMode/setThemeColor 同队列串行，失败原样上抛
+   * 恢复出厂重置（阶段七，factoryReset 编排调用）：写回默认偏好（跟随系统）并复位
+   * 内存态与 nativeTheme.themeSource，经 syncSnapshot(true) 走既有收尾——全窗
+   * setBackgroundColor 循环 + changed 去重广播；与 setMode 同队列串行，失败原样上抛
    * 由编排层如实中止；不设同值短路——重置语义下同值重写无害且保持「执行过」的落盘事实
    */
   resetToDefaults(): Promise<AppearanceSnapshot> {
@@ -248,10 +201,7 @@ class NativeAppearanceController implements AppearanceController {
       const defaults = defaultPreferences()
       await savePreferences(defaults)
       this.mode = defaults.appearanceMode
-      this.themeColor = defaults.themeColor
       nativeTheme.themeSource = this.mode
-      // Electron 会为 themeSource 变化发送 updated；这里复用同一同步入口作兜底，
-      // 同步事件与后续异步事件都会被完整 snapshot 去重（setMode 同款注释）
       this.syncSnapshot(true)
       return this.getSnapshot()
     }
@@ -272,7 +222,7 @@ class NativeAppearanceController implements AppearanceController {
 
     for (const window of BrowserWindow.getAllWindows()) {
       if (!transparentWindows.has(window)) {
-        window.setBackgroundColor(backgroundColorFor(snapshot.resolvedTheme, snapshot.themeColor))
+        window.setBackgroundColor(windowBackgroundFor(snapshot.resolvedTheme))
       }
     }
 
@@ -286,37 +236,28 @@ class NativeAppearanceController implements AppearanceController {
 
     this.lastPublishedSnapshot = snapshot
 
-    // 表面出口按（亮暗, 主题色）对去重（原亮暗单值去重随 2026-10-30 扩义升级）：
-    // themeColor 变化也需通知（WCO overlay 随系），mode-only 变化不通知
+    // 表面出口按亮暗去重（原「亮暗 × 主题色」对去重随主题色域收缩降维）
     if (
       this.onThemeSurfaceChanged &&
-      (this.lastNotifiedSurface === null ||
-        this.lastNotifiedSurface.resolvedTheme !== snapshot.resolvedTheme ||
-        this.lastNotifiedSurface.themeColor !== snapshot.themeColor)
+      (this.lastNotifiedSurface === null || this.lastNotifiedSurface !== snapshot.resolvedTheme)
     ) {
-      this.lastNotifiedSurface = {
-        resolvedTheme: snapshot.resolvedTheme,
-        themeColor: snapshot.themeColor
-      }
+      this.lastNotifiedSurface = snapshot.resolvedTheme
       this.onThemeSurfaceChanged(snapshot)
     }
   }
 }
 
 export function createAppearanceController(deps?: {
-  /** 主题表面变化回调（亮暗或 themeColor 任一变化，含 init 首次，按对去重在控制器内）：
+  /** 主题表面变化回调（亮暗变化，含 init 首次，按亮暗去重在控制器内）：
    *  主进程侧出口——index.ts 桥接 registry.applyFallbackBackground（只随亮暗）与
-   *  win32 主窗 WCO overlay 配色同步（随亮暗与主题色） */
+   *  win32 主窗 WCO overlay 配色同步（随亮暗） */
   onThemeSurfaceChanged?: (snapshot: AppearanceSnapshot) => void
 }): AppearanceController {
   return new NativeAppearanceController(deps?.onThemeSurfaceChanged)
 }
 
-export function getAppearanceBackgroundColor(
-  resolvedTheme: ResolvedTheme,
-  themeColor: ThemeSystemId
-): string {
-  return backgroundColorFor(resolvedTheme, themeColor)
+export function getAppearanceBackgroundColor(resolved: ResolvedTheme): string {
+  return windowBackgroundFor(resolved)
 }
 
 export function registerAppearanceIpc(controller: AppearanceController): void {
@@ -328,15 +269,6 @@ export function registerAppearanceIpc(controller: AppearanceController): void {
         return Promise.reject(new Error(t('errors.invalidAppearanceParams')))
       }
       return controller.setMode(payload.mode)
-    }
-  )
-  ipcMain.handle(
-    APPEARANCE_CHANNELS.setThemeColor,
-    (_event, payload: unknown): Promise<AppearanceSnapshot> => {
-      if (!isRecord(payload) || !isThemeSystemId(payload.themeColor)) {
-        return Promise.reject(new Error(t('errors.invalidThemeColorParams')))
-      }
-      return controller.setThemeColor(payload.themeColor)
     }
   )
 }

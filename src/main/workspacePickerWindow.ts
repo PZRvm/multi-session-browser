@@ -17,7 +17,7 @@ import type { UpdateSnapshot } from '../shared/updates'
 // 既有通道闭环。窗口形态与度量（sheet-smoke 实测 + DIP 常量）：darwin frame:false
 // 无框 sheet（模态呈现与定位由 macOS 托管，本机呈父窗居中卡片），win/linux 系统
 // 框 + resizable false + 字典取词标题；建窗 query 带 role/sys/lang（设置窗先例，
-// 首帧主题色与语言注入防闪变），后续主题翻转由 appearance 广播链自动覆盖
+// 语言首帧注入防闪变），后续亮暗翻转由 appearance 广播链自动覆盖
 //（getAllWindows setBackgroundColor，设置窗同款零接线）。
 
 import { BrowserWindow, dialog, ipcMain } from 'electron'
@@ -61,7 +61,6 @@ import { getCurrentLanguage, t } from './i18n'
 import { loadSnapshot } from './store'
 import { logFailureAsync } from './ipc-utils'
 import type { ResolvedTheme } from '../shared/appearance'
-import type { ThemeSystemId } from '../shared/themeSystems'
 
 /** kind 白名单（对齐 CONFIRM_KINDS allowlist 先例），白名单外整单拒绝；
  * workspace-move-batch 已于 2026-10-23 随批量多选退役删除 */
@@ -354,7 +353,7 @@ function resolveCancelled(reason: string): void {
 export function showUpdateDetailsWindow(
   parent: BrowserWindow,
   update: UpdateSnapshot,
-  deps: { getResolvedTheme: () => ResolvedTheme; getThemeColor: () => ThemeSystemId }
+  deps: { getResolvedTheme: () => ResolvedTheme }
 ): Promise<WorkspacePickerResult> {
   if (pending || managedImport || parent.isDestroyed())
     return Promise.resolve({ status: 'cancelled' })
@@ -382,8 +381,6 @@ export function registerWorkspacePickerIpc(deps: {
   getMainWindow: () => BrowserWindow | null
   /** 当前解析主题（建窗背景色，设置窗同款注入） */
   getResolvedTheme: () => ResolvedTheme
-  /** 当前主题色（建窗背景色与 query sys 现取，设置窗同款注入） */
-  getThemeColor: () => ThemeSystemId
 }): void {
   // show：主窗 shell 触发（sender 白名单 = 主窗，对齐 settings:open 先例）——守卫 →
   // 同步预留 pending 槽位（取消上一请求 + 立即占位，检查与赋值之间不得插入 await，
@@ -613,7 +610,7 @@ export function registerWorkspacePickerIpc(deps: {
  */
 function openSheet(
   mainWindow: BrowserWindow,
-  deps: { getResolvedTheme: () => ResolvedTheme; getThemeColor: () => ThemeSystemId },
+  deps: { getResolvedTheme: () => ResolvedTheme },
   context: WorkspacePickerContext
 ): void {
   const sheet = new BrowserWindow({
@@ -641,7 +638,7 @@ function openSheet(
               : t('sessions.moveModal.titleFallback'),
     autoHideMenuBar: true,
     ...(process.platform === 'darwin' ? { frame: false as const } : {}),
-    backgroundColor: getAppearanceBackgroundColor(deps.getResolvedTheme(), deps.getThemeColor()),
+    backgroundColor: getAppearanceBackgroundColor(deps.getResolvedTheme()),
     parent: mainWindow,
     modal: true,
     webPreferences: {
@@ -683,7 +680,6 @@ function openSheet(
   // chrome 参数）；catch 静默关闭期在途加载的 ERR_ABORTED（close 触发 unload 竞态）
   const query = new URLSearchParams({
     role: WORKSPACE_PICKER_WINDOW_ROLE,
-    sys: deps.getThemeColor(),
     lang: getCurrentLanguage()
   })
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {

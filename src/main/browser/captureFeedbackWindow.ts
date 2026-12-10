@@ -25,7 +25,6 @@ import type {
   CaptureFeedbackDataPayload,
   CaptureFeedbackShowPayload
 } from '../../shared/capture'
-import type { ThemeSystemId } from '../../shared/themeSystems'
 
 export interface CaptureFeedbackWindows {
   /** 显示/更新反馈条（幂等）：懒创建子视图、重定位、内容就绪后显示（不夺焦） */
@@ -56,8 +55,6 @@ function boundsFor(anchor: CaptureFeedbackShowPayload): Electron.Rectangle {
 export function createCaptureFeedbackWindows(deps: {
   /** 宿主窗口解析：'main' → 主窗口显式引用，独立窗口 → 登记表现取（index.ts 注入） */
   getWindow: (windowId: string) => BrowserWindow | null
-  /** 当前主题色（建窗 query sys 现取，统一注入不特判；index.ts 注入） */
-  getThemeColor: () => ThemeSystemId
 }): CaptureFeedbackWindows {
   interface ViewEntry {
     view: WebContentsView
@@ -150,11 +147,9 @@ export function createCaptureFeedbackWindows(deps: {
     })
 
     // 同 renderer 入口 + query 子窗角色（omniboxSuggest 同款双路径）；catch 留痕后
-    // 静默（审查低-4 口径）。sys/lang 创建时刻注入（语言更新经 settings:changed 推送）
-    const sys = deps.getThemeColor()
+    // 静默（审查低-4 口径）。lang 创建时刻注入（语言更新经 settings:changed 推送）
     const query: Record<string, string> = {
       role: CAPTURE_FEEDBACK_WINDOW_ROLE,
-      sys,
       lang: getCurrentLanguage()
     }
     const onRejected = (error: unknown): void => {

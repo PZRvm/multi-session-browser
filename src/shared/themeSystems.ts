@@ -1,385 +1,276 @@
-// 主题系统配置单源（设置专项阶段五，2026-09-17 立项裁决：主题定义以配置文件方式
-// 开放，不写死在 CSS 里）。三套设计系统 = 琥珀（默认，现行暖灰世界原样）/ 雾蓝 /
-// 苔绿，定稿依据 notes/demo/theme-systems-demo.html（2026-09-17 用户裁决）与本阶段
-// 对比度矩阵（notes/accept/20260917132912-…/20260917134932-对比度矩阵.md）。
+// 设计 token 单源（macOS 通透空间感 UI 重构，2026-12-10 用户定稿）：单一设计系统
+// 亮暗两态——「毛玻璃窗体 + 悬浮面板 + 安静侧栏」的 macOS 原生通透风格，数值取自
+// macOS 系统色，与主窗口单页稿（book/docs/prototypes/macos-native-main-window.html
+// 第八轮定稿）一致。
 //
 // 单源地位与对账关系：
-// - 每套系统 × 昼夜两态的全部主题化 token 在此**显式落值**；app.css 的 :root / 暗色
-//   媒体查询块只是「无 JS 期的琥珀系缺省值 + 对账基准」，运行时由 renderer 注入链
-//   （src/renderer/src/theme.ts）经 themeCssVariables 全量覆盖。两处字面量改一处须
-//   同步另一处（src/main/appearance.ts 背景常量对账先例的延伸）。
-// - 主进程窗口背景色（建窗注入 + 全窗 setBackgroundColor）经 themeBoardBackground
-//   从本文件派生，主进程不解析 CSS、不拼颜色字符串。
-// - 新增一套主题 = 在 THEME_SYSTEMS 增加一条配置（Record 键类型强制三件套齐全），
-//   CSS 与组件零改动；增删系统后同步 THEME_SYSTEM_IDS 闭集即可。
+// - 全部主题化 token 在此显式落值；app.css 的 :root / 暗色媒体查询块只是「无 JS 期
+//   缺省值 + 对账基准」，运行时由 renderer 注入链（src/renderer/src/theme.ts）经
+//   themeCssVariables 全量覆写。两处字面量改一处须同步另一处。
+// - 主进程窗口底色经 themeWindowMaterial（macOS vibrancy 材质色）与
+//   themeSolidShell（Windows/Linux 实色窗底 = --win 的 RGB）从本文件派生，主进程
+//   不解析 CSS、不拼颜色字符串。
+// - 主题色三选（琥珀/雾蓝/苔绿）已随 2026-12-10 裁决整套移除，外观只剩「跟随系统/
+//   白天/黑夜」；建窗 query sys 注入契约随之退役（首帧亮暗由 renderer bootstrap
+//   直接读 matchMedia，运行期变更经 appearance:changed 广播）。
 //
-// 建窗 query 注入契约：主进程四处建窗（主窗/独立窗/设置窗/建议子窗）URL 追加
-// `sys=<ThemeSystemId>`，renderer 求值期消费作首帧初始值（防非琥珀主题开窗闪色）；
-// 运行期变更一律经 appearance:changed 广播，query 不再被读取。
-//
-// 派生规则（雾蓝/苔绿缺口 token 与琥珀系同法推导，逐条可复算）：
-// - scrollbarThumb ≈ hairline 与 controlLine 的逐通道中点；scrollbarHover ≡ controlLine
-//   （同值异义 token，琥珀既有关系）。
-// - hoverVeil 亮 = ink RGB @ 0.08；暗 = rgba(255,255,255,0.08)（琥珀暗态既有先例）。
-// - accentVeil = accentInk RGB @ 0.12。
-// - panelDivider 亮 ≈ hairline × 0.92；暗 ≈ bg × 0.7（四舍五入）。
-// - tileInk 与 loading 昼夜翻转：亮 = accentDeep、暗 = accentBase（计数砖昼夜语言）。
-// - accentDeep 暗态值仅作结构补齐，暗态无消费方（对比度矩阵注 1）。
-// - chrome 表面族（2026-10-30 主题化专项，需求：主题切换时右侧顶部栏/输入框栏背景
-//   随系换色——原「右区恒中性灰阶」原则随 DESIGN.md 双世界条目同日修订）：雾蓝锚定
-//   原中性灰阶值（#dee1e6/#f1f3f4 族，「已适配」现状即定稿）；琥珀/苔绿同明度异色相
-//   按各自板面色族推导。亮态规则（以雾蓝锚定值反推，插值取整 ±1，显式落值为准）——
-//   chromeTabbar = hairline 向 raised 约 78% 插值；chromeToolbar = bg + (3,2,1)；
-//   chromeLine = hairline − (5,7,8)；chromeTabSeparator = chromeTabbar − (38,37,37)；
-//   chromeSurface/chromeOmniboxBg 亮态三系恒 #ffffff（浏览器画布中性白惯例）；
-//   chromeTabbarDragTarget = chromeTabbar − 26/通道。暗态——琥珀暗板为近黑蓝系与雾蓝
-//   暗板同族（bg #101418 vs #11151a），表面取与雾蓝同值；苔绿暗板为绿系近黑
-//  （G > R/B），同明度绿色相偏移（dragTarget 的 G 通道再多 +3 随族，line 的 B 通道
-//   −3 随族）。暗态关系：surface/omnibox ≡ tabbar、tab-active ≡ toolbar（亮暗同
-//   关系；tab-active 为映射别名不另落配置键）。
+// 扩展面板冻结值注记：扩展面板按 2026-12-10 用户裁决「与现状完全一致」，消费的
+// --chrome-surface / --chrome-ink / --chrome-ink-dim / --chrome-line /
+// --chrome-tab-active / --chrome-hover-veil 六个变量在 app.css 原样保留、取值冻结
+// （雾蓝系表面族原值），不在本文件注入范围。
 
-export type ThemeSystemId = 'amber' | 'mist' | 'moss'
-
-// 主题色闭集单一事实源：守卫、色板 UI 与 IPC 守卫均由此派生，防增删系统时漏改
-export const THEME_SYSTEM_IDS: ThemeSystemId[] = ['amber', 'mist', 'moss']
-
-export function isThemeSystemId(value: unknown): value is ThemeSystemId {
-  return (THEME_SYSTEM_IDS as string[]).includes(value as ThemeSystemId)
-}
-
-/** 单套系统单态的全部主题化 token（值即 CSS 变量字面量，经 themeCssVariables 映射） */
 export interface ThemeModeTokens {
-  /** 纸面底 --board-bg（同时是建窗背景色来源，themeBoardBackground） */
-  bg: string
-  /** 抬升层 --board-bg-raised */
-  raised: string
-  /** 发丝线 --board-hairline */
-  hairline: string
-  /** 计数砖面 --board-tile */
-  tile: string
-  /** 砖线 --board-tile-line */
-  tileLine: string
-  /** 砖上数字 --board-tile-ink（亮 = accentDeep / 暗 = accentBase，昼夜翻转） */
-  tileInk: string
-  /** 滚动条 thumb --board-scrollbar-thumb */
-  scrollbarThumb: string
-  /** 滚动条 hover --board-scrollbar-hover（≡ controlLine） */
-  scrollbarHover: string
-  /** 主墨 --board-ink */
-  ink: string
-  /** 次墨 --board-ink-dim */
-  inkDim: string
-  /** 板面悬停蒙版 --board-hover-veil */
-  hoverVeil: string
-  /** 板面表单控件描边 --board-control-line */
-  controlLine: string
-  /** 分段控件选中瓣 --board-segment-selected-bg */
-  segmentSelected: string
-  /** 分隔条 --panel-divider */
-  panelDivider: string
-  /** 强调色基 --accent（原 --amber 改名，语义 = 默认强调色而非专属琥珀） */
-  accent: string
-  /** 强调色悬停 --accent-strong（主按钮 hover） */
-  accentStrong: string
-  /** 强调色按压 --accent-press（主按钮 active） */
-  accentPress: string
-  /** 强调色深（不设独立 CSS 变量：经 tileInk(亮)/loading(亮) 两映射消费，与
-   * accentInk/accentVeil 的 RGB 一起构成配置内部派生源） */
-  accentDeep: string
-  /** 强调色上的墨 --accent-ink（反白行与主按钮文字） */
-  accentInk: string
-  /** 强调色蒙版 --accent-veil（反白行内菜单 veil 等） */
-  accentVeil: string
-  /** 加载信号 --loading（亮 = accentDeep / 暗 = accentBase，与 tileInk 同规则） */
-  loading: string
-  /** Chrome 侧 Tab 栏底 --chrome-tabbar（表面族 2026-10-30 主题化；亮 = hairline 向
-   *  raised 78% 插值；暗 ≡ surface/omnibox 同值，规则见头注） */
-  chromeTabbar: string
-  /** Chrome 侧工具栏底 --chrome-toolbar（亮 = bg + (3,2,1)；--chrome-tab-active 同值
-   *  别名映射，不另落配置键） */
-  chromeToolbar: string
-  /** Chrome 侧工具栏底线 --chrome-line（亮 = hairline − (5,7,8)） */
-  chromeLine: string
-  /** Tab 分隔线 --chrome-tab-separator（= chromeTabbar − (38,37,37)） */
-  chromeTabSeparator: string
-  /** 非活动 Tab 药丸与浏览器框架底 --chrome-surface（亮恒 #ffffff / 暗 ≡ tabbar） */
-  chromeSurface: string
-  /** 地址输入框底 --chrome-omnibox-bg（亮恒 #ffffff / 暗 ≡ tabbar） */
-  chromeOmniboxBg: string
-  /** 拖拽落点高亮 --chrome-tabbar-drag-target（= chromeTabbar − 26/通道，苔绿暗态
-   *  G 通道再 +3 随族） */
-  chromeTabbarDragTarget: string
-}
-
-export interface ThemeSystem {
-  id: ThemeSystemId
-  /** 中文名（设置窗色板行 aria-label 与选中态文案消费） */
+  /** 窗体材质 --win：顶栏带、侧栏、面板以外的全部（macOS 半透明材质色，叠 vibrancy
+   *  透出壁纸；Windows/Linux 实色窗底取其 RGB，见 themeSolidShell） */
+  win: string
+  /** 工具栏、激活标签、查找条（同一实色） --bar */
+  bar: string
+  /** 网页画布、行内重命名框、设置详情面板 --content；页面视图兜底暗值与它同值 */
+  content: string
+  /** 不透明浮层：菜单、下拉、提示气泡 --sheet */
+  sheet: string
+  /** 浮层内的输入框、勾选框底 --sheet-field */
+  sheetField: string
+  /** 模态 sheet 的材质 --sheet-material，配 40px 背景模糊 */
+  sheetMaterial: string
+  /** sheet 里的胶囊按钮 --sheet-pill */
+  sheetPill: string
+  /** sheet 里的勾选框、分段控件底 --sheet-ctl */
+  sheetCtl: string
+  /** sheet 里选中的分段瓣 --sheet-on */
+  sheetOn: string
+  /** sheet 里的弹出式按钮 --sheet-pop */
+  sheetPop: string
+  /** 地址栏建议行的悬停与选中蒙版 --om-hover / --om-active（取现状值） */
+  omHover: string
+  omActive: string
+  /** 主文字 --label */
   label: string
-  /** 色板色样（设置窗主题色行 swatch = 各系统信号基色） */
-  swatch: string
-  light: ThemeModeTokens
-  dark: ThemeModeTokens
+  /** 次级文字、图标钮默认色 --label-2 */
+  label2: string
+  /** 占位符、空态说明、分区标题 --label-3 */
+  label3: string
+  /** 禁用图标 --label-4 */
+  label4: string
+  /** 选中的会话行、设置分类行：色调填充、无描边 --sel */
+  sel: string
+  /** 会话行悬停 --row-hover */
+  rowHover: string
+  /** 图标钮、菜单行的悬停与按下 --hover / --pressed */
+  hover: string
+  pressed: string
+  /** 地址栏底色 --field，聚焦时加深一档 --field-hover */
+  field: string
+  fieldHover: string
+  /** 控件底：工作区选择器、更新钮、分段控件 --ctrl；hover/按下沿 -hover/-active */
+  ctrl: string
+  ctrlHover: string
+  /** 控件按下/选中瓣 --ctrl-active */
+  ctrlActive: string
+  /** 未选中标签的悬停胶囊 --tab-hover */
+  tabHover: string
+  /** 未选中标签的标题与图标 --tab-text */
+  tabText: string
+  /** 标签关闭钮 --tab-x / --tab-x-on */
+  tabX: string
+  tabXOn: string
+  /** 未选中标签之间的间隔线 --tab-sep */
+  tabSep: string
+  /** 工具栏与画布之间的发丝线 --bar-line */
+  barLine: string
+  /** 浮层内的分隔线 --line */
+  line: string
+  /** 默认动作、开关、选中瓣、更新角标、对勾 --accent（macOS 系统蓝） */
+  accent: string
+  /** 危险区、错误 --danger（app.css 全局常量对账，注入链不覆盖） */
+  danger: string
+  /** 录制信号 --rec */
+  rec: string
+  /** 会话身份色 8 色板 --id-0 … --id-7（落在行首字块上） */
+  id: readonly [string, string, string, string, string, string, string, string]
+  /** 面板的 .5px 外描边与内高光 --panel-edge / --panel-inner */
+  panelEdge: string
+  panelInner: string
+  /** 主区域面板的投影 --panel-shadow：纵偏移不小于模糊半径，投影不上越顶边 */
+  panelShadow: string
+  /** 四周留白的独立面板（设置详情、截图编辑器）的整圈投影 --panel-shadow-float */
+  panelShadowFloat: string
+  /** 浮层投影 --pop-shadow */
+  popShadow: string
+  /** 窗口自身的描边 --win-edge / --win-inner */
+  winEdge: string
+  winInner: string
 }
 
-export const THEME_SYSTEMS: Record<ThemeSystemId, ThemeSystem> = {
-  amber: {
-    id: 'amber',
-    label: '琥珀',
-    swatch: '#ffb000',
-    light: {
-      bg: '#f6f4ee',
-      raised: '#ede9df',
-      hairline: '#d8d2c5',
-      tile: '#ede9df',
-      tileLine: '#d8d2c5',
-      tileInk: '#9a5f00',
-      scrollbarThumb: '#c9c1b2',
-      scrollbarHover: '#bcb4a6',
-      ink: '#1e2329',
-      inkDim: '#616974',
-      hoverVeil: 'rgba(30, 35, 41, 0.08)',
-      controlLine: '#bcb4a6',
-      segmentSelected: '#ffffff',
-      panelDivider: '#c7c1b5',
-      accent: '#ffb000',
-      accentStrong: '#ffc133',
-      accentPress: '#e6a000',
-      accentDeep: '#9a5f00',
-      accentInk: '#221a00',
-      accentVeil: 'rgba(34, 26, 0, 0.12)',
-      loading: '#9a5f00',
-      chromeTabbar: '#e8e4d9',
-      chromeToolbar: '#f9f6ef',
-      chromeLine: '#d3cbbd',
-      chromeTabSeparator: '#c2bfb4',
-      chromeSurface: '#ffffff',
-      chromeOmniboxBg: '#ffffff',
-      chromeTabbarDragTarget: '#cecabf'
-    },
-    dark: {
-      bg: '#101418',
-      raised: '#1a2026',
-      hairline: '#232830',
-      tile: '#1a2026',
-      tileLine: '#2a313a',
-      tileInk: '#ffb000',
-      scrollbarThumb: '#2a313a',
-      scrollbarHover: '#3a434e',
-      ink: '#f5f0e8',
-      inkDim: '#9aa3ad',
-      hoverVeil: 'rgba(255, 255, 255, 0.08)',
-      controlLine: '#3a434e',
-      segmentSelected: '#2a313a',
-      panelDivider: '#0b0e11',
-      accent: '#ffb000',
-      accentStrong: '#ffc133',
-      accentPress: '#e6a000',
-      accentDeep: '#9a5f00',
-      accentInk: '#221a00',
-      accentVeil: 'rgba(34, 26, 0, 0.12)',
-      loading: '#ffb000',
-      // 暗态表面与雾蓝同值（琥珀暗板近黑蓝系同族，规则见头注）
-      chromeTabbar: '#202124',
-      chromeToolbar: '#292a2d',
-      chromeLine: '#3c4043',
-      chromeTabSeparator: '#3c4043',
-      chromeSurface: '#202124',
-      chromeOmniboxBg: '#202124',
-      chromeTabbarDragTarget: '#444548'
-    }
+export const THEME_TOKENS: Record<'light' | 'dark', ThemeModeTokens> = {
+  light: {
+    win: 'rgba(228, 231, 237, 0.76)',
+    bar: '#f5f5f7',
+    content: '#ffffff',
+    sheet: '#f1f1f3',
+    sheetField: '#ffffff',
+    sheetMaterial: 'rgba(228, 228, 230, 0.93)',
+    sheetPill: 'rgba(255, 255, 255, 0.52)',
+    sheetCtl: 'rgba(255, 255, 255, 0.56)',
+    sheetOn: 'rgba(0, 0, 0, 0.075)',
+    sheetPop: 'rgba(0, 0, 0, 0.035)',
+    omHover: 'rgba(0, 0, 0, 0.08)',
+    omActive: 'rgba(0, 0, 0, 0.14)',
+    label: 'rgba(0, 0, 0, 0.85)',
+    label2: 'rgba(0, 0, 0, 0.5)',
+    label3: 'rgba(0, 0, 0, 0.26)',
+    label4: 'rgba(0, 0, 0, 0.14)',
+    sel: 'rgba(0, 0, 0, 0.08)',
+    rowHover: 'rgba(0, 0, 0, 0.045)',
+    hover: 'rgba(0, 0, 0, 0.055)',
+    pressed: 'rgba(0, 0, 0, 0.1)',
+    field: 'rgba(0, 0, 0, 0.05)',
+    fieldHover: 'rgba(0, 0, 0, 0.08)',
+    ctrl: 'rgba(0, 0, 0, 0.052)',
+    ctrlHover: 'rgba(0, 0, 0, 0.08)',
+    ctrlActive: 'rgba(0, 0, 0, 0.115)',
+    tabHover: 'rgba(255, 255, 255, 0.48)',
+    tabText: 'rgba(0, 0, 0, 0.72)',
+    tabX: 'rgba(0, 0, 0, 0.54)',
+    tabXOn: 'rgba(0, 0, 0, 0.68)',
+    tabSep: 'rgba(0, 0, 0, 0.18)',
+    barLine: 'rgba(0, 0, 0, 0.1)',
+    line: 'rgba(0, 0, 0, 0.08)',
+    accent: '#007aff',
+    danger: '#d70015',
+    rec: '#ff3b30',
+    id: ['#3478F6', '#30B0A6', '#4DAF55', '#E5A023', '#E8604C', '#D9598E', '#8E63D6', '#5590BE'],
+    panelEdge: 'rgba(0, 0, 0, 0.14)',
+    panelInner: 'rgba(255, 255, 255, 0.55)',
+    panelShadow: '0 8px 8px rgba(0, 0, 0, 0.06), 0 14px 14px rgba(0, 0, 0, 0.10)',
+    panelShadowFloat: '0 2px 8px rgba(0, 0, 0, 0.06), 0 10px 26px rgba(0, 0, 0, 0.10)',
+    popShadow:
+      '0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 10px 30px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08)',
+    winEdge: 'rgba(0, 0, 0, 0.22)',
+    winInner: 'rgba(255, 255, 255, 0.5)'
   },
-  mist: {
-    id: 'mist',
-    label: '雾蓝',
-    swatch: '#a4bcd1',
-    light: {
-      bg: '#eef1f3',
-      raised: '#e3e7ea',
-      hairline: '#ccd2d9',
-      tile: '#e3e7ea',
-      tileLine: '#ccd2d9',
-      tileInk: '#31536e',
-      scrollbarThumb: '#c0c8d0',
-      scrollbarHover: '#b5bfc8',
-      ink: '#1c242c',
-      inkDim: '#5c6875',
-      hoverVeil: 'rgba(28, 36, 44, 0.08)',
-      controlLine: '#b5bfc8',
-      segmentSelected: '#ffffff',
-      panelDivider: '#bcc1c8',
-      accent: '#a4bcd1',
-      accentStrong: '#b2c7d9',
-      accentPress: '#90aec6',
-      accentDeep: '#31536e',
-      accentInk: '#101c29',
-      accentVeil: 'rgba(16, 28, 41, 0.12)',
-      loading: '#31536e',
-      // 表面族 = 原中性灰阶锚定值（主题化专项的推导基准，「已适配」现状即定稿）
-      chromeTabbar: '#dee1e6',
-      chromeToolbar: '#f1f3f4',
-      chromeLine: '#c7cbd1',
-      chromeTabSeparator: '#b8bcc1',
-      chromeSurface: '#ffffff',
-      chromeOmniboxBg: '#ffffff',
-      chromeTabbarDragTarget: '#c4c7cc'
-    },
-    dark: {
-      bg: '#11151a',
-      raised: '#1b222b',
-      hairline: '#252e39',
-      tile: '#1b222b',
-      tileLine: '#2c3745',
-      tileInk: '#a4bcd1',
-      scrollbarThumb: '#303a46',
-      scrollbarHover: '#3b4754',
-      ink: '#edf0f3',
-      inkDim: '#909ba8',
-      hoverVeil: 'rgba(255, 255, 255, 0.08)',
-      controlLine: '#3b4754',
-      segmentSelected: '#2c3745',
-      panelDivider: '#0c0f12',
-      accent: '#a4bcd1',
-      accentStrong: '#b2c7d9',
-      accentPress: '#90aec6',
-      accentDeep: '#31536e',
-      accentInk: '#101c29',
-      accentVeil: 'rgba(16, 28, 41, 0.12)',
-      loading: '#a4bcd1',
-      chromeTabbar: '#202124',
-      chromeToolbar: '#292a2d',
-      chromeLine: '#3c4043',
-      chromeTabSeparator: '#3c4043',
-      chromeSurface: '#202124',
-      chromeOmniboxBg: '#202124',
-      chromeTabbarDragTarget: '#444548'
-    }
-  },
-  moss: {
-    id: 'moss',
-    label: '苔绿',
-    swatch: '#a8cf8e',
-    light: {
-      bg: '#f1f4ea',
-      raised: '#e6ebdb',
-      hairline: '#ced6bd',
-      tile: '#e6ebdb',
-      tileLine: '#ced6bd',
-      // accentDeep 由 demo 概念值 #4c7a2f 压深至 #477329（对比度矩阵调值记录：
-      // 计数砖数字亮态 4.18 → 4.60 达 4.5:1）
-      tileInk: '#477329',
-      scrollbarThumb: '#c3ccb1',
-      scrollbarHover: '#b9c2a5',
-      ink: '#1f2519',
-      inkDim: '#616a55',
-      hoverVeil: 'rgba(31, 37, 25, 0.08)',
-      controlLine: '#b9c2a5',
-      segmentSelected: '#ffffff',
-      panelDivider: '#bdc5ae',
-      accent: '#a8cf8e',
-      accentStrong: '#b6d89f',
-      accentPress: '#96c07c',
-      accentDeep: '#477329',
-      accentInk: '#172207',
-      accentVeil: 'rgba(23, 34, 7, 0.12)',
-      loading: '#477329',
-      chromeTabbar: '#e1e6d4',
-      chromeToolbar: '#f4f6eb',
-      chromeLine: '#c9cfb5',
-      chromeTabSeparator: '#bbc1af',
-      chromeSurface: '#ffffff',
-      chromeOmniboxBg: '#ffffff',
-      chromeTabbarDragTarget: '#c7ccba'
-    },
-    dark: {
-      bg: '#0f140f',
-      raised: '#19221a',
-      hairline: '#232f24',
-      tile: '#19221a',
-      tileLine: '#2a3a2c',
-      tileInk: '#a8cf8e',
-      scrollbarThumb: '#2e3a2c',
-      scrollbarHover: '#3a4534',
-      ink: '#eef2e6',
-      inkDim: '#92a289',
-      hoverVeil: 'rgba(255, 255, 255, 0.08)',
-      controlLine: '#3a4534',
-      segmentSelected: '#2a3a2c',
-      panelDivider: '#0b0e0b',
-      accent: '#a8cf8e',
-      accentStrong: '#b6d89f',
-      accentPress: '#96c07c',
-      accentDeep: '#477329',
-      accentInk: '#172207',
-      accentVeil: 'rgba(23, 34, 7, 0.12)',
-      loading: '#a8cf8e',
-      // 苔绿暗系：绿系近黑（G > R/B，同明度偏移，规则见头注）
-      chromeTabbar: '#1f2320',
-      chromeToolbar: '#282d29',
-      chromeLine: '#3b423c',
-      chromeTabSeparator: '#3b423c',
-      chromeSurface: '#1f2320',
-      chromeOmniboxBg: '#1f2320',
-      chromeTabbarDragTarget: '#434a44'
-    }
+  dark: {
+    win: 'rgba(36, 36, 40, 0.76)',
+    bar: '#36363a',
+    content: '#1e1e1e',
+    sheet: '#2b2b2d',
+    sheetField: '#1b1b1d',
+    sheetMaterial: 'rgba(40, 40, 42, 0.94)',
+    sheetPill: 'rgba(255, 255, 255, 0.12)',
+    sheetCtl: 'rgba(255, 255, 255, 0.11)',
+    sheetOn: 'rgba(255, 255, 255, 0.18)',
+    sheetPop: 'rgba(255, 255, 255, 0.07)',
+    omHover: 'rgba(255, 255, 255, 0.08)',
+    omActive: 'rgba(255, 255, 255, 0.20)',
+    label: 'rgba(255, 255, 255, 0.86)',
+    label2: 'rgba(255, 255, 255, 0.55)',
+    label3: 'rgba(255, 255, 255, 0.26)',
+    label4: 'rgba(255, 255, 255, 0.14)',
+    sel: 'rgba(255, 255, 255, 0.10)',
+    rowHover: 'rgba(255, 255, 255, 0.055)',
+    hover: 'rgba(255, 255, 255, 0.07)',
+    pressed: 'rgba(255, 255, 255, 0.12)',
+    field: 'rgba(255, 255, 255, 0.08)',
+    fieldHover: 'rgba(255, 255, 255, 0.12)',
+    ctrl: 'rgba(255, 255, 255, 0.08)',
+    ctrlHover: 'rgba(255, 255, 255, 0.12)',
+    ctrlActive: 'rgba(255, 255, 255, 0.20)',
+    tabHover: 'rgba(255, 255, 255, 0.095)',
+    tabText: 'rgba(255, 255, 255, 0.78)',
+    tabX: 'rgba(255, 255, 255, 0.64)',
+    tabXOn: 'rgba(255, 255, 255, 0.82)',
+    tabSep: 'rgba(255, 255, 255, 0.17)',
+    barLine: 'rgba(0, 0, 0, 0.55)',
+    line: 'rgba(255, 255, 255, 0.09)',
+    accent: '#0a84ff',
+    danger: '#ff6961',
+    rec: '#ff453a',
+    id: ['#5A95F8', '#4FC7BC', '#6BC66F', '#F0B444', '#F07A66', '#E879A6', '#A882EA', '#74A8D4'],
+    panelEdge: 'rgba(0, 0, 0, 0.65)',
+    panelInner: 'rgba(255, 255, 255, 0.11)',
+    panelShadow: '0 8px 8px rgba(0, 0, 0, 0.34), 0 14px 14px rgba(0, 0, 0, 0.28)',
+    panelShadowFloat: '0 2px 10px rgba(0, 0, 0, 0.34), 0 10px 28px rgba(0, 0, 0, 0.28)',
+    popShadow:
+      '0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 10px 30px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08)',
+    winEdge: 'rgba(0, 0, 0, 0.7)',
+    winInner: 'rgba(255, 255, 255, 0.16)'
   }
 }
 
 /**
  * 主题 token → CSS 变量映射（renderer 注入链逐条 setProperty 的唯一依据）。
- * 未收录的 CSS 变量为全局常量、不随主题系统：--accent-ink-dim（零引用留置）、
- * --idle、--danger/--danger-veil、--mask、chrome 墨族与蒙版族（--chrome-ink/
- * -ink-dim/-disabled/-error、各 veil、--chrome-tab-insert）与 color-scheme
- * （见 app.css；chrome 表面族已随 2026-10-30 专项主题化收录下方）。
+ * 未收录的变量为全局常量、不随亮暗注入：--on-accent（强调色上的文字，恒白）、
+ * --idle、--mask、--danger-veil、--scrollbar-thumb/-hover、--tab-insert、
+ * 扩展面板冻结值族与 color-scheme（见 app.css）。
  */
-export function themeCssVariables(
-  id: ThemeSystemId,
-  resolved: 'light' | 'dark'
-): Record<string, string> {
-  const t = THEME_SYSTEMS[id][resolved]
+export function themeCssVariables(resolved: 'light' | 'dark'): Record<string, string> {
+  const t = THEME_TOKENS[resolved]
   return {
-    '--board-bg': t.bg,
-    '--board-bg-raised': t.raised,
-    '--board-hairline': t.hairline,
-    '--board-tile': t.tile,
-    '--board-tile-line': t.tileLine,
-    '--board-tile-ink': t.tileInk,
-    '--board-scrollbar-thumb': t.scrollbarThumb,
-    '--board-scrollbar-hover': t.scrollbarHover,
-    '--board-ink': t.ink,
-    '--board-ink-dim': t.inkDim,
-    '--board-hover-veil': t.hoverVeil,
-    '--board-control-line': t.controlLine,
-    '--board-segment-selected-bg': t.segmentSelected,
-    '--panel-divider': t.panelDivider,
+    '--win': t.win,
+    '--bar': t.bar,
+    '--content': t.content,
+    '--sheet': t.sheet,
+    '--sheet-field': t.sheetField,
+    '--sheet-material': t.sheetMaterial,
+    '--sheet-pill': t.sheetPill,
+    '--sheet-ctl': t.sheetCtl,
+    '--sheet-on': t.sheetOn,
+    '--sheet-pop': t.sheetPop,
+    '--om-hover': t.omHover,
+    '--om-active': t.omActive,
+    '--label': t.label,
+    '--label-2': t.label2,
+    '--label-3': t.label3,
+    '--label-4': t.label4,
+    '--sel': t.sel,
+    '--row-hover': t.rowHover,
+    '--hover': t.hover,
+    '--pressed': t.pressed,
+    '--field': t.field,
+    '--field-hover': t.fieldHover,
+    '--ctrl': t.ctrl,
+    '--ctrl-hover': t.ctrlHover,
+    '--ctrl-active': t.ctrlActive,
+    '--tab-hover': t.tabHover,
+    '--tab-text': t.tabText,
+    '--tab-x': t.tabX,
+    '--tab-x-on': t.tabXOn,
+    '--tab-sep': t.tabSep,
+    '--bar-line': t.barLine,
+    '--line': t.line,
     '--accent': t.accent,
-    '--accent-strong': t.accentStrong,
-    '--accent-press': t.accentPress,
-    '--accent-ink': t.accentInk,
-    '--accent-veil': t.accentVeil,
-    '--loading': t.loading,
-    // chrome 表面族（tab-active 为 toolbar 的同值别名——融合裁决连续面关系，规则见头注）
-    '--chrome-tabbar': t.chromeTabbar,
-    '--chrome-toolbar': t.chromeToolbar,
-    '--chrome-tab-active': t.chromeToolbar,
-    '--chrome-line': t.chromeLine,
-    '--chrome-tab-separator': t.chromeTabSeparator,
-    '--chrome-surface': t.chromeSurface,
-    '--chrome-omnibox-bg': t.chromeOmniboxBg,
-    '--chrome-tabbar-drag-target': t.chromeTabbarDragTarget
+    '--danger': t.danger,
+    '--rec': t.rec,
+    '--id-0': t.id[0],
+    '--id-1': t.id[1],
+    '--id-2': t.id[2],
+    '--id-3': t.id[3],
+    '--id-4': t.id[4],
+    '--id-5': t.id[5],
+    '--id-6': t.id[6],
+    '--id-7': t.id[7],
+    '--panel-edge': t.panelEdge,
+    '--panel-inner': t.panelInner,
+    '--panel-shadow': t.panelShadow,
+    '--panel-shadow-float': t.panelShadowFloat,
+    '--pop-shadow': t.popShadow,
+    '--win-edge': t.winEdge,
+    '--win-inner': t.winInner
   }
 }
 
-/** 建窗背景色（主进程消费）：= 该系统该态的纸面底（防首帧底色闪差的单源） */
-export function themeBoardBackground(id: ThemeSystemId, resolved: 'light' | 'dark'): string {
-  return THEME_SYSTEMS[id][resolved].bg
+/** macOS 窗口材质色（vibrancy 之上的半透明染色 = --win 同源同值） */
+export function themeWindowMaterial(resolved: 'light' | 'dark'): string {
+  return THEME_TOKENS[resolved].win
 }
 
-/** Chrome 表面色（主进程 WCO overlay 消费，2026-10-30 Windows 去标题栏专项；同日
- *  chrome 表面族主题化专项随系扩签）：Tab 栏底随主题系统该态 chromeTabbar token（与
- *  renderer --chrome-tabbar 同源同值），墨色符号仍恒中性（chrome 墨族全局常量）。
- *  overlay 只取实色（Electron #48193 透明色 hover 渲染 bug） */
-export function chromeTabbarSurface(id: ThemeSystemId, resolved: 'light' | 'dark'): string {
-  return THEME_SYSTEMS[id][resolved].chromeTabbar
+/** Windows/Linux 实色窗底：--win 的 RGB 去透明度（浅 #E4E7ED / 深 #242428） */
+export function themeSolidShell(resolved: 'light' | 'dark'): string {
+  const win = THEME_TOKENS[resolved].win
+  const match = win.match(/rgba?\(([^)]+)\)/)
+  if (!match) return win
+  const [r, g, b] = match[1].split(',').map((part) => part.trim())
+  return `rgb(${r}, ${g}, ${b})`
 }
 
 export function chromeOverlaySymbol(resolved: 'light' | 'dark'): string {
