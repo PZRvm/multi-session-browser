@@ -278,10 +278,10 @@ export const BROWSER_VIEW_FALLBACK_BACKGROUND = {
 } as const
 
 /**
- * 原生网页视图圆角（macOS 通透空间感重构，2026-12-10）：与渲染层 CSS 面板圆角
- * （.canvas-panel 12px）同源配对，改一处必改另一处。View.setBorderRadius 只收单个
- * 数字、不支持逐角；HTML 全屏槽位存在时主进程归零，退出恢复。Windows/Linux 未验证，
- * 调用点 try/catch 降级直角（画布退化为直角加投影）。
+ * 原生网页视图底部圆角（2026-12-10 修订）：与渲染层 CSS 面板底部圆角（.canvas-panel 12px）
+ * 同源配对，改一处必改另一处。原生层经两层 View 容器裁切，仅底部两角 12px、顶部两角
+ * 保持直角与工具栏无缝衔接；HTML 全屏槽位存在时主进程归零，退出恢复。Windows/Linux
+ * 未验证，调用点 try/catch 降级直角。
  */
 export const BROWSER_VIEW_CORNER_RADIUS = 12
 

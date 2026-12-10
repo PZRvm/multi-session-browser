@@ -29,6 +29,7 @@ import { invalidateEngineTabUrl, notifyEngineTab } from '../extensions/dev-entry
 import { escapeHtml } from './html'
 import { isOpenableUrl } from './url'
 import { createDevToolsHost, type DevToolsHost } from './devtools'
+import { createBottomRoundedContainer, type BottomRoundedContainer } from './roundedBottomContainer'
 
 const BLANK_URL = 'about:blank'
 export { BLANK_URL }
@@ -61,6 +62,7 @@ function matchShortcut(input: Input): BrowserShortcutId | null {
 interface TabEntry {
   id: string
   view: WebContentsView
+  clipHost: BottomRoundedContainer
   /** 该 Tab 的 view 当前挂入的宿主窗口（WINDOW_ID_MAIN；独立窗口 id 步骤 3 tear-off 起可达） */
   windowId: string
   url: string
@@ -441,12 +443,8 @@ export function createTabManager(
       tab.devtoolsHost.setRadius(radius)
       tab.devtoolsHost.setBounds(rect)
     } else {
-      try {
-        tab.view.setBorderRadius(radius)
-      } catch {
-        // 平台不支持：直角降级
-      }
-      tab.view.setBounds(rect)
+      tab.clipHost.setLayout(rect, radius)
+      tab.clipHost.setChildBounds(tab.view, { x: 0, y: 0, width: rect.width, height: rect.height })
     }
   }
 
@@ -471,15 +469,21 @@ export function createTabManager(
     const win = getWindow(tab.windowId)
     if (!win) return
     if (!opts.isWindowActive || opts.isWindowActive(tab.windowId)) {
-      if (tab.devtoolsHost) tab.devtoolsHost.attach(win, currentRect(tab.windowId))
-      else {
-        win.contentView.addChildView(tab.view)
-        try {
-          tab.view.setBorderRadius(radiusFor(tab.windowId))
-        } catch {
-          // 平台不支持：直角降级
-        }
-        tab.view.setBounds(currentRect(tab.windowId))
+      const rect = currentRect(tab.windowId)
+      const radius = radiusFor(tab.windowId)
+      if (tab.devtoolsHost) {
+        tab.devtoolsHost.attach(win, rect, tab.clipHost)
+        tab.devtoolsHost.setRadius(radius)
+      } else {
+        tab.clipHost.attachTo(win)
+        tab.clipHost.addChild(tab.view)
+        tab.clipHost.setLayout(rect, radius)
+        tab.clipHost.setChildBounds(tab.view, {
+          x: 0,
+          y: 0,
+          width: rect.width,
+          height: rect.height
+        })
       }
     }
     // 插件引擎 tab 注册（幂等）：已挂载分区的内容脚本注入与 popup tab 语义前置；
@@ -492,9 +496,7 @@ export function createTabManager(
       tab.devtoolsHost.detach()
       return
     }
-    const win = getWindow(tab.windowId)
-    if (!win) return
-    win.contentView.removeChildView(tab.view)
+    tab.clipHost.detach()
   }
 
   /**
@@ -612,17 +614,17 @@ export function createTabManager(
     })
     // 页面加载前兜底底色（= --content 单源 shared/browser.ts），防透明闪烁
     view.setBackgroundColor(opts.getFallbackBackground())
-    // 面板圆角（BROWSER_VIEW_CORNER_RADIUS 与渲染层 CSS 面板圆角同源配对）；平台
-    // 不支持 setBorderRadius 时静默降级直角（Windows/Linux 未验证，风险缓解）
+    // 子视图自身保持直角，仅由 BottomRoundedContainer 裁切底部两角
     try {
-      view.setBorderRadius(BROWSER_VIEW_CORNER_RADIUS)
+      view.setBorderRadius(0)
     } catch {
-      // 降级直角
+      // 忽略
     }
     const target = url ?? BLANK_URL
     const tab: TabEntry = {
       id,
       view,
+      clipHost: createBottomRoundedContainer(),
       windowId,
       url: target,
       title: '',
@@ -1063,7 +1065,8 @@ export function createTabManager(
     tab.devtoolsHost = host
     const win = getWindow(tab.windowId)
     if (win && (!opts.isWindowActive || opts.isWindowActive(tab.windowId))) {
-      host.attach(win, currentRect(tab.windowId))
+      host.attach(win, currentRect(tab.windowId), tab.clipHost)
+      host.setRadius(radiusFor(tab.windowId))
     }
     host.open()
   }
@@ -1076,8 +1079,14 @@ export function createTabManager(
     const host = tab.devtoolsHost
     tab.devtoolsHost = null
     const wc = tab.view.webContents
-    if (host) host.close()
-    else if (!wc.isDestroyed()) wc.closeDevTools()
+    if (host) {
+      host.close()
+      if (tabs.has(tab.id) && activeByWindow.get(tab.windowId) === tab.id) {
+        attachView(tab)
+      }
+    } else if (!wc.isDestroyed()) {
+      wc.closeDevTools()
+    }
   }
 
   /** 切换该窗口激活 Tab 的 DevTools：已开则关、未开则开；无激活 Tab 时 no-op 返回该窗口快照 */
@@ -1120,10 +1129,10 @@ export function createTabManager(
     const win = getWindow(windowId)
     if (!tab || !win || tab.view.webContents.isDestroyed()) return
     // 已挂入时只同步 bounds（含悬挂收起）；未挂入则复用 attachView 路径（activate 与重挂两路共用）
-    if (tab.devtoolsHost || !win.contentView.children.includes(tab.view)) {
+    if (tab.devtoolsHost || !tab.clipHost.isAttachedTo(win)) {
       attachView(tab)
     } else {
-      tab.view.setBounds(currentRect(windowId))
+      applyRect(windowId, currentRect(windowId))
     }
   }
 

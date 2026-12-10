@@ -155,6 +155,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-外观菜单防遮挡.md](changelogs/2026-12/2026-12-10-外观菜单防遮挡.md) — 外观菜单在侧栏内向上右对齐展开，避免被网页遮挡
 - [2026-12-10-左栏会话行与工作区下拉修复.md](changelogs/2026-12/2026-12-10-左栏会话行与工作区下拉修复.md) — 修复左栏会话行文字重叠和工作区下拉错位
 - [2026-12-10-浏览器界面布局回归修复.md](changelogs/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 修整浏览器接缝、标签宽度、分组下拉和设置间距，并恢复左上扩展入口
+- [2026-12-10-网页上直角与扩展网格面板.md](changelogs/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页视图仅保留底两角圆角、多标签右端留白拖动，以及新扩展图标与无固定图标网格面板
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -262,7 +263,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (18)**
+**Open (19)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -282,6 +283,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
 - [2026-12-10-sheet高度公式的语言矩阵待实测.md](notes/issue/2026-12/2026-12-10-sheet高度公式的语言矩阵待实测.md) — 六种 sheet 的新高度公式按简中推得，繁中/英文文案换行数未经逐语言实测（计划风险 10 的存量风险，非本轮新引入）
 - [2026-12-10-侧栏收起钮与剩余antd图标.md](notes/issue/2026-12/2026-12-10-侧栏收起钮与剩余antd图标.md) — 通透重构遗留两处待办——定稿稿的侧栏收起钮未恢复（收起逻辑已退役，恢复属功能回归待用户裁决）、截图编辑器与外观三态图标仍是 antd 字体图标
+- [2026-12-10-插件固定旧通道与残留文案.md](notes/issue/2026-12/2026-12-10-插件固定旧通道与残留文案.md) — 取消顶部固定扩展后，主进程与 i18n 中仍保留未消费的固定通道、存储字段及本地化键
 
 **Resolved (131)**
 
@@ -500,6 +502,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-09-原生网页视图圆角与原生层验收通道.md](notes/learn/2026-12/2026-12-09-原生网页视图圆角与原生层验收通道.md) — 原生网页视图用 setBorderRadius 做圆角只接受数字，隐藏窗与 CDP 截图都拍不到原生层，要用系统截屏验收
 - [2026-12-09-并行重写单文件demo的做法.md](notes/learn/2026-12/2026-12-09-并行重写单文件demo的做法.md) — 多个 subagent 并行重写一个单文件 demo 时拆成底座加页面模块加构建脚本，各写各的文件；交付截图可能与最终源码不同步，汇总后必须自己重拍
 - [2026-12-10-大段CSS重构的片段拼接做法.md](notes/learn/2026-12/2026-12-10-大段CSS重构的片段拼接做法.md) — app.css 3951 行重构用「锚点行号区间替换 + 独立片段文件 + 括号平衡校验」的做法，以及四处实施坑（骨架段误删、Glyph path 注入、[hidden] 被覆盖、worktree install-scripts）
+- [2026-12-10-扩展面板首帧与preferredSize高度测量.md](notes/learn/2026-12/2026-12-10-扩展面板首帧与preferredSize高度测量.md) — 透明自适应子窗的 dom-ready 首帧推送时序，以及避免 body 100% 高度锁死 preferred-size-changed
 - [2026-12-10-扩展面板首次数据订阅.md](notes/learn/2026-12/2026-12-10-扩展面板首次数据订阅.md) — 扩展面板的懒加载组件可能错过原生子窗首帧数据，入口订阅可保留首帧
 - [2026-12-10-标签列表等宽与收缩.md](notes/learn/2026-12/2026-12-10-标签列表等宽与收缩.md) — 自动宽度的弹性标签列表怎样同时实现默认等宽、拥挤时收缩和横向滚动
 - [2026-12-10-用真实源码渲染基准图来复刻现有界面.md](notes/learn/2026-12/2026-12-10-用真实源码渲染基准图来复刻现有界面.md) — 要把界面做得和项目现状完全一致时，用真实的样式表、主题变量和图标渲染一张基准图，再和复刻结果逐像素对齐比较
@@ -658,6 +661,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-07-性能与不变量首轮.md](notes/summary/2026-12/2026-12-07-性能与不变量首轮.md) — 给出地址栏历史查询的冷暖基准、源码净减、历史缺陷属性测试及两项反例
 - [2026-12-10-加载动画与侧栏扩展区.md](notes/summary/2026-12/2026-12-10-加载动画与侧栏扩展区.md) — 加载转轮、手形光标和扩展区迁移的实现与 macOS 验收结果
 - [2026-12-10-浏览器界面布局回归修复.md](notes/summary/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 标签和画布接缝、等宽下拉、设置面板间距及扩展双入口的实现与 macOS 验收
+- [2026-12-10-网页上直角与扩展网格面板.md](notes/summary/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页上直角裁切、多标签拖动区、设置开关核验与扩展网格面板的实现与验证总结
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
@@ -723,6 +727,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-09-macOS通透空间感UI重构.md](plans/2026-12-09-macOS通透空间感UI重构.md) — 把全部应用自有界面重构为「毛玻璃窗体 + 悬浮面板 + 安静侧栏」的 macOS 原生通透风格——设计 token、原生网页视图圆角、主题色退役、逐界面方案与文件清单的 L 级计划
 - [2026-12-10-加载动画与侧栏扩展区.md](plans/2026-12-10-加载动画与侧栏扩展区.md) — 恢复标签加载动画，统一按钮手形光标，并将主窗固定扩展图标与拼图入口移到侧栏
 - [2026-12-10-浏览器界面布局回归修复.md](plans/2026-12-10-浏览器界面布局回归修复.md) — 修复标签与画布接缝、工作区下拉和设置页间距，并接通侧栏扩展入口
+- [2026-12-10-网页上直角多标签拖动与扩展网格面板.md](plans/2026-12-10-网页上直角多标签拖动与扩展网格面板.md) — 网页上直角两层裁切容器、多标签右端拖动区、设置显隐开关核验与扩展网格面板重构计划
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -788,4 +793,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 651 documents -->
+<!-- 656 documents -->

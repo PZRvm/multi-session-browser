@@ -11,7 +11,7 @@ import { isUpdatePreparing, trackUpdateWork } from '../updatePreparation'
 // 再挂视图/导航、ensureManager 异步幂等兜底、克隆产物分区预应用、destroySession 清登记。
 
 import { app, BrowserWindow, session, webContents, WebContentsView } from 'electron'
-import type { Session, WebContents } from 'electron'
+import type { Session, View, WebContents } from 'electron'
 import { cp, rm, stat } from 'fs/promises'
 import { basename, join } from 'path'
 import { WINDOW_ID_MAIN, type BrowserSnapshot, type SetBoundsPayload } from '../../shared/browser'
@@ -276,14 +276,19 @@ export function createSessionBrowserRegistry(deps: {
       const candidates = [getWindow(WINDOW_ID_MAIN), ...windows.listAll().map((entry) => entry.win)]
       for (const win of candidates) {
         if (!win || win.isDestroyed()) continue
-        const ownsView = win.contentView.children.some(
-          (child) => child instanceof WebContentsView && child.webContents === requester
-        )
-        if (ownsView) return win
+        if (containsWebContents(win.contentView, requester)) return win
       }
       return null
     }
   })
+
+  function containsWebContents(root: View, target: WebContents): boolean {
+    for (const child of root.children) {
+      if (child instanceof WebContentsView && child.webContents === target) return true
+      if (child.children.length > 0 && containsWebContents(child, target)) return true
+    }
+    return false
+  }
   /** 最近一次非零内容区矩形：新建 manager 的 initialBounds（无窗口先建 manager 时的挂入兜底） */
   let globalBounds: SetBoundsPayload | null = null
   /**

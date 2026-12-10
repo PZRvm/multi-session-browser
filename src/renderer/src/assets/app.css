@@ -326,13 +326,13 @@ body.col-resizing {
   -webkit-app-region: no-drag;
 }
 
-/* 侧栏导航钮给扩展组让出水平空间。 */
+/* 侧栏顶行功能钮（26×24 圆角 6，与扩展触发钮同规格） */
 .sb-btn {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
+  width: 26px;
   height: 24px;
   padding: 0;
   border: 0;
@@ -1980,7 +1980,8 @@ img.chrome-tab-favicon {
   cursor: default;
 }
 
-/* 新建钮：28×28 圆形，与内容中轴齐平（底部 6px 裙边通道） */
+/* 新建钮：28×28 圆形，与内容中轴齐平（底部 6px 裙边通道）；
+   标签挤满时右侧保留 32px 属于 .chrome-tabs 的窗口拖动区 */
 .chrome-newtab {
   flex: none;
   display: inline-flex;
@@ -1988,13 +1989,13 @@ img.chrome-tab-favicon {
   justify-content: center;
   width: 28px;
   height: 28px;
-  margin: 0 0 6px 1px;
+  margin: 0 32px 6px 1px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--tab-text);
-  cursor: default;
+  cursor: pointer;
   -webkit-app-region: no-drag;
   transition: background-color 0.12s ease;
 }
@@ -2126,10 +2127,10 @@ img.chrome-tab-favicon {
   font-variant-numeric: tabular-nums;
 }
 
-/* 图标钮统一配方（nav/tools/ext/devtools）：30×28 圆角 6，线性图标 1.75 描边 */
+/* 图标钮统一配方（nav/tools/ext/devtools）：30×28 圆角 6 */
 .chrome-nav button,
 .chrome-tools button,
-.chrome-ext-bar button,
+.chrome-ext-trigger,
 .chrome-devtools-toggle {
   display: inline-flex;
   align-items: center;
@@ -2145,8 +2146,9 @@ img.chrome-tab-favicon {
 
 .chrome-nav button:not(:disabled),
 .chrome-tools button:not(:disabled),
-.chrome-ext-bar button:not(:disabled),
+.chrome-ext-trigger:not(:disabled),
 .chrome-devtools-toggle:not(:disabled) {
+  cursor: pointer;
   transition:
     background-color 0.12s ease,
     color 0.12s ease;
@@ -2154,7 +2156,7 @@ img.chrome-tab-favicon {
 
 .chrome-nav button:not(:disabled):hover,
 .chrome-tools button:not(:disabled):hover,
-.chrome-ext-bar button:not(:disabled):hover,
+.chrome-ext-trigger:not(:disabled):hover,
 .chrome-devtools-toggle:not(:disabled):hover {
   background: var(--hover);
   color: var(--label);
@@ -2162,7 +2164,7 @@ img.chrome-tab-favicon {
 
 .chrome-nav button:not(:disabled):active,
 .chrome-tools button:not(:disabled):active,
-.chrome-ext-bar button:not(:disabled):active,
+.chrome-ext-trigger:not(:disabled):active,
 .chrome-devtools-toggle:not(:disabled):active {
   background: var(--pressed);
   color: var(--label);
@@ -2170,14 +2172,14 @@ img.chrome-tab-favicon {
 
 .chrome-nav button:focus-visible,
 .chrome-tools button:focus-visible,
-.chrome-ext-bar button:focus-visible,
+.chrome-ext-trigger:focus-visible,
 .chrome-devtools-toggle:focus-visible {
   outline: none;
 }
 
 .chrome-nav button:not(:disabled):focus-visible,
 .chrome-tools button:not(:disabled):focus-visible,
-.chrome-ext-bar button:not(:disabled):focus-visible,
+.chrome-ext-trigger:not(:disabled):focus-visible,
 .chrome-devtools-toggle:not(:disabled):focus-visible {
   background: var(--pressed);
   color: var(--label);
@@ -2185,7 +2187,7 @@ img.chrome-tab-favicon {
 
 .chrome-nav button:disabled,
 .chrome-tools button:disabled,
-.chrome-ext-bar button:disabled,
+.chrome-ext-trigger:disabled,
 .chrome-devtools-toggle:disabled {
   color: var(--label-4);
   cursor: default;
@@ -2193,7 +2195,7 @@ img.chrome-tab-favicon {
 
 .chrome-nav button .glyph,
 .chrome-tools button .glyph,
-.chrome-ext-bar button .glyph,
+.chrome-ext-trigger .glyph,
 .chrome-devtools-toggle .glyph {
   width: 18px;
   height: 18px;
@@ -2206,72 +2208,21 @@ img.chrome-tab-favicon {
   color: var(--label);
 }
 
-/* 扩展区胶囊（插件固定专项沿用）：固定图标 + 拼图按钮收进圆角胶囊，高度对齐
-   地址栏 30px；默认无边框透明底，hover 只现发丝线描边 */
-.chrome-ext-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 6px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+/* 扩展按钮（侧栏与独立窗共用）：侧栏中对齐 26×24 顶行按钮；展开态保持 --ctrl-active */
+.sb-actions .chrome-ext-trigger {
+  width: 26px;
+  height: 24px;
 }
 
-.chrome-ext-bar:hover {
-  border-color: var(--bar-line);
+.sb-actions .chrome-ext-trigger .glyph {
+  width: 16px;
+  height: 16px;
 }
 
-/* 胶囊内按钮尺寸（20px + 图标 12px，上下呼吸边由容器高度承担） */
-.chrome-ext-bar button {
-  width: 20px;
-  height: 20px;
-}
-
-.chrome-ext-bar button .glyph {
-  width: 12px;
-  height: 12px;
-}
-
-.chrome-ext-bar > span,
-.chrome-ext-pins > span {
-  display: flex;
-  flex: none;
-}
-
-.chrome-ext-pins {
-  display: flex;
-  gap: 8px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.sb-actions .chrome-ext-bar {
-  min-width: 20px;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-}
-
-.chrome-ext-pin {
-  touch-action: none;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease,
-    transform 0.15s ease;
-}
-
-.chrome-ext-pin.dragging {
-  transition: none;
-}
-
-.chrome-ext-bar-settle .chrome-ext-pin {
-  transition: none;
+.chrome-ext-trigger[aria-expanded='true'],
+.chrome-ext-trigger[aria-expanded='true']:hover {
+  background: var(--ctrl-active);
+  color: var(--label);
 }
 
 /* 地址栏：同色调内嵌圆角框（--field 底、聚焦/悬停加深一档，无描边） */
@@ -2803,13 +2754,6 @@ body[data-role='capture-feedback'] {
   flex: 1;
   min-height: 0;
   background: var(--content);
-}
-
-/* 用工具栏底色衔接原生网页视图的上圆角，底角保持与内容面板同色。 */
-.chrome-toolbar + .chrome-body .chrome-content {
-  background-image: linear-gradient(var(--bar), var(--bar));
-  background-size: 100% 12px;
-  background-repeat: no-repeat;
 }
 
 /* 零会话空态：静态事实陈述（唯一新建入口在左栏板脚，右侧不重复），无图标无插画
@@ -3372,27 +3316,57 @@ body[data-role='capture-editor'] {
   background: color-mix(in srgb, var(--sheet) 92%, transparent);
 }
 
-/* 扩展面板（2026-11-11，Chrome 拼图菜单还原）：chrome 表面族世界，亮暗随
-   --chrome-* token 自动翻转；宽度/圆角/行距对齐 Chrome 原生气泡节奏 */
-/* 扩展面板（原生子窗口承载态，白屏根除专项）：面板 div 渲染在 ?role=extensions-panel
-   子窗内——窗口边界即面板边界外扩 24px 阴影环带（EXTENSIONS_PANEL_SHADOW_MARGIN 单源
-   对账），div 以 margin 缩进同值；宽度 360 与 EXTENSIONS_PANEL_WIDTH 对账（改一处必
-   改另一处）；高度由主进程 preferred-size 自适应 clamp [120,600] 后窗口边界承担，超出
-   走本元素滚动；旧 fixed/overlayDepth 让位路线（页面白屏代价）已退役 */
+/* 扩展面板（原生子窗口承载态，2026-12-10 图标网格重构）：
+   面板 div 渲染在 ?role=extensions-panel 子窗内，窗口边界即面板边界外扩 24px 阴影环带
+   （EXTENSIONS_PANEL_SHADOW_MARGIN），宽度 280 与 EXTENSIONS_PANEL_WIDTH 对账。
+   外层不设 overflow 以完整露出顶部尖角，网格滚动由 .chrome-ext-panel-grid 承担。 */
 .chrome-ext-panel {
-  width: 360px;
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  padding: 16px 0 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  max-height: 420px;
+  padding: 14px 16px 16px;
   border-radius: 16px;
-  background: var(--chrome-surface);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.18),
-    0 1px 4px rgba(0, 0, 0, 0.12);
-  border: 1px solid var(--chrome-line);
+  background: var(--sheet-field);
+  box-shadow: var(--pop-shadow);
 }
 
-/* 子窗窗体透明（环带透出页面）；主题随 nativeTheme 的 prefers-color-scheme 自动亮暗 */
+.chrome-ext-panel-caret {
+  position: absolute;
+  top: -6px;
+  width: 14px;
+  height: 14px;
+  border-top-left-radius: 3px;
+  background: var(--sheet-field);
+  box-shadow: -0.5px -0.5px 0 0 rgba(0, 0, 0, 0.16);
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chrome-ext-panel {
+    background: var(--sheet);
+    box-shadow:
+      0 0 0 0.5px rgba(255, 255, 255, 0.14),
+      0 12px 32px rgba(0, 0, 0, 0.48),
+      0 2px 6px rgba(0, 0, 0, 0.24);
+  }
+
+  .chrome-ext-panel-caret {
+    background: var(--sheet);
+    box-shadow: -0.5px -0.5px 0 0 rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* 子窗窗体透明（环带透出页面），高度随面板自然撑开供 preferred-size-changed 精确测量 */
+html:has(body[data-role='extensions-panel']),
+body[data-role='extensions-panel'],
+body[data-role='extensions-panel'] #root {
+  height: auto;
+  overflow: visible;
+}
+
 body[data-role='extensions-panel'] {
   background: transparent;
 }
@@ -3400,148 +3374,84 @@ body[data-role='extensions-panel'] {
 body[data-role='extensions-panel'] .chrome-ext-panel {
   margin: 24px; /* EXTENSIONS_PANEL_SHADOW_MARGIN 阴影环带 */
 }
-.chrome-ext-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 18px;
-}
-.chrome-ext-panel-head h3 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--chrome-ink);
-}
-.chrome-ext-panel-close {
-  border: none;
-  background: transparent;
-  font-size: 18px;
-  line-height: 1;
-  color: var(--chrome-ink-dim);
-  cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 4px;
-}
-.chrome-ext-panel-close:hover {
-  background: var(--chrome-tab-active);
-  color: var(--chrome-ink);
-}
-.chrome-ext-panel-hint-title {
-  margin: 12px 18px 0;
+
+.chrome-ext-panel-title {
+  flex: none;
+  margin-bottom: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--chrome-ink);
+  line-height: 1.3;
+  color: var(--label);
 }
-.chrome-ext-panel-hint-body {
-  margin: 4px 18px 8px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--chrome-ink-dim);
+
+.chrome-ext-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 44px;
+  gap: 10px;
+  padding: 3px;
+  margin: -3px;
+  max-height: 350px;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
-.chrome-ext-panel-empty {
-  margin: 12px 18px;
-  font-size: 12px;
-  color: var(--chrome-ink-dim);
+
+.chrome-ext-panel-grid::-webkit-scrollbar {
+  display: none;
 }
-.chrome-ext-panel-list {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-}
-.chrome-ext-panel-list li {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin: 0 8px;
-}
-.chrome-ext-panel-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-}
-.chrome-ext-panel-row:hover:not(:disabled) {
-  background: var(--chrome-tab-active);
-}
-.chrome-ext-panel-row:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-/* 面板行尾钉子开关（插件固定专项 2026-11-13）：28px 圆钮同工具栏圆钮语言，固定态
-   填充钉转 accent 色（主题三系一致），取消态描边钉墨灰；hover 淡蒙版（--chrome-hover-veil） */
-.chrome-ext-panel-pin {
+
+.chrome-ext-panel-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--chrome-ink-dim);
-  font-size: 14px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ctrl);
+  color: var(--label);
   cursor: pointer;
   transition:
     background-color 0.12s ease,
     color 0.12s ease;
 }
-.chrome-ext-panel-pin:hover {
-  background: var(--chrome-hover-veil);
-  color: var(--chrome-ink);
+
+.chrome-ext-panel-tile:not(:disabled):hover {
+  background: var(--ctrl-hover);
 }
-.chrome-ext-panel-pin[aria-pressed='true'] {
-  color: var(--accent);
+
+.chrome-ext-panel-tile:not(:disabled):active {
+  background: var(--ctrl-active);
 }
-.chrome-ext-panel-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  flex: none;
-  color: var(--chrome-ink-dim);
-  font-size: 14px;
+
+.chrome-ext-panel-tile:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
-.chrome-ext-panel-icon img {
+
+.chrome-ext-panel-tile img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
   border-radius: 4px;
 }
-.chrome-ext-panel-name {
-  font-size: 13px;
-  color: var(--chrome-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+
+.chrome-ext-panel-tile .glyph {
+  width: 18px;
+  height: 18px;
 }
-.chrome-ext-panel-foot {
-  margin-top: 8px;
-  border-top: 1px solid var(--chrome-line);
-  padding: 6px 8px 8px;
+
+.chrome-ext-panel-add .glyph {
+  width: 18px;
+  height: 18px;
+  color: var(--label);
 }
-.chrome-ext-panel-manage {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--chrome-ink);
-}
-.chrome-ext-panel-manage:hover {
-  background: var(--chrome-tab-active);
+
+.chrome-ext-panel-empty {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--label-2);
 }
 
 /* 更新入口：标签条右端 28px 圆钮（--ctrl 底、--label-2 图标；有更新时强调色圆点

@@ -13,6 +13,7 @@ import { useI18nStore } from '../stores/i18n'
 import { useSettingsStore } from '../stores/settings'
 import { ANTD_LOCALES, useT } from '../i18n'
 import { applyThemeTokens } from '../theme'
+import { THEME_TOKENS } from '../../../shared/themeSystems'
 import type { DictKey } from '../../../shared/i18n'
 import { PaneGeneral } from './settings/PaneGeneral'
 import { PaneExtensions } from './settings/PaneExtensions'
@@ -125,8 +126,8 @@ export default function SettingsWindow(): React.JSX.Element {
         },
         components: {
           Switch: {
-            colorPrimary: 'var(--accent)',
-            colorPrimaryHover: 'var(--accent)'
+            colorPrimary: THEME_TOKENS[resolvedTheme].accent,
+            colorPrimaryHover: THEME_TOKENS[resolvedTheme].accent
           },
           Segmented: {
             trackBg: 'var(--ctrl)',

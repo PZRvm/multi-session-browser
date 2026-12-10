@@ -113,20 +113,8 @@ export function useExtensionsPanelWindow(available: boolean): ExtensionsPanelCon
         void window.api.extensions.openPopup(payload.id, anchor).catch(() => undefined)
       } else if (payload.kind === 'manage') {
         void window.api.extensions.manage().catch(() => undefined)
-      } else if (
-        payload.kind === 'togglePin' &&
-        payload.id &&
-        typeof payload.pinned === 'boolean'
-      ) {
-        // 面板钉子开关（插件固定专项 2026-11-13）：setPinned 落库 → refreshTick 重跑
-        // 开面板 effect 刷新钉态，面板保持打开（Chrome 菜单语义：切固定不关菜单）
-        void window.api.extensions
-          .setPinned({ id: payload.id, pinned: payload.pinned })
-          .then(() => setRefreshTick((t) => t + 1))
-          .catch(() => setRefreshTick((t) => t + 1))
       }
-      // togglePin 不关面板（其余三语义维持既有关闭语义）
-      if (payload.kind !== 'togglePin') setOpen(false)
+      setOpen(false)
     })
     const offClosed = window.api.extensionsPanel.onClosed(() => {
       setOpen(false)

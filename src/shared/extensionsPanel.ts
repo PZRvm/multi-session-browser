@@ -23,11 +23,11 @@ import type { ExtensionListItem } from './extensions/management'
 export const EXTENSIONS_PANEL_WINDOW_ROLE = 'extensions-panel'
 
 /** 子窗高度下限（工作区下方空间小于此值时拒绝展示；列表溢出走 CSS 滚动） */
-export const EXTENSIONS_PANEL_MIN_HEIGHT = 120
+export const EXTENSIONS_PANEL_MIN_HEIGHT = 88
 /** 子窗高度上限（preferred-size 超出后钳制，超出部分 CSS 滚动承担） */
-export const EXTENSIONS_PANEL_MAX_HEIGHT = 600
+export const EXTENSIONS_PANEL_MAX_HEIGHT = 420
 /** 面板宽度（CSS .chrome-ext-panel 承载态 width 与本常量对账，改一处必改另一处） */
-export const EXTENSIONS_PANEL_WIDTH = 360
+export const EXTENSIONS_PANEL_WIDTH = 280
 /** 阴影环带宽（双层短模糊 box-shadow 的 3σ 在 24px 内归零，同建议面板 SUGGEST_SHADOW_MARGIN） */
 export const EXTENSIONS_PANEL_SHADOW_MARGIN = 24
 
@@ -45,9 +45,11 @@ export interface ExtensionsPanelShowPayload {
   items: ExtensionListItem[]
 }
 
-/** data 推送载荷（主进程 → 子窗：show 的数据部分，定位信息不下发） */
+/** data 推送载荷（主进程 → 子窗：show 的数据部分与顶部尖角水平中心） */
 export interface ExtensionsPanelDataPayload {
   items: ExtensionListItem[]
+  /** 顶部尖角相对面板左缘的水平中心坐标（px） */
+  arrowX?: number
 }
 
 /** pick 上报载荷（子窗 → 主进程转发回宿主 shell，四语义） */

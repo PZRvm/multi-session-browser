@@ -82,6 +82,22 @@ export const ICON_PATHS = {
   check: ['<path d="M4.5 12.5l5 5 10-11"/>']
 } as const
 
+/** 扩展程序按钮实心图标（圆角方块内双横滑块，evenodd 单路径自动适配 currentColor） */
+export function ExtensionsIcon({ className }: { className?: string }): React.JSX.Element {
+  return (
+    <svg
+      className={className ? `glyph ${className}` : 'glyph'}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      aria-hidden="true"
+    >
+      <path d="M7.5 2.5H16.5A5 5 0 0 1 21.5 7.5V16.5A5 5 0 0 1 16.5 21.5H7.5A5 5 0 0 1 2.5 16.5V7.5A5 5 0 0 1 7.5 2.5ZM7.1 8.1H12.14A2.34 2.34 0 0 1 16.46 8.1H16.9A0.9 0.9 0 0 1 16.9 9.9H16.46A2.34 2.34 0 0 1 12.14 9.9H7.1A0.9 0.9 0 0 1 7.1 8.1ZM14.3 8A1 1 0 1 0 14.3 10A1 1 0 1 0 14.3 8ZM7.1 14.1H7.54A2.34 2.34 0 0 1 11.86 14.1H16.9A0.9 0.9 0 0 1 16.9 15.9H11.86A2.34 2.34 0 0 1 7.54 15.9H7.1A0.9 0.9 0 0 1 7.1 14.1ZM9.7 14A1 1 0 1 0 9.7 16A1 1 0 1 0 9.7 14Z" />
+    </svg>
+  )
+}
+
 /** macOS 步进转轮（12 辐条，透明度递减，steps(12) 旋转）——加载中/克隆中行尾指示 */
 export function Spinner({ className }: { className?: string }): React.JSX.Element {
   return (
