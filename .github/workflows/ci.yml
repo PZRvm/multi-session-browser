@@ -43,6 +43,9 @@ jobs:
       - name: 校验发布版本
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: npx --no-install electron-release-kit version
+        env:
+          # 版本已发过时，门禁要读该 Release 的状态；只读令牌只交给这一步。
+          GH_TOKEN: ${{ github.token }}
       - run: npm run book:index
       - name: 校验知识库索引已提交
         run: git diff --exit-code -- book/README.md
