@@ -936,16 +936,16 @@ body.col-resizing {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* ---------- 模态 sheet（2026-12-10 macOS 系统 sheet 形态：提示式 260/圆角约 24，
-   表单式 400·480/圆角 14，无动画直接出现和消失，父窗口不变暗） ---------- */
+/* ---------- 模态 sheet（2026-12-10 macOS 系统 sheet 形态：提示式 260，
+   表单式 400·480，无动画直接出现和消失，父窗口不变暗） ---------- */
 
 body[data-role='workspace-picker'] {
   overflow: hidden;
   background: transparent;
 }
 
-/* 提示式本体：Windows/Linux 实色方角（系统标题栏窗内）；macOS（darwin 窗透明）
-   画 --sheet-material 材质 + 背景模糊 + 页面圆角 */
+/* 提示式本体：Windows/Linux 实色方角（系统标题栏窗内）；macOS（darwin 窗开
+   vibrancy: 'sheet'）贴满窗口由系统原生圆角裁切，不再自绘 CSS border-radius */
 .picker-body {
   display: flex;
   flex-direction: column;
@@ -958,13 +958,10 @@ body[data-role='workspace-picker'] {
 
 body[data-os='mac'] .picker-body {
   background: var(--sheet-material);
-  border-radius: 24px;
-  backdrop-filter: blur(40px) saturate(1.3);
-  -webkit-backdrop-filter: blur(40px) saturate(1.3);
 }
 
 .picker-body--form {
-  border-radius: 14px;
+  padding: 20px 20px 16px;
 }
 .picker-body--conflict {
   overflow-y: auto;
@@ -1023,22 +1020,21 @@ body[data-os='mac'] .picker-body {
   gap: 8px;
 }
 
-/* 表单式（session-proxy）：标题下距 12、行距 10，与 SHEET_FORM_* 对账。 */
+/* 表单式（session-proxy）：标题下距 16、行距 10，按钮行上距 16，与 SHEET_FORM_* 对账。 */
 .picker-body--form > .picker-head {
-  margin-bottom: 12px;
-}
-
-.picker-body--form .picker-form {
-  margin-top: 0;
-  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .picker-body--form .picker-foot {
-  margin-top: 12px;
+  margin-top: 16px;
   justify-content: flex-end;
 }
 
-/* 控件统一 24 高：文本框/弹出式按钮（--sheet-field 底，聚焦 3px 强调色环） */
+.picker-body--form .picker-foot .picker-btn {
+  min-width: 76px;
+}
+
+/* 控件统一 24 高：文本框/弹出式按钮（--sheet-field 底，0.5px 描边，聚焦 3px 强调色环） */
 .picker-input {
   flex: none;
   height: 24px;
@@ -1046,14 +1042,21 @@ body[data-os='mac'] .picker-body {
   border: 0;
   border-radius: 6px;
   background: var(--sheet-field);
+  box-shadow: 0 0 0 0.5px var(--panel-edge);
   color: var(--label);
   font-family: inherit;
   font-size: 13px;
   outline: none;
 }
 
+.picker-input::placeholder {
+  color: color-mix(in srgb, var(--label-2) 85%, var(--label));
+}
+
 .picker-input:focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow:
+    0 0 0 0.5px var(--accent),
+    0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .picker-label {
@@ -1133,6 +1136,9 @@ select.picker-input {
   border: 0;
   border-radius: 12px;
   background: var(--sheet-pill);
+  box-shadow:
+    inset 0 0 0 0.5px var(--panel-inner),
+    0 0 0 0.5px var(--line);
   color: var(--label);
   font-family: inherit;
   font-size: 13px;
@@ -1147,6 +1153,7 @@ select.picker-input {
 .picker-btn-primary {
   min-width: 110px;
   background: var(--accent);
+  box-shadow: none;
   color: #ffffff;
   font-weight: 600;
 }
@@ -1163,21 +1170,50 @@ select.picker-input {
   opacity: 0.4;
 }
 
-/* 独立代理表单式（session-proxy）补充段：控件 24 高对齐 SHEET_FORM_ROW */
+/* 独立代理表单式（session-proxy）补充段：标签右对齐 + 控件左对齐两列网格，控件 24 高对齐 SHEET_FORM_ROW */
+.picker-proxy-rows {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) minmax(0, 208px);
+  column-gap: 10px;
+  row-gap: 10px;
+  align-items: center;
+}
+
+.picker-proxy-label {
+  text-align: right;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--label);
+  white-space: nowrap;
+}
+
+.picker-proxy-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.picker-proxy-port {
+  width: 84px;
+  justify-self: start;
+}
+
 .picker-proxy-seg {
-  display: flex;
+  display: inline-flex;
+  justify-self: start;
   gap: 2px;
   height: 24px; /* SHEET_FORM_ROW 同源 */
   padding: 2px;
   border-radius: 7px;
   background: var(--sheet-ctl);
+  box-shadow: 0 0 0 0.5px var(--line);
 }
 
 .picker-proxy-seg-btn {
-  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 56px;
+  padding: 0 12px;
   border: none;
   border-radius: 5px;
   background: transparent;
@@ -1204,20 +1240,12 @@ select.picker-input {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
-.picker-proxy-hostport {
-  display: flex;
-  gap: 8px;
-  height: 24px; /* SHEET_FORM_ROW 同源 */
-}
-
-.picker-proxy-host {
-  flex: 1;
+.picker-proxy-check-block {
+  grid-column: 2;
   min-width: 0;
-}
-
-.picker-proxy-port {
-  flex: none;
-  width: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .picker-proxy-checkrow {
@@ -1226,34 +1254,27 @@ select.picker-input {
   height: 24px; /* SHEET_FORM_ROW 同源 */
 }
 
-/* 检测小钮：次级文字钮（无底、居中于 24px 行） */
+/* 检测钮：继承 .picker-btn 胶囊样式，仅收窄最小宽与字号 */
 .picker-proxy-check-btn {
-  height: 24px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--accent);
-  font-family: inherit;
+  min-width: 68px;
   font-size: 12px;
-  cursor: default;
+  font-weight: 500;
 }
 
-.picker-proxy-check-btn:hover:not(:disabled) {
-  opacity: 0.85;
-}
-
-.picker-proxy-check-btn:disabled {
-  color: var(--label-4);
-}
-
-/* 结果行固定 24 占位（SHEET_FORM_ROW 同源）：成功墨色 / 检测中与占位次级 / 失败 danger */
+/* 结果行固定 18 占位（SHEET_FORM_CHECK_RESULT_HEIGHT 同源）：成功墨色+绿点 / 检测中与占位次级 / 失败 danger */
 .picker-proxy-result {
-  height: 24px;
+  height: 18px;
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 11px;
-  line-height: 24px;
+  line-height: 18px;
   color: var(--label-2);
+}
+
+.picker-proxy-result-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1261,6 +1282,21 @@ select.picker-input {
 
 .picker-proxy-result.is-ok {
   color: var(--label);
+}
+
+.picker-proxy-result.is-ok::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #28a745;
+}
+
+@media (prefers-color-scheme: dark) {
+  .picker-proxy-result.is-ok::before {
+    background: #30d158;
+  }
 }
 
 .picker-proxy-result.is-fail {
@@ -3603,6 +3639,7 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
 }
 .update-details > .picker-foot {
   flex: 0 0 auto;
+  margin-top: 0;
   border-top: 1px solid var(--line);
   padding-top: 12px;
 }

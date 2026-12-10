@@ -644,7 +644,15 @@ function openSheet(
               ? t('sessions.sessionProxy.sheetTitle', { name: context.sessionName ?? '' })
               : t('sessions.moveModal.titleFallback'),
     autoHideMenuBar: true,
-    ...(process.platform === 'darwin' ? { frame: false as const } : {}),
+    // darwin 无框 sheet 走原生 vibrancy: 'sheet' 与 OS 原生圆角裁切（页内不自绘 CSS
+    // border-radius，避免与系统原生圆角叠出四角白边）
+    ...(process.platform === 'darwin'
+      ? {
+          frame: false as const,
+          vibrancy: 'sheet' as const,
+          visualEffectState: 'active' as const
+        }
+      : {}),
     backgroundColor:
       process.platform === 'darwin'
         ? '#00000000'
@@ -657,7 +665,7 @@ function openSheet(
       ...(context.kind === 'app-update' ? { backgroundThrottling: false } : {})
     }
   })
-  // darwin 透明底（页面自画圆角与 --sheet-material 材质）：跳过外观循环的整窗
+  // darwin 透明材质底（原生 vibrancy + --sheet-material 染色）：跳过外观循环的整窗
   // setBackgroundColor（拖拽虚影/气泡先例）
   if (process.platform === 'darwin') preserveWindowTransparency(sheet)
   if (pending) pending.sheet = sheet

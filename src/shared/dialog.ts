@@ -276,12 +276,13 @@ export interface WorkspacePickerPickPayload {
 /**
  * 模态框窗口度量（DIP，2026-12-10 macOS 系统 sheet 形态定稿：与 WorkspacePickerWindow
  * 组件、app.css picker 段、主进程建窗高度计算同源配对，改值多处对账）。
+ * macOS sheet 依靠 OS 原生圆角裁切与 vibrancy: 'sheet'，页面不再自绘 CSS 圆角。
  * 形态分两式：
- * - 提示式（宽 260、圆角约 24、内边距 20）：应用图标 64（左上）→ 标题 13/700（距顶
+ * - 提示式（宽 260、内边距 20）：应用图标 64（左上）→ 标题 13/700（距顶
  *   100 = 内距 20 + 图标 64 + 间距 16）→ 说明 13/400 次级色（标题下 10，行高 16.5）
  *   → 附件（说明下 16，水平居中）→ 胶囊按钮 110×24 间距 8 居中（附件下 16）→ 底边
  *   距 16。固定段（20×2 内距 + 64 图标 + 16 + 18 标题 + 10 + 16 按钮距 + 24 按钮，无说明无附件）= 178。
- * - 表单式（宽 400 圆角 14；软件更新 480）：标签右对齐、控件左对齐、按钮右下；控件
+ * - 表单式（宽 400；软件更新 480）：标签右对齐、控件左对齐、按钮右下；控件
  *   统一 24 高，行距 10。
  * 无动画：sheet 直接出现和消失（2026-12-10 用户裁决），默认按钮不脉冲。
  */
@@ -301,11 +302,16 @@ export const SHEET_ATTACH_GAP = 16
 /** 勾选/单选行高与行距 */
 export const SHEET_CHECK_HEIGHT = 14
 export const SHEET_CHECK_GAP = 8
-/** 表单式行高/行距/标题下距/按钮行上距 */
+/** 表单式内距/标题/行高/行距/检测结果占位/按钮行上距 */
+export const SHEET_FORM_PAD_TOP = 20
+export const SHEET_FORM_PAD_BOTTOM = 16
+export const SHEET_FORM_TITLE_HEIGHT = 18
+export const SHEET_FORM_TITLE_GAP = 16
 export const SHEET_FORM_ROW = 24
 export const SHEET_FORM_ROW_GAP = 10
-export const SHEET_FORM_TITLE_GAP = 12
-export const SHEET_FORM_FOOT_GAP = 12
+export const SHEET_FORM_CHECK_RESULT_GAP = 6
+export const SHEET_FORM_CHECK_RESULT_HEIGHT = 18
+export const SHEET_FORM_FOOT_GAP = 16
 
 /** 由上下文合成窗口内容高度（主进程建窗用；与上述常量同源，公式变更只改此处） */
 export function pickerWindowHeight(context: WorkspacePickerContext): number {
@@ -340,14 +346,17 @@ export function pickerWindowHeight(context: WorkspacePickerContext): number {
     )
   }
   if (context.kind === 'session-proxy') {
+    // 20 + 18 + 16 + (5×24 + (24+6+18) + 5×10) + 16 + 24 + 16 = 328
     return (
-      20 * 2 +
-      18 +
+      SHEET_FORM_PAD_TOP +
+      SHEET_FORM_TITLE_HEIGHT +
       SHEET_FORM_TITLE_GAP +
-      6 * SHEET_FORM_ROW +
+      5 * SHEET_FORM_ROW +
+      (SHEET_FORM_ROW + SHEET_FORM_CHECK_RESULT_GAP + SHEET_FORM_CHECK_RESULT_HEIGHT) +
       5 * SHEET_FORM_ROW_GAP +
       SHEET_FORM_FOOT_GAP +
-      SHEET_CONTROL_HEIGHT
+      SHEET_CONTROL_HEIGHT +
+      SHEET_FORM_PAD_BOTTOM
     )
   }
   return SHEET_PROMPT_BASE

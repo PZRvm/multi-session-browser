@@ -150,6 +150,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle正式接入.md](changelogs/2026-12/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包采用 Sparkle 标准窗口，保留原更新源和保存失败拦截
 - [2026-12-07-删空分组后保留视野.md](changelogs/2026-12/2026-12-07-删空分组后保留视野.md) — 删除当前分组最后一个会话后保留分组，右侧浏览内容区留白
 - [2026-12-07-地址栏历史缓存与属性回归.md](changelogs/2026-12/2026-12-07-地址栏历史缓存与属性回归.md) — 缓存地址栏历史匹配字段、移除无调用代码，并将地址栏属性测试接入 CI
+- [2026-12-10-代理设置弹窗样式修复.md](changelogs/2026-12/2026-12-10-代理设置弹窗样式修复.md) — 代理设置采用紧凑两列表单，macOS 共用弹窗由原生 sheet 统一裁切圆角
 - [2026-12-10-会话列表和设置页间距调整.md](changelogs/2026-12/2026-12-10-会话列表和设置页间距调整.md) — 拉开会话行间距、移除行首彩色图标，并调整设置详情的内容边距
 - [2026-12-10-加载动画与侧栏扩展区.md](changelogs/2026-12/2026-12-10-加载动画与侧栏扩展区.md) — 恢复加载转动和按钮手形光标，将主窗扩展区移到侧栏右上角
 - [2026-12-10-地址栏与历史建议图标对齐.md](changelogs/2026-12/2026-12-10-地址栏与历史建议图标对齐.md) — 地址栏与历史建议使用统一的 16 像素放大镜，图标和文字左对齐
@@ -679,6 +680,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle正式接入验证.md](notes/summary/2026-12/2026-12-04-electron-sparkle正式接入验证.md) — 正式 macOS 构建迁移到 Sparkle 标准窗口，两架构签名通过，验证旧版迁移与取消保护
 - [2026-12-07-性能与不变量首轮.md](notes/summary/2026-12/2026-12-07-性能与不变量首轮.md) — 给出地址栏历史查询的冷暖基准、源码净减、历史缺陷属性测试及两项反例
 - [2026-12-10-macOS空间界面分支回归审查.md](notes/summary/2026-12/2026-12-10-macOS空间界面分支回归审查.md) — 审查 macOS 空间界面分支的 18 个提交，记录 7 项有运行证据的界面回归
+- [2026-12-10-代理弹窗样式复验.md](notes/summary/2026-12/2026-12-10-代理弹窗样式复验.md) — 接续代理弹窗两列布局与原生圆角改动，核对 macOS 原生窗口边角、三语尺寸及代理设置操作
 - [2026-12-10-加载动画与侧栏扩展区.md](notes/summary/2026-12/2026-12-10-加载动画与侧栏扩展区.md) — 加载转轮、手形光标和扩展区迁移的实现与 macOS 验收结果
 - [2026-12-10-扩展截图首帧回归.md](notes/summary/2026-12/2026-12-10-扩展截图首帧回归.md) — 可见 macOS 窗口通过截图、录屏和 Cookie-Editor 回归，空图和首帧采集异常复用退避
 - [2026-12-10-浏览器界面布局回归修复.md](notes/summary/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 标签和画布接缝、等宽下拉、设置面板间距及扩展双入口的实现与 macOS 验收
@@ -747,6 +749,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-07-performance-invariants.md](plans/2026-12-07-performance-invariants.md) — 记录项目优化首轮的地址栏基准、源码删减、回归属性与不变量验证
 - [2026-12-07-删除最后一个会话后保留分组.md](plans/2026-12-07-删除最后一个会话后保留分组.md) — 删除分组内最后一个会话后保留当前分组和右侧留白
 - [2026-12-09-macOS通透空间感UI重构.md](plans/2026-12-09-macOS通透空间感UI重构.md) — 把全部应用自有界面重构为「毛玻璃窗体 + 悬浮面板 + 安静侧栏」的 macOS 原生通透风格——设计 token、原生网页视图圆角、主题色退役、逐界面方案与文件清单的 L 级计划
+- [2026-12-10-代理弹窗圆角与输入宽度.md](plans/2026-12-10-代理弹窗圆角与输入宽度.md) — 接续代理设置弹窗样式改动，验证原生圆角并收窄两列表单控件
 - [2026-12-10-加载动画与侧栏扩展区.md](plans/2026-12-10-加载动画与侧栏扩展区.md) — 恢复标签加载动画，统一按钮手形光标，并将主窗固定扩展图标与拼图入口移到侧栏
 - [2026-12-10-扩展截图采集重试.md](plans/2026-12-10-扩展截图采集重试.md) — 修正扩展截图在空图和首帧未就绪时的重试行为，验证 macOS 可见窗口的三个插件
 - [2026-12-10-浏览器界面布局回归修复.md](plans/2026-12-10-浏览器界面布局回归修复.md) — 修复标签与画布接缝、工作区下拉和设置页间距，并接通侧栏扩展入口
@@ -817,4 +820,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 680 documents -->
+<!-- 683 documents -->

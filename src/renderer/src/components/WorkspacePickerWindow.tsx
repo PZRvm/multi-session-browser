@@ -48,7 +48,7 @@ const MOVE_OUT_SENTINEL = '__move_out__'
  *（session-proxy，2026-10-15 增量）：协议/地址/端口/账号/密码表单预填现值
  *（currentProxy），「检测」钮按草稿归一值直调 sessions:check-proxy 探测出口 IP
  *（探测通道化，不经 sheet 结论），保存（携归一值）/清除（携 null）经 pick 结论
- * 返回后由 sessions:set-proxy 通道闭环；表单纵向度量与 SESSION_PROXY_* 常量同源
+ * 返回后由 sessions:set-proxy 通道闭环；表单纵向度量与 SHEET_FORM_* 常量同源
  * 配对。文案消费既有字典键
  * （选择 sessions.moveModal.*、重命名 sessions.workspaceSwitcher.renameModalTitle
  * 等，i18n 零新增）；列表封顶高度由 shared 度量常量合成（与主进程建窗高度同源
@@ -521,12 +521,10 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     )
   }
 
-  // 独立代理形态（session-proxy）：协议分段 + 地址端口同行 + 账号 + 密码 + 检测行
-  // + 结果行 + 三钮（清除代理/取消/保存）；纵向度量与 SESSION_PROXY_* 常量同源配对
-  //（协议 28 / 输入 36×3 / 检测 28 / 结果 20 / 按钮行 32，间距 12——建窗高度由
-  // pickerWindowHeight 按常量合成，CSS 行高与常量吻合即配对）；检测按草稿归一值
-  // 直调 check-proxy（不经 sheet 结论）；清除钮仅已配置时可用（pick null = 清除）；
-  // 结果行固定 20px 占位四态等高（空/检测中/成功墨色/失败 danger）
+  // 独立代理形态（session-proxy）：标签右对齐 + 控件左对齐的两列表单（协议分段 /
+  // 代理服务器地址 / 端口 / 账号 / 密码 / 检测与结果占位）+ 右下三钮（清除代理/取消/保存）；
+  // 纵向度量与 shared/dialog.ts SHEET_FORM_* 常量同源配对；检测按草稿归一值直调 check-proxy
+  //（不经 sheet 结论）；清除钮仅已配置时可用（pick null = 清除）；结果行固定 18px 占位
   if (context?.kind === 'session-proxy') {
     const checking = checkState.state === 'checking'
     const resultText =
@@ -552,12 +550,11 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
         <header className="picker-head">
           <h1 className="picker-title">{title}</h1>
         </header>
-        <div className="picker-form">
-          <div
-            className="picker-proxy-seg"
-            role="group"
-            aria-label={t('sessions.sessionProxy.protocolLabel')}
-          >
+        <div className="picker-proxy-rows">
+          <span className="picker-proxy-label" id="proxy-protocol-label">
+            {t('sessions.sessionProxy.protocolLabel')}
+          </span>
+          <div className="picker-proxy-seg" role="group" aria-labelledby="proxy-protocol-label">
             <button
               type="button"
               className="picker-proxy-seg-btn"
@@ -575,61 +572,78 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
               {t('sessions.sessionProxy.protocolSocks5')}
             </button>
           </div>
-          <div className="picker-proxy-hostport">
-            <input
-              ref={proxyHostRef}
-              className="picker-input picker-proxy-host"
-              type="text"
-              autoComplete="off"
-              value={proxyDraft.host}
-              aria-label={t('sessions.sessionProxy.hostLabel')}
-              placeholder={t('sessions.sessionProxy.hostPlaceholder')}
-              onChange={(e) => updateProxyDraft({ host: e.target.value })}
-            />
-            <input
-              className="picker-input picker-proxy-port"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={proxyDraft.port}
-              aria-label={t('sessions.sessionProxy.portLabel')}
-              placeholder={t('sessions.sessionProxy.portLabel')}
-              onChange={(e) => updateProxyDraft({ port: e.target.value.replace(/[^0-9]/g, '') })}
-            />
-          </div>
+
+          <label className="picker-proxy-label" htmlFor="proxy-host">
+            {t('sessions.sessionProxy.hostLabel')}
+          </label>
           <input
-            className="picker-input"
+            id="proxy-host"
+            ref={proxyHostRef}
+            className="picker-input picker-proxy-field"
+            type="text"
+            autoComplete="off"
+            value={proxyDraft.host}
+            placeholder={t('sessions.sessionProxy.hostPlaceholder')}
+            onChange={(e) => updateProxyDraft({ host: e.target.value })}
+          />
+
+          <label className="picker-proxy-label" htmlFor="proxy-port">
+            {t('sessions.sessionProxy.portLabel')}
+          </label>
+          <input
+            id="proxy-port"
+            className="picker-input picker-proxy-port"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={proxyDraft.port}
+            placeholder={t('sessions.sessionProxy.portLabel')}
+            onChange={(e) => updateProxyDraft({ port: e.target.value.replace(/[^0-9]/g, '') })}
+          />
+
+          <label className="picker-proxy-label" htmlFor="proxy-username">
+            {t('sessions.sessionProxy.usernameLabel')}
+          </label>
+          <input
+            id="proxy-username"
+            className="picker-input picker-proxy-field"
             type="text"
             autoComplete="off"
             value={proxyDraft.username}
-            aria-label={t('sessions.sessionProxy.usernameLabel')}
             placeholder={t('sessions.sessionProxy.usernamePlaceholder')}
             onChange={(e) => updateProxyDraft({ username: e.target.value })}
           />
+
+          <label className="picker-proxy-label" htmlFor="proxy-password">
+            {t('sessions.sessionProxy.passwordLabel')}
+          </label>
           <input
-            className="picker-input"
+            id="proxy-password"
+            className="picker-input picker-proxy-field"
             type="password"
             autoComplete="new-password"
             value={proxyDraft.password}
-            aria-label={t('sessions.sessionProxy.passwordLabel')}
             placeholder={t('sessions.sessionProxy.passwordPlaceholder')}
             onChange={(e) => updateProxyDraft({ password: e.target.value })}
           />
-          <div className="picker-proxy-checkrow">
-            <button
-              type="button"
-              className="picker-proxy-check-btn"
-              disabled={checking || !normalizedProxy}
-              onClick={runProxyCheck}
-            >
-              {checking
-                ? t('sessions.sessionProxy.checking')
-                : t('sessions.sessionProxy.checkButton')}
-            </button>
+
+          <div className="picker-proxy-check-block">
+            <div className="picker-proxy-checkrow">
+              <button
+                type="button"
+                className="picker-btn picker-proxy-check-btn"
+                disabled={checking || !normalizedProxy}
+                onClick={runProxyCheck}
+              >
+                {checking
+                  ? t('sessions.sessionProxy.checking')
+                  : t('sessions.sessionProxy.checkButton')}
+              </button>
+            </div>
+            <p className={resultClass} role="status" title={resultText || undefined}>
+              <span className="picker-proxy-result-text">{resultText}</span>
+            </p>
           </div>
-          <p className={resultClass} role="status">
-            {resultText}
-          </p>
         </div>
         <div className="picker-foot">
           <button
