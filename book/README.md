@@ -150,6 +150,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle正式接入.md](changelogs/2026-12/2026-12-04-electron-sparkle正式接入.md) — 正式 macOS 包采用 Sparkle 标准窗口，保留原更新源和保存失败拦截
 - [2026-12-07-删空分组后保留视野.md](changelogs/2026-12/2026-12-07-删空分组后保留视野.md) — 删除当前分组最后一个会话后保留分组，右侧浏览内容区留白
 - [2026-12-07-地址栏历史缓存与属性回归.md](changelogs/2026-12/2026-12-07-地址栏历史缓存与属性回归.md) — 缓存地址栏历史匹配字段、移除无调用代码，并将地址栏属性测试接入 CI
+- [2026-12-10-README演示重录与文档同步.md](changelogs/2026-12/2026-12-10-README演示重录与文档同步.md) — 重录三份 README 演示 GIF 为新界面，录制工具入库，补齐重构后过时的文档，修复窗口检查脚本
 - [2026-12-10-代理设置弹窗样式修复.md](changelogs/2026-12/2026-12-10-代理设置弹窗样式修复.md) — 代理设置采用紧凑两列表单，macOS 共用弹窗由原生 sheet 统一裁切圆角
 - [2026-12-10-会话列表和设置页间距调整.md](changelogs/2026-12/2026-12-10-会话列表和设置页间距调整.md) — 拉开会话行间距、移除行首彩色图标，并调整设置详情的内容边距
 - [2026-12-10-加载动画与侧栏扩展区.md](changelogs/2026-12/2026-12-10-加载动画与侧栏扩展区.md) — 恢复加载转动和按钮手形光标，将主窗扩展区移到侧栏右上角
@@ -525,6 +526,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-09-原生网页视图圆角与原生层验收通道.md](notes/learn/2026-12/2026-12-09-原生网页视图圆角与原生层验收通道.md) — 原生网页视图用 setBorderRadius 做圆角只接受数字，隐藏窗与 CDP 截图都拍不到原生层，要用系统截屏验收
 - [2026-12-09-并行重写单文件demo的做法.md](notes/learn/2026-12/2026-12-09-并行重写单文件demo的做法.md) — 多个 subagent 并行重写一个单文件 demo 时拆成底座加页面模块加构建脚本，各写各的文件；交付截图可能与最终源码不同步，汇总后必须自己重拍
 - [2026-12-10-CDP调试双状态源应用勿绕过store直调IPC.md](notes/learn/2026-12/2026-12-10-CDP调试双状态源应用勿绕过store直调IPC.md) — agent 调试直调 IPC 会造成主进程/渲染层状态分叉误判为产品缺陷；capturePage 类 surface 依赖 API 在隐藏窗必败，用原生 CDP 参数起可见窗验证
+- [2026-12-10-README操作演示的录制逻辑.md](notes/learn/2026-12/2026-12-10-README操作演示的录制逻辑.md) — README 三语演示 GIF 的镜头、节奏与录制规则，以及重录时的六个坑；工具在 tools/readme-demo
 - [2026-12-10-大段CSS重构的片段拼接做法.md](notes/learn/2026-12/2026-12-10-大段CSS重构的片段拼接做法.md) — app.css 3951 行重构用「锚点行号区间替换 + 独立片段文件 + 括号平衡校验」的做法，以及四处实施坑（骨架段误删、Glyph path 注入、[hidden] 被覆盖、worktree install-scripts）
 - [2026-12-10-扩展截图空图也要等首帧.md](notes/learn/2026-12/2026-12-10-扩展截图空图也要等首帧.md) — capturePage 的空图与 UnknownVizError 都可能出现在首帧前，故障注入可验证截图重试能跨过这两种返回
 - [2026-12-10-扩展面板点击打开弹窗须先同步隐藏子窗.md](notes/learn/2026-12/2026-12-10-扩展面板点击打开弹窗须先同步隐藏子窗.md) — 从 focusable 扩展面板子窗打开插件 action popup 前，须在主进程同步隐藏面板子窗并用内容区坐标系智能水平定位
@@ -685,6 +687,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-electron-sparkle原生窗口试用.md](notes/summary/2026-12/2026-12-04-electron-sparkle原生窗口试用.md) — 验证多会话浏览器在隔离包中使用 electron-sparkle 原生窗口从 90.0.1 自动安装并启动到 90.0.2
 - [2026-12-04-electron-sparkle正式接入验证.md](notes/summary/2026-12/2026-12-04-electron-sparkle正式接入验证.md) — 正式 macOS 构建迁移到 Sparkle 标准窗口，两架构签名通过，验证旧版迁移与取消保护
 - [2026-12-07-性能与不变量首轮.md](notes/summary/2026-12/2026-12-07-性能与不变量首轮.md) — 给出地址栏历史查询的冷暖基准、源码净减、历史缺陷属性测试及两项反例
+- [2026-12-10-README演示重录与文档同步.md](notes/summary/2026-12/2026-12-10-README演示重录与文档同步.md) — 重录三份 README 演示 GIF 并把录制工具入库；核对重构后的用户文档并补齐过时内容；修复重构后失败的窗口检查脚本
 - [2026-12-10-macOS空间界面分支回归审查.md](notes/summary/2026-12/2026-12-10-macOS空间界面分支回归审查.md) — 审查 macOS 空间界面分支的 18 个提交，记录 7 项有运行证据的界面回归
 - [2026-12-10-代理弹窗样式复验.md](notes/summary/2026-12/2026-12-10-代理弹窗样式复验.md) — 接续代理弹窗两列布局与原生圆角改动，核对 macOS 原生窗口边角、三语尺寸及代理设置操作
 - [2026-12-10-加载动画与侧栏扩展区.md](notes/summary/2026-12/2026-12-10-加载动画与侧栏扩展区.md) — 加载转轮、手形光标和扩展区迁移的实现与 macOS 验收结果
@@ -827,4 +830,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 690 documents -->
+<!-- 693 documents -->
