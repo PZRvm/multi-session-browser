@@ -9,7 +9,7 @@ import { APPEARANCE_MODES, isAppearanceMode } from '../../../shared/appearance'
 // 词汇（跟随系统=显示器、白天=太阳、黑夜=月亮，图标单源 appearanceIcons.tsx，三态名
 // 字典键同文件携带）；菜单条目渲染期取词构建（i18n hooks 规则）。原「窄态图标+宽态
 // 分段控件」双形态与 390 阈值随定稿退役——底行恒放得下单钮（风险 8 已核算）。
-// 菜单/分段选项配色经 ConfigProvider 组件 token 走新 token 语义（trackBg --ctrl 等）
+// 菜单在按钮上方右对齐，限制在侧栏内以避开右侧原生网页视图。
 
 function AppearanceEntry(): React.JSX.Element {
   const t = useT()
@@ -34,7 +34,8 @@ function AppearanceEntry(): React.JSX.Element {
       theme={{
         components: {
           Dropdown: {
-            borderRadiusXS: 6
+            borderRadiusXS: 6,
+            zIndexPopup: 1100
           }
         }
       }}
@@ -50,7 +51,7 @@ function AppearanceEntry(): React.JSX.Element {
           selectedKeys: [appearanceMode]
         }}
         trigger={['click']}
-        placement="bottom"
+        placement="topRight"
         getPopupContainer={(triggerNode) =>
           triggerNode.closest<HTMLElement>('.session-panel') ?? triggerNode.parentElement!
         }
