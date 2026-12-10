@@ -57,6 +57,7 @@ export const sessions: Dictionary['sessions'] = {
     title: 'Move "{name}" to workspace',
     titleFallback: 'Move to workspace',
     moveOut: 'Move out (ungrouped)',
+    submitBtn: 'Move',
     currentTag: 'Current',
     emptyNone: 'No workspaces yet. Create one in the workspace switcher first.'
   },

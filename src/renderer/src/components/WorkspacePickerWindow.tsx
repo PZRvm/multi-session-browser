@@ -1,12 +1,7 @@
 import { UpdateDetailsSheet } from './UpdateDetailsSheet'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  PICKER_LIST_PAD_TOP,
-  PICKER_MAX_VISIBLE_ROWS,
-  PICKER_ROW_GAP,
-  PICKER_ROW_HEIGHT,
-  type WorkspacePickerContext
-} from '../../../shared/dialog'
+import { type WorkspacePickerContext } from '../../../shared/dialog'
+import appIcon from '../../../../resources/icon.png'
 import { chromeImportScopeLabelKey } from '../../../shared/chromeImport'
 import type {
   ChromeImportPolicy,
@@ -36,6 +31,9 @@ type ProxyCheckState =
   | { state: 'checking' }
   | { state: 'ok'; ip: string }
   | { state: 'fail'; reason: 'unreachable' | 'auth' | 'fetch' }
+
+/** 「移出（未分组）」哨兵值（弹出式按钮 option value；pick(null) 等价） */
+const MOVE_OUT_SENTINEL = '__move_out__'
 
 /**
  * 工作区模态框渲染端（第五角色 ?role=workspace-picker，原生 sheet；PRD 4.11）：
@@ -97,9 +95,11 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   })
   // 出口 IP 检测结论四态（结果行固定占位）；草稿变更即回占位（旧结论对新草稿失真）
   const [checkState, setCheckState] = useState<ProxyCheckState>({ state: 'idle' })
-  const firstOptionRef = useRef<HTMLButtonElement | null>(null)
   const renameInputRef = useRef<HTMLInputElement | null>(null)
   const proxyHostRef = useRef<HTMLInputElement | null>(null)
+  // 移动目标弹出式按钮草稿（2026-12-10 系统 sheet 形态）：载荷到达后由 effect 初始化
+  // 为首个可选目标（首个非当前归属项，无则移出哨兵）
+  const [moveDraft, setMoveDraft] = useState<string>(MOVE_OUT_SENTINEL)
 
   useEffect(() => {
     let disposed = false
@@ -111,6 +111,11 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
         // 随载荷一次性落定，不经 effect 同步（react-hooks/set-state-in-effect 禁区）
         if (payload) {
           setContext(payload)
+          // 移动草稿同点初始化（草稿是纯 sheet 本地瞬态，随载荷一次性落定）：首个非
+          // 当前归属项，无则「移出（未分组）」哨兵
+          if (payload.kind === 'workspace-move-single') {
+            setMoveDraft(payload.options.find((o) => !o.current)?.id ?? MOVE_OUT_SENTINEL)
+          }
           if (payload.currentName !== undefined) setDraft(payload.currentName)
           if (payload.chromeProfiles !== undefined) {
             setProfileDir(payload.chromeProfiles[0]?.dir ?? '')
@@ -146,17 +151,14 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   const isProxySheet = context?.kind === 'session-proxy'
 
   // 聚焦分流：重命名聚焦输入框并全选（改一个字即整词替换的最低成本路径）；
-  // 独立代理聚焦地址框（最常编辑位，不全选——预填值通常是完整地址）；选择场景
-  // 聚焦首个可选项（当前归属行禁用不参与；全禁用时聚焦移出行，再无则不聚焦）
-  const firstEnabledIdx = context?.options.findIndex((o) => !o.current) ?? -1
+  // 独立代理聚焦地址框（最常编辑位，不全选——预填值通常是完整地址）；重命名聚焦
+  // 输入框全选；移动场景的弹出式按钮聚焦系统原生处理（无 DOM 焦点承载，不抢）
   useEffect(() => {
     if (isRename) {
       renameInputRef.current?.focus()
       renameInputRef.current?.select()
     } else if (isProxySheet) {
       proxyHostRef.current?.focus()
-    } else {
-      firstOptionRef.current?.focus()
     }
   }, [context, isRename, isProxySheet])
 
@@ -322,6 +324,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     return (
       <div className="picker-body" role="dialog" aria-label={title}>
         <header className="picker-head">
+          <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
           <h1 className="picker-title">{title}</h1>
         </header>
         {detected ? (
@@ -403,6 +406,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     return (
       <div className="picker-body picker-body--conflict" role="dialog" aria-label={title}>
         <header className="picker-head">
+          <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
           <h1 className="picker-title">{t('chromeImport.conflict.title')}</h1>
           <p className="picker-conflict-desc">{t('chromeImport.conflict.baseDesc')}</p>
           <ul className="picker-conflict-lines">
@@ -481,6 +485,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     return (
       <div className="picker-body" role="dialog" aria-label={title}>
         <header className="picker-head">
+          <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
           <h1 className="picker-title">{title}</h1>
         </header>
         <div className="picker-form">
@@ -543,7 +548,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
           ? 'picker-proxy-result is-fail'
           : 'picker-proxy-result'
     return (
-      <div className="picker-body" role="dialog" aria-label={title}>
+      <div className="picker-body picker-body--form" role="dialog" aria-label={title}>
         <header className="picker-head">
           <h1 className="picker-title">{title}</h1>
         </header>
@@ -651,53 +656,64 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     )
   }
 
+  // 移动到工作区（2026-12-10 系统 sheet 形态）：目标列表改弹出式按钮（PRD 验收 31
+  // 表述随迁）；当前归属项置灰并标「当前所在」，末项「移出（未分组）」；没有工作区
+  // 时附件区只显示「尚无工作区」提示句 + 仅取消钮（按钮区已含固定段）
   const hasAnyRow = (context?.options.length ?? 0) > 0 || (context?.showMoveOut ?? false)
   return (
     <div className="picker-body" role="dialog" aria-label={title}>
       <header className="picker-head">
+        <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
         <h1 className="picker-title">{title}</h1>
       </header>
-      <div
-        className="picker-list"
-        style={{
-          maxHeight:
-            PICKER_LIST_PAD_TOP +
-            PICKER_MAX_VISIBLE_ROWS * PICKER_ROW_HEIGHT +
-            (PICKER_MAX_VISIBLE_ROWS - 1) * PICKER_ROW_GAP
-        }}
-      >
-        {context?.options.map((option, i) => (
-          <button
-            key={option.id}
-            ref={i === firstEnabledIdx ? firstOptionRef : undefined}
-            type="button"
-            className={`picker-option${option.current ? ' current' : ''}`}
-            disabled={option.current}
-            aria-current={option.current || undefined}
-            onClick={() => pick(option.id)}
-          >
-            <span className="picker-option-name">{option.name}</span>
-            {option.current && (
-              <span className="picker-option-tag">{t('sessions.moveModal.currentTag')}</span>
-            )}
-          </button>
-        ))}
-        {context?.showMoveOut && (
-          <button
-            ref={firstEnabledIdx === -1 ? firstOptionRef : undefined}
-            type="button"
-            className="picker-option"
-            onClick={() => pick(null)}
-          >
-            <span className="picker-option-name">{t('sessions.moveModal.moveOut')}</span>
-          </button>
-        )}
-        {/* 单条场景当前归属行已并入列表（current 标记），options 为空即完全无工作区
-            ——空态统一用 emptyNone（审查低 5：emptyOther 的「其他」是旧排除语义残留） */}
-        {context && !hasAnyRow && (
+      {context && hasAnyRow ? (
+        <>
+          <div className="picker-form">
+            <div className="picker-select-wrap">
+              <select
+                className="picker-input"
+                value={moveDraft}
+                onChange={(e) => setMoveDraft(e.target.value)}
+              >
+                {context.options.map((option) => (
+                  <option key={option.id} value={option.id} disabled={option.current}>
+                    {option.name}
+                    {option.current ? ` · ${t('sessions.moveModal.currentTag')}` : ''}
+                  </option>
+                ))}
+                {context.showMoveOut && (
+                  <option value={MOVE_OUT_SENTINEL}>{t('sessions.moveModal.moveOut')}</option>
+                )}
+              </select>
+              <span className="picker-select-chevron" aria-hidden />
+            </div>
+          </div>
+          <div className="picker-foot">
+            <button type="button" className="picker-btn" onClick={() => window.close()}>
+              {t('common.cancel')}
+            </button>
+            <button
+              type="button"
+              className="picker-btn picker-btn-primary"
+              onClick={() => {
+                if (moveDraft === MOVE_OUT_SENTINEL) pick(null)
+                else pick(moveDraft)
+              }}
+            >
+              {t('sessions.moveModal.submitBtn')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
           <p className="picker-empty">{t('sessions.moveModal.emptyNone')}</p>
-        )}
-      </div>
+          <div className="picker-foot">
+            <button type="button" className="picker-btn" onClick={() => window.close()}>
+              {t('common.cancel')}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }

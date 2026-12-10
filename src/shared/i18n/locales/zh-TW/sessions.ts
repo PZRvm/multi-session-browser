@@ -64,6 +64,7 @@ export const sessions: Dictionary['sessions'] = {
     title: '移動「{name}」到工作區',
     titleFallback: '移動到工作區',
     moveOut: '移出（未分組）',
+    submitBtn: '移動',
     currentTag: '當前所在',
     emptyNone: '尚無工作區，先在工作區切換框新增一個'
   },

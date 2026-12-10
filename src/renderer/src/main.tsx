@@ -53,6 +53,10 @@ bootstrapThemeTokens()
 const wincParam = new URLSearchParams(window.location.search).get('winc')
 if (wincParam) document.body.dataset.winc = wincParam
 
+// macOS 标记（sheet 圆角/材质等平台分流样式经 body[data-os] 消费）：建窗 query 无平台
+// 信息的子窗（sheet 家族）经 navigator.platform 判定——Electron 渲染进程恒同步可用
+if (navigator.platform.includes('Mac')) document.body.dataset.os = 'mac'
+
 // 语言首帧注入（设置专项阶段六 i18n）：建窗 URL query 的 lang 是主进程建窗注入的
 // 首帧初始值契约（sys 同点），求值期同步定 i18n 镜像初值——先于 role 分流与一切
 // 渲染，四角色全覆盖；isSupportedLanguage 校验，非法/缺省忽略走默认中文，英文窗

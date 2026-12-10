@@ -28,6 +28,7 @@ import {
   DIALOG_CHANNELS,
   UPDATE_DETAILS_WIDTH,
   PICKER_WINDOW_WIDTH,
+  SHEET_FORM_WIDTH,
   WORKSPACE_PICKER_WINDOW_ROLE,
   pickerWindowHeight,
   type ShowWorkspacePickerPayload,
@@ -55,7 +56,7 @@ import {
   showChromeImportResultDialog
 } from './browser/chromeImport'
 import { defaultChromeRootDir } from './browser/chromeImport/detect'
-import { getAppearanceBackgroundColor } from './appearance'
+import { getAppearanceBackgroundColor, preserveWindowTransparency } from './appearance'
 import { installShellInputGuard } from './inputGuard'
 import { getCurrentLanguage, t } from './i18n'
 import { loadSnapshot } from './store'
@@ -614,7 +615,12 @@ function openSheet(
   context: WorkspacePickerContext
 ): void {
   const sheet = new BrowserWindow({
-    width: context.kind === 'app-update' ? UPDATE_DETAILS_WIDTH : PICKER_WINDOW_WIDTH,
+    width:
+      context.kind === 'app-update'
+        ? UPDATE_DETAILS_WIDTH
+        : context.kind === 'session-proxy'
+          ? SHEET_FORM_WIDTH
+          : PICKER_WINDOW_WIDTH,
     // darwin 创建期补偿（实测 sheet 附加扣减 28px，见 ready-to-show 复核注释）——
     // 首帧即正确尺寸，滑出动画不带二次形变
     height: pickerWindowHeight(context) + (process.platform === 'darwin' ? 28 : 0),
@@ -638,7 +644,10 @@ function openSheet(
               : t('sessions.moveModal.titleFallback'),
     autoHideMenuBar: true,
     ...(process.platform === 'darwin' ? { frame: false as const } : {}),
-    backgroundColor: getAppearanceBackgroundColor(deps.getResolvedTheme()),
+    backgroundColor:
+      process.platform === 'darwin'
+        ? '#00000000'
+        : getAppearanceBackgroundColor(deps.getResolvedTheme()),
     parent: mainWindow,
     modal: true,
     webPreferences: {
@@ -647,6 +656,9 @@ function openSheet(
       ...(context.kind === 'app-update' ? { backgroundThrottling: false } : {})
     }
   })
+  // darwin 透明底（页面自画圆角与 --sheet-material 材质）：跳过外观循环的整窗
+  // setBackgroundColor（拖拽虚影/气泡先例）
+  if (process.platform === 'darwin') preserveWindowTransparency(sheet)
   if (pending) pending.sheet = sheet
 
   // 防误刷新守卫（主窗/独立窗/设置窗同规则共用）

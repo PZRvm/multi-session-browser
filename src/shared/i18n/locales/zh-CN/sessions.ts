@@ -63,6 +63,7 @@ export const sessions = {
     title: '移动「{name}」到工作区',
     titleFallback: '移动到工作区',
     moveOut: '移出（未分组）',
+    submitBtn: '移动',
     currentTag: '当前所在',
     emptyNone: '尚无工作区，先在工作区切换框新建一个'
   },

@@ -888,47 +888,68 @@ body[data-winc='wco'] {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* 导入 Chrome 数据 sheet（导入专项反馈轮原生化，chrome-import-select/conflict kind）：
-   复用 picker-form/foot/btn 语系；纵向度量与 shared/dialog.ts CHROME_IMPORT_* 常量
-   同源配对（select = 68+20+12+36+12+28+8+28+12+32；conflict = 68+20+8+40+12+28+8+28
-   +12+32；notDetected = 68+48；改值多处对账） */
-.picker-label {
-  display: block;
-  height: 20px; /* CHROME_IMPORT_LABEL_HEIGHT */
-  line-height: 20px;
-  font-size: 11px;
-  color: var(--label-2);
+/* ---------- 模态 sheet（2026-12-10 macOS 系统 sheet 形态：提示式 260/圆角约 24，
+   表单式 400·480/圆角 14，无动画直接出现和消失，父窗口不变暗） ---------- */
+
+body[data-role='workspace-picker'] {
+  overflow: hidden;
+  background: transparent;
 }
 
-.picker-check-row {
+/* 提示式本体：Windows/Linux 实色方角（系统标题栏窗内）；macOS（darwin 窗透明）
+   画 --sheet-material 材质 + 背景模糊 + 页面圆角 */
+.picker-body {
   display: flex;
   flex-direction: column;
-  gap: 8px; /* CHROME_IMPORT_SCOPES_GAP */
-}
-
-.picker-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 28px; /* CHROME_IMPORT_SCOPE_HEIGHT / CHROME_IMPORT_RADIO_HEIGHT */
-  font-size: 12px;
+  height: 100vh;
+  padding: 20px;
+  box-sizing: border-box;
+  background: var(--sheet);
   color: var(--label);
-  cursor: pointer;
 }
 
-.picker-check input {
-  accent-color: var(--accent);
-  margin: 0;
+body[data-os='mac'] .picker-body {
+  background: var(--sheet-material);
+  border-radius: 24px;
+  backdrop-filter: blur(40px) saturate(1.3);
+  -webkit-backdrop-filter: blur(40px) saturate(1.3);
 }
 
+.picker-body--form {
+  border-radius: 14px;
+}
 .picker-body--conflict {
   overflow-y: auto;
 }
 
-.picker-conflict-desc {
-  margin: 8px 0 0;
+/* 头部：应用图标 64（左上）→ 标题 13/700（图标下 16；标题下 10 接说明/附件） */
+.picker-head {
+  flex: none;
+  margin: 0 0 10px;
+}
+
+.sheet-icon {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 0 16px;
+}
+
+.picker-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 18px;
-  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 提示式说明：13/400 次级色，行高 16.5（取整 17 参与高度公式） */
+.picker-conflict-desc {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 17px;
   color: var(--label-2);
   overflow-wrap: anywhere;
 }
@@ -940,229 +961,345 @@ body[data-winc='wco'] {
 }
 
 .picker-conflict-line {
-  line-height: 18px;
-  font-size: 11px;
-  color: var(--label);
-  overflow-wrap: anywhere;
-}
-
-.picker-import-progress {
-  flex: 1;
-  min-width: 0;
-  font-size: 11px;
-  line-height: 15px;
+  line-height: 17px;
+  font-size: 13px;
   color: var(--label-2);
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-/* 独立代理设置 sheet（独立代理专项 2026-10-15，session-proxy kind）：复用
-   picker-form/input/foot/btn 语系；纵向度量与 shared/dialog.ts SESSION_PROXY_* 常量
-   同源配对——高度公式 = 68 头 + 12 表单上距 + 6×12 行距 + 协议行 28 + 输入行 36×3 +
-   检测行 28 + 结果行 20 + 按钮行 32（pickerWindowHeight 单源合成，改值多处对账；
-   行高与间距严格等于常量）。协议分段钮：未选 = 通透融入板面（透明底 + 次级墨），
-   分段组带可见轨道（发丝线框 + 板底 + 2px 内距，读作一枚控件而非两段文字——
-  2026-10-15 用户反馈轮：原透明无边实现像纯文本），选中段墨底反白（board-ink 底 +
-  board-bg 字，板面世界反白先例的灰阶版——突出选中但不抢保存主钮的琥珀，亮暗对称）；
-  地址端口同行（地址弹性 /
-   端口 88px 数字输入）；结果行固定 20px 占位四态等高——成功墨色 / 检测中与占位
-   次级墨 / 失败 danger（本形态唯一 danger 用点，零琥珀） */
-.picker-proxy-seg {
+/* 附件区：说明/标题下 16 接附件；内部行距 8 */
+.picker-form {
+  margin-top: 16px;
   display: flex;
-  gap: 2px;
-  height: 28px; /* SESSION_PROXY_PROTOCOL_HEIGHT（入建窗高度公式，改值多处对账） */
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--win);
+  flex-direction: column;
+  gap: 8px;
 }
 
-.picker-proxy-seg-btn {
-  flex: 1;
+/* 表单式（session-proxy）：行距 10、按钮右下 */
+.picker-body--form .picker-form {
+  gap: 10px;
+}
+
+.picker-body--form .picker-foot {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+/* 控件统一 24 高：文本框/弹出式按钮（--sheet-field 底，聚焦 3px 强调色环） */
+.picker-input {
+  flex: none;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--sheet-field);
+  color: var(--label);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.picker-input:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.picker-label {
+  display: block;
+  height: 14px;
+  line-height: 14px;
+  font-size: 11px;
+  color: var(--label-2);
+}
+
+/* 弹出式按钮（原生 <select>，展开后是系统菜单，闭合态自绘箭头） */
+select.picker-input {
+  appearance: none;
+  width: 100%;
+  padding-right: 24px;
+}
+
+.picker-select-wrap {
+  position: relative;
+}
+
+.picker-select-chevron {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--label-2);
+  border-bottom: 1.5px solid var(--label-2);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* 勾选/单选行：14 高 + 8 距（控件 14px 系统勾选框，accent-color 强调色） */
+.picker-check-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.picker-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 14px;
+  font-size: 13px;
+  color: var(--label);
+  cursor: default;
+}
+
+.picker-check input {
+  accent-color: var(--accent);
+  margin: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.picker-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--label-2);
+}
+
+/* 按钮行：胶囊 24 高（附件下 16）、提示式居中 / 表单式右下；间距 8 */
+.picker-foot {
+  margin-top: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--label-2);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-/* 未选中 hover：悬停面 + 升墨（选中段不吃 hover 面，:not 防覆写） */
-.picker-proxy-seg-btn:hover:not([aria-pressed='true']) {
-  background: var(--hover);
-  color: var(--label);
-}
-
-/* 选中段：墨底反白（轨道内实心段，板面灰阶反白——亮态深墨底浅字/暗态浅底深字随 token 对称） */
-.picker-proxy-seg-btn[aria-pressed='true'] {
-  background: var(--label);
-  color: var(--win);
-  font-weight: 600;
-  cursor: default;
-}
-
-/* 键盘焦点可见（分段钮是真实按钮，独立于 hover/选中态） */
-.picker-proxy-seg-btn:focus-visible {
-  outline: 1px solid var(--label);
-  outline-offset: 1px;
-}
-
-.picker-proxy-hostport {
-  display: flex;
   gap: 8px;
-  height: 36px; /* SESSION_PROXY_INPUT_HEIGHT（地址与端口同行共享一行高） */
 }
 
-.picker-proxy-host {
-  flex: 1;
-  min-width: 0;
-}
-
-.picker-proxy-port {
-  flex: none;
-  width: 88px; /* 端口定宽（1—65535 至多五位数 + 内距余量，不参与高度公式） */
-}
-
-.picker-proxy-checkrow {
-  display: flex;
-  align-items: center;
-  height: 28px; /* SESSION_PROXY_CHECK_HEIGHT（入建窗高度公式，改值多处对账） */
-}
-
-/* 检测小钮：次级文字钮（无发丝线、24px 居中于 28px 行），检测中/草稿未过守卫禁用 */
-.picker-proxy-check-btn {
+.picker-btn {
   height: 24px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--label-2);
-  font-size: 12px;
-  cursor: pointer;
+  min-width: 76px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  .picker-btn {
+    height: 24px;
+    min-width: 76px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--sheet-pill);
+    color: var(--label);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: default;
+  }
+
+  .picker-btn:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  .picker-btn-primary {
+    min-width: 110px;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .picker-btn-primary:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .picker-btn:disabled {
+    opacity: 0.4;
+  }
+
+  .picker-btn:not(.picker-btn-primary):disabled:hover {
+    opacity: 0.4;
+  }
+
+  /* 独立代理表单式（session-proxy）补充段：控件 24 高对齐 SHEET_FORM_ROW */
+  .picker-proxy-seg {
+    display: flex;
+    gap: 2px;
+    height: 24px; /* SHEET_FORM_ROW 同源 */
+    padding: 2px;
+    border-radius: 7px;
+    background: var(--sheet-ctl);
+  }
+
+  .picker-proxy-seg-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--label-2);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: default;
+  }
+
+  .picker-proxy-seg-btn:hover:not([aria-pressed='true']) {
+    color: var(--label);
+  }
+
+  /* 选中段 = 系统分段控件瓣 --sheet-on */
+  .picker-proxy-seg-btn[aria-pressed='true'] {
+    background: var(--sheet-on);
+    color: var(--label);
+    font-weight: 600;
+    cursor: default;
+  }
+
+  .picker-proxy-seg-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .picker-proxy-hostport {
+    display: flex;
+    gap: 8px;
+    height: 24px; /* SHEET_FORM_ROW 同源 */
+  }
+
+  .picker-proxy-host {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .picker-proxy-port {
+    flex: none;
+    width: 88px;
+  }
+
+  .picker-proxy-checkrow {
+    display: flex;
+    align-items: center;
+    height: 24px; /* SHEET_FORM_ROW 同源 */
+  }
+
+  /* 检测小钮：次级文字钮（无底、居中于 24px 行） */
+  .picker-proxy-check-btn {
+    height: 24px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: default;
+  }
+
+  .picker-proxy-check-btn:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  .picker-proxy-check-btn:disabled {
+    color: var(--label-4);
+  }
+
+  /* 结果行固定 24 占位（SHEET_FORM_ROW 同源）：成功墨色 / 检测中与占位次级 / 失败 danger */
+  .picker-proxy-result {
+    height: 24px;
+    margin: 0;
+    font-size: 11px;
+    line-height: 24px;
+    color: var(--label-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .picker-proxy-result.is-ok {
+    color: var(--label);
+  }
+
+  .picker-proxy-result.is-fail {
+    color: var(--danger);
+  }
+
+  /* 导入进度行（foot 左端）：foot 为居中/右下布局，进度文本吸收余宽 */
+  .picker-import-progress {
+    flex: 1;
+    min-width: 0;
+    font-size: 11px;
+    line-height: 24px;
+    color: var(--label-2);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
 }
 
-.picker-proxy-check-btn:hover:not(:disabled) {
-  background: var(--hover);
-  color: var(--label);
-}
+/* ---------- 设置窗口（macOS 通透重构 2026-12-10：材质侧栏 + 悬浮详情面板） ---------- */
 
-.picker-proxy-check-btn:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.picker-proxy-result {
-  height: 20px; /* SESSION_PROXY_RESULT_HEIGHT（固定占位防高度跳变——四态等高） */
-  margin: 0;
-  font-size: 11px;
-  line-height: 20px;
-  color: var(--label-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.picker-proxy-result.is-ok {
-  color: var(--label);
-}
-
-.picker-proxy-result.is-fail {
-  color: var(--danger);
-}
-
-/* 「打开测试地址」复用 .new-session 度量；勾选为空时禁用（灰化不换底色）。
-   置于 :active 之后，禁用态钉住琥珀底不被 hover 覆盖 */
-.new-session:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-/* ---------- 设置窗口（设置专项；形态与内容契约见 DESIGN.md「设置窗口」条目，侧栏双栏重构定稿） ---------- */
-
-/* 根容器挂 data-role="settings"（窗口级作用域先例：建议子窗的 body[data-role]）。
-   板面双世界 token：board-bg 底 / board-ink 墨 / board-hairline 收边——色值全部经
-   既有变量体系取值，亮暗随 prefers-color-scheme 自动翻转（主进程 nativeTheme
-   .themeSource 驱动），不设独立暗态块；无卡片、无阴影。
-   双栏骨架（侧栏双栏契约）：根容器 flex row（左 176px 侧栏 + 右详情区），滚动职责
-   独占在详情区（原 relative 定位锚随两步确认弹层 2026-10-31 原生化退役移除引用，
-   position 保留无害——Tab 右键菜单等弹层锚惯例） */
+/* 根容器挂 data-role="settings"（窗口级作用域先例）。窗体材质底（vibrancy 由主进程
+   开启，窗底色 = --win 材质染色）；左分类栏 168px 直接落在材质上，右详情区是四周
+   8px 的悬浮面板（--content 面 + 整圈投影 --panel-shadow-float）。亮暗随
+   prefers-color-scheme 自动翻转（主进程 nativeTheme.themeSource 驱动）。
+   双栏骨架：根容器 flex row（左 168px 分类栏 + 右详情面板），滚动职责独占在详情区 */
 .settings-window {
   position: relative;
   display: flex;
   height: 100%;
-  background: var(--win);
+  background: transparent;
   color: var(--label);
 }
 
-/* macOS 窗体 chrome（2026-09-20 二次裁决：原生标题条已去、窗口关闭用系统原生
-   红灯——自绘红点废弃；仅建窗 query chrome=hidden-titlebar 时由根类生效，Windows/
-   Linux 零差异）：顶部拖拽带承担窗口拖动，高 28px 覆盖两栏顶部让位区（侧栏内距
-   顶 38px / 详情区顶 34px 见下方覆盖块）；原生红灯由系统绘制在拖拽带左端
-   （trafficLightPosition {x:8,y:8} 对齐原自绘点裁决位）〔原「z 低于两步确认
-   弹层（40）」关系随弹层 2026-10-31 原生化退役注销〕 */
+/* macOS 窗体 chrome（原生标题条已去，红绿灯移 40px 顶栏带中轴 {x:13,y:14}）：顶部
+   拖拽带承担窗口拖动，高 40px 覆盖两栏顶部（侧栏分类起始位让位见下方覆盖块） */
 .settings-drag-strip {
   position: absolute;
   top: 0;
   right: 0;
   left: 0;
   z-index: 10;
-  height: 28px;
+  height: 40px;
   -webkit-app-region: drag;
 }
 
-/* chrome-custom 顶部让位：侧栏五分类起始位 = 原生红灯底（8 + 16）之下 8px → 32px
-   （沿用 2026-09-18 让位值，恢复出厂沉底 margin-top: auto 不受影响）；
-   详情区标题让出拖拽带（原 22px → 34px） */
+/* chrome-custom 顶部让位：侧栏分类起始位 = 红绿灯带（40px）之下 8px；详情面板顶让
+   出拖拽带，四周 8px 的面板从 48px 起落 */
 .settings-window-chrome-custom .settings-sidebar {
-  padding-top: 32px;
+  padding-top: 48px;
 }
 
 .settings-window-chrome-custom .settings-detail {
-  padding-top: 34px;
+  padding-top: 48px;
 }
 
-/* 侧栏（nav）：176px、抬升层底、右缘发丝线、内距 10px 8px；自身不滚动
-   （五分类恒不满溢，超视口分类数为 DESIGN 留白再议）；
-   分类行间 2px 间隙（2026-09-17 用户裁决）：密集导航行的呼吸位，不破坏 34px 行高 */
+/* 分类栏：168px、直接落在窗体材质上（无底色无描边）、内距 10px 8px；自身不滚动 */
 .settings-sidebar {
   flex: none;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  width: 176px;
+  width: 168px;
   padding: 10px 8px;
-  background: var(--sheet);
-  border-right: 1px solid var(--line);
+  background: transparent;
 }
 
-/* 分类行：34px、6px 圆角、15px 图标 + 13px 文字、9px 间隙、左内距 10px；
-   hover 走板面蒙版；选中 = 强调色反白（--accent 底 + --accent-ink 字与图标 + 600 字重，
-   与会话行 Inversion Rule 同构——导航是位置信号，「设置窗零琥珀」的显式例外，
-   裁决见 DESIGN）；选中态经 aria-current 属性选择器驱动（视觉态与无障碍态单源） */
+/* 分类行：28px、圆角 7、15px 图标 + 13px 文字；hover 走蒙版，选中 = 色调填充 --sel
+   无描边（Zen 式，固定样式不做焦点态）；选中态经 aria-current 属性选择器驱动 */
 .settings-side-cat {
   display: flex;
   align-items: center;
   gap: 9px;
   width: 100%;
-  height: 34px;
+  height: 28px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   color: var(--label);
   font-family: inherit;
   font-size: 13px;
   text-align: left;
-  cursor: pointer;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
+  cursor: default;
+  transition: background-color 0.12s ease;
 }
 
-/* 未选中态图标次墨（选中反白由下方属性选择器整体接管） */
 .settings-side-cat-icon {
   flex: none;
   display: inline-flex;
@@ -1175,18 +1312,17 @@ body[data-winc='wco'] {
 }
 
 .settings-side-cat[aria-current='page'] {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--sel);
+  color: var(--label);
   font-weight: 600;
 }
 
 .settings-side-cat[aria-current='page'] .settings-side-cat-icon {
-  color: var(--on-accent);
+  color: var(--label);
 }
 
-/* 恢复出厂分类：沉底（margin-top: auto）恒 danger 色（字与图标），hover 走危险
-   蒙版；选中 = danger 实底白字（反白语言的危险变体，不用琥珀）；规则须排在
-   琥珀反白之后覆盖之 */
+/* 恢复出厂分类：沉底恒 danger 色（字与图标），hover 走危险蒙版；选中 = danger 实底
+   白字（危险变体），规则须排在色调填充之后覆盖之 */
 .settings-side-cat-danger {
   margin-top: auto;
   color: var(--danger);
@@ -1209,14 +1345,21 @@ body[data-winc='wco'] {
   color: #ffffff;
 }
 
-/* 详情区：留白 22px 28px、滚动职责独占（8px 主题化滚动条镜像会话列表） */
+/* 详情区 = 悬浮面板：四周留 8px（macOS 与左让 0 组合成 0 8px 8px 0）、圆角 12、
+   --content 面 + 整圈投影（--panel-shadow-float）；滚动职责独占（主题化滚动条镜像
+   会话列表）；留白 22px 28px */
 .settings-detail {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  margin: 0 8px 8px 0;
+  border-radius: 12px;
+  background: var(--content);
+  box-shadow:
+    0 0 0 0.5px var(--panel-edge),
+    var(--panel-shadow-float);
   padding: 22px 28px;
 }
-
 .settings-detail::-webkit-scrollbar {
   width: 8px;
 }
@@ -2660,7 +2803,7 @@ body[data-role='capture-feedback'] {
    ============================================================ */
 
 body[data-role='capture-editor'] {
-  background: var(--bar);
+  background: transparent;
   color: var(--label);
 }
 
@@ -2689,11 +2832,10 @@ body[data-role='capture-editor'] {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 48px;
+  height: 40px;
   padding: 0 8px;
   box-sizing: border-box;
-  background: var(--bar);
-  border-bottom: 1px solid var(--bar-line);
+  background: transparent;
 }
 
 .chrome-capture-editor-toolbar {
@@ -2885,7 +3027,12 @@ body[data-role='capture-editor'] {
   align-items: center;
   justify-content: center;
   overflow: auto;
-  background-color: var(--bar);
+  margin: 0 8px 8px;
+  border-radius: 12px;
+  background-color: var(--content);
+  box-shadow:
+    0 0 0 0.5px var(--panel-edge),
+    var(--panel-shadow-float);
   background-image:
     linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%),
     linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%);
