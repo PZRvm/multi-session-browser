@@ -18,6 +18,8 @@
 // runImportQuiesced 拦截切换/克隆/删除。
 // 类型只是编译期约定——跨 IPC 边界的运行时守卫在 main 侧落实（chromeImport/index.ts）。
 
+import type { TFunc } from './i18n'
+
 /** 导入域通道（浏览器域语系的独立常量对象，不并入 BROWSER_CHANNELS 本体——shared/history.ts 先例） */
 export const CHROME_IMPORT_CHANNELS = {
   /** 枚举本机 Chrome（默认用户数据目录）的 profile 列表 */
@@ -81,6 +83,22 @@ export function chromeImportScopeLabelKey(
     case 'indexedDB':
       return 'chromeImport.dialog.scopeIndexedDB'
   }
+}
+
+/**
+ * 冲突裁决页的一条摘要：记录类按条数与站点数，IndexedDB 按站点快照数并明示整份替换
+ * 语义。sheet 页面渲染与主进程建窗前估行数共用这一个出处——两处各拼一份，估出来的
+ * 高度就会对不上页面实际排版
+ */
+export function chromeConflictLine(item: ChromeImportScopePlan, t: TFunc): string {
+  const scope = t(chromeImportScopeLabelKey(item.scope))
+  return item.unit === 'sites'
+    ? t('chromeImport.conflict.lineSites', { scope, count: item.conflicts })
+    : t('chromeImport.conflict.lineRecords', {
+        scope,
+        count: item.conflicts,
+        sites: item.conflictSites
+      })
 }
 
 /** dry-run 载荷（renderer → main）：sessionId 必过 SESSION_ID_RE，profileDir 必须出自 list-profiles 枚举 */

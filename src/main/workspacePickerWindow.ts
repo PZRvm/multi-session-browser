@@ -31,6 +31,7 @@ import {
   SHEET_FORM_WIDTH,
   WORKSPACE_PICKER_WINDOW_ROLE,
   pickerWindowHeight,
+  type PickerSheetCopy,
   type ShowWorkspacePickerPayload,
   type WorkspacePickerContext,
   type WorkspacePickerKind,
@@ -46,6 +47,8 @@ import {
   CHROME_IMPORT_POLICIES,
   CHROME_IMPORT_PROGRESS_CHANNEL,
   CHROME_IMPORT_SCOPES,
+  chromeConflictLine,
+  chromeImportScopeLabelKey,
   type ChromeImportProgress
 } from '../shared/chromeImport'
 import { isRecord } from '../shared/guards'
@@ -609,11 +612,34 @@ export function registerWorkspacePickerIpc(deps: {
  * ready-to-show 显窗防白屏；防误刷新守卫与标题覆盖拦截对齐设置窗先例。
  * closed 钩子在 pending 仍在途时兜底 resolve cancelled（Esc/关窗/父窗级联全覆盖）
  */
+/**
+ * 建窗高度用的界面文案：会换行的勾选标签、冲突说明与摘要按真实文案估行数（估算器在
+ * shared/dialog.ts；摘要拼装与 sheet 页面共用 chromeConflictLine 单源，两处各拼一份
+ * 就会对不上页面排版）
+ */
+function sheetCopy(context: WorkspacePickerContext): PickerSheetCopy {
+  if (context.kind === 'chrome-import-select') {
+    return {
+      scopeLabels: (context.chromeScopes ?? []).map((scope) => t(chromeImportScopeLabelKey(scope)))
+    }
+  }
+  if (context.kind === 'chrome-import-conflict') {
+    const scopes = context.chromeConflictScopes ?? []
+    return {
+      conflictDesc: t('chromeImport.conflict.baseDesc'),
+      conflictLines: scopes.map((item) => chromeConflictLine(item, t))
+    }
+  }
+  return {}
+}
+
 function openSheet(
   mainWindow: BrowserWindow,
   deps: { getResolvedTheme: () => ResolvedTheme },
   context: WorkspacePickerContext
 ): void {
+  const sheetCopyData = sheetCopy(context)
+  const contentHeight = pickerWindowHeight(context, sheetCopyData)
   const width =
     context.kind === 'app-update'
       ? UPDATE_DETAILS_WIDTH
@@ -624,7 +650,7 @@ function openSheet(
     width,
     // darwin 创建期补偿（实测 sheet 附加扣减 28px，见 ready-to-show 复核注释）——
     // 首帧即正确尺寸，滑出动画不带二次形变
-    height: pickerWindowHeight(context) + (process.platform === 'darwin' ? 28 : 0),
+    height: contentHeight + (process.platform === 'darwin' ? 28 : 0),
     useContentSize: true,
     resizable: false,
     minimizable: false,
@@ -680,9 +706,8 @@ function openSheet(
     // macOS sheet 附加时系统扣减标准标题条高度（实测恒定 −28px，frame:false 亦然；
     // Windows/Linux 理论不失配）——显窗后复核内容高度，失配即重申，flex 列布局
     // 才不会被压缩出内滚
-    const targetHeight = pickerWindowHeight(context)
-    if (sheet.getContentSize()[1] !== targetHeight) {
-      sheet.setContentSize(width, targetHeight)
+    if (sheet.getContentSize()[1] !== contentHeight) {
+      sheet.setContentSize(width, contentHeight)
     }
   })
   // 窗口任何路径关闭：keepOpen 加载态引用一并释放（兜底定时器同步清）；在途请求

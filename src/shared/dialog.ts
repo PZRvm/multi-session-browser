@@ -278,12 +278,18 @@ export interface WorkspacePickerPickPayload {
  * 组件、app.css picker 段、主进程建窗高度计算同源配对，改值多处对账）。
  * macOS sheet 依靠 OS 原生圆角裁切与 vibrancy: 'sheet'，页面不再自绘 CSS 圆角。
  * 形态分两式：
- * - 提示式（宽 260、内边距 20）：应用图标 64（左上）→ 标题 13/700（距顶
- *   100 = 内距 20 + 图标 64 + 间距 16）→ 说明 13/400 次级色（标题下 10，行高 16.5）
- *   → 附件（说明下 16，水平居中）→ 胶囊按钮 110×24 间距 8 居中（附件下 16）→ 底边
- *   距 16。固定段（20×2 内距 + 64 图标 + 16 + 18 标题 + 10 + 16 按钮距 + 24 按钮，无说明无附件）= 178。
+ * - 提示式（宽 260，内距上 20、左右 20、下 16）：应用图标 64（左上）→ 标题 13/700
+ *   （图标下 16）→ 说明 13/400 次级色（标题下 10，行高 17）→ 冲突摘要（说明下 4，
+ *   行高 17）→ 区块间距 10 → 附件区（上距 16，内部纵向间距 8，水平居中）→ 胶囊
+ *   按钮 24 高（附件下 16）。固定段（内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮
+ *   上距 16 + 按钮 24 + 底边距 16，无说明无附件）= 184。
  * - 表单式（宽 400；软件更新 480）：标签右对齐、控件左对齐、按钮右下；控件
  *   统一 24 高，行距 10。
+ * 会换行的文案只有两处：导入选择的勾选标签、冲突裁决的说明与摘要。建窗前量不到
+ * 真实字体，主进程按真实文案用 estimateTextLines 估行数（文案经 PickerSheetCopy
+ * 传入，与 sheet 页面同键同参）。各式高度在 macOS 上按三语真实文案逐 kind 实测对齐
+ * （2026-12-10）；估算偏差由页面上可伸缩的区域吸收，按钮始终留在窗口内（app.css
+ * 的 .picker-body--import / .picker-body--conflict）。
  * 无动画：sheet 直接出现和消失（2026-12-10 用户裁决），默认按钮不脉冲。
  */
 export const UPDATE_DETAILS_WIDTH = 480
@@ -291,19 +297,33 @@ export const UPDATE_DETAILS_HEIGHT = 420
 export const PICKER_WINDOW_WIDTH = 260
 /** 表单式（session-proxy）窗宽 */
 export const SHEET_FORM_WIDTH = 400
-/** 提示式固定段高（见形态注记：20×2 内距 + 64 图标 + 16 + 18 标题 + 10 + 16 + 24 按钮 + 16） */
-export const SHEET_PROMPT_BASE = 178
-/** 说明行高（13px/400 行高 16.5，取整 17 参与合成） */
+/** 提示式固定段高（见形态注记：内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮上距 16 + 按钮 24 + 底边距 16） */
+export const SHEET_PROMPT_BASE = 184
+/** 提示式内容宽（窗宽减左右内距），说明与摘要按它估行数 */
+export const SHEET_CONTENT_WIDTH = PICKER_WINDOW_WIDTH - 40
+/** 说明行高（13px/400，行高 17） */
 export const SHEET_DESC_LINE = 17
 /** 控件统一 24 高（弹出式按钮/文本框/分段控件） */
 export const SHEET_CONTROL_HEIGHT = 24
-/** 附件区上距（说明/上一控件 → 附件） */
+/** 附件区上距（说明/标题 → 附件区） */
 export const SHEET_ATTACH_GAP = 16
 /** 移动工作区的目标下拉上距。 */
 export const SHEET_MOVE_ATTACH_GAP = 8
-/** 勾选/单选行高与行距 */
-export const SHEET_CHECK_HEIGHT = 14
+/** 勾选/单选行高（.picker-check：13px 字行高 17，标签放不下时按 17 一行换行长高）与行距 */
+export const SHEET_CHECK_HEIGHT = 17
 export const SHEET_CHECK_GAP = 8
+/** 勾选框边长与它到标签的间距；标签可用宽 = 内容宽 − 两者 */
+export const SHEET_CHECK_BOX = 14
+export const SHEET_CHECK_LABEL_WIDTH = SHEET_CONTENT_WIDTH - SHEET_CHECK_BOX - 8
+/** 附件区内部纵向间距（.picker-form 的 gap：标签 → 控件 → 勾选列 → 按钮行） */
+export const SHEET_FORM_GAP = 8
+/** 「Chrome 配置文件」标签行高（.picker-label，11px 字） */
+export const SHEET_LABEL_HEIGHT = 14
+/** 「未检测到 Chrome」提示行高（.picker-empty，12px 字） */
+export const SHEET_EMPTY_HEIGHT = 18
+/** 说明上距（标题 → 说明）与冲突摘要上距（说明 → 摘要） */
+export const SHEET_DESC_GAP = 10
+export const SHEET_SUMMARY_GAP = 4
 /** 表单式内距/标题/行高/行距/检测结果占位/按钮行上距 */
 export const SHEET_FORM_PAD_TOP = 16
 export const SHEET_FORM_PAD_BOTTOM = 16
@@ -314,38 +334,72 @@ export const SHEET_FORM_ROW_GAP = 10
 export const SHEET_FORM_CHECK_RESULT_HEIGHT = 18
 export const SHEET_FORM_FOOT_GAP = 10
 
+/** 建窗高度要用到的界面文案：会换行的标签、说明与摘要按真实文案估行数 */
+export interface PickerSheetCopy {
+  /** 导入选择页各勾选项的标签，顺序同 chromeScopes；缺省按每项一行 */
+  scopeLabels?: readonly string[]
+  /** 冲突裁决页的基础句与逐类摘要；缺省按各一行 */
+  conflictDesc?: string
+  conflictLines?: readonly string[]
+}
+
+const WIDE_CHAR =
+  /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/
+
+/**
+ * 估算一段文案在给定宽度内排几行。建窗前量不到真实字体，按偏保守的字符宽度累加：
+ * 全角 13px，其余 7.3px（13px 系统字体下拉丁字符均宽偏大取），向上取整。估少了由
+ * 页面上可收缩的区域滚动兜底，估多了由可伸展的区域吸收，按钮都不受影响。
+ */
+export function estimateTextLines(text: string, availableWidth: number): number {
+  let width = 0
+  for (const char of text) width += WIDE_CHAR.test(char) ? 13 : 7.3
+  return Math.max(1, Math.ceil(width / availableWidth))
+}
+
 /** 由上下文合成窗口内容高度（主进程建窗用；与上述常量同源，公式变更只改此处） */
-export function pickerWindowHeight(context: WorkspacePickerContext): number {
+export function pickerWindowHeight(
+  context: WorkspacePickerContext,
+  copy: PickerSheetCopy = {}
+): number {
   if (context.kind === 'app-update') return UPDATE_DETAILS_HEIGHT
   if (context.kind === 'workspace-move-single') {
     return SHEET_PROMPT_BASE + SHEET_MOVE_ATTACH_GAP + SHEET_CONTROL_HEIGHT
   }
   if (context.kind === 'workspace-rename') {
-    return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + SHEET_CONTROL_HEIGHT
+    return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + SHEET_CONTROL_HEIGHT + SHEET_FORM_GAP
   }
   if (context.kind === 'chrome-import-select') {
-    if (!context.chromeDetected) {
-      // 未检测到 Chrome：说明一行（句短不换行）+ 仅取消钮（按钮区已含固定段）
-      return SHEET_PROMPT_BASE + SHEET_DESC_LINE
-    }
-    // 附件 = profile 弹出式按钮 + 勾选列（行数随 chromeScopes 伸缩；缺省两行 = 旧上下文防御面）
+    // 附件区：未检测到 Chrome = 提示 + 取消钮；检测到 = 标签 + profile 弹出式按钮 +
+    // 勾选列 + 按钮行（勾选行数随 chromeScopes 伸缩，缺省两行 = 旧上下文防御面；
+    // 标签换行时每项按 17 一行长高）
     const scopeCount = Math.max(1, context.chromeScopes?.length ?? 2)
-    return (
-      SHEET_PROMPT_BASE +
-      SHEET_ATTACH_GAP +
-      SHEET_CONTROL_HEIGHT +
-      SHEET_ATTACH_GAP +
-      scopeCount * SHEET_CHECK_HEIGHT +
-      (scopeCount - 1) * SHEET_CHECK_GAP
-    )
+    let scopesHeight = (scopeCount - 1) * SHEET_CHECK_GAP
+    for (let index = 0; index < scopeCount; index += 1) {
+      scopesHeight +=
+        SHEET_CHECK_HEIGHT *
+        estimateTextLines(copy.scopeLabels?.[index] ?? '', SHEET_CHECK_LABEL_WIDTH)
+    }
+    const attachment = context.chromeDetected
+      ? SHEET_LABEL_HEIGHT + SHEET_FORM_GAP + SHEET_CONTROL_HEIGHT + SHEET_FORM_GAP + scopesHeight
+      : SHEET_EMPTY_HEIGHT
+    return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + attachment + SHEET_FORM_GAP
   }
   if (context.kind === 'chrome-import-conflict') {
-    // 说明 = 基础句（260 宽下按两行估）+ 逐冲突类型摘要行（每行两行估，行数随
-    // chromeConflictScopes 伸缩，缺省一行 = 旧防御面）；附件 = 两枚单选
-    const lineCount = Math.max(1, context.chromeConflictScopes?.length ?? 1)
-    const descHeight = (2 + 2 * lineCount) * SHEET_DESC_LINE
+    // 说明区 = 基础句 + 逐冲突类型摘要（类数随 chromeConflictScopes 伸缩，缺省一条
+    // 记录摘要 = 旧防御面）；附件区 = 两枚单选
+    const lines = copy.conflictLines?.length ? copy.conflictLines : ['']
+    let descLines = estimateTextLines(copy.conflictDesc ?? '', SHEET_CONTENT_WIDTH)
+    for (const line of lines) descLines += estimateTextLines(line, SHEET_CONTENT_WIDTH)
     return (
-      SHEET_PROMPT_BASE + descHeight + SHEET_ATTACH_GAP + 2 * SHEET_CHECK_HEIGHT + SHEET_CHECK_GAP
+      SHEET_PROMPT_BASE +
+      SHEET_DESC_GAP +
+      SHEET_SUMMARY_GAP +
+      descLines * SHEET_DESC_LINE +
+      SHEET_ATTACH_GAP +
+      2 * SHEET_CHECK_HEIGHT +
+      SHEET_CHECK_GAP +
+      SHEET_FORM_GAP
     )
   }
   if (context.kind === 'session-proxy') {

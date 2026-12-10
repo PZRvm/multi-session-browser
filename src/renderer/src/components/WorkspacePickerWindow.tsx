@@ -2,7 +2,7 @@ import { UpdateDetailsSheet } from './UpdateDetailsSheet'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type WorkspacePickerContext } from '../../../shared/dialog'
 import appIcon from '../../../../resources/icon.png'
-import { chromeImportScopeLabelKey } from '../../../shared/chromeImport'
+import { chromeConflictLine, chromeImportScopeLabelKey } from '../../../shared/chromeImport'
 import type {
   ChromeImportPolicy,
   ChromeImportProgress,
@@ -412,16 +412,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
           <ul className="picker-conflict-lines">
             {(context.chromeConflictScopes ?? []).map((item) => (
               <li key={item.scope} className="picker-conflict-line">
-                {item.unit === 'sites'
-                  ? t('chromeImport.conflict.lineSites', {
-                      scope: scopeLabel(t, item.scope),
-                      count: item.conflicts
-                    })
-                  : t('chromeImport.conflict.lineRecords', {
-                      scope: scopeLabel(t, item.scope),
-                      count: item.conflicts,
-                      sites: item.conflictSites
-                    })}
+                {chromeConflictLine(item, t)}
               </li>
             ))}
           </ul>

@@ -930,13 +930,14 @@ body[data-role='workspace-picker'] {
   background: transparent;
 }
 
-/* 提示式本体：Windows/Linux 实色方角（系统标题栏窗内）；macOS（darwin 窗开
-   vibrancy: 'sheet'）贴满窗口由系统原生圆角裁切，不再自绘 CSS border-radius */
+/* 提示式本体：内距上 20、左右 20、下 16（与高度公式的固定段同源配对）。
+   Windows/Linux 实色方角（系统标题栏窗内）；macOS（darwin 窗开 vibrancy: 'sheet'）
+   贴满窗口由系统原生圆角裁切，不再自绘 CSS border-radius */
 .picker-body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 20px;
+  padding: 20px 20px 16px;
   box-sizing: border-box;
   background: var(--sheet);
   color: var(--label);
@@ -946,11 +947,23 @@ body[data-os='mac'] .picker-body {
   background: var(--sheet-material);
 }
 
-.picker-body--form {
-  padding: 20px 20px 16px;
-}
+/* 冲突裁决页：说明区（图标/标题/基础句/摘要）可长可短——文案行数随语言伸缩，
+   窗口有富余时它吃掉余量，内容超出高度公式的估算时自己收缩滚动；选择与按钮
+   固定在窗口内，任何语言都不会被挤出窗口 */
 .picker-body--conflict {
+  overflow: hidden;
+}
+
+.picker-body--conflict > .picker-head {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--label-3) transparent;
+}
+
+.picker-body--conflict > .picker-form {
+  flex: none;
 }
 
 /* 头部：应用图标 64（左上）→ 标题 13/700（图标下 16；标题下 10 接说明/附件） */
@@ -1107,7 +1120,10 @@ select.picker-input {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 14px;
+  /* 17 = 一行 13px 文字的行高（与高度公式 SHEET_CHECK_HEIGHT 同源）；英文长标签
+     在 260 宽下会折行，min-height 让行自然长高而不是把第二行裁掉 */
+  min-height: 17px;
+  line-height: 17px;
   font-size: 13px;
   color: var(--label);
   cursor: default;

@@ -166,6 +166,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-空间界面审查回归修复.md](changelogs/2026-12/2026-12-10-空间界面审查回归修复.md) — 修复停靠 DevTools 白屏、全屏留边、扩展面板裁剪及原生弹窗回归，增加首个标签左边距
 - [2026-12-10-线性图标与扩展弹窗修复.md](changelogs/2026-12/2026-12-10-线性图标与扩展弹窗修复.md) — 合并回主窗口图标与插件入口图标改用线性风格，并修复经扩展网格面板打开插件弹窗失效与越界问题
 - [2026-12-10-网页上直角与扩展网格面板.md](changelogs/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页视图仅保留底两角圆角、多标签右端留白拖动，以及新扩展图标与无固定图标网格面板
+- [2026-12-11-模态sheet高度修复.md](changelogs/2026-12/2026-12-11-模态sheet高度修复.md) — 修复通透重构后六种模态 sheet 的高度失配与英文勾选标签溢出，CI 检查补布局断言
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -273,7 +274,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (24)**
+**Open (23)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -291,7 +292,6 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112014522-宿主机线并入双插件线合并审查.md](notes/issue/2026-11/20261112014522-宿主机线并入双插件线合并审查.md) — feature/extension-host并入preflight的两线合并审查：源码零交叉、四文档冲突已解，核心发现为Electron 42→45跨版本合并后的联合验证缺口与骨架文档脱节
 - [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
 - [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
-- [2026-12-10-sheet高度公式的语言矩阵待实测.md](notes/issue/2026-12/2026-12-10-sheet高度公式的语言矩阵待实测.md) — 六种 sheet 的新高度公式按简中推得，繁中/英文文案换行数未经逐语言实测（计划风险 10 的存量风险，非本轮新引入）
 - [2026-12-10-主窗口刷新与停止按钮缺失.md](notes/issue/2026-12/2026-12-10-主窗口刷新与停止按钮缺失.md) — 主窗口把导航三键整组隐藏后，刷新与停止加载按钮不再显示；定稿稿的刷新钮在地址栏内，PRD 的「刷新钮转停止加载」信号随之丢失
 - [2026-12-10-主进程主题色值副本与无边框窗口底色.md](notes/issue/2026-12/2026-12-10-主进程主题色值副本与无边框窗口底色.md) — 主进程里有四处主题色值是手工抄写的副本；外观同步循环会把带透明度的窗底色写到没有材质的无边框窗口上，扩展弹窗的实际底色需要在真机上确认
 - [2026-12-10-侧栏收起钮与剩余antd图标.md](notes/issue/2026-12/2026-12-10-侧栏收起钮与剩余antd图标.md) — 通透重构遗留两处待办——定稿稿的侧栏收起钮未恢复（收起逻辑已退役，恢复属功能回归待用户裁决）、截图编辑器与外观三态图标仍是 antd 字体图标
@@ -300,7 +300,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-空间界面分支格式警告.md](notes/issue/2026-12/2026-12-10-空间界面分支格式警告.md) — 空间界面分支的全仓 lint 通过，五个既有文件仍有 11 条 Prettier 警告
 - [2026-12-10-通透重构新增逻辑的可维护性问题.md](notes/issue/2026-12/2026-12-10-通透重构新增逻辑的可维护性问题.md) — 本分支新增逻辑里靠手工对账的常量和重复的判断——扩展面板高度的四个魔数、重复五次的显窗条件、每标签页提前创建的两个视图、只按高度限制的圆角
 
-**Resolved (140)**
+**Resolved (141)**
 
 - [20260910192721-阶段1会话持久化审查.md](notes/issue/2026-09/20260910192721-阶段1会话持久化审查.md) — "阶段 1 会话持久化审查清单"
 - [20260911004439-阶段2浏览器内嵌.md](notes/issue/2026-09/20260911004439-阶段2浏览器内嵌.md) — "代码审查：阶段 2 浏览器内嵌（未提交改动 + 未跟踪文件全量）"
@@ -434,6 +434,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-01-Chrome资料目录授权审查.md](notes/issue/2026-12/2026-12-01-Chrome资料目录授权审查.md) — Chrome 目录授权的并发请求会重复弹出系统选择器，macOS 授权回归未接入 CI
 - [2026-12-07-拖拽安装无确认框与面板信任基线.md](notes/issue/2026-12/2026-12-07-拖拽安装无确认框与面板信任基线.md) — 扩展拖拽安装无原生确认框（安全中危）与面板子窗信任基线不一致，二轮扫描发现待裁决
 - [2026-12-10-macOS代理设置弹窗宽度回退.md](notes/issue/2026-12/2026-12-10-macOS代理设置弹窗宽度回退.md) — macOS 代理设置窗创建时宽 400 px，补偿高度时却被改成普通提示弹窗的 260 px
+- [2026-12-10-sheet高度公式的语言矩阵待实测.md](notes/issue/2026-12/2026-12-10-sheet高度公式的语言矩阵待实测.md) — 六种 sheet 的新高度公式按简中推得，繁中/英文文案换行数未经逐语言实测（计划风险 10 的存量风险，非本轮新引入）
 - [2026-12-10-会话行副标题页面标题不随导航刷新.md](notes/issue/2026-12/2026-12-10-会话行副标题页面标题不随导航刷新.md) — 会话行第二行的页面标题副标题在导航后不刷新——pageTitle 落盘链路不推送渲染层，行上长期停留「未打开页面」占位或旧标题；本分支定稿新增的消费点暴露的推送缺口
 - [2026-12-10-停靠开发者工具遮住网页.md](notes/issue/2026-12/2026-12-10-停靠开发者工具遮住网页.md) — macOS 停靠 DevTools 后网页被原生 DevTools 视图盖成白屏，临时调换原生子视图顺序可恢复
 - [2026-12-10-原生弹窗按钮与代理表单样式失效.md](notes/issue/2026-12/2026-12-10-原生弹窗按钮与代理表单样式失效.md) — 原生弹窗 CSS 把按钮和代理表单规则嵌进了 .picker-btn，实际表单未匹配这些选择器
@@ -695,6 +696,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-浏览器界面布局回归修复.md](notes/summary/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 标签和画布接缝、等宽下拉、设置面板间距及扩展双入口的实现与 macOS 验收
 - [2026-12-10-空间界面审查回归修复.md](notes/summary/2026-12/2026-12-10-空间界面审查回归修复.md) — 空间界面审查的七项回归修复后完成 macOS 实测，首个标签左边距增加 2 像素
 - [2026-12-10-网页上直角与扩展网格面板.md](notes/summary/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页上直角裁切、多标签拖动区、设置开关核验与扩展网格面板的实现与验证总结
+- [2026-12-11-通透重构回归修复与发版.md](notes/summary/2026-12/2026-12-11-通透重构回归修复与发版.md) — 合并前审查拦下两处通透重构回归——模态 sheet 高度公式整体失配与英文勾选标签溢出——修复、实测与发版记录
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
@@ -830,4 +832,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 693 documents -->
+<!-- 695 documents -->
