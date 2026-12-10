@@ -272,7 +272,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (24)**
+**Open (25)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -293,6 +293,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-sheet高度公式的语言矩阵待实测.md](notes/issue/2026-12/2026-12-10-sheet高度公式的语言矩阵待实测.md) — 六种 sheet 的新高度公式按简中推得，繁中/英文文案换行数未经逐语言实测（计划风险 10 的存量风险，非本轮新引入）
 - [2026-12-10-主窗口刷新与停止按钮缺失.md](notes/issue/2026-12/2026-12-10-主窗口刷新与停止按钮缺失.md) — 主窗口把导航三键整组隐藏后，刷新与停止加载按钮不再显示；定稿稿的刷新钮在地址栏内，PRD 的「刷新钮转停止加载」信号随之丢失
 - [2026-12-10-主进程主题色值副本与无边框窗口底色.md](notes/issue/2026-12/2026-12-10-主进程主题色值副本与无边框窗口底色.md) — 主进程里有四处主题色值是手工抄写的副本；外观同步循环会把带透明度的窗底色写到没有材质的无边框窗口上，扩展弹窗的实际底色需要在真机上确认
+- [2026-12-10-会话行副标题页面标题不随导航刷新.md](notes/issue/2026-12/2026-12-10-会话行副标题页面标题不随导航刷新.md) — 会话行第二行的页面标题副标题在导航后不刷新——pageTitle 落盘链路不推送渲染层，行上长期停留「未打开页面」占位或旧标题；本分支定稿新增的消费点暴露的推送缺口
 - [2026-12-10-侧栏收起钮与剩余antd图标.md](notes/issue/2026-12/2026-12-10-侧栏收起钮与剩余antd图标.md) — 通透重构遗留两处待办——定稿稿的侧栏收起钮未恢复（收起逻辑已退役，恢复属功能回归待用户裁决）、截图编辑器与外观三态图标仍是 antd 字体图标
 - [2026-12-10-插件固定旧通道与残留文案.md](notes/issue/2026-12/2026-12-10-插件固定旧通道与残留文案.md) — 取消顶部固定扩展后，主进程与 i18n 中仍保留未消费的固定通道、存储字段及本地化键
 - [2026-12-10-浏览设置开关关闭态对比.md](notes/issue/2026-12/2026-12-10-浏览设置开关关闭态对比.md) — 浏览设置开关在亮色模式关闭时，浅灰轨道在白色面板上的边界偏淡
@@ -523,6 +524,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-09-原生感浏览器界面调研.md](notes/learn/2026-12/2026-12-09-原生感浏览器界面调研.md) — 原生感浏览器界面四路调研——Arc/Zen 等产品的做法、HIG 度量速查、标签融合画法与 Electron 材质技巧
 - [2026-12-09-原生网页视图圆角与原生层验收通道.md](notes/learn/2026-12/2026-12-09-原生网页视图圆角与原生层验收通道.md) — 原生网页视图用 setBorderRadius 做圆角只接受数字，隐藏窗与 CDP 截图都拍不到原生层，要用系统截屏验收
 - [2026-12-09-并行重写单文件demo的做法.md](notes/learn/2026-12/2026-12-09-并行重写单文件demo的做法.md) — 多个 subagent 并行重写一个单文件 demo 时拆成底座加页面模块加构建脚本，各写各的文件；交付截图可能与最终源码不同步，汇总后必须自己重拍
+- [2026-12-10-CDP调试双状态源应用勿绕过store直调IPC.md](notes/learn/2026-12/2026-12-10-CDP调试双状态源应用勿绕过store直调IPC.md) — agent 调试直调 IPC 会造成主进程/渲染层状态分叉误判为产品缺陷；capturePage 类 surface 依赖 API 在隐藏窗必败，用原生 CDP 参数起可见窗验证
 - [2026-12-10-大段CSS重构的片段拼接做法.md](notes/learn/2026-12/2026-12-10-大段CSS重构的片段拼接做法.md) — app.css 3951 行重构用「锚点行号区间替换 + 独立片段文件 + 括号平衡校验」的做法，以及四处实施坑（骨架段误删、Glyph path 注入、[hidden] 被覆盖、worktree install-scripts）
 - [2026-12-10-扩展截图空图也要等首帧.md](notes/learn/2026-12/2026-12-10-扩展截图空图也要等首帧.md) — capturePage 的空图与 UnknownVizError 都可能出现在首帧前，故障注入可验证截图重试能跨过这两种返回
 - [2026-12-10-扩展面板点击打开弹窗须先同步隐藏子窗.md](notes/learn/2026-12/2026-12-10-扩展面板点击打开弹窗须先同步隐藏子窗.md) — 从 focusable 扩展面板子窗打开插件 action popup 前，须在主进程同步隐藏面板子窗并用内容区坐标系智能水平定位
@@ -825,4 +827,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 688 documents -->
+<!-- 690 documents -->
