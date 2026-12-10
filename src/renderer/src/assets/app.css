@@ -2264,6 +2264,7 @@ img.chrome-tab-favicon {
   border-radius: 8px;
   background: var(--field);
   align-items: center;
+  column-gap: 8px;
 }
 
 .chrome-omnibox-host:hover {
@@ -2339,7 +2340,6 @@ img.chrome-tab-favicon {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-left: 8px;
   padding-right: 10px;
   border-right: 1px solid var(--bar-line);
   color: var(--label);

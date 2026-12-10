@@ -152,6 +152,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-07-地址栏历史缓存与属性回归.md](changelogs/2026-12/2026-12-07-地址栏历史缓存与属性回归.md) — 缓存地址栏历史匹配字段、移除无调用代码，并将地址栏属性测试接入 CI
 - [2026-12-10-会话列表和设置页间距调整.md](changelogs/2026-12/2026-12-10-会话列表和设置页间距调整.md) — 拉开会话行间距、移除行首彩色图标，并调整设置详情的内容边距
 - [2026-12-10-加载动画与侧栏扩展区.md](changelogs/2026-12/2026-12-10-加载动画与侧栏扩展区.md) — 恢复加载转动和按钮手形光标，将主窗扩展区移到侧栏右上角
+- [2026-12-10-地址栏与浏览设置样式修复.md](changelogs/2026-12/2026-12-10-地址栏与浏览设置样式修复.md) — 地址栏为放大镜和输入文字留出 8 像素间距，浏览设置的两个显隐开关对齐亮暗设计稿
 - [2026-12-10-外观菜单防遮挡.md](changelogs/2026-12/2026-12-10-外观菜单防遮挡.md) — 外观菜单在侧栏内向上右对齐展开，避免被网页遮挡
 - [2026-12-10-左栏会话行与工作区下拉修复.md](changelogs/2026-12/2026-12-10-左栏会话行与工作区下拉修复.md) — 修复左栏会话行文字重叠和工作区下拉错位
 - [2026-12-10-扩展截图采集重试.md](changelogs/2026-12/2026-12-10-扩展截图采集重试.md) — 扩展截图遇到空图和首帧采集异常时退避重试，空白页持续无画面时给出原生提示
@@ -266,7 +267,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (20)**
+**Open (21)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -287,6 +288,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-sheet高度公式的语言矩阵待实测.md](notes/issue/2026-12/2026-12-10-sheet高度公式的语言矩阵待实测.md) — 六种 sheet 的新高度公式按简中推得，繁中/英文文案换行数未经逐语言实测（计划风险 10 的存量风险，非本轮新引入）
 - [2026-12-10-侧栏收起钮与剩余antd图标.md](notes/issue/2026-12/2026-12-10-侧栏收起钮与剩余antd图标.md) — 通透重构遗留两处待办——定稿稿的侧栏收起钮未恢复（收起逻辑已退役，恢复属功能回归待用户裁决）、截图编辑器与外观三态图标仍是 antd 字体图标
 - [2026-12-10-插件固定旧通道与残留文案.md](notes/issue/2026-12/2026-12-10-插件固定旧通道与残留文案.md) — 取消顶部固定扩展后，主进程与 i18n 中仍保留未消费的固定通道、存储字段及本地化键
+- [2026-12-10-浏览设置开关关闭态对比.md](notes/issue/2026-12/2026-12-10-浏览设置开关关闭态对比.md) — 浏览设置开关在亮色模式关闭时，浅灰轨道在白色面板上的边界偏淡
 - [2026-12-10-空间界面分支格式警告.md](notes/issue/2026-12/2026-12-10-空间界面分支格式警告.md) — 空间界面分支的全仓 lint 通过，五个既有文件仍有 11 条 Prettier 警告
 
 **Resolved (131)**
@@ -801,4 +803,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 664 documents -->
+<!-- 666 documents -->

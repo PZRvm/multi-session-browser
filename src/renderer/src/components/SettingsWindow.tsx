@@ -115,10 +115,7 @@ export default function SettingsWindow(): React.JSX.Element {
       locale={ANTD_LOCALES[language]}
       theme={{
         algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        // token 对齐 App.tsx 写法（borderRadius 6 + 系统栈字体），但不设 colorPrimary：
-        // 设置窗内容区零琥珀，antd 默认蓝也不进板面——组件配色全部经下方组件 token
-        // 走 CSS 变量融入板面（Segmented 配方同板头 AppearanceEntry 先例；导航选中位
-        // 琥珀反白是 DESIGN 双栏契约的显式例外，由自著 CSS 承担不经 antd）
+        // 基础尺寸和字体对齐 App，设置控件的配色由各组件 token 定义。
         token: {
           borderRadius: 6,
           fontFamily:
@@ -126,8 +123,13 @@ export default function SettingsWindow(): React.JSX.Element {
         },
         components: {
           Switch: {
+            trackMinWidth: 36,
+            handleShadow: '0 1px 2px rgba(0, 0, 0, 0.22)',
+            colorTextQuaternary: 'var(--ctrl-active)',
+            colorTextTertiary: 'var(--label-3)',
             colorPrimary: THEME_TOKENS[resolvedTheme].accent,
-            colorPrimaryHover: THEME_TOKENS[resolvedTheme].accent
+            colorPrimaryHover: THEME_TOKENS[resolvedTheme].accent,
+            colorPrimaryBorder: THEME_TOKENS[resolvedTheme].accent
           },
           Segmented: {
             trackBg: 'var(--ctrl)',
