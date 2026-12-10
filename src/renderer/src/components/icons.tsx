@@ -79,23 +79,20 @@ export const ICON_PATHS = {
   download: ['<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>'],
   play: ['<path d="M8 5.5v13l11-6.5z"/>'],
   pause: ['<path d="M8.5 5v14"/><path d="M15.5 5v14"/>'],
-  check: ['<path d="M4.5 12.5l5 5 10-11"/>']
+  check: ['<path d="M4.5 12.5l5 5 10-11"/>'],
+  arrowUpRight: ['<path d="M7 17L17 7"/>', '<path d="M8.5 7H17v8.5"/>'],
+  extensions: [
+    '<rect x="3" y="3" width="18" height="18" rx="4.5"/>',
+    '<path d="M7 9h5.55M15.85 9h1.15"/>',
+    '<circle cx="14.2" cy="9" r="1.65"/>',
+    '<path d="M7 15h1.15M11.45 15h5.55"/>',
+    '<circle cx="9.8" cy="15" r="1.65"/>'
+  ]
 } as const
 
-/** 扩展程序按钮实心图标（圆角方块内双横滑块，evenodd 单路径自动适配 currentColor） */
+/** 扩展程序按钮线性图标（圆角方框内双横滑块，与全站 24 栅格线性风格一致） */
 export function ExtensionsIcon({ className }: { className?: string }): React.JSX.Element {
-  return (
-    <svg
-      className={className ? `glyph ${className}` : 'glyph'}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      fillRule="evenodd"
-      clipRule="evenodd"
-      aria-hidden="true"
-    >
-      <path d="M7.5 2.5H16.5A5 5 0 0 1 21.5 7.5V16.5A5 5 0 0 1 16.5 21.5H7.5A5 5 0 0 1 2.5 16.5V7.5A5 5 0 0 1 7.5 2.5ZM7.1 8.1H12.14A2.34 2.34 0 0 1 16.46 8.1H16.9A0.9 0.9 0 0 1 16.9 9.9H16.46A2.34 2.34 0 0 1 12.14 9.9H7.1A0.9 0.9 0 0 1 7.1 8.1ZM14.3 8A1 1 0 1 0 14.3 10A1 1 0 1 0 14.3 8ZM7.1 14.1H7.54A2.34 2.34 0 0 1 11.86 14.1H16.9A0.9 0.9 0 0 1 16.9 15.9H11.86A2.34 2.34 0 0 1 7.54 15.9H7.1A0.9 0.9 0 0 1 7.1 14.1ZM9.7 14A1 1 0 1 0 9.7 16A1 1 0 1 0 9.7 14Z" />
-    </svg>
-  )
+  return <Glyph paths={ICON_PATHS.extensions} strokeWidth={1.6} className={className} />
 }
 
 /** macOS 步进转轮（12 辐条，透明度递减，steps(12) 旋转）——加载中/克隆中行尾指示 */

@@ -147,7 +147,11 @@ export function createExtensionsPanelWindows(deps: {
   function hideEntry(entry: ChildEntry): void {
     entry.visible = false
     entry.pendingData = null
-    if (!entry.win.isDestroyed() && entry.win.isVisible()) entry.win.hide()
+    entry.passthrough = false
+    if (!entry.win.isDestroyed()) {
+      entry.win.setIgnoreMouseEvents(false)
+      if (entry.win.isVisible()) entry.win.hide()
+    }
   }
 
   /** 重定位并按就绪态补显窗（preferred 变化 / 宿主 move-resize 跟随共用） */
@@ -301,6 +305,7 @@ export function createExtensionsPanelWindows(deps: {
     // 分歧 1 续：blur 关闭（action popup 守卫同款——应用整体失焦不误关；DevTools
     // 打开不销毁正在初始化的面板）。blur 只 hide 复用，closed 推送 shell 收开合态
     win.on('blur', () => {
+      if (!entry.visible) return
       if (win.webContents.isDevToolsOpened()) return
       if (!BrowserWindow.getAllWindows().some((window) => window.isFocused())) return
       if (!children.get(windowId)) return

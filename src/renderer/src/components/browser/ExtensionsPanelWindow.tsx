@@ -32,6 +32,9 @@ export default function ExtensionsPanelWindow(): React.JSX.Element | null {
   // 阴影环带鼠标穿通（保留顶部尖角上方区域不误穿通）
   const passthroughRef = useRef(false)
   useEffect(() => {
+    passthroughRef.current = false
+  }, [data])
+  useEffect(() => {
     const onMouseMove = (e: MouseEvent): void => {
       const m = EXTENSIONS_PANEL_SHADOW_MARGIN
       const inMargin =

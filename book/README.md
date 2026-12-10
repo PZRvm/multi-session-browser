@@ -156,6 +156,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-左栏会话行与工作区下拉修复.md](changelogs/2026-12/2026-12-10-左栏会话行与工作区下拉修复.md) — 修复左栏会话行文字重叠和工作区下拉错位
 - [2026-12-10-浏览器界面布局回归修复.md](changelogs/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 修整浏览器接缝、标签宽度、分组下拉和设置间距，并恢复左上扩展入口
 - [2026-12-10-滚动条与独立窗红绿灯间距修复.md](changelogs/2026-12/2026-12-10-滚动条与独立窗红绿灯间距修复.md) — 全局自绘滚动条改用细胶囊样式并避让设置页圆角，独立窗恢复红绿灯右侧留白
+- [2026-12-10-线性图标与扩展弹窗修复.md](changelogs/2026-12/2026-12-10-线性图标与扩展弹窗修复.md) — 合并回主窗口图标与插件入口图标改用线性风格，并修复经扩展网格面板打开插件弹窗失效与越界问题
 - [2026-12-10-网页上直角与扩展网格面板.md](changelogs/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页视图仅保留底两角圆角、多标签右端留白拖动，以及新扩展图标与无固定图标网格面板
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
@@ -503,6 +504,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-09-原生网页视图圆角与原生层验收通道.md](notes/learn/2026-12/2026-12-09-原生网页视图圆角与原生层验收通道.md) — 原生网页视图用 setBorderRadius 做圆角只接受数字，隐藏窗与 CDP 截图都拍不到原生层，要用系统截屏验收
 - [2026-12-09-并行重写单文件demo的做法.md](notes/learn/2026-12/2026-12-09-并行重写单文件demo的做法.md) — 多个 subagent 并行重写一个单文件 demo 时拆成底座加页面模块加构建脚本，各写各的文件；交付截图可能与最终源码不同步，汇总后必须自己重拍
 - [2026-12-10-大段CSS重构的片段拼接做法.md](notes/learn/2026-12/2026-12-10-大段CSS重构的片段拼接做法.md) — app.css 3951 行重构用「锚点行号区间替换 + 独立片段文件 + 括号平衡校验」的做法，以及四处实施坑（骨架段误删、Glyph path 注入、[hidden] 被覆盖、worktree install-scripts）
+- [2026-12-10-扩展面板点击打开弹窗须先同步隐藏子窗.md](notes/learn/2026-12/2026-12-10-扩展面板点击打开弹窗须先同步隐藏子窗.md) — 从 focusable 扩展面板子窗打开插件 action popup 前，须在主进程同步隐藏面板子窗并用内容区坐标系智能水平定位
 - [2026-12-10-扩展面板首帧与preferredSize高度测量.md](notes/learn/2026-12/2026-12-10-扩展面板首帧与preferredSize高度测量.md) — 透明自适应子窗的 dom-ready 首帧推送时序，以及避免 body 100% 高度锁死 preferred-size-changed
 - [2026-12-10-扩展面板首次数据订阅.md](notes/learn/2026-12/2026-12-10-扩展面板首次数据订阅.md) — 扩展面板的懒加载组件可能错过原生子窗首帧数据，入口订阅可保留首帧
 - [2026-12-10-标签列表等宽与收缩.md](notes/learn/2026-12/2026-12-10-标签列表等宽与收缩.md) — 自动宽度的弹性标签列表怎样同时实现默认等宽、拥挤时收缩和横向滚动
@@ -794,4 +796,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 657 documents -->
+<!-- 659 documents -->
