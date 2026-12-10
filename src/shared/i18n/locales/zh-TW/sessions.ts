@@ -61,6 +61,7 @@ export const sessions: Dictionary['sessions'] = {
    * 三段已于 2026-10-23 随批量多选功能退役删除 */
   /** 移动到工作区弹层（单会话） */
   moveModal: {
+    targetLabel: '目標工作區',
     title: '移動「{name}」到工作區',
     titleFallback: '移動到工作區',
     moveOut: '移出（未分組）',

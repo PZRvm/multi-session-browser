@@ -129,7 +129,7 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
     if (!docked) clipHost.removeChild(view)
     if (surface) {
       // 页面需覆盖原生面板的 inspected-page placeholder，不能覆盖设备工具栏。
-      clipHost.addChild(surface)
+      clipHost.addChild(surface, 0)
       clipHost.addChild(page)
       clipHost.setChildBounds(surface, { x: 0, y: 0, width: bounds.width, height: bounds.height })
     } else {

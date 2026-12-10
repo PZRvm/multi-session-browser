@@ -614,13 +614,14 @@ function openSheet(
   deps: { getResolvedTheme: () => ResolvedTheme },
   context: WorkspacePickerContext
 ): void {
+  const width =
+    context.kind === 'app-update'
+      ? UPDATE_DETAILS_WIDTH
+      : context.kind === 'session-proxy'
+        ? SHEET_FORM_WIDTH
+        : PICKER_WINDOW_WIDTH
   const sheet = new BrowserWindow({
-    width:
-      context.kind === 'app-update'
-        ? UPDATE_DETAILS_WIDTH
-        : context.kind === 'session-proxy'
-          ? SHEET_FORM_WIDTH
-          : PICKER_WINDOW_WIDTH,
+    width,
     // darwin 创建期补偿（实测 sheet 附加扣减 28px，见 ready-to-show 复核注释）——
     // 首帧即正确尺寸，滑出动画不带二次形变
     height: pickerWindowHeight(context) + (process.platform === 'darwin' ? 28 : 0),
@@ -673,10 +674,7 @@ function openSheet(
     // 才不会被压缩出内滚
     const targetHeight = pickerWindowHeight(context)
     if (sheet.getContentSize()[1] !== targetHeight) {
-      sheet.setContentSize(
-        context.kind === 'app-update' ? UPDATE_DETAILS_WIDTH : PICKER_WINDOW_WIDTH,
-        targetHeight
-      )
+      sheet.setContentSize(width, targetHeight)
     }
   })
   // 窗口任何路径关闭：keepOpen 加载态引用一并释放（兜底定时器同步清）；在途请求

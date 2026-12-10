@@ -54,6 +54,7 @@ export const sessions: Dictionary['sessions'] = {
   // batchBar / urlModal / batchFeedback sections were removed on 2026-10-23
   // along with the batch multi-select feature
   moveModal: {
+    targetLabel: 'Destination workspace',
     title: 'Move "{name}" to workspace',
     titleFallback: 'Move to workspace',
     moveOut: 'Move out (ungrouped)',

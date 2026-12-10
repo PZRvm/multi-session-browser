@@ -60,6 +60,7 @@ export const sessions = {
    * 三段已于 2026-10-23 随批量多选功能退役删除 */
   /** 移动到工作区弹层（单会话） */
   moveModal: {
+    targetLabel: '目标工作区',
     title: '移动「{name}」到工作区',
     titleFallback: '移动到工作区',
     moveOut: '移出（未分组）',

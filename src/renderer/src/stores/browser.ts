@@ -205,7 +205,8 @@ function showCaptureFeedback(kind: 'copied' | 'saved' | 'danger', text: string):
   const t = storeT()
   const actionLabel = kind === 'copied' ? t('browser.capture.download') : undefined
   const hasEdit = kind !== 'danger'
-  const viewWidth = estimateCaptureFeedbackViewWidth(text, actionLabel, hasEdit)
+  const preferredWidth = estimateCaptureFeedbackViewWidth(text, actionLabel, hasEdit)
+  const viewWidth = Math.min(canvasWidth, preferredWidth)
   const payload: CaptureFeedbackShowPayload = {
     kind,
     text,
@@ -223,11 +224,7 @@ function showCaptureFeedback(kind: 'copied' | 'saved' | 'danger', text: string):
       const shown = captureFeedbackShown
       if (!shown || !body.isConnected) return
       const next = body.getBoundingClientRect()
-      const nextWidth = estimateCaptureFeedbackViewWidth(
-        shown.text,
-        shown.actionLabel,
-        shown.kind !== 'danger'
-      )
+      const nextWidth = Math.min(next.width, preferredWidth)
       const nextAnchorLeft = next.left + Math.max(0, (next.width - nextWidth) / 2)
       const nextAnchorTop = next.top + CAPTURE_FEEDBACK_TOP_GAP - CAPTURE_FEEDBACK_RING
       if (

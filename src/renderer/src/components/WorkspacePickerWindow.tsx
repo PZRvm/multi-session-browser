@@ -630,27 +630,27 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
           <p className={resultClass} role="status">
             {resultText}
           </p>
-          <div className="picker-foot">
-            <button
-              type="button"
-              className="picker-btn"
-              disabled={context.currentProxy == null}
-              onClick={() => submitProxy(null)}
-            >
-              {t('sessions.sessionProxy.clear')}
-            </button>
-            <button type="button" className="picker-btn" onClick={() => window.close()}>
-              {t('sessions.sessionProxy.cancel')}
-            </button>
-            <button
-              type="button"
-              className="picker-btn picker-btn-primary"
-              disabled={!normalizedProxy}
-              onClick={() => submitProxy(normalizedProxy)}
-            >
-              {t('sessions.sessionProxy.save')}
-            </button>
-          </div>
+        </div>
+        <div className="picker-foot">
+          <button
+            type="button"
+            className="picker-btn"
+            disabled={context.currentProxy == null}
+            onClick={() => submitProxy(null)}
+          >
+            {t('sessions.sessionProxy.clear')}
+          </button>
+          <button type="button" className="picker-btn" onClick={() => window.close()}>
+            {t('sessions.sessionProxy.cancel')}
+          </button>
+          <button
+            type="button"
+            className="picker-btn picker-btn-primary"
+            disabled={!normalizedProxy}
+            onClick={() => submitProxy(normalizedProxy)}
+          >
+            {t('sessions.sessionProxy.save')}
+          </button>
         </div>
       </div>
     )
@@ -672,6 +672,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
             <div className="picker-select-wrap">
               <select
                 className="picker-input"
+                aria-label={t('sessions.moveModal.targetLabel')}
                 value={moveDraft}
                 onChange={(e) => setMoveDraft(e.target.value)}
               >

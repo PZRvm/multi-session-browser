@@ -1023,8 +1023,13 @@ body[data-os='mac'] .picker-body {
   gap: 8px;
 }
 
-/* 表单式（session-proxy）：行距 10、按钮右下 */
+/* 表单式（session-proxy）：标题下距 12、行距 10，与 SHEET_FORM_* 对账。 */
+.picker-body--form > .picker-head {
+  margin-bottom: 12px;
+}
+
 .picker-body--form .picker-form {
+  margin-top: 0;
   gap: 10px;
 }
 
@@ -1127,157 +1132,150 @@ select.picker-input {
   padding: 0 14px;
   border: 0;
   border-radius: 12px;
-  .picker-btn {
-    height: 24px;
-    min-width: 76px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--sheet-pill);
-    color: var(--label);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: default;
-  }
+  background: var(--sheet-pill);
+  color: var(--label);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: default;
+}
 
-  .picker-btn:hover:not(:disabled) {
-    opacity: 0.85;
-  }
+.picker-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
 
-  .picker-btn-primary {
-    min-width: 110px;
-    background: var(--accent);
-    color: #ffffff;
-    font-weight: 600;
-  }
+.picker-btn-primary {
+  min-width: 110px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
 
-  .picker-btn-primary:hover:not(:disabled) {
-    opacity: 0.9;
-  }
+.picker-btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
 
-  .picker-btn:disabled {
-    opacity: 0.4;
-  }
+.picker-btn:disabled {
+  opacity: 0.4;
+}
 
-  .picker-btn:not(.picker-btn-primary):disabled:hover {
-    opacity: 0.4;
-  }
+.picker-btn:not(.picker-btn-primary):disabled:hover {
+  opacity: 0.4;
+}
 
-  /* 独立代理表单式（session-proxy）补充段：控件 24 高对齐 SHEET_FORM_ROW */
-  .picker-proxy-seg {
-    display: flex;
-    gap: 2px;
-    height: 24px; /* SHEET_FORM_ROW 同源 */
-    padding: 2px;
-    border-radius: 7px;
-    background: var(--sheet-ctl);
-  }
+/* 独立代理表单式（session-proxy）补充段：控件 24 高对齐 SHEET_FORM_ROW */
+.picker-proxy-seg {
+  display: flex;
+  gap: 2px;
+  height: 24px; /* SHEET_FORM_ROW 同源 */
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--sheet-ctl);
+}
 
-  .picker-proxy-seg-btn {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 5px;
-    background: transparent;
-    color: var(--label-2);
-    font-family: inherit;
-    font-size: 12px;
-    cursor: default;
-  }
+.picker-proxy-seg-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--label-2);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: default;
+}
 
-  .picker-proxy-seg-btn:hover:not([aria-pressed='true']) {
-    color: var(--label);
-  }
+.picker-proxy-seg-btn:hover:not([aria-pressed='true']) {
+  color: var(--label);
+}
 
-  /* 选中段 = 系统分段控件瓣 --sheet-on */
-  .picker-proxy-seg-btn[aria-pressed='true'] {
-    background: var(--sheet-on);
-    color: var(--label);
-    font-weight: 600;
-    cursor: default;
-  }
+/* 选中段 = 系统分段控件瓣 --sheet-on */
+.picker-proxy-seg-btn[aria-pressed='true'] {
+  background: var(--sheet-on);
+  color: var(--label);
+  font-weight: 600;
+  cursor: default;
+}
 
-  .picker-proxy-seg-btn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
-  }
+.picker-proxy-seg-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+}
 
-  .picker-proxy-hostport {
-    display: flex;
-    gap: 8px;
-    height: 24px; /* SHEET_FORM_ROW 同源 */
-  }
+.picker-proxy-hostport {
+  display: flex;
+  gap: 8px;
+  height: 24px; /* SHEET_FORM_ROW 同源 */
+}
 
-  .picker-proxy-host {
-    flex: 1;
-    min-width: 0;
-  }
+.picker-proxy-host {
+  flex: 1;
+  min-width: 0;
+}
 
-  .picker-proxy-port {
-    flex: none;
-    width: 88px;
-  }
+.picker-proxy-port {
+  flex: none;
+  width: 88px;
+}
 
-  .picker-proxy-checkrow {
-    display: flex;
-    align-items: center;
-    height: 24px; /* SHEET_FORM_ROW 同源 */
-  }
+.picker-proxy-checkrow {
+  display: flex;
+  align-items: center;
+  height: 24px; /* SHEET_FORM_ROW 同源 */
+}
 
-  /* 检测小钮：次级文字钮（无底、居中于 24px 行） */
-  .picker-proxy-check-btn {
-    height: 24px;
-    padding: 0 10px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--accent);
-    font-family: inherit;
-    font-size: 12px;
-    cursor: default;
-  }
+/* 检测小钮：次级文字钮（无底、居中于 24px 行） */
+.picker-proxy-check-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: default;
+}
 
-  .picker-proxy-check-btn:hover:not(:disabled) {
-    opacity: 0.85;
-  }
+.picker-proxy-check-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
 
-  .picker-proxy-check-btn:disabled {
-    color: var(--label-4);
-  }
+.picker-proxy-check-btn:disabled {
+  color: var(--label-4);
+}
 
-  /* 结果行固定 24 占位（SHEET_FORM_ROW 同源）：成功墨色 / 检测中与占位次级 / 失败 danger */
-  .picker-proxy-result {
-    height: 24px;
-    margin: 0;
-    font-size: 11px;
-    line-height: 24px;
-    color: var(--label-2);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+/* 结果行固定 24 占位（SHEET_FORM_ROW 同源）：成功墨色 / 检测中与占位次级 / 失败 danger */
+.picker-proxy-result {
+  height: 24px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 24px;
+  color: var(--label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .picker-proxy-result.is-ok {
-    color: var(--label);
-  }
+.picker-proxy-result.is-ok {
+  color: var(--label);
+}
 
-  .picker-proxy-result.is-fail {
-    color: var(--danger);
-  }
+.picker-proxy-result.is-fail {
+  color: var(--danger);
+}
 
-  /* 导入进度行（foot 左端）：foot 为居中/右下布局，进度文本吸收余宽 */
-  .picker-import-progress {
-    flex: 1;
-    min-width: 0;
-    font-size: 11px;
-    line-height: 24px;
-    color: var(--label-2);
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
+/* 导入进度行（foot 左端）：foot 为居中/右下布局，进度文本吸收余宽 */
+.picker-import-progress {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 24px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- 设置窗口（macOS 通透重构 2026-12-10：材质侧栏 + 悬浮详情面板） ---------- */
@@ -1789,7 +1787,13 @@ select.picker-input {
     var(--panel-shadow);
 }
 
-/* 首标签与面板左缘齐时，去掉左裙边并直落接入面板。 */
+.canvas-panel[data-fullscreen] {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 首个激活标签的短裙边直落接入面板。 */
 .browser-frame:not(.independent-traffic):has(.chrome-tab.active:first-child) .canvas-panel {
   border-top-left-radius: 0;
 }
@@ -1804,7 +1808,7 @@ select.picker-input {
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  padding: 6px calc(10px + 100vw - env(titlebar-area-width, 100vw)) 0 8px;
+  padding: 6px calc(10px + 100vw - env(titlebar-area-width, 100vw)) 0 10px;
   background: transparent;
   -webkit-app-region: drag;
 }
@@ -1815,7 +1819,7 @@ select.picker-input {
 }
 
 .independent-traffic .chrome-tabs {
-  padding-left: 94px;
+  padding-left: 96px;
 }
 
 /* Tab 序列裁切层：溢出尾段横向滚动裁切（WCO 避让线内），首末 Tab 外伸的 8px 裙边
@@ -1960,7 +1964,10 @@ img.chrome-tab-favicon {
 }
 
 .browser-frame:not(.independent-traffic) .chrome-tab.active:first-child::before {
-  display: none;
+  left: -2px;
+  width: 2px;
+  background-position: right bottom;
+  background-size: 10px 10px;
 }
 
 .chrome-tab.active::after {
@@ -3348,13 +3355,14 @@ body[data-role='capture-editor'] {
 /* 扩展面板（原生子窗口承载态，2026-12-10 图标网格重构）：
    面板 div 渲染在 ?role=extensions-panel 子窗内，窗口边界即面板边界外扩 24px 阴影环带
    （EXTENSIONS_PANEL_SHADOW_MARGIN），宽度 280 与 EXTENSIONS_PANEL_WIDTH 对账。
-   外层不设 overflow 以完整露出顶部尖角，网格滚动由 .chrome-ext-panel-grid 承担。 */
+   面板高度随原生视口收窄，网格独立滚动，顶部尖角保留在外层。行距、行高与
+   panel.ts 的 panelHeight 对账。 */
 .chrome-ext-panel {
   position: relative;
   display: flex;
   flex-direction: column;
   width: 280px;
-  max-height: 420px;
+  max-height: calc(100vh - 48px);
   padding: 14px 16px 16px;
   border-radius: 16px;
   background: var(--sheet-field);
@@ -3388,7 +3396,7 @@ body[data-role='capture-editor'] {
   }
 }
 
-/* 子窗窗体透明（环带透出页面），高度随面板自然撑开供 preferred-size-changed 精确测量 */
+/* 子窗窗体透明，环带透出页面；内容高度受原生窗口实际分配空间约束。 */
 html:has(body[data-role='extensions-panel']),
 body[data-role='extensions-panel'],
 body[data-role='extensions-panel'] #root {
@@ -3420,7 +3428,7 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   gap: 10px;
   padding: 3px;
   margin: -3px;
-  max-height: 350px;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
 }

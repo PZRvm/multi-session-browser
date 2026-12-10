@@ -26,7 +26,7 @@ function IndependentWindowFrame({
       {/* 标签条在壳层 40px 顶栏带（顶栏融壳）；「工具栏 + 查找条 + 锚点」包进四周
           8px 的悬浮圆角面板容器（canvas-panel，2026-12-10 定稿） */}
       {!htmlFullscreen && <TabStrip />}
-      <div className="canvas-panel">
+      <div className="canvas-panel" data-fullscreen={htmlFullscreen || undefined}>
         {!htmlFullscreen && <Toolbar extensionsPanel={extensionsPanel} />}
         <div className="chrome-body">
           {/* 查找栏停靠在锚点上方：挂载即压缩锚点，bounds 重报让位原生层（零新增布局

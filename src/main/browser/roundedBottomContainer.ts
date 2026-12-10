@@ -14,7 +14,7 @@ export interface BottomRoundedContainer {
   attachTo: (win: BrowserWindow) => void
   detach: () => void
   isAttachedTo: (win: BrowserWindow) => boolean
-  addChild: (child: View) => void
+  addChild: (child: View, index?: number) => void
   removeChild: (child: View) => void
   setLayout: (rect: Rectangle, radius: number) => void
   setChildBounds: (child: View, localRect: Rectangle) => void
@@ -50,9 +50,9 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
     return owner === win && win.contentView.children.includes(outer)
   }
 
-  function addChild(child: View): void {
+  function addChild(child: View, index?: number): void {
     if (!inner.children.includes(child)) {
-      inner.addChildView(child)
+      inner.addChildView(child, index)
     }
   }
 
