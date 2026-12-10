@@ -272,7 +272,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (21)**
+**Open (25)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -291,10 +291,14 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
 - [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
 - [2026-12-10-sheet高度公式的语言矩阵待实测.md](notes/issue/2026-12/2026-12-10-sheet高度公式的语言矩阵待实测.md) — 六种 sheet 的新高度公式按简中推得，繁中/英文文案换行数未经逐语言实测（计划风险 10 的存量风险，非本轮新引入）
+- [2026-12-10-主窗口刷新与停止按钮缺失.md](notes/issue/2026-12/2026-12-10-主窗口刷新与停止按钮缺失.md) — 主窗口把导航三键整组隐藏后，刷新与停止加载按钮不再显示；定稿稿的刷新钮在地址栏内，PRD 的「刷新钮转停止加载」信号随之丢失
+- [2026-12-10-主进程主题色值副本与无边框窗口底色.md](notes/issue/2026-12/2026-12-10-主进程主题色值副本与无边框窗口底色.md) — 主进程里有四处主题色值是手工抄写的副本；外观同步循环会把带透明度的窗底色写到没有材质的无边框窗口上，扩展弹窗的实际底色需要在真机上确认
 - [2026-12-10-侧栏收起钮与剩余antd图标.md](notes/issue/2026-12/2026-12-10-侧栏收起钮与剩余antd图标.md) — 通透重构遗留两处待办——定稿稿的侧栏收起钮未恢复（收起逻辑已退役，恢复属功能回归待用户裁决）、截图编辑器与外观三态图标仍是 antd 字体图标
 - [2026-12-10-插件固定旧通道与残留文案.md](notes/issue/2026-12/2026-12-10-插件固定旧通道与残留文案.md) — 取消顶部固定扩展后，主进程与 i18n 中仍保留未消费的固定通道、存储字段及本地化键
 - [2026-12-10-浏览设置开关关闭态对比.md](notes/issue/2026-12/2026-12-10-浏览设置开关关闭态对比.md) — 浏览设置开关在亮色模式关闭时，浅灰轨道在白色面板上的边界偏淡
 - [2026-12-10-空间界面分支格式警告.md](notes/issue/2026-12/2026-12-10-空间界面分支格式警告.md) — 空间界面分支的全仓 lint 通过，五个既有文件仍有 11 条 Prettier 警告
+- [2026-12-10-通透重构新增逻辑的可维护性问题.md](notes/issue/2026-12/2026-12-10-通透重构新增逻辑的可维护性问题.md) — 本分支新增逻辑里靠手工对账的常量和重复的判断——扩展面板高度的四个魔数、重复五次的显窗条件、每标签页提前创建的两个视图、只按高度限制的圆角
+- [2026-12-10-通透重构遗留的死代码清单.md](notes/issue/2026-12/2026-12-10-通透重构遗留的死代码清单.md) — 通透重构后仍留在仓库里但已无消费方的代码与文案——冻结的 chrome 色变量、孤儿词条、未用图标路径与导出、失效的状态与注释、重复的查找条样式
 
 **Resolved (138)**
 
@@ -821,4 +825,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 684 documents -->
+<!-- 688 documents -->
