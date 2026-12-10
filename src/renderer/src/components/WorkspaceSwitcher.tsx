@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { App, Input } from 'antd'
 import type { InputRef } from 'antd'
-import { CheckOutlined, DownOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
+import { Glyph, ICON_PATHS } from './icons'
 import {
   WORKSPACE_NAME_MAX,
   WORKSPACE_VIEW_ALL,
@@ -272,9 +272,10 @@ export default function WorkspaceSwitcher(): React.JSX.Element {
         title={t('sessions.workspaceSwitcher.comboboxTitle')}
         onClick={() => (open ? closePanel() : setOpen(true))}
       >
+        <Glyph className="ws-ico" paths={ICON_PATHS.stack} strokeWidth={1.7} />
         <span className="ws-combobox-label">{viewName}</span>
         <span className="ws-combobox-caret">
-          <DownOutlined />
+          <Glyph paths={ICON_PATHS.updown} strokeWidth={2.3} />
         </span>
       </button>
 
@@ -286,7 +287,7 @@ export default function WorkspaceSwitcher(): React.JSX.Element {
         >
           <div className="ws-search-host">
             <span className="ws-search-icon">
-              <SearchOutlined />
+              <Glyph paths={ICON_PATHS.search} strokeWidth={1.75} />
             </span>
             <Input
               ref={searchRef}
@@ -357,7 +358,7 @@ export default function WorkspaceSwitcher(): React.JSX.Element {
                   <span className="ws-option-name">{option.name}</span>
                   {isCurrent && (
                     <span className="ws-option-check">
-                      <CheckOutlined />
+                      <Glyph paths={ICON_PATHS.check} strokeWidth={2} />
                     </span>
                   )}
                 </div>
@@ -371,7 +372,7 @@ export default function WorkspaceSwitcher(): React.JSX.Element {
                 onClick={pickCreate}
               >
                 <span className="ws-create-icon">
-                  <PlusOutlined />
+                  <Glyph paths={ICON_PATHS.plus} strokeWidth={2} />
                 </span>
                 <span className="ws-option-name">
                   {t('sessions.workspaceSwitcher.createOption', { name: createCandidate })}

@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import type { AppearanceMode, AppearanceSnapshot, ResolvedTheme } from '../../../shared/appearance'
-import type { ThemeSystemId } from '../../../shared/themeSystems'
 import { DICTIONARIES } from '../../../shared/i18n'
 import { useI18nStore } from './i18n'
 
@@ -15,12 +14,11 @@ export function appearanceText(mode: AppearanceMode): string {
 interface AppearanceState extends AppearanceSnapshot {
   setting: boolean
   /** init 是否已用主进程真值回填（审查修复轮中 1：App/SettingsWindow 的 token 重注
-   * effect 以此门控——初值 'amber' 只允许存在到 init 真值到达，防止晚到的镜像回填
-   * 把 bootstrap 按建窗 sys 注入的非琥珀首帧打回琥珀） */
+   * effect 以此门控——初值亮暗占位只允许存在到 init 真值到达，防止晚到的镜像回填
+   * 把 bootstrap 注入的首帧打回占位值） */
   initialized: boolean
   init: () => Promise<void>
   setMode: (mode: AppearanceMode) => Promise<void>
-  setThemeColor: (themeColor: ThemeSystemId) => Promise<void>
 }
 
 const initialResolvedTheme: ResolvedTheme = window.matchMedia('(prefers-color-scheme: dark)')
@@ -38,17 +36,13 @@ const applySnapshot = (
 ): void => {
   set({
     mode: snapshot.mode,
-    resolvedTheme: snapshot.resolvedTheme,
-    themeColor: snapshot.themeColor
+    resolvedTheme: snapshot.resolvedTheme
   })
 }
 
 export const useAppearanceStore = create<AppearanceState>((set, get) => ({
   mode: 'system',
   resolvedTheme: initialResolvedTheme,
-  // 初值 'amber' 仅为 init 真值到达前的占位：首帧 token 由 theme.ts bootstrap 按建窗
-  // query sys 注入（不受本初值影响），init 回填后 initialized 翻真、重注 effect 才接管
-  themeColor: 'amber',
   setting: false,
   initialized: false,
 
@@ -88,8 +82,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
 
     const previous: AppearanceSnapshot = {
       mode: state.mode,
-      resolvedTheme: state.resolvedTheme,
-      themeColor: state.themeColor
+      resolvedTheme: state.resolvedTheme
     }
     set({ setting: true })
 
@@ -98,30 +91,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
     } catch (error) {
       applySnapshot(set, previous)
       console.error('切换外观模式失败', error)
-    } finally {
-      set({ setting: false })
-    }
-  },
-
-  // 主题色切换逐条对齐 setMode：共用 setting 防重位与同值短路；不做乐观切换——
-  // 成功以主进程返回快照为准，失败回退提交前快照。token DOM 注入不在此处，由
-  // App / SettingsWindow 的 effect 驱动 theme.ts applyThemeTokens（注入链单源）
-  setThemeColor: async (themeColor) => {
-    const state = get()
-    if (state.setting || state.themeColor === themeColor) return
-
-    const previous: AppearanceSnapshot = {
-      mode: state.mode,
-      resolvedTheme: state.resolvedTheme,
-      themeColor: state.themeColor
-    }
-    set({ setting: true })
-
-    try {
-      applySnapshot(set, await window.api.appearance.setThemeColor({ themeColor }))
-    } catch (error) {
-      applySnapshot(set, previous)
-      console.error('切换主题色失败', error)
     } finally {
       set({ setting: false })
     }

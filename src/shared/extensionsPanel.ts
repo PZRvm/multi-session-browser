@@ -9,8 +9,8 @@
 // 与建议子窗的两处刻意分歧（plan Phase 1）：
 // 1. focusable:true + blur 关闭（action popup 先例）：外点含页面区点击即关（Chrome
 //    菜单语义；建议面板是键盘驱动无需此项）；
-// 2. enablePreferredSizeMode 高度自适应（action popup 先例）：面板高度随条目数变化，
-//    免行数度量常量配对；宽度恒 360 常量。
+// 2. 主进程按网格行数和屏幕可用空间确定高度，子窗按 viewport 限制滚动区域。
+//    enablePreferredSizeMode 只用于首帧显窗判定。
 //
 // 数据流单源：面板数据由宿主 shell 经 show 命令全量推送（打开时现取 extensions:list
 // 一发全量），主进程只做承载（建窗/定位/转发），子窗纯渲染零自治零拉取；pick 仅上报
@@ -23,11 +23,11 @@ import type { ExtensionListItem } from './extensions/management'
 export const EXTENSIONS_PANEL_WINDOW_ROLE = 'extensions-panel'
 
 /** 子窗高度下限（工作区下方空间小于此值时拒绝展示；列表溢出走 CSS 滚动） */
-export const EXTENSIONS_PANEL_MIN_HEIGHT = 120
-/** 子窗高度上限（preferred-size 超出后钳制，超出部分 CSS 滚动承担） */
-export const EXTENSIONS_PANEL_MAX_HEIGHT = 600
+export const EXTENSIONS_PANEL_MIN_HEIGHT = 88
+/** 子窗面板高度上限（超出部分 CSS 滚动承担） */
+export const EXTENSIONS_PANEL_MAX_HEIGHT = 420
 /** 面板宽度（CSS .chrome-ext-panel 承载态 width 与本常量对账，改一处必改另一处） */
-export const EXTENSIONS_PANEL_WIDTH = 360
+export const EXTENSIONS_PANEL_WIDTH = 280
 /** 阴影环带宽（双层短模糊 box-shadow 的 3σ 在 24px 内归零，同建议面板 SUGGEST_SHADOW_MARGIN） */
 export const EXTENSIONS_PANEL_SHADOW_MARGIN = 24
 
@@ -45,9 +45,11 @@ export interface ExtensionsPanelShowPayload {
   items: ExtensionListItem[]
 }
 
-/** data 推送载荷（主进程 → 子窗：show 的数据部分，定位信息不下发） */
+/** data 推送载荷（主进程 → 子窗：show 的数据部分与顶部尖角水平中心） */
 export interface ExtensionsPanelDataPayload {
   items: ExtensionListItem[]
+  /** 顶部尖角相对面板左缘的水平中心坐标（px） */
+  arrowX?: number
 }
 
 /** pick 上报载荷（子窗 → 主进程转发回宿主 shell，四语义） */

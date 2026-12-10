@@ -274,136 +274,147 @@ export interface WorkspacePickerPickPayload {
 }
 
 /**
- * 模态框窗口度量（DIP，与 WorkspacePickerWindow.tsx / app.css / 主进程建窗高度
- * 计算同源配对；改值多处对账；2026-09-21 用户反馈放大疏朗定稿：360 宽 / 40 行高
- * / 行间 4px / 列表上内距 4px）：宽度恒定；选择场景高度 = 头部（单条/批量两档，
- * 按页面 CSS 实测推导：body 上内距 16 + 标题行 22 + 标题下距 12 +（批量副行 20）
- * + 列表分隔线 1 + 底部内距 16 折算）+ 列表上内距 + 可见行数 × 行高 +（可见行数
- * − 1）× 行间距（行数超 MAX_VISIBLE_ROWS 封顶内滚；零行 = 列表上内距 + 空态句
- * 定高）——主进程建窗 useContentSize 精确按此合成，sheet 随内容定高、不滚动窗口
- * 本体；列表区除上内距与行间距外禁任何纵向增量，否则与公式失配。
- * 重命名场景高度 = 头部（与单条同解剖，复用 SINGLE 档）+ 表单间距 + 输入行高 +
- * 表单间距 + 按钮行高（2026-09-21 重命名增量，输入行/按钮行样式见 app.css
- * picker-form 段）。
- * 导入场景（2026-09-30 导入专项反馈轮原生化；2026-10-28 修正补入表单 border-top 1px
- * + padding-top 12px——此前遗漏致窗口低 11px、底部内距被挤压至 5px）：select = 头部 + 表单顶结构 + label 行 + 表单间距
- * + profile 下拉行（RENAME_INPUT_HEIGHT 同款）+ 表单间距 + 勾选行×2（SCOPES_GAP
- * 间距，行数随 chromeScopes 伸缩）+ 表单间距 + 按钮行；notDetected = 头部 + 空态句；
- * conflict = 头部 + 冲突标题 + 副行间距 + 基础句 + 逐冲突类型摘要行（行数随
- * chromeConflictScopes 伸缩，2026-10-28 权威制）+ 表单间距 + 单选×2 + 表单间距 +
- * 按钮行——页面样式 .picker-label/.picker-check/.picker-conflict 系与此公式同源配对
+ * 模态框窗口度量（DIP，2026-12-10 macOS 系统 sheet 形态定稿：与 WorkspacePickerWindow
+ * 组件、app.css picker 段、主进程建窗高度计算同源配对，改值多处对账）。
+ * macOS sheet 依靠 OS 原生圆角裁切与 vibrancy: 'sheet'，页面不再自绘 CSS 圆角。
+ * 形态分两式：
+ * - 提示式（宽 260，内距上 20、左右 20、下 16）：应用图标 64（左上）→ 标题 13/700
+ *   （图标下 16）→ 说明 13/400 次级色（标题下 10，行高 17）→ 冲突摘要（说明下 4，
+ *   行高 17）→ 区块间距 10 → 附件区（上距 16，内部纵向间距 8，水平居中）→ 胶囊
+ *   按钮 24 高（附件下 16）。固定段（内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮
+ *   上距 16 + 按钮 24 + 底边距 16，无说明无附件）= 184。
+ * - 表单式（宽 400；软件更新 480）：标签右对齐、控件左对齐、按钮右下；控件
+ *   统一 24 高，行距 10。
+ * 会换行的文案只有两处：导入选择的勾选标签、冲突裁决的说明与摘要。建窗前量不到
+ * 真实字体，主进程按真实文案用 estimateTextLines 估行数（文案经 PickerSheetCopy
+ * 传入，与 sheet 页面同键同参）。各式高度在 macOS 上按三语真实文案逐 kind 实测对齐
+ * （2026-12-10）；估算偏差由页面上可伸缩的区域吸收，按钮始终留在窗口内（app.css
+ * 的 .picker-body--import / .picker-body--conflict）。
+ * 无动画：sheet 直接出现和消失（2026-12-10 用户裁决），默认按钮不脉冲。
  */
 export const UPDATE_DETAILS_WIDTH = 480
 export const UPDATE_DETAILS_HEIGHT = 420
-export const PICKER_WINDOW_WIDTH = 360
-export const PICKER_ROW_HEIGHT = 40
-export const PICKER_ROW_GAP = 4
-export const PICKER_LIST_PAD_TOP = 4
-export const PICKER_MAX_VISIBLE_ROWS = 6
-export const PICKER_HEADER_HEIGHT_SINGLE = 68
-export const PICKER_EMPTY_HEIGHT = 48
-export const RENAME_FORM_GAP = 12
-export const RENAME_INPUT_HEIGHT = 36
-export const RENAME_FOOT_HEIGHT = 32
-/** 导入/冲突/代理三类表单的 .picker-form 顶部结构（border-top 发丝线 1px + 内距 12px）——
- *  2026-10-28 修正：该 13px 此前未入高度公式，窗口每低 11px、底部内距被挤压至 5px
- *  （勾选行扩到四行后可见）；rename 类因公式实测推导期已含折算不受影响 */
-export const PICKER_FORM_BORDER_TOP = 1
-export const PICKER_FORM_PAD_TOP = 12
-export const CHROME_IMPORT_LABEL_HEIGHT = 20
-export const CHROME_IMPORT_TITLE_HEIGHT = 22
-/** 冲突说明可换行，原生高度按两行估算。 */
-export const CHROME_IMPORT_BASE_DESC_HEIGHT = 36
-/** 每条摘要最多预留两行，实际内容可以自然换行。 */
-export const CHROME_IMPORT_SUMMARY_HEIGHT = 36
-export const CHROME_IMPORT_RADIO_HEIGHT = 28
-export const CHROME_IMPORT_SCOPE_HEIGHT = 28
-export const CHROME_IMPORT_SCOPES_GAP = 8
-/** 独立代理表单（2026-10-15）：协议分段行 / 输入行（地址·端口同行、账号、密码）/ 检测钮行 / 结果行 */
-export const SESSION_PROXY_PROTOCOL_HEIGHT = 28
-export const SESSION_PROXY_INPUT_HEIGHT = 36
-export const SESSION_PROXY_CHECK_HEIGHT = 28
-export const SESSION_PROXY_RESULT_HEIGHT = 20
+export const PICKER_WINDOW_WIDTH = 260
+/** 表单式（session-proxy）窗宽 */
+export const SHEET_FORM_WIDTH = 400
+/** 提示式固定段高（见形态注记：内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮上距 16 + 按钮 24 + 底边距 16） */
+export const SHEET_PROMPT_BASE = 184
+/** 提示式内容宽（窗宽减左右内距），说明与摘要按它估行数 */
+export const SHEET_CONTENT_WIDTH = PICKER_WINDOW_WIDTH - 40
+/** 说明行高（13px/400，行高 17） */
+export const SHEET_DESC_LINE = 17
+/** 控件统一 24 高（弹出式按钮/文本框/分段控件） */
+export const SHEET_CONTROL_HEIGHT = 24
+/** 附件区上距（说明/标题 → 附件区） */
+export const SHEET_ATTACH_GAP = 16
+/** 移动工作区的目标下拉上距。 */
+export const SHEET_MOVE_ATTACH_GAP = 8
+/** 勾选/单选行高（.picker-check：13px 字行高 17，标签放不下时按 17 一行换行长高）与行距 */
+export const SHEET_CHECK_HEIGHT = 17
+export const SHEET_CHECK_GAP = 8
+/** 勾选框边长与它到标签的间距；标签可用宽 = 内容宽 − 两者 */
+export const SHEET_CHECK_BOX = 14
+export const SHEET_CHECK_LABEL_WIDTH = SHEET_CONTENT_WIDTH - SHEET_CHECK_BOX - 8
+/** 附件区内部纵向间距（.picker-form 的 gap：标签 → 控件 → 勾选列 → 按钮行） */
+export const SHEET_FORM_GAP = 8
+/** 「Chrome 配置文件」标签行高（.picker-label，11px 字） */
+export const SHEET_LABEL_HEIGHT = 14
+/** 「未检测到 Chrome」提示行高（.picker-empty，12px 字） */
+export const SHEET_EMPTY_HEIGHT = 18
+/** 说明上距（标题 → 说明）与冲突摘要上距（说明 → 摘要） */
+export const SHEET_DESC_GAP = 10
+export const SHEET_SUMMARY_GAP = 4
+/** 表单式内距/标题/行高/行距/检测结果占位/按钮行上距 */
+export const SHEET_FORM_PAD_TOP = 16
+export const SHEET_FORM_PAD_BOTTOM = 16
+export const SHEET_FORM_TITLE_HEIGHT = 18
+export const SHEET_FORM_TITLE_GAP = 12
+export const SHEET_FORM_ROW = 24
+export const SHEET_FORM_ROW_GAP = 10
+export const SHEET_FORM_CHECK_RESULT_HEIGHT = 18
+export const SHEET_FORM_FOOT_GAP = 10
+
+/** 建窗高度要用到的界面文案：会换行的标签、说明与摘要按真实文案估行数 */
+export interface PickerSheetCopy {
+  /** 导入选择页各勾选项的标签，顺序同 chromeScopes；缺省按每项一行 */
+  scopeLabels?: readonly string[]
+  /** 冲突裁决页的基础句与逐类摘要；缺省按各一行 */
+  conflictDesc?: string
+  conflictLines?: readonly string[]
+}
+
+const WIDE_CHAR =
+  /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/
+
+/**
+ * 估算一段文案在给定宽度内排几行。建窗前量不到真实字体，按偏保守的字符宽度累加：
+ * 全角 13px，其余 7.3px（13px 系统字体下拉丁字符均宽偏大取），向上取整。估少了由
+ * 页面上可收缩的区域滚动兜底，估多了由可伸展的区域吸收，按钮都不受影响。
+ */
+export function estimateTextLines(text: string, availableWidth: number): number {
+  let width = 0
+  for (const char of text) width += WIDE_CHAR.test(char) ? 13 : 7.3
+  return Math.max(1, Math.ceil(width / availableWidth))
+}
 
 /** 由上下文合成窗口内容高度（主进程建窗用；与上述常量同源，公式变更只改此处） */
-export function pickerWindowHeight(context: WorkspacePickerContext): number {
+export function pickerWindowHeight(
+  context: WorkspacePickerContext,
+  copy: PickerSheetCopy = {}
+): number {
   if (context.kind === 'app-update') return UPDATE_DETAILS_HEIGHT
+  if (context.kind === 'workspace-move-single') {
+    return SHEET_PROMPT_BASE + SHEET_MOVE_ATTACH_GAP + SHEET_CONTROL_HEIGHT
+  }
   if (context.kind === 'workspace-rename') {
-    return (
-      PICKER_HEADER_HEIGHT_SINGLE +
-      RENAME_FORM_GAP +
-      RENAME_INPUT_HEIGHT +
-      RENAME_FORM_GAP +
-      RENAME_FOOT_HEIGHT
-    )
+    return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + SHEET_CONTROL_HEIGHT + SHEET_FORM_GAP
   }
   if (context.kind === 'chrome-import-select') {
-    if (!context.chromeDetected) return PICKER_HEADER_HEIGHT_SINGLE + PICKER_EMPTY_HEIGHT
-    // 勾选行数随可用 scope 集伸缩（2026-10-28 四类型；缺省两行 = 兼容旧上下文防御面）
+    // 附件区：未检测到 Chrome = 提示 + 取消钮；检测到 = 标签 + profile 弹出式按钮 +
+    // 勾选列 + 按钮行（勾选行数随 chromeScopes 伸缩，缺省两行 = 旧上下文防御面；
+    // 标签换行时每项按 17 一行长高）
     const scopeCount = Math.max(1, context.chromeScopes?.length ?? 2)
-    return (
-      PICKER_HEADER_HEIGHT_SINGLE +
-      PICKER_FORM_BORDER_TOP +
-      PICKER_FORM_PAD_TOP +
-      CHROME_IMPORT_LABEL_HEIGHT +
-      RENAME_FORM_GAP +
-      RENAME_INPUT_HEIGHT +
-      RENAME_FORM_GAP +
-      scopeCount * CHROME_IMPORT_SCOPE_HEIGHT +
-      (scopeCount - 1) * CHROME_IMPORT_SCOPES_GAP +
-      RENAME_FORM_GAP +
-      RENAME_FOOT_HEIGHT
-    )
+    let scopesHeight = (scopeCount - 1) * SHEET_CHECK_GAP
+    for (let index = 0; index < scopeCount; index += 1) {
+      scopesHeight +=
+        SHEET_CHECK_HEIGHT *
+        estimateTextLines(copy.scopeLabels?.[index] ?? '', SHEET_CHECK_LABEL_WIDTH)
+    }
+    const attachment = context.chromeDetected
+      ? SHEET_LABEL_HEIGHT + SHEET_FORM_GAP + SHEET_CONTROL_HEIGHT + SHEET_FORM_GAP + scopesHeight
+      : SHEET_EMPTY_HEIGHT
+    return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + attachment + SHEET_FORM_GAP
   }
   if (context.kind === 'chrome-import-conflict') {
-    // 摘要行数随冲突类型数伸缩（2026-10-28 权威制：chromeConflictScopes 每冲突类型
-    // 一行；缺省一行 = 旧单类型防御面）
-    const lineCount = Math.max(1, context.chromeConflictScopes?.length ?? 1)
+    // 说明区 = 基础句 + 逐冲突类型摘要（类数随 chromeConflictScopes 伸缩，缺省一条
+    // 记录摘要 = 旧防御面）；附件区 = 两枚单选
+    const lines = copy.conflictLines?.length ? copy.conflictLines : ['']
+    let descLines = estimateTextLines(copy.conflictDesc ?? '', SHEET_CONTENT_WIDTH)
+    for (const line of lines) descLines += estimateTextLines(line, SHEET_CONTENT_WIDTH)
     return (
-      2 * 16 + // .picker-body 上下内距
-      12 + // .picker-head 下距
-      PICKER_FORM_BORDER_TOP +
-      PICKER_FORM_PAD_TOP +
-      CHROME_IMPORT_TITLE_HEIGHT +
-      CHROME_IMPORT_SCOPES_GAP +
-      CHROME_IMPORT_BASE_DESC_HEIGHT +
-      4 +
-      lineCount * CHROME_IMPORT_SUMMARY_HEIGHT +
-      CHROME_IMPORT_RADIO_HEIGHT +
-      CHROME_IMPORT_SCOPES_GAP +
-      CHROME_IMPORT_RADIO_HEIGHT +
-      RENAME_FORM_GAP +
-      RENAME_FOOT_HEIGHT
+      SHEET_PROMPT_BASE +
+      SHEET_DESC_GAP +
+      SHEET_SUMMARY_GAP +
+      descLines * SHEET_DESC_LINE +
+      SHEET_ATTACH_GAP +
+      2 * SHEET_CHECK_HEIGHT +
+      SHEET_CHECK_GAP +
+      SHEET_FORM_GAP
     )
   }
-  // 独立代理表单（2026-10-15）：头部 + 协议行 + 地址端口行 + 账号行 + 密码行 +
-  // 检测钮行 + 结果行（固定占位防高度跳变——未检测/检测中/三态结论等高）+ 按钮行
   if (context.kind === 'session-proxy') {
+    // 16 + 18 + 12 + (5×24 + 18 + 5×10) + 10 + 24 + 16 = 284
     return (
-      PICKER_HEADER_HEIGHT_SINGLE +
-      PICKER_FORM_BORDER_TOP +
-      PICKER_FORM_PAD_TOP +
-      RENAME_FORM_GAP +
-      SESSION_PROXY_PROTOCOL_HEIGHT +
-      RENAME_FORM_GAP +
-      SESSION_PROXY_INPUT_HEIGHT +
-      RENAME_FORM_GAP +
-      SESSION_PROXY_INPUT_HEIGHT +
-      RENAME_FORM_GAP +
-      SESSION_PROXY_INPUT_HEIGHT +
-      RENAME_FORM_GAP +
-      SESSION_PROXY_CHECK_HEIGHT +
-      RENAME_FORM_GAP +
-      SESSION_PROXY_RESULT_HEIGHT +
-      RENAME_FORM_GAP +
-      RENAME_FOOT_HEIGHT
+      SHEET_FORM_PAD_TOP +
+      SHEET_FORM_TITLE_HEIGHT +
+      SHEET_FORM_TITLE_GAP +
+      5 * SHEET_FORM_ROW +
+      SHEET_FORM_CHECK_RESULT_HEIGHT +
+      5 * SHEET_FORM_ROW_GAP +
+      SHEET_FORM_FOOT_GAP +
+      SHEET_CONTROL_HEIGHT +
+      SHEET_FORM_PAD_BOTTOM
     )
   }
-  const rows = context.options.length + (context.showMoveOut ? 1 : 0)
-  let listHeight = PICKER_EMPTY_HEIGHT
-  if (rows > 0) {
-    const visible = Math.min(rows, PICKER_MAX_VISIBLE_ROWS)
-    listHeight = visible * PICKER_ROW_HEIGHT + (visible - 1) * PICKER_ROW_GAP
-  }
-  return PICKER_HEADER_HEIGHT_SINGLE + PICKER_LIST_PAD_TOP + listHeight
+  return SHEET_PROMPT_BASE
 }

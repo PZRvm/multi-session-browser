@@ -3,13 +3,16 @@ import type { BrowserWindow, Rectangle, WebContents } from 'electron'
 import { join } from 'path'
 import { t } from '../i18n'
 import { rememberDevToolsWindowBounds, restoreDevToolsWindowBounds } from './devtoolsWindowState'
+import type { BottomRoundedContainer } from './roundedBottomContainer'
 
 /** 兼容层只承载官方面板及设备辅助页，不依赖 DevTools 私有前端模块。 */
 export interface DevToolsHost {
   open: () => void
-  attach: (window: BrowserWindow, bounds: Rectangle) => void
+  attach: (window: BrowserWindow, bounds: Rectangle, clipHost: BottomRoundedContainer) => void
   detach: () => void
   setBounds: (bounds: Rectangle) => void
+  /** 停靠面圆角同步（面板底圆角/HTML 全屏归零，同 manager.applyRect） */
+  setRadius: (radius: number) => void
   close: () => void
 }
 
@@ -49,7 +52,9 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
   })
   const devtools = view.webContents
   let owner: BrowserWindow | null = null
+  let clipHost: BottomRoundedContainer | null = null
   let bounds: Rectangle = { x: 0, y: 0, width: 1, height: 1 }
+  let radius = 0
   let inspected: Rectangle | null = null
   let toolbox: WebContentsView | null = null
   let toolboxContents: WebContents | null = null
@@ -60,6 +65,7 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
   const agent = process.argv.includes('--agent-debug')
 
   function remove(window: BaseWindow | null, child: WebContentsView): void {
+    clipHost?.removeChild(child)
     if (window && !window.isDestroyed() && window.contentView.children.includes(child)) {
       window.contentView.removeChildView(child)
     }
@@ -115,25 +121,28 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
       remove(floating, view)
       floating?.hide()
     }
-    if (!owner) return
+    if (!owner || !clipHost) return
+    clipHost.attachTo(owner)
+    clipHost.setLayout(bounds, radius)
     const surface = docked ? view : toolbox
-    if (docked && toolbox) remove(owner, toolbox)
+    if (docked && toolbox) clipHost.removeChild(toolbox)
+    if (!docked) clipHost.removeChild(view)
     if (surface) {
-      if (!owner.contentView.children.includes(surface)) {
-        owner.contentView.addChildView(surface)
-        // 页面需覆盖原生面板的 inspected-page placeholder，不能覆盖设备工具栏。
-        owner.contentView.addChildView(page)
-      }
-      surface.setBounds(bounds)
+      // 页面需覆盖原生面板的 inspected-page placeholder，不能覆盖设备工具栏。
+      clipHost.addChild(surface, 0)
+      clipHost.addChild(page)
+      clipHost.setChildBounds(surface, { x: 0, y: 0, width: bounds.width, height: bounds.height })
+    } else {
+      clipHost.addChild(page)
     }
     const rect =
       surface && inspected ? inspected : { x: 0, y: 0, width: bounds.width, height: bounds.height }
     // 原生 bounds 相对于设备/停靠视图；裁剪到应用浏览区，拒绝越界覆盖应用壳。
     const x = Math.min(Math.max(0, surface && inspected ? rect.x : 0), bounds.width)
     const y = Math.min(Math.max(0, surface && inspected ? rect.y : 0), bounds.height)
-    page.setBounds({
-      x: bounds.x + x,
-      y: bounds.y + y,
+    clipHost.setChildBounds(page, {
+      x,
+      y,
       width: Math.max(1, Math.min(rect.width, bounds.width - x)),
       height: Math.max(1, Math.min(rect.height, bounds.height - y))
     })
@@ -276,26 +285,33 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
       // 不指定 mode，保留 Electron 分区中记住的 Dock side；显示和焦点由宿主负责。
       wc.openDevTools()
     },
-    attach(window, rect) {
+    attach(window, rect, container) {
       if (closed) return
       if (owner && owner !== window) {
         remove(owner, view)
         if (toolbox) remove(owner, toolbox)
         remove(owner, page)
+        clipHost?.detach()
       }
       owner = window
+      clipHost = container
       bounds = rect
-      if (!owner.contentView.children.includes(page)) owner.contentView.addChildView(page)
       layout()
     },
     detach() {
       remove(owner, view)
       if (toolbox) remove(owner, toolbox)
       remove(owner, page)
+      clipHost?.detach()
       owner = null
+      clipHost = null
     },
     setBounds(rect) {
       bounds = rect
+      layout()
+    },
+    setRadius(nextRadius) {
+      radius = nextRadius
       layout()
     },
     close() {
@@ -308,13 +324,16 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
       wc.removeListener('did-navigate-in-page', updateTitle)
       remove(owner, view)
       if (toolbox) remove(owner, toolbox)
+      remove(owner, page)
+      clipHost?.detach()
       remove(floating, view)
       if (!wc.isDestroyed()) wc.closeDevTools()
       if (!devtools.isDestroyed()) devtools.close({ waitForBeforeUnload: false })
       if (toolboxContents && !toolboxContents.isDestroyed())
         toolboxContents.close({ waitForBeforeUnload: false })
       floating?.destroy()
-      if (!wc.isDestroyed()) page.setBounds(bounds)
+      owner = null
+      clipHost = null
     }
   }
 }

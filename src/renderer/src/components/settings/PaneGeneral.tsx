@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { Segmented, Select } from 'antd'
 import type { SegmentedProps } from 'antd'
 import { Tooltip } from 'antd'
@@ -9,13 +8,12 @@ import { useT } from '../../i18n'
 import { appearanceIcons } from '../appearanceIcons'
 import { APPEARANCE_MODES, type AppearanceMode } from '../../../../shared/appearance'
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '../../../../shared/i18n'
-import { THEME_SYSTEMS, THEME_SYSTEM_IDS } from '../../../../shared/themeSystems'
 import { SettingsPane, SettingsRow } from './SettingsParts'
 
-// 通用版面：外观（图标三段，与首页板头同款形态）+ 主题色（三枚色样单选，阶段五
-// 点亮）+ 语言（受控下拉，阶段六点亮）。外观行受控交互（onChange 经 appearance.setMode，
-// 板头 ↔ 设置窗经主进程 changed 广播双向即时同步）；主题色行受控经 setThemeColor
-//（同广播链）；语言行受控经 i18n store setLanguage（DESIGN「设置窗口」语言段定稿）。
+// 通用版面：外观（图标三段，与首页板头同款形态）+ 语言（受控下拉，阶段六点亮）。
+// 外观行受控交互（onChange 经 appearance.setMode，板头 ↔ 设置窗经主进程 changed
+// 广播双向即时同步）；语言行受控经 i18n store setLanguage（DESIGN「设置窗口」语言段
+// 定稿）。主题色行已随 2026-12-10 裁决（主题色三选移除，外观只剩亮暗）退役。
 // 图标三段：label 槽位必须留空（antd 会生成带 marginInlineStart 的裸 span 兄弟包装
 // 把图标挤出瓣心——板头先例），模式名藏于 icon 节点内供读屏；悬停经 Tooltip 出
 // popover 提示瓣的模式名（2026-09-17 用户裁决；区别于板头的原生 title——设置行
@@ -32,64 +30,6 @@ const languageOptions: Array<{ value: SupportedLanguage; label: string }> = SUPP
     label: entry.label
   })
 )
-
-// 主题色色板（阶段五）：三枚砖形色样单选，形态契约见 DESIGN.md「设置窗口」条目。
-// 色底与对勾色都取自配置单源各系统自己的字段——色样是内容色（不违内容区零琥珀），
-// 对勾色不随当前主题漂移（雾蓝主题下琥珀色样的对勾仍是琥珀墨）。radiogroup 语义
-// + roving tabindex：Tab 只达选中项，↑↓←→ 循环移动并即时应用（radio 惯例——
-// 方向键即选择），workspace 下拉 combobox 的键盘语言先例
-function ThemeSwatches(): React.JSX.Element {
-  const themeColor = useAppearanceStore((s) => s.themeColor)
-  const t = useT()
-  const swatchRefs = useRef<Array<HTMLButtonElement | null>>([])
-
-  const focusAndApply = (index: number): void => {
-    const nextIndex = (index + THEME_SYSTEM_IDS.length) % THEME_SYSTEM_IDS.length
-    swatchRefs.current[nextIndex]?.focus()
-    void useAppearanceStore.getState().setThemeColor(THEME_SYSTEM_IDS[nextIndex])
-  }
-
-  return (
-    <div
-      className="settings-theme-swatches"
-      role="radiogroup"
-      aria-label={t('settings.themeColorRow.groupAria')}
-    >
-      {THEME_SYSTEM_IDS.map((id, index) => {
-        const system = THEME_SYSTEMS[id]
-        const selected = themeColor === id
-        return (
-          <button
-            key={id}
-            ref={(node) => {
-              swatchRefs.current[index] = node
-            }}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            aria-label={system.label}
-            title={system.label}
-            tabIndex={selected ? 0 : -1}
-            className="settings-theme-swatch"
-            style={{ backgroundColor: system.swatch, color: system.light.accentInk }}
-            onClick={() => void useAppearanceStore.getState().setThemeColor(id)}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault()
-                focusAndApply(index + 1)
-              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault()
-                focusAndApply(index - 1)
-              }
-            }}
-          >
-            {selected ? <CheckOutlined aria-hidden="true" /> : null}
-          </button>
-        )
-      })}
-    </div>
-  )
-}
 
 export function PaneGeneral(): React.JSX.Element {
   const appearanceMode = useAppearanceStore((s) => s.mode)
@@ -137,20 +77,14 @@ export function PaneGeneral(): React.JSX.Element {
         }
       />
       <SettingsRow
-        label={t('settings.themeColorRow.label')}
-        desc={t('settings.themeColorRow.desc')}
-        control={<ThemeSwatches />}
-      />
-      <SettingsRow
         label={t('settings.languageRow.label')}
         desc={t('settings.languageRow.desc')}
         control={
           // 受控下拉（阶段六点亮，DESIGN「设置窗口」语言段定稿）：value 绑 i18n 镜像，
           // onChange 经 store.setLanguage——同值短路零 IPC，成功以主进程返回快照权威
           // 回填（changed 全窗推送同步其余壳层），失败保持旧语言；选中项 CheckOutlined
-          // 11px 次墨（optionRender 自定义，内容区零强调色，对齐主题色样对勾语言）；
-          // 触发器与弹层板面化样式见 app.css 的 .settings-language-* 类与
-          // SettingsWindow 的 Select 组件 token
+          // 11px 次墨（optionRender 自定义，内容区零强调色）；触发器与弹层板面化样式
+          // 见 app.css 的 .settings-language-* 类与 SettingsWindow 的 Select 组件 token
           <Select
             className="settings-language-select"
             aria-label={t('settings.languageRow.label')}

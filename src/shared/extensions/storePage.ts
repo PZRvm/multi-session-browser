@@ -17,10 +17,7 @@ export function storeDetailId(value: string): string | null {
   }
 }
 
-export type StorePageTheme = Pick<
-  ThemeModeTokens,
-  'accent' | 'accentStrong' | 'accentPress' | 'accentInk' | 'raised' | 'inkDim'
->
+export type StorePageTheme = Pick<ThemeModeTokens, 'accent' | 'sheet' | 'label2'>
 
 export interface StorePageStatus {
   theme: StorePageTheme

@@ -11,19 +11,11 @@ export const sessions = {
   defaults: {
     /** 新建会话默认名，{n} 为序号 */
     name: '会话 {n}',
-    /** 新建会话默认 pageTitle 占位 */
-    noPageTitle: '未打开页面',
     /** 克隆会话名后缀：`{name} 副本` */
     copySuffix: '副本'
   },
   /** 会话行（SessionPanel 内 SessionRow）：状态字/备注/行菜单/删除确认 */
   sessionRow: {
-    status: {
-      idle: '空闲',
-      loading: '加载中',
-      cloning: '克隆中…'
-    },
-    noteEmpty: '未填写备注',
     /** 备注编辑态输入框 aria（2026-09-18 增量） */
     noteInputAria: '会话备注',
     /** 名称/备注行内保存失败的行内反馈（2026-09-18 审查修复） */
@@ -43,7 +35,6 @@ export const sessions = {
   },
   /** 信息板骨架（SessionPanel）：板头/空态/板脚新建/整面板失败反馈 */
   panel: {
-    countLabel: '会话',
     settings: '设置',
     emptyAll: {
       title: '尚无会话',
@@ -63,17 +54,15 @@ export const sessions = {
     reorderFailed: '会话排序失败，列表顺序已恢复',
     moveFailed: '移动会话失败'
   },
-  /** 计数砖（CountTiles） */
-  countTiles: {
-    aria: '{n} 个会话'
-  },
   /** 批量操作栏（batchBar）/打开测试地址弹层（urlModal）/批量移动反馈条（batchFeedback）
    * 三段已于 2026-10-23 随批量多选功能退役删除 */
   /** 移动到工作区弹层（单会话） */
   moveModal: {
+    targetLabel: '目标工作区',
     title: '移动「{name}」到工作区',
     titleFallback: '移动到工作区',
     moveOut: '移出（未分组）',
+    submitBtn: '移动',
     currentTag: '当前所在',
     emptyNone: '尚无工作区，先在工作区切换框新建一个'
   },
@@ -143,7 +132,6 @@ export const sessions = {
   },
   /** 外观三态入口（AppearanceEntry；设置窗外观行按同键路径消费——簇间契约） */
   appearanceGroup: {
-    label: '外观模式',
     title: '外观模式：{mode}',
     modes: {
       system: '跟随系统',

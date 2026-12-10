@@ -81,6 +81,8 @@ export const SESSIONS_CHANNELS = {
   statusChanged: 'sessions:status-changed',
   /** 会话事实变更推送（乐观操作/恢复出厂/独立窗合并）：payload = 完整快照，定向主窗，收方权威接管 */
   changed: 'sessions:changed',
+  /** 会话落盘锚点推送（导航/标题去抖落盘成功后）：payload = 单会话锚点窄载荷，定向主窗，收方仅更新对应条目 */
+  anchorChanged: 'sessions:anchor-changed',
   clone: 'sessions:clone',
   /** 批量关闭选中（2026-10-23 批量模式退役后仅工作区删除「删除全部会话」处置消费） */
   deleteBatch: 'sessions:delete-batch',
@@ -310,6 +312,18 @@ export interface SessionsSnapshot {
   workspaces: StoredWorkspace[]
   /** 当前视野：WORKSPACE_VIEW_ALL（'all'）或工作区 id（v4；v1—v3 迁移为 'all'） */
   activeWorkspaceId: string
+}
+
+/**
+ * 会话落盘锚点窄载荷（sessions:anchor-changed 推送）：导航/标题变化经 500ms 去抖落盘
+ * 成功后定向主窗，收方只更新对应会话的 pageTitle/lastUrl 显示面（零 resync）——
+ * 会话行副标题（备注或页面标题，2026-12-10 定稿稿）消费 pageTitle 的推送来源。
+ * 结构性变更仍走全量 changed 推送，两通道互补不重叠
+ */
+export interface SessionAnchorUpdate {
+  id: string
+  pageTitle: string
+  lastUrl: string
 }
 
 export interface CreateSessionPayload {

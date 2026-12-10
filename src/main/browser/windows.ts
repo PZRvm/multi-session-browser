@@ -13,11 +13,7 @@ import icon from '../../../resources/icon.png?asset'
 import { installShellInputGuard } from '../inputGuard'
 import { getCurrentLanguage } from '../i18n'
 import { clampRectIntoWorkArea } from './screen'
-import {
-  chromeOverlaySymbol,
-  chromeTabbarSurface,
-  type ThemeSystemId
-} from '../../shared/themeSystems'
+import { chromeOverlaySymbol, themeSolidShell } from '../../shared/themeSystems'
 import type { ResolvedTheme } from '../../shared/appearance'
 
 /** 默认/最小窗口尺寸（DIP）：Chrome 新窗口量级，可自由调整 */
@@ -74,10 +70,8 @@ export interface IndependentWindows {
 }
 
 export function createIndependentWindows(deps: {
-  /** 窗口背景色（防首帧白闪，随外观主题；index.ts 注入外观控制器读数） */
+  /** 窗口背景色（防首帧白闪，随外观亮暗；index.ts 注入外观控制器读数） */
   getBackgroundColor: () => string
-  /** 当前主题色（建窗 query sys 现取，renderer 首帧主题注入防闪色；index.ts 注入） */
-  getThemeColor: () => ThemeSystemId
   /** Windows 原生控制区配色与标签栏保持一致 */
   getResolvedTheme: () => ResolvedTheme
   /** ready-to-show：窗口就绪（防白屏时点），registry 经此挂入该窗口作用域激活 Tab 的 view */
@@ -147,16 +141,22 @@ export function createIndependentWindows(deps: {
       autoHideMenuBar: true,
       backgroundColor: deps.getBackgroundColor(),
       title,
-      // 原生按钮与36px标签栏同排；Mac左侧由独立框留空，Windows沿用WCO动态避让。
+      // macOS 通透窗体（主窗同款）：vibrancy 材质 + 半透明窗底染色 + 三灯对齐 40px
+      // 顶栏带中轴（y=14）；Windows WCO 高度对齐 40px 顶栏带（主窗同款强耦契约）
       ...(darwin
-        ? { titleBarStyle: 'hidden' as const, trafficLightPosition: { x: 14, y: 12 } }
+        ? {
+            vibrancy: 'under-window' as const,
+            visualEffectState: 'active' as const,
+            titleBarStyle: 'hidden' as const,
+            trafficLightPosition: { x: 14, y: 14 }
+          }
         : {}),
       ...(win32
         ? {
             titleBarStyle: 'hidden' as const,
             titleBarOverlay: {
-              height: 36,
-              color: chromeTabbarSurface(deps.getThemeColor(), deps.getResolvedTheme()),
+              height: 40,
+              color: themeSolidShell(deps.getResolvedTheme()),
               symbolColor: chromeOverlaySymbol(deps.getResolvedTheme())
             }
           }
@@ -208,16 +208,13 @@ export function createIndependentWindows(deps: {
 
     // 同 renderer 入口 + query 独立窗口模式（契约点 1：URL 无 query = 主窗口；
     // role=tab-window = 独立窗口，windowId/session 取自 query；dev 走 HMR 入口 + query）。
-    // sys = 建窗时刻主题色（renderer 求值期消费作首帧初始值防闪色；运行期变更一律经
-    // appearance:changed 广播，query 不再被读取——契约见 shared/themeSystems.ts 头注）；
-    // lang = 建窗时刻语言（阶段六首帧语言注入，运行期变更经 settings:changed 广播）
-    const sys = deps.getThemeColor()
+    // lang = 建窗时刻语言（阶段六首帧语言注入，运行期变更经 settings:changed 广播）。
+    // 主题首帧由 renderer bootstrap 读 matchMedia，不再走 query（sys 契约退役）
     if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
       const query = new URLSearchParams({
         role: 'tab-window',
         session: sessionId,
         windowId,
-        sys,
         lang: getCurrentLanguage(),
         ...winc
       })
@@ -228,7 +225,6 @@ export function createIndependentWindows(deps: {
           role: 'tab-window',
           session: sessionId,
           windowId,
-          sys,
           lang: getCurrentLanguage(),
           ...winc
         }

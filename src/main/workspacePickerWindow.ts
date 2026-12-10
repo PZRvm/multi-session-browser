@@ -16,8 +16,8 @@ import type { UpdateSnapshot } from '../shared/updates'
 // 会话快照写入与分区；移动执行仍由 workspaces:move-session / move-sessions-batch
 // 既有通道闭环。窗口形态与度量（sheet-smoke 实测 + DIP 常量）：darwin frame:false
 // 无框 sheet（模态呈现与定位由 macOS 托管，本机呈父窗居中卡片），win/linux 系统
-// 框 + resizable false + 字典取词标题；建窗 query 带 role/sys/lang（设置窗先例，
-// 首帧主题色与语言注入防闪变），后续主题翻转由 appearance 广播链自动覆盖
+// 框 + resizable false + 字典取词标题；建窗 query 带 role/lang（设置窗先例，
+// 语言首帧注入防闪变），后续亮暗翻转由 appearance 广播链自动覆盖
 //（getAllWindows setBackgroundColor，设置窗同款零接线）。
 
 import { BrowserWindow, dialog, ipcMain } from 'electron'
@@ -28,8 +28,10 @@ import {
   DIALOG_CHANNELS,
   UPDATE_DETAILS_WIDTH,
   PICKER_WINDOW_WIDTH,
+  SHEET_FORM_WIDTH,
   WORKSPACE_PICKER_WINDOW_ROLE,
   pickerWindowHeight,
+  type PickerSheetCopy,
   type ShowWorkspacePickerPayload,
   type WorkspacePickerContext,
   type WorkspacePickerKind,
@@ -45,6 +47,8 @@ import {
   CHROME_IMPORT_POLICIES,
   CHROME_IMPORT_PROGRESS_CHANNEL,
   CHROME_IMPORT_SCOPES,
+  chromeConflictLine,
+  chromeImportScopeLabelKey,
   type ChromeImportProgress
 } from '../shared/chromeImport'
 import { isRecord } from '../shared/guards'
@@ -55,13 +59,12 @@ import {
   showChromeImportResultDialog
 } from './browser/chromeImport'
 import { defaultChromeRootDir } from './browser/chromeImport/detect'
-import { getAppearanceBackgroundColor } from './appearance'
+import { getAppearanceBackgroundColor, preserveWindowTransparency } from './appearance'
 import { installShellInputGuard } from './inputGuard'
 import { getCurrentLanguage, t } from './i18n'
 import { loadSnapshot } from './store'
 import { logFailureAsync } from './ipc-utils'
 import type { ResolvedTheme } from '../shared/appearance'
-import type { ThemeSystemId } from '../shared/themeSystems'
 
 /** kind 白名单（对齐 CONFIRM_KINDS allowlist 先例），白名单外整单拒绝；
  * workspace-move-batch 已于 2026-10-23 随批量多选退役删除 */
@@ -354,7 +357,7 @@ function resolveCancelled(reason: string): void {
 export function showUpdateDetailsWindow(
   parent: BrowserWindow,
   update: UpdateSnapshot,
-  deps: { getResolvedTheme: () => ResolvedTheme; getThemeColor: () => ThemeSystemId }
+  deps: { getResolvedTheme: () => ResolvedTheme }
 ): Promise<WorkspacePickerResult> {
   if (pending || managedImport || parent.isDestroyed())
     return Promise.resolve({ status: 'cancelled' })
@@ -382,8 +385,6 @@ export function registerWorkspacePickerIpc(deps: {
   getMainWindow: () => BrowserWindow | null
   /** 当前解析主题（建窗背景色，设置窗同款注入） */
   getResolvedTheme: () => ResolvedTheme
-  /** 当前主题色（建窗背景色与 query sys 现取，设置窗同款注入） */
-  getThemeColor: () => ThemeSystemId
 }): void {
   // show：主窗 shell 触发（sender 白名单 = 主窗，对齐 settings:open 先例）——守卫 →
   // 同步预留 pending 槽位（取消上一请求 + 立即占位，检查与赋值之间不得插入 await，
@@ -611,16 +612,45 @@ export function registerWorkspacePickerIpc(deps: {
  * ready-to-show 显窗防白屏；防误刷新守卫与标题覆盖拦截对齐设置窗先例。
  * closed 钩子在 pending 仍在途时兜底 resolve cancelled（Esc/关窗/父窗级联全覆盖）
  */
+/**
+ * 建窗高度用的界面文案：会换行的勾选标签、冲突说明与摘要按真实文案估行数（估算器在
+ * shared/dialog.ts；摘要拼装与 sheet 页面共用 chromeConflictLine 单源，两处各拼一份
+ * 就会对不上页面排版）
+ */
+function sheetCopy(context: WorkspacePickerContext): PickerSheetCopy {
+  if (context.kind === 'chrome-import-select') {
+    return {
+      scopeLabels: (context.chromeScopes ?? []).map((scope) => t(chromeImportScopeLabelKey(scope)))
+    }
+  }
+  if (context.kind === 'chrome-import-conflict') {
+    const scopes = context.chromeConflictScopes ?? []
+    return {
+      conflictDesc: t('chromeImport.conflict.baseDesc'),
+      conflictLines: scopes.map((item) => chromeConflictLine(item, t))
+    }
+  }
+  return {}
+}
+
 function openSheet(
   mainWindow: BrowserWindow,
-  deps: { getResolvedTheme: () => ResolvedTheme; getThemeColor: () => ThemeSystemId },
+  deps: { getResolvedTheme: () => ResolvedTheme },
   context: WorkspacePickerContext
 ): void {
+  const sheetCopyData = sheetCopy(context)
+  const contentHeight = pickerWindowHeight(context, sheetCopyData)
+  const width =
+    context.kind === 'app-update'
+      ? UPDATE_DETAILS_WIDTH
+      : context.kind === 'session-proxy'
+        ? SHEET_FORM_WIDTH
+        : PICKER_WINDOW_WIDTH
   const sheet = new BrowserWindow({
-    width: context.kind === 'app-update' ? UPDATE_DETAILS_WIDTH : PICKER_WINDOW_WIDTH,
+    width,
     // darwin 创建期补偿（实测 sheet 附加扣减 28px，见 ready-to-show 复核注释）——
     // 首帧即正确尺寸，滑出动画不带二次形变
-    height: pickerWindowHeight(context) + (process.platform === 'darwin' ? 28 : 0),
+    height: contentHeight + (process.platform === 'darwin' ? 28 : 0),
     useContentSize: true,
     resizable: false,
     minimizable: false,
@@ -640,8 +670,19 @@ function openSheet(
               ? t('sessions.sessionProxy.sheetTitle', { name: context.sessionName ?? '' })
               : t('sessions.moveModal.titleFallback'),
     autoHideMenuBar: true,
-    ...(process.platform === 'darwin' ? { frame: false as const } : {}),
-    backgroundColor: getAppearanceBackgroundColor(deps.getResolvedTheme(), deps.getThemeColor()),
+    // darwin 无框 sheet 走原生 vibrancy: 'sheet' 与 OS 原生圆角裁切（页内不自绘 CSS
+    // border-radius，避免与系统原生圆角叠出四角白边）
+    ...(process.platform === 'darwin'
+      ? {
+          frame: false as const,
+          vibrancy: 'sheet' as const,
+          visualEffectState: 'active' as const
+        }
+      : {}),
+    backgroundColor:
+      process.platform === 'darwin'
+        ? '#00000000'
+        : getAppearanceBackgroundColor(deps.getResolvedTheme()),
     parent: mainWindow,
     modal: true,
     webPreferences: {
@@ -650,6 +691,9 @@ function openSheet(
       ...(context.kind === 'app-update' ? { backgroundThrottling: false } : {})
     }
   })
+  // darwin 透明材质底（原生 vibrancy + --sheet-material 染色）：跳过外观循环的整窗
+  // setBackgroundColor（拖拽虚影/气泡先例）
+  if (process.platform === 'darwin') preserveWindowTransparency(sheet)
   if (pending) pending.sheet = sheet
 
   // 防误刷新守卫（主窗/独立窗/设置窗同规则共用）
@@ -662,12 +706,8 @@ function openSheet(
     // macOS sheet 附加时系统扣减标准标题条高度（实测恒定 −28px，frame:false 亦然；
     // Windows/Linux 理论不失配）——显窗后复核内容高度，失配即重申，flex 列布局
     // 才不会被压缩出内滚
-    const targetHeight = pickerWindowHeight(context)
-    if (sheet.getContentSize()[1] !== targetHeight) {
-      sheet.setContentSize(
-        context.kind === 'app-update' ? UPDATE_DETAILS_WIDTH : PICKER_WINDOW_WIDTH,
-        targetHeight
-      )
+    if (sheet.getContentSize()[1] !== contentHeight) {
+      sheet.setContentSize(width, contentHeight)
     }
   })
   // 窗口任何路径关闭：keepOpen 加载态引用一并释放（兜底定时器同步清）；在途请求
@@ -679,11 +719,10 @@ function openSheet(
     }
   })
 
-  // 同 renderer 入口 + role/sys/lang query（设置窗同款首帧注入；无框 sheet 无需
+  // 同 renderer 入口 + role/lang query（设置窗同款首帧注入；无框 sheet 无需
   // chrome 参数）；catch 静默关闭期在途加载的 ERR_ABORTED（close 触发 unload 竞态）
   const query = new URLSearchParams({
     role: WORKSPACE_PICKER_WINDOW_ROLE,
-    sys: deps.getThemeColor(),
     lang: getCurrentLanguage()
   })
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {

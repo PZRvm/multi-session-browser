@@ -55,7 +55,7 @@ export function UpdateDetailsSheet({
   }
   return (
     <div
-      className="picker-body update-details"
+      className="picker-body picker-body--form update-details"
       role="dialog"
       aria-labelledby="update-details-title"
     >

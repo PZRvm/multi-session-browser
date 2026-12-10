@@ -6,11 +6,10 @@
 // 1. focusable:true + blur 关闭（action popup 先例）：外点含页面区点击即关（Chrome
 //    菜单语义）——blur 只 hide 复用不销毁，并推 closed 让宿主 shell 收回开合态；应用
 //    整体失焦（无任何窗口 isFocused）不误关（action popup 同款守卫）；
-// 2. enablePreferredSizeMode 高度自适应（action popup 先例）：子窗高度随条目数变化，
-//    首个 preferred-size 到达前不显窗（缓存待 flush，免首帧闪烁），免行数度量常量配对。
-// 定位：面板右缘对齐锚点右缘、面板顶贴合锚点下沿（拼图按钮底部，2026-11-12 用户
-// 反馈定稿——旧 +30 间距被反馈太远）；窗口矩形
-// = 面板矩形外扩阴影环带；高度 clamp [MIN,MAX] 后再按工作区下缘收（收高走 CSS 滚动），
+// 2. 子窗按网格条目数计算自然高度，再按工作区限高。首个非空 preferred-size 只用于
+//    等待内容画好，避免把受工作区限制的高度当成自然高度。
+// 定位：面板以触发钮居中，顶端留出尖角间距。窗口矩形为面板矩形外扩阴影环带。
+// 高度先按 [MIN, MAX] 限制，再按工作区下缘收窄，超出的网格内容可以滚动。
 // 放不下 MIN 即拒绝展示（canPresent=false，不建不显）。宿主 move/resize 以缓存锚点
 // 跟随重定位（监听随 show 挂、hide/dispose 摘）。本模块不含任何 IPC handler（通道
 // 装配在 browser/ipc.ts 扩展面板子窗域，分层同 registry/manager 惯例）。
@@ -35,7 +34,6 @@ import type {
   ExtensionsPanelDataPayload,
   ExtensionsPanelShowPayload
 } from '../../shared/extensionsPanel'
-import type { ThemeSystemId } from '../../shared/themeSystems'
 
 export interface ExtensionsPanelWindows {
   /**
@@ -53,62 +51,90 @@ export interface ExtensionsPanelWindows {
   setMousePassthrough(windowId: string, enabled: boolean): void
 }
 
-/** 面板显示高度 = preferred（条目自适应）clamp 到 [MIN, MAX]（超出走 CSS 滚动） */
-function panelHeight(preferred: number): number {
-  return Math.floor(
-    Math.min(EXTENSIONS_PANEL_MAX_HEIGHT, Math.max(EXTENSIONS_PANEL_MIN_HEIGHT, preferred || 0))
-  )
+/** 与 app.css 的面板内距、标题、四列网格及空态行对账。条目数另加一格管理入口。 */
+function panelHeight(itemCount: number): number {
+  const rows = Math.ceil((itemCount + 1) / 4)
+  const headerAndPadding = 57
+  const rowHeight = 44
+  const rowGap = 10
+  const emptyStateHeight = itemCount === 0 ? 26 : 0
+  const natural = headerAndPadding + rows * rowHeight + (rows - 1) * rowGap + emptyStateHeight
+  return Math.min(EXTENSIONS_PANEL_MAX_HEIGHT, natural)
 }
 
 /**
- * 合成子窗屏幕位并裁定可呈现性：面板右缘对齐锚点右缘（x = 锚右缘 − 宽 − 环带），
- * 面板顶贴合锚点下沿（按钮底部无缝贴合）；x 左移钳制不越工作区右缘；高度先 clamp 再按工作区下缘收
- * （CSS 滚动承担），连 MIN 都放不下时 canPresent=false 拒绝展示
+ * 合成子窗屏幕位并裁定可呈现性：水平以触发按钮中心居中对齐，并优先钳制在宿主窗口与
+ * 工作区内（窄窗时退回工作区钳制）；面板顶距按钮底沿留 9px 容纳顶部尖角，返回供子窗
+ * 绘制尖角的相对坐标 arrowX。
  */
 function computeBounds(
   owner: BrowserWindow,
   anchor: ExtensionsPanelAnchorPayload,
-  preferred: number
-): { bounds: Electron.Rectangle; canPresent: boolean } {
+  itemCount: number
+): { bounds: Electron.Rectangle; canPresent: boolean; arrowX: number } {
   const content = owner.getContentBounds()
   const m = EXTENSIONS_PANEL_SHADOW_MARGIN
   const width = EXTENSIONS_PANEL_WIDTH + m * 2
-  // 锚点矩形右缘（Toolbar 按钮约 30px 宽域，与旧 DOM 面板 right 对齐几何一致）
-  const anchorRight = content.x + anchor.x + anchor.width
-  let x = Math.round(anchorRight - EXTENSIONS_PANEL_WIDTH - m)
-  const top = Math.round(content.y + anchor.y + anchor.height)
+  const anchorCenter = content.x + anchor.x + anchor.width / 2
+  const top = Math.round(content.y + anchor.y + anchor.height + 9)
   const y = top - m
-  const area = screen.getDisplayMatching({ x: anchorRight, y: top, width, height: 1 }).workArea
-  x = Math.max(area.x + 4, x) // 右缘对齐天然靠右，仅防窄屏越左界
-  const full = panelHeight(preferred)
-  const available = area.y + area.height - y - m
-  if (available >= full) return { bounds: { x, y, width, height: full + m * 2 }, canPresent: true }
+  const area = screen.getDisplayMatching({
+    x: Math.round(anchorCenter),
+    y: top,
+    width,
+    height: 1
+  }).workArea
+
+  const areaMinX = area.x + 4
+  const areaMaxX = area.x + area.width - EXTENSIONS_PANEL_WIDTH - 4
+  const winMinX = content.x + 8
+  const winMaxX = content.x + content.width - EXTENSIONS_PANEL_WIDTH - 8
+  const minLeft = Math.max(areaMinX, winMinX)
+  const maxLeft = Math.min(areaMaxX, winMaxX)
+  const idealLeft = Math.round(anchorCenter - EXTENSIONS_PANEL_WIDTH / 2)
+  const panelLeft =
+    minLeft <= maxLeft
+      ? Math.max(minLeft, Math.min(idealLeft, maxLeft))
+      : Math.max(areaMinX, Math.min(idealLeft, areaMaxX))
+  const x = panelLeft - m
+  const arrowX = Math.max(
+    24,
+    Math.min(EXTENSIONS_PANEL_WIDTH - 24, Math.round(anchorCenter - panelLeft))
+  )
+
+  const full = panelHeight(itemCount)
+  const available = area.y + area.height - top - 8
+  if (available >= full) {
+    return { bounds: { x, y, width, height: full + m * 2 }, canPresent: true, arrowX }
+  }
   if (available < EXTENSIONS_PANEL_MIN_HEIGHT) {
-    return { bounds: { x, y, width, height: 0 }, canPresent: false }
+    return { bounds: { x, y, width, height: 0 }, canPresent: false, arrowX }
   }
   return {
     bounds: { x, y, width, height: Math.floor(available) + m * 2 },
-    canPresent: true
+    canPresent: true,
+    arrowX
   }
 }
 
 export function createExtensionsPanelWindows(deps: {
   /** 宿主窗口解析：'main' → 主窗口显式引用，独立窗口 → 登记表现取（index.ts 注入） */
   getWindow: (windowId: string) => BrowserWindow | null
-  /** 当前主题色（建窗 query sys 现取，统一注入不特判；index.ts 注入） */
-  getThemeColor: () => ThemeSystemId
 }): ExtensionsPanelWindows {
   interface ChildEntry {
     win: BrowserWindow
-    /** 首帧就绪（ready-to-show）后为 true：就绪前 show 的数据缓存待 flush */
+    /** 页面脚本就绪（dom-ready，module script 监听已挂载）：就绪前 show 的数据缓存待 flush */
     ready: boolean
+    /** 窗口首帧绘制就绪（ready-to-show） */
+    winReady: boolean
     /** 面板是否应可见（hide/blur 可先于首帧就绪到达，就绪时据此决定是否显窗） */
     visible: boolean
     /** 首个 preferred-size 已到达（到达前不显窗，免首帧闪烁） */
     sized: boolean
-    /** 缓存锚点与 preferred 高：宿主 move/resize 跟随重定位的数据源 */
+    /** 缓存锚点与最新数据：宿主 move/resize 跟随重定位的数据源 */
     anchor: ExtensionsPanelAnchorPayload
-    preferred: number
+    arrowX: number
+    lastItems: ExtensionsPanelDataPayload['items']
     /** 就绪前最后一条 show 的数据（仅保留最新），就绪即 flush */
     pendingData: ExtensionsPanelDataPayload | null
     /** 宿主 move/resize 跟随监听挂摘（show 挂、hide/dispose 摘，防泄漏） */
@@ -123,21 +149,37 @@ export function createExtensionsPanelWindows(deps: {
   function hideEntry(entry: ChildEntry): void {
     entry.visible = false
     entry.pendingData = null
-    if (!entry.win.isDestroyed() && entry.win.isVisible()) entry.win.hide()
+    entry.passthrough = false
+    if (!entry.win.isDestroyed()) {
+      entry.win.setIgnoreMouseEvents(false)
+      if (entry.win.isVisible()) entry.win.hide()
+    }
   }
 
-  /** 重定位并按就绪态补显窗（preferred 变化 / 宿主 move-resize 跟随共用） */
+  /** 宿主移动或缩放时，按自然高度和新的可用空间定位。 */
   function reposition(owner: BrowserWindow, entry: ChildEntry): void {
     const win = entry.win
     if (win.isDestroyed() || owner.isDestroyed()) return
-    const { bounds, canPresent } = computeBounds(owner, entry.anchor, entry.preferred)
+    const { bounds, canPresent, arrowX } = computeBounds(
+      owner,
+      entry.anchor,
+      entry.lastItems.length
+    )
     if (!canPresent) {
       // 空间不足只隐藏不移位；复活只能由 shell 的下一次 show 接受驱动
       hideEntry(entry)
       return
     }
+    const arrowChanged = arrowX !== entry.arrowX
+    entry.arrowX = arrowX
     win.setBounds(bounds)
-    if (entry.ready && entry.sized && entry.visible && !win.isVisible()) win.show()
+    if (arrowChanged) {
+      const payload: ExtensionsPanelDataPayload = { items: entry.lastItems, arrowX }
+      if (entry.ready) win.webContents.send(EXTENSIONS_PANEL_CHANNELS.data, payload)
+      else entry.pendingData = payload
+    }
+    if (entry.winReady && entry.ready && entry.sized && entry.visible && !win.isVisible())
+      win.show()
   }
 
   function destroy(windowId: string): void {
@@ -152,21 +194,33 @@ export function createExtensionsPanelWindows(deps: {
   function show(windowId: string, payload: ExtensionsPanelShowPayload): boolean {
     const owner = deps.getWindow(windowId)
     if (!owner || owner.isDestroyed()) return false
-    const data: ExtensionsPanelDataPayload = { items: payload.items }
     const existing = children.get(windowId)
     if (existing) {
       existing.anchor = payload.anchor
+      existing.lastItems = payload.items
       existing.visible = true
       // 复显重置穿通态：隐藏期若停在忽略态，复显后鼠标落面板实域无接管路径
       if (existing.passthrough) {
         existing.passthrough = false
         if (!existing.win.isDestroyed()) existing.win.setIgnoreMouseEvents(false)
       }
-      reposition(owner, existing)
+      const { bounds, canPresent, arrowX } = computeBounds(
+        owner,
+        existing.anchor,
+        payload.items.length
+      )
+      if (!canPresent) {
+        hideEntry(existing)
+        return false
+      }
+      existing.arrowX = arrowX
+      existing.win.setBounds(bounds)
+      const data: ExtensionsPanelDataPayload = { items: payload.items, arrowX }
       if (!existing.win.isDestroyed()) {
         if (existing.ready) {
           existing.win.webContents.send(EXTENSIONS_PANEL_CHANNELS.data, data)
-          if (existing.sized && existing.visible && !existing.win.isVisible()) existing.win.show()
+          if (existing.winReady && existing.sized && existing.visible && !existing.win.isVisible())
+            existing.win.show()
         } else {
           existing.pendingData = data
         }
@@ -175,7 +229,9 @@ export function createExtensionsPanelWindows(deps: {
     }
 
     // 懒创建：隐藏建窗，preferred-size 就绪 + data flush 后显窗（不夺焦前摇）
-    const initial = computeBounds(owner, payload.anchor, EXTENSIONS_PANEL_MAX_HEIGHT)
+    const initial = computeBounds(owner, payload.anchor, payload.items.length)
+    if (!initial.canPresent) return false
+    const data: ExtensionsPanelDataPayload = { items: payload.items, arrowX: initial.arrowX }
     const win = new BrowserWindow({
       x: initial.bounds.x,
       y: initial.bounds.y,
@@ -199,7 +255,7 @@ export function createExtensionsPanelWindows(deps: {
       parent: owner,
       webPreferences: {
         preload: join(__dirname, '../preload/index.js'),
-        // 分歧 2（plan Phase 1）：preferred-size 高度自适应（action popup 先例）
+        // 用首个非空 preferred-size 确认面板内容就绪。
         enablePreferredSizeMode: true,
         sandbox: false
       }
@@ -211,10 +267,12 @@ export function createExtensionsPanelWindows(deps: {
     const entry: ChildEntry = {
       win,
       ready: false,
+      winReady: false,
       visible: true,
       sized: false,
       anchor: payload.anchor,
-      preferred: EXTENSIONS_PANEL_MAX_HEIGHT,
+      arrowX: initial.arrowX,
+      lastItems: payload.items,
       pendingData: data,
       passthrough: false,
       detachFollow: () => undefined
@@ -241,18 +299,17 @@ export function createExtensionsPanelWindows(deps: {
     // 渲染进程崩溃兜底：销毁出池，不留空白透明窗悬于页面上方
     win.webContents.on('render-process-gone', () => destroy(windowId))
 
-    // 分歧 2 续：preferred-size 到达才首显（高度随条目数自适应，免首帧闪烁）
     win.webContents.on('preferred-size-changed', (_e, size) => {
-      if (win.isDestroyed()) return
-      entry.preferred = size.height
-      if (!entry.sized) entry.sized = true
-      reposition(owner, entry)
-      if (entry.ready && entry.sized && entry.visible && !win.isVisible()) win.show()
+      if (win.isDestroyed() || entry.sized || size.height <= EXTENSIONS_PANEL_SHADOW_MARGIN * 2)
+        return
+      entry.sized = true
+      if (entry.winReady && entry.ready && entry.visible && !win.isVisible()) win.show()
     })
 
     // 分歧 1 续：blur 关闭（action popup 守卫同款——应用整体失焦不误关；DevTools
     // 打开不销毁正在初始化的面板）。blur 只 hide 复用，closed 推送 shell 收开合态
     win.on('blur', () => {
+      if (!entry.visible) return
       if (win.webContents.isDevToolsOpened()) return
       if (!BrowserWindow.getAllWindows().some((window) => window.isFocused())) return
       if (!children.get(windowId)) return
@@ -261,20 +318,27 @@ export function createExtensionsPanelWindows(deps: {
       console.log(`[extensions-panel] 面板失焦关闭（宿主 ${windowId}）`)
     })
 
-    win.once('ready-to-show', () => {
+    // dom-ready 后 <script type="module"> 入口的 attachExtensionsPanelData() 已挂接，
+    // 此时 flush pendingData 不会早于监听器注册而丢首帧。
+    win.webContents.once('dom-ready', () => {
       if (win.isDestroyed()) return
       entry.ready = true
       if (entry.pendingData) {
         win.webContents.send(EXTENSIONS_PANEL_CHANNELS.data, entry.pendingData)
         entry.pendingData = null
       }
-      if (entry.visible && entry.sized && !win.isVisible()) win.show()
+      if (entry.winReady && entry.visible && entry.sized && !win.isVisible()) win.show()
+    })
+
+    win.once('ready-to-show', () => {
+      if (win.isDestroyed()) return
+      entry.winReady = true
+      if (entry.ready && entry.visible && entry.sized && !win.isVisible()) win.show()
     })
 
     // 同 renderer 入口 + query 子窗角色（建议子窗同款双路径）；catch 静默 dispose 销毁
     // 期在途加载的 ERR_ABORTED
-    const sys = deps.getThemeColor()
-    const query = { role: EXTENSIONS_PANEL_WINDOW_ROLE, sys, lang: getCurrentLanguage() }
+    const query = { role: EXTENSIONS_PANEL_WINDOW_ROLE, lang: getCurrentLanguage() }
     if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
       const qs = new URLSearchParams(query)
       win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}?${qs.toString()}`).catch(() => undefined)

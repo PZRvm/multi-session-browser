@@ -1,30 +1,34 @@
 import { useCallback, useMemo, useState } from 'react'
 import { App, ConfigProvider, theme } from 'antd'
-import { PlusOutlined, SettingOutlined } from '@ant-design/icons'
 import AppearanceEntry from './AppearanceEntry'
-import CountTiles from './CountTiles'
+import { Glyph, ICON_PATHS } from './icons'
 import { windowTrafficControls, windowBrandMark, useBrowserStore } from '../stores/browser'
 import brandMark from '../../../../resources/logo-transparent-256.png'
 import SessionRow from './SessionRow'
 import WorkspaceSwitcher from './WorkspaceSwitcher'
+import ExtensionActions from './browser/ExtensionActions'
 import { useSessionDragReorder } from './useSessionDragReorder'
 import { useT } from '../i18n'
 import { closeWorkspacePicker, showWorkspacePicker } from '../dialogs'
 import { WORKSPACE_VIEW_ALL, WORKSPACE_VIEW_UNGROUPED } from '../../../shared/sessions'
 import type { ChromeImportPolicy } from '../../../shared/chromeImport'
-import { THEME_SYSTEMS } from '../../../shared/themeSystems'
+import { THEME_TOKENS } from '../../../shared/themeSystems'
 import { useAppearanceStore } from '../stores/appearance'
 import { useSessionsStore } from '../stores/sessions'
 import type { SessionItem } from '../stores/sessions'
+import type { ExtensionsPanelControl } from './browser/useExtensionsPanelWindow'
 
-interface SessionPanelProps {
-  panelWidth: number
-}
-
-function SessionPanel({ panelWidth }: SessionPanelProps): React.JSX.Element {
+function SessionPanel({
+  extensionsPanel
+}: {
+  extensionsPanel: ExtensionsPanelControl
+}): React.JSX.Element {
   const t = useT()
   const resolvedTheme = useAppearanceStore((s) => s.resolvedTheme)
-  const themeColor = useAppearanceStore((s) => s.themeColor)
+  // 侧栏顶行的导航与扩展都作用于主窗激活 Tab。
+  const goBack = useBrowserStore((s) => s.goBack)
+  const goForward = useBrowserStore((s) => s.goForward)
+  const activeTab = useBrowserStore((s) => s.tabs.find((tab) => tab.id === s.activeTabId))
   const sessions = useSessionsStore((s) => s.sessions)
   const workspaces = useSessionsStore((s) => s.workspaces)
   const activeWorkspaceId = useSessionsStore((s) => s.activeWorkspaceId)
@@ -206,10 +210,9 @@ function SessionPanel({ panelWidth }: SessionPanelProps): React.JSX.Element {
       theme={{
         algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          // 与 App 根 ConfigProvider 同源：主色经同一 store 镜像取主题配置单源
-          //（accent 落在昼夜两态 token 内，取当前 resolvedTheme 态）
-          colorPrimary: THEME_SYSTEMS[themeColor][resolvedTheme].accent,
-          colorInfo: THEME_SYSTEMS[themeColor][resolvedTheme].accent,
+          // 与 App 根 ConfigProvider 同源：主色经同一 store 镜像取 token 单源
+          colorPrimary: THEME_TOKENS[resolvedTheme].accent,
+          colorInfo: THEME_TOKENS[resolvedTheme].accent,
           borderRadius: 6,
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif'
@@ -217,7 +220,7 @@ function SessionPanel({ panelWidth }: SessionPanelProps): React.JSX.Element {
       }}
     >
       <aside className="session-panel">
-        <header className="board-head">
+        <header className="sb-top">
           {/* macOS 主窗（winc=traffic 门控）：原生标题条已去，左上角为系统原生三灯
               （trafficLightPosition 定位，主进程 index.ts），此处仅留占位防内容顶入
               灯区；其余平台保持页内标题现状（Windows 原生标题栏并存为既有设计）。
@@ -244,33 +247,32 @@ function SessionPanel({ panelWidth }: SessionPanelProps): React.JSX.Element {
               <span className="board-title-text">{t('common.appName')}</span>
             </span>
           )}
-          <span className="board-head-right">
-            <AppearanceEntry panelWidth={panelWidth} />
-            {/* 批量入口（batch-toggle）已于 2026-10-23 随批量多选功能退役删除 */}
-            {/* 设置齿轮（设置专项阶段一）：恒渲染不随左栏宽度降级——它是 Windows 的
-                唯一发现路径，宽度降级由外观三段阈值（AppearanceEntry）承担；开窗/
-                聚焦单例由主进程裁决（重复点击聚焦既有窗） */}
+          <div className="sb-actions">
+            {/* 顶栏带功能键：后退/前进作用于主窗激活 Tab，禁用态随 canGoBack/Forward */}
             <button
               type="button"
-              className="settings-toggle"
-              title={t('sessions.panel.settings')}
-              aria-label={t('sessions.panel.settings')}
-              onClick={() => {
-                window.api.settings.open().catch((error: unknown) => {
-                  console.warn('打开设置窗口失败:', error)
-                })
-              }}
+              className="sb-btn"
+              aria-label={t('browser.toolbar.back')}
+              disabled={!activeTab?.canGoBack}
+              onClick={() => goBack()}
             >
-              <SettingOutlined />
+              <Glyph paths={ICON_PATHS.back} strokeWidth={2.1} />
             </button>
-            <span className="board-count">
-              <span className="board-count-label">{t('sessions.panel.countLabel')}</span>
-              <CountTiles value={visibleSessions.length} />
-            </span>
-            {/* 收起钮已于 2026-10-23 随侧边栏收起态整体退役删除 */}
-          </span>
+            <button
+              type="button"
+              className="sb-btn"
+              aria-label={t('browser.toolbar.forward')}
+              disabled={!activeTab?.canGoForward}
+              onClick={() => goForward()}
+            >
+              <Glyph paths={ICON_PATHS.fwd} strokeWidth={2.1} />
+            </button>
+            <ExtensionActions extensionsPanel={extensionsPanel} canOpen={!!activeTab} />
+          </div>
         </header>
-        <WorkspaceSwitcher />
+        <div className="sb-head">
+          <WorkspaceSwitcher />
+        </div>
         {sessions.length === 0 ? (
           <div className="session-empty">
             <p className="session-empty-title">{t('sessions.panel.emptyAll.title')}</p>
@@ -296,16 +298,33 @@ function SessionPanel({ panelWidth }: SessionPanelProps): React.JSX.Element {
             {renderRows()}
           </ul>
         )}
-        <footer className="board-foot">
+        <footer className="sb-foot">
           <button
             type="button"
-            className="new-session"
+            className="ghost"
             onClick={() => {
               void addSession(membership)
             }}
           >
-            <PlusOutlined />
-            {t('sessions.panel.newSession')}
+            <Glyph paths={ICON_PATHS.pluscircle} strokeWidth={1.6} />
+            <span>{t('sessions.panel.newSession')}</span>
+          </button>
+          <span className="grow" />
+          <AppearanceEntry />
+          {/* 设置齿轮（设置专项阶段一）：入口移左栏底行右端（2026-12-10 定稿）；开窗/
+              聚焦单例由主进程裁决（重复点击聚焦既有窗） */}
+          <button
+            type="button"
+            className="ghost icon"
+            title={t('sessions.panel.settings')}
+            aria-label={t('sessions.panel.settings')}
+            onClick={() => {
+              window.api.settings.open().catch((error: unknown) => {
+                console.warn('打开设置窗口失败:', error)
+              })
+            }}
+          >
+            <Glyph paths={ICON_PATHS.gear} strokeWidth={1.6} />
           </button>
         </footer>
       </aside>
