@@ -84,8 +84,8 @@
   /* 弹层遮罩 */
   --mask: rgba(0, 0, 0, 0.45);
   /* 滚动条 */
-  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.16);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.3);
   /* 拖拽插入指示线 */
   --tab-insert: #3c4043;
   /* 扩展面板冻结值（2026-12-10 用户裁决「与现状完全一致」；消费方仅 .chrome-ext-panel-*，
@@ -149,8 +149,8 @@
 
     --danger-veil: rgba(255, 105, 97, 0.12);
     --mask: rgba(0, 0, 0, 0.6);
-    --scrollbar-thumb: rgba(255, 255, 255, 0.28);
-    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.42);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
     --tab-insert: #e8eaed;
     --chrome-surface: #202124;
     --chrome-ink: #e8eaed;
@@ -505,12 +505,26 @@ body.col-resizing {
 }
 
 .ws-options::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
+}
+
+.ws-options::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
 }
 
 .ws-options::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border-radius: 4px;
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-right-width: 3px;
+  border-radius: 999px;
+  min-height: 28px;
+}
+
+.ws-options::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: content-box;
 }
 
 /* 选项行 28px、当前项对勾（强调色） */
@@ -609,20 +623,26 @@ body.col-resizing {
 }
 
 .session-list::-webkit-scrollbar {
-  width: 8px;
-}
-
-.session-list::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 4px;
-}
-
-.session-list::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
+  width: 10px;
 }
 
 .session-list::-webkit-scrollbar-track {
   background: transparent;
+  margin: 4px 0;
+}
+
+.session-list::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-right-width: 3px;
+  border-radius: 999px;
+  min-height: 28px;
+}
+
+.session-list::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: content-box;
 }
 
 .session-row {
@@ -1381,20 +1401,26 @@ select.picker-input {
   padding: 22px 18px;
 }
 .settings-detail::-webkit-scrollbar {
-  width: 8px;
-}
-
-.settings-detail::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 4px;
-}
-
-.settings-detail::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
+  width: 10px;
 }
 
 .settings-detail::-webkit-scrollbar-track {
   background: transparent;
+  margin: 10px 0;
+}
+
+.settings-detail::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-right-width: 3px;
+  border-radius: 999px;
+  min-height: 28px;
+}
+
+.settings-detail::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: content-box;
 }
 
 /* 版面标题：15/600 板面主墨（h2 归位到版面级字阶），标题下 2px 接版面说明 */
@@ -1789,7 +1815,7 @@ select.picker-input {
 }
 
 .independent-traffic .chrome-tabs {
-  padding-left: 70px;
+  padding-left: 94px;
 }
 
 /* Tab 序列裁切层：溢出尾段横向滚动裁切（WCO 避让线内），首末 Tab 外伸的 8px 裙边
@@ -2373,20 +2399,26 @@ body[data-role='omnibox-suggest'] .chrome-omnibox-suggest {
 }
 
 .chrome-omnibox-suggest::-webkit-scrollbar {
-  width: 6px;
-}
-
-.chrome-omnibox-suggest::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background: var(--scrollbar-thumb);
-}
-
-.chrome-omnibox-suggest::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
+  width: 10px;
 }
 
 .chrome-omnibox-suggest::-webkit-scrollbar-track {
   background: transparent;
+  margin: 6px 0;
+}
+
+.chrome-omnibox-suggest::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-right-width: 3px;
+  border-radius: 999px;
+  min-height: 28px;
+}
+
+.chrome-omnibox-suggest::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: content-box;
 }
 
 .chrome-omnibox-suggest-item {

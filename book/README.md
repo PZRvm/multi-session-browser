@@ -155,6 +155,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-外观菜单防遮挡.md](changelogs/2026-12/2026-12-10-外观菜单防遮挡.md) — 外观菜单在侧栏内向上右对齐展开，避免被网页遮挡
 - [2026-12-10-左栏会话行与工作区下拉修复.md](changelogs/2026-12/2026-12-10-左栏会话行与工作区下拉修复.md) — 修复左栏会话行文字重叠和工作区下拉错位
 - [2026-12-10-浏览器界面布局回归修复.md](changelogs/2026-12/2026-12-10-浏览器界面布局回归修复.md) — 修整浏览器接缝、标签宽度、分组下拉和设置间距，并恢复左上扩展入口
+- [2026-12-10-滚动条与独立窗红绿灯间距修复.md](changelogs/2026-12/2026-12-10-滚动条与独立窗红绿灯间距修复.md) — 全局自绘滚动条改用细胶囊样式并避让设置页圆角，独立窗恢复红绿灯右侧留白
 - [2026-12-10-网页上直角与扩展网格面板.md](changelogs/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页视图仅保留底两角圆角、多标签右端留白拖动，以及新扩展图标与无固定图标网格面板
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
@@ -793,4 +794,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 656 documents -->
+<!-- 657 documents -->
