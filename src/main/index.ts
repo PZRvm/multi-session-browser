@@ -622,6 +622,14 @@ app.whenReady().then(async () => {
     onMergeSessionsChanged: (snapshot) => {
       mainWindow?.webContents.send(SESSIONS_CHANNELS.changed, snapshot)
     },
+    // 落盘锚点推送出口（会话行副标题 pageTitle/lastUrl 的即时刷新链，副标题推送
+    // 缺口修复）：去抖落盘成功后定向主窗窄载荷；主窗销毁中静默（before-quit 冲刷
+    // 路径窗口可能已关）
+    onSessionAnchorMutated: (update) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(SESSIONS_CHANNELS.anchorChanged, update)
+      }
+    },
     getHomepageUrl,
     // WebContentsView 兜底底色现取（外观快照派生 chrome surface 族，单源 shared/browser.ts）
     getFallbackBackground: () =>

@@ -19,6 +19,7 @@ import {
   SESSION_ID_RE,
   WORKSPACE_VIEW_ALL,
   WORKSPACE_VIEW_UNGROUPED,
+  type SessionAnchorUpdate,
   type SessionStatus,
   type SessionStatusesPayload,
   type SessionsSnapshot,
@@ -243,6 +244,12 @@ export function createSessionBrowserRegistry(deps: {
   ensureMainWindow: () => BrowserWindow
   /** 合并激活元数据保存后，通知主窗口会话列表镜像。 */
   onMergeSessionsChanged: (snapshot: SessionsSnapshot) => void
+  /**
+   * 落盘锚点推送出口（index.ts 注入，send sessions:anchor-changed 定向主窗）：
+   * persistence flushReport 写盘成功后回调——会话行副标题（pageTitle 显示面）的
+   * 即时刷新链，与全量 changed 推送互补；可选，缺省静默
+   */
+  onSessionAnchorMutated?: (update: SessionAnchorUpdate) => void
   /** 当前主页（空串 = 未设置）现取：index.ts 注入 settings 域同步缓存——newUserTab 的默认地址源（PRD 3.8.2 修订） */
   getHomepageUrl: () => string
   /** WebContentsView 兜底底色现取（chrome surface 族随亮暗，单源 shared/browser.ts）：index.ts 注入外观快照派生——ensureManager 透传 createTabManager */
@@ -319,6 +326,7 @@ export function createSessionBrowserRegistry(deps: {
    */
   const persistence = createSessionPersistence({
     hasManager: (id) => managers.has(id),
+    onAnchorMutated: (update) => deps.onSessionAnchorMutated?.(update),
     listSessionSnapshots: (id): BrowserSnapshot[] | null => {
       const manager = managers.get(id)
       if (!manager) return null

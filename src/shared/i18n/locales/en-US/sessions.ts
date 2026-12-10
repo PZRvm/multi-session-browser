@@ -11,7 +11,6 @@ export const sessions: Dictionary['sessions'] = {
   },
   defaults: {
     name: 'Session {n}',
-    noPageTitle: 'No page open',
     copySuffix: 'copy'
   },
   sessionRow: {

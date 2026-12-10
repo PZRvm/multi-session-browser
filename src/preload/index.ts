@@ -85,6 +85,7 @@ import type {
   ProxyCheckResult,
   RenameSessionPayload,
   RowMenuActionPayload,
+  SessionAnchorUpdate,
   WorkspaceMenuActionPayload,
   RenameWorkspacePayload,
   ReorderSessionsPayload,
@@ -259,6 +260,17 @@ const api = {
       ipcRenderer.on(SESSIONS_CHANNELS.changed, listener)
       return () => {
         ipcRenderer.removeListener(SESSIONS_CHANNELS.changed, listener)
+      }
+    },
+    // 会话落盘锚点订阅（导航/标题去抖落盘成功后推送）：回调收单会话锚点窄载荷，
+    // 收方按 id 只更新对应条目的 pageTitle/lastUrl（零 resync）
+    onAnchorChanged: (callback: (update: SessionAnchorUpdate) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, update: SessionAnchorUpdate): void => {
+        callback(update)
+      }
+      ipcRenderer.on(SESSIONS_CHANNELS.anchorChanged, listener)
+      return () => {
+        ipcRenderer.removeListener(SESSIONS_CHANNELS.anchorChanged, listener)
       }
     }
   },

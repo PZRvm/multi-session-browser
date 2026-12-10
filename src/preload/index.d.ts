@@ -92,6 +92,7 @@ import type {
   ProxyCheckResult,
   RenameSessionPayload,
   RowMenuActionPayload,
+  SessionAnchorUpdate,
   WorkspaceMenuActionPayload,
   RenameWorkspacePayload,
   ReorderSessionsPayload,
@@ -132,6 +133,7 @@ declare global {
         getStatuses(): Promise<SessionStatusesPayload>
         onStatusChanged(callback: (payload: SessionStatusesPayload) => void): () => void
         onChanged(callback: (snapshot: SessionsSnapshot) => void): () => void
+        onAnchorChanged(callback: (update: SessionAnchorUpdate) => void): () => void
         clone(payload: CloneSessionPayload): Promise<StoredSession>
         deleteBatch(payload: BatchDeleteSessionsPayload): Promise<OkResult>
         reorder(payload: ReorderSessionsPayload): Promise<OkResult>

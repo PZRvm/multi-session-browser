@@ -14,8 +14,6 @@ export const sessions: Dictionary['sessions'] = {
   defaults: {
     /** 新建会话默认名，{n} 为序号 */
     name: '會話 {n}',
-    /** 新建会话默认 pageTitle 占位 */
-    noPageTitle: '未開啟頁面',
     /** 克隆会话名后缀：`{name} 副本` */
     copySuffix: '副本'
   },

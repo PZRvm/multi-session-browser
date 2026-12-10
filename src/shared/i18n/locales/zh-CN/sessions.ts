@@ -11,8 +11,6 @@ export const sessions = {
   defaults: {
     /** 新建会话默认名，{n} 为序号 */
     name: '会话 {n}',
-    /** 新建会话默认 pageTitle 占位 */
-    noPageTitle: '未打开页面',
     /** 克隆会话名后缀：`{name} 副本` */
     copySuffix: '副本'
   },
