@@ -8,6 +8,12 @@ export type SplitDirection = 'horizontal' | 'vertical' // horizontal=左右分�
 export interface SplitPane {
   type: 'pane'
   paneId: string // 空串 = 空槽位（预设切换后的占位，主进程再分配）
+  /**
+   * 该窗格激活 Tab id（2026-12-12 增）：纯函数产出不带此字段；主进程构建快照时
+   * 按 activeByPane 填充（渲染层每窗格标签栏高亮/工具栏取数的唯一来源），叶在树中
+   * 的归属窗格不变时随快照结构共享缓存
+   */
+  activeTabId?: string | null
 }
 
 export interface SplitFork {

@@ -500,6 +500,36 @@ export function createTabManager(
    * renderer zustand 按引用比较，引用稳定才能让 memo 化的行组件与 selector 订阅
    * 真正跳过重渲染（Toolbar/TabStrip 收窄的前置） */
   const lastSnapshots = new Map<string, BrowserSnapshot>()
+  /** 快照布局树的叶补 activeTabId 副本缓存：键 = 布局树引用 + 各窗格激活位摘要，内容不变引用不变（结构共享前置） */
+  const enrichedLayoutCache = new Map<string, { layout: SplitNode; key: string; enriched: SplitNode }>()
+
+  function enrichedLayout(windowId: string): SplitNode {
+    const layout = layoutByWindow.get(windowId) ?? EMPTY_LAYOUT
+    const parts: string[] = []
+    for (const leaf of leavesInOrder(layout)) {
+      parts.push(`${leaf.paneId}:${activeByPane.get(leaf.paneId) ?? ''}`)
+    }
+    const key = parts.join('|')
+    const cached = enrichedLayoutCache.get(windowId)
+    if (cached && cached.layout === layout && cached.key === key) return cached.enriched
+    const enriched = enrichNode(layout)
+    enrichedLayoutCache.set(windowId, { layout, key, enriched })
+    return enriched
+  }
+
+  function enrichNode(node: SplitNode): SplitNode {
+    if (node.type === 'pane') {
+      const activeTabId = node.paneId === '' ? null : (activeByPane.get(node.paneId) ?? null)
+      return { type: 'pane', paneId: node.paneId, activeTabId }
+    }
+    return {
+      type: 'split',
+      nodeId: node.nodeId,
+      direction: node.direction,
+      ratio: node.ratio,
+      children: [enrichNode(node.children[0]), enrichNode(node.children[1])]
+    }
+  }
 
   function buildSnapshot(windowId: string): BrowserSnapshot {
     const prev = lastSnapshots.get(windowId)
@@ -548,12 +578,14 @@ export function createTabManager(
         }
       }
     }
-    // activeTabId = 焦点窗格的激活 Tab（I3）；devtoolsOpen 同源；htmlFullscreen 窗口级
+    // activeTabId = 焦点窗格的激活 Tab（I3）；devtoolsOpen 同源；htmlFullscreen 窗口级。
+    // 快照 layout 用叶补 activeTabId 的缓存副本（渲染层每窗格标签栏/工具栏取数的唯一来源）
     const paneId = focusedPaneIdOf(windowId)
     const activeId = paneId !== null ? (activeByPane.get(paneId) ?? null) : null
     const active = activeId !== null ? tabs.get(activeId) : undefined
     const devtoolsOpen = active?.devtoolsOpen ?? false
     const htmlFullscreen = htmlFullscreenByWindow.has(windowId)
+    const enriched = enrichedLayout(windowId)
     // 内容全等（Tab 引用逐一相同 + 标量字段全等）时沿用旧快照对象，引用即相等语义
     if (
       prev !== undefined &&
@@ -562,7 +594,7 @@ export function createTabManager(
       prev.devtoolsOpen === devtoolsOpen &&
       prev.htmlFullscreen === htmlFullscreen &&
       prev.focusedPaneId === paneId &&
-      prev.layout === layout &&
+      prev.layout === enriched &&
       prev.tabs.length === list.length &&
       prev.tabs.every((item, index) => item === list[index])
     ) {
@@ -575,7 +607,7 @@ export function createTabManager(
       tabs: list,
       activeTabId: activeId,
       devtoolsOpen,
-      layout: layout ?? EMPTY_LAYOUT,
+      layout: enriched,
       focusedPaneId: paneId,
       htmlFullscreen
     }

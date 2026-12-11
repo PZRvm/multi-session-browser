@@ -680,7 +680,7 @@ test('destroyTabsInWindow：销毁 webContents 并清全部窗格槽位；窗格
   assert.equal(winSnap.activeTabId, null)
   assert.equal(winSnap.focusedPaneId, null)
   // 布局槽已清：快照回落单空叶占位
-  assert.deepEqual(winSnap.layout, { type: 'pane', paneId: '' })
+  assert.deepEqual(winSnap.layout, { type: 'pane', paneId: '', activeTabId: null })
   // 窗格 id 会话存活期间不复用：重建窗格分配新 id
   const t2 = h.manager.newTab().activeTabId // 主窗新建
   h.manager.moveTabToWindow(t2, 'main', 'win-1')
