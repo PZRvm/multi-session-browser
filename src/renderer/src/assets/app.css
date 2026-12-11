@@ -3061,9 +3061,11 @@ body[data-role='capture-feedback'] {
   flex-direction: column;
 }
 
-/* 第一子树占比 = --ratio（主进程钳制 0.25–0.75）；末子树吃掉分界线外的余量 */
+/* 第一子树占比：组件经 applyRatio 把快照比例直接写成内联 flex-basis（具体长度，
+   不经 CSS 变量——脚本改写自定义属性后 Chromium 不保证重算含它的 calc，2026-12-12
+   验收实测）；本规则只是首帧/无内联时的等分兜底。末子树吃掉分界线外的余量 */
 .split-node > :first-child {
-  flex: 0 0 calc(var(--ratio, 0.5) * 100% - 4px);
+  flex: 0 0 calc(50% - 4px);
 }
 
 .split-node > :last-child {
@@ -3122,9 +3124,13 @@ body[data-role='capture-feedback'] {
 }
 
 /* 窗格标签栏右内距收敛：只有最右上窗格保留 WCO 避让 + 更新入口留位
-   （38px = 更新钮 28 + 呼吸 10），其余窗格不再整条重复避让 WCO 带 */
+   （38px = 更新钮 28 + 呼吸 10），其余窗格不再整条重复避让 WCO 带。
+   左内距归零（2026-12-12 验收反馈）：窗格卡片外边距已归零，标签栏保留单窗格
+   路径的 8px 左内距会让首标签比卡片多缩进 8px（中间露出竖缝）——归零后首标签
+   左缘与卡片左缘齐平，同 dev 主栏「首标签直落接入面板」的对齐语义 */
 .pane-grid .chrome-tabs {
   padding-right: 10px;
+  padding-left: 0;
 }
 
 .pane-grid .pane-top-right > .chrome-tabs {
@@ -3132,16 +3138,16 @@ body[data-role='capture-feedback'] {
 }
 
 /* 独立窗 macOS 三灯避让：多窗格下由左上角窗格的标签栏承担（直子级规则只覆盖
-   单窗格路径） */
+   单窗格路径）。仅左上角窗格恢复左内距（三灯落位），其余窗格维持归零对齐 */
 .independent-traffic .pane-top-left > .chrome-tabs {
   padding-left: 94px;
 }
 
 /* 下排窗格（.sub-row）：34px 紧凑标签栏（分屏交互稿同度量：栏高 34、标签 30、
-   裙边通道 4px、新建钮随通道上移） */
+   裙边通道 4px、新建钮随通道上移）；左内距同上归零对齐卡片左缘 */
 .pane-group.sub-row > .chrome-tabs {
   height: 34px;
-  padding: 4px 10px 0 6px;
+  padding: 4px 10px 0 0;
 }
 
 .pane-group.sub-row .chrome-tab {

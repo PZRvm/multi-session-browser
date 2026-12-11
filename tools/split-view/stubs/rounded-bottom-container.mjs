@@ -43,6 +43,16 @@ export function createBottomRoundedContainer() {
         width: localRect.width,
         height: localRect.height
       })
+    },
+    // 2026-12-12 验收修复：容器不再自行调原生底角桥，改由 manager 按窗口聚合——
+    // getLayout 供聚合读取「矩形 + 实际生效半径」
+    getLayout() {
+      return state.layout
+        ? { rect: { ...state.layout.rect }, radius: state.layout.radius }
+        : { rect: { x: 0, y: 0, width: 0, height: 0 }, radius: 0 }
+    },
+    getOwner() {
+      return state.attachedTo
     }
   }
   containers.push(host)

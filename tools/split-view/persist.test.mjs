@@ -465,7 +465,9 @@ const stubbedImports2 = {
   '../updatePreparation': stub('update-preparation.mjs'),
   '../i18n': stub('i18n.mjs'),
   './devtools': stub('devtools.mjs'),
-  './roundedBottomContainer': stub('rounded-bottom-container.mjs')
+  './roundedBottomContainer': stub('rounded-bottom-container.mjs'),
+  // manager 的合成层底角聚合会调原生桥（需真实窗口句柄），联合打包同样走桩
+  './nativeBottomCorners': stub('native-bottom-corners.mjs')
 }
 const stubPlugin2 = {
   name: 'persist-restore-stubs',

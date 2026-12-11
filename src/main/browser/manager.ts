@@ -51,6 +51,7 @@ import {
   type SplitNode,
   type SplitPreset
 } from '../../shared/splitLayout'
+import { applyNativeBottomCornersList } from './nativeBottomCorners'
 
 const BLANK_URL = 'about:blank'
 export { BLANK_URL }
@@ -592,9 +593,15 @@ export function createTabManager(
 
   /**
    * 插件引擎「当前页」对齐（2026-12-11 分栏）：多窗格并存时 selectTab 以最后挂入者
-   * 为准会漂移，挂摘/焦点变化后显式对齐到焦点窗格激活 Tab（未装插件 no-op）
+   * 为准会漂移，挂摘/焦点变化后显式对齐到焦点窗格激活 Tab（未装插件 no-op）。
+   *
+   * 同时是窗格结构变化的统一收尾点（预设切换 / 拆分 / 关闭窗格 / 全屏重挂 / 会话
+   * 重挂都在此收口），故在此触发合成层底角聚合——否则「逐窗格开新页」这类多步
+   * 结构变化结束后无人重算蒙版，后挂入的窗格（如四宫格下排）会保持直角
+   * （2026-12-12 可见窗实测暴露）。聚合不依赖焦点标签是否存在，放在早退之前
    */
   function alignEngineToFocused(windowId: string): void {
+    applyNativeCornersFor(windowId)
     const paneId = focusedPaneIdOf(windowId)
     const activeId = paneId !== null ? (activeByPane.get(paneId) ?? null) : null
     const tab = activeId !== null ? tabs.get(activeId) : undefined
@@ -806,6 +813,45 @@ export function createTabManager(
       if (!tab) continue
       applyTabRect(tab, paneRect(tab))
     }
+    applyNativeCornersFor(windowId)
+  }
+
+  /**
+   * macOS 合成层底角裁切的唯一写入点（2026-12-12 验收修复）：按窗口聚合**当前挂入**
+   * 的全部窗格容器矩形，一次写入多矩形蒙版。分栏后同窗口有多个 BottomRoundedContainer
+   * 同时挂入，旧实现各自调桥会互相覆盖（蒙版状态按窗口存一份，后到者清掉先到者），
+   * 四宫格下只剩最后一个窗格有圆弧——聚合后每个窗格的左下/右下两角都有 12px 弧线。
+   * 调用时机：窗格矩形应用后（applyWindowLayout / attachToWindow / detachFromWindow /
+   * 全屏进出）；空集等价清除蒙版（全部摘下或全屏归零）。非 darwin 由桥入口自行 no-op
+   */
+  function applyNativeCornersFor(windowId: string): void {
+    if (process.platform !== 'darwin') return
+    const win = getWindow(windowId)
+    if (!win || win.isDestroyed()) return
+    const layout = layoutByWindow.get(windowId)
+    if (!layout) return
+    const fullscreenTabId = htmlFullscreenByWindow.get(windowId)
+    const rects: Array<{ x: number; y: number; width: number; height: number; radius: number }> = []
+    for (const leaf of leavesInOrder(layout)) {
+      const activeId = activeByPane.get(leaf.paneId) ?? null
+      const tab = activeId !== null ? tabs.get(activeId) : undefined
+      // 只计入当前挂入本窗口的容器：摘下保活的窗格（切会话/全屏期间）不参与裁切；
+      // 带停靠 DevTools 的 Tab 视图在 devtoolsHost 内，同样经其 clipHost 挂入
+      if (!tab || tab.view.webContents.isDestroyed()) continue
+      if (!tab.clipHost.isAttachedTo(win)) continue
+      const { rect, radius } = tab.clipHost.getLayout()
+      // 全屏槽位存在时半径归零（画布扩满整窗，同 radiusFor 口径）
+      const appliedRadius = fullscreenTabId !== undefined ? 0 : radius
+      if (rect.width <= 0 || rect.height <= 0) continue
+      rects.push({
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        radius: appliedRadius
+      })
+    }
+    applyNativeBottomCornersList(win, rects)
   }
 
   /**
@@ -817,6 +863,7 @@ export function createTabManager(
     if (fullscreenTabId !== undefined) {
       const fullscreenTab = tabs.get(fullscreenTabId)
       if (fullscreenTab) applyTabRect(fullscreenTab, fullWindowRect(windowId))
+      applyNativeCornersFor(windowId)
       return
     }
     applyWindowLayout(windowId)
@@ -2027,6 +2074,7 @@ export function createTabManager(
         }
       }
     }
+    // 全窗格挂摘收尾：alignEngineToFocused 内含合成层底角聚合（结构变化统一收尾点）
     alignEngineToFocused(windowId)
   }
 
@@ -2046,6 +2094,8 @@ export function createTabManager(
       if (!tab.view.webContents.isDestroyed()) tab.view.webContents.stopFindInPage('clearSelection')
       detachView(tab)
     }
+    // 全部摘下后清除本窗合成层裁切（空集等价清除，防陈旧蒙版裁切下一个会话）
+    applyNativeCornersFor(windowId)
   }
 
   function onFocusAddressRequest(cb: FocusAddressListener): () => void {

@@ -1,15 +1,21 @@
 import { View } from 'electron'
 import type { BrowserWindow, Rectangle } from 'electron'
-import { applyNativeBottomCorners } from './nativeBottomCorners'
 
 /**
  * 底部双角圆角布局容器（顶部两角保持直角）：
  * Electron `View.setBorderRadius(r)` 仅支持四角统一半径。两层 `View` 为支持子视图
- * 裁切的平台提供底角布局；macOS 的原生网页另经窗口合成层裁切：
+ * 裁切的平台提供底角布局：
  * - `outer` 挂入宿主窗口 `contentView`，按目标矩形定位、不设圆角（充当矩形裁切口）；
  * - `inner` 作为 `outer` 唯一子视图，当 `r > 0` 时向上伸出 `r`（`y = -r, height = h + r`）
  *   并设置 `inner.setBorderRadius(r)`，使顶部两角被 `outer` 上缘自然裁成直角、底部两角
  *   保留 `r` 圆角；内容子视图在 `inner` 内向下补偿 `r`（`y + r`），且自身圆角归 0。
+ *
+ * macOS 的原生网页另经窗口合成层裁切，但本容器**不再自行调用**原生底角桥
+ * （2026-12-12 验收修复）：蒙版状态按窗口存一份，分栏后同窗口有多个容器同时挂入，
+ * 各自调用会互相覆盖（后到者清掉先到者的蒙版），四宫格下只剩最后一个窗格有圆弧。
+ * 合成层裁切改由 manager 按窗口聚合全部挂入容器的矩形后一次写入
+ * （applyNativeBottomCornersList，见 manager.applyNativeCornersFor）；本容器只负责
+ * 两层 View 布局并经 getLayout 暴露「矩形 + 实际生效半径」供聚合。
  */
 export interface BottomRoundedContainer {
   attachTo: (win: BrowserWindow) => void
@@ -19,6 +25,10 @@ export interface BottomRoundedContainer {
   removeChild: (child: View) => void
   setLayout: (rect: Rectangle, radius: number) => void
   setChildBounds: (child: View, localRect: Rectangle) => void
+  /** 当前矩形与实际生效的圆角半径（聚合合成层裁切用；退化直角时 radius 为 0） */
+  getLayout: () => { rect: Rectangle; radius: number }
+  /** 当前挂入的宿主窗口（未挂入为 null） */
+  getOwner: () => BrowserWindow | null
 }
 
 export function createBottomRoundedContainer(): BottomRoundedContainer {
@@ -30,17 +40,6 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
   let currentRadius = 0
   let canRoundCorners = true
   let currentRect: Rectangle = { x: 0, y: 0, width: 0, height: 0 }
-  let refresh: ReturnType<typeof setImmediate> | null = null
-
-  function refreshNativeCorners(): void {
-    if (refresh) return
-    refresh = setImmediate(() => {
-      refresh = null
-      if (owner && !owner.isDestroyed()) {
-        applyNativeBottomCorners(owner, currentRect, currentRadius)
-      }
-    })
-  }
 
   function attachTo(win: BrowserWindow): void {
     if (win.isDestroyed()) return
@@ -49,13 +48,9 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
     if (!win.contentView.children.includes(outer)) {
       win.contentView.addChildView(outer)
     }
-    refreshNativeCorners()
   }
 
   function detach(): void {
-    if (refresh) clearImmediate(refresh)
-    refresh = null
-    if (owner && !owner.isDestroyed()) applyNativeBottomCorners(owner, currentRect, 0)
     if (owner && !owner.isDestroyed() && owner.contentView.children.includes(outer)) {
       owner.contentView.removeChildView(outer)
     }
@@ -117,7 +112,6 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
       width,
       height: height + appliedRadius
     })
-    refreshNativeCorners()
   }
 
   function setChildBounds(child: View, localRect: Rectangle): void {
@@ -127,7 +121,6 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
       width: Math.round(localRect.width),
       height: Math.round(localRect.height)
     })
-    refreshNativeCorners()
   }
 
   return {
@@ -137,6 +130,8 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
     addChild,
     removeChild,
     setLayout,
-    setChildBounds
+    setChildBounds,
+    getLayout: () => ({ rect: { ...currentRect }, radius: currentRadius }),
+    getOwner: () => owner
   }
 }

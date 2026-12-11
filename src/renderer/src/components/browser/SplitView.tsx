@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import type { SplitFork, SplitNode } from '../../../../shared/splitLayout'
 import { isTopRow } from '../../../../shared/splitLayout'
 import { useBrowserStore } from '../../stores/browser'
@@ -223,9 +222,10 @@ function SplitView({
   )
 }
 
-/** 分叉节点：按 direction 横/纵排布两棵子树，中间插分界线（--ratio 供 CSS 折算
- *  第一子树占比；data-node-id 供拖动接线取 nodeId）。拖动（B4）：指针捕获自绘，
- *  move 本地写 CSS --ratio 瞬时态（ref 直改 style，不进状态树），up 一次提交。 */
+/** 分叉节点：按 direction 横/纵排布两棵子树，中间插分界线（第一子树占比经
+ *  applyRatio 直接写成具体 flex-basis，见其注释；data-node-id 供拖动接线取 nodeId）。
+ *  拖动（B4）：指针捕获自绘，move 本地直写瞬时态（ref 改 style，不进状态树），
+ *  up 一次提交。 */
 function SplitForkView({
   fork,
   renderNode,
@@ -251,7 +251,20 @@ function SplitForkView({
     originY: number
     /** 分叉容器轴向尺寸（拖动期间的换算分母，拖拽中容器尺寸不变） */
     axisSpan: number
+    /** 最近一次本地应用的钳制后比例（pointerup 的提交终值，不从 DOM 回读） */
+    lastRatio: number
   } | null>(null)
+  /**
+   * 把比例写成第一子树的具体 flex-basis（2026-12-12 验收修复）。不经 CSS 变量：
+   * `flex-basis: calc(var(--ratio) * 100% - 4px)` 在自定义属性被脚本改写后，
+   * Chromium 不保证重新求值该 calc（实测拖 80px 后 --ratio 已到 0.599、
+   * flex-basis 仍停在 50%）；且 React 管的 style 在被脚本直接改写后会认为
+   * 「值未变」而跳过写入。直接写计算后的长度值，两个坑都绕开
+   */
+  const applyRatio = (ratio: number): void => {
+    const first = forkRef.current?.firstElementChild
+    if (first instanceof HTMLElement) first.style.flexBasis = `${ratio * 100}%`
+  }
   useEffect(
     () => () => {
       if (escRef.current !== null) {
@@ -262,10 +275,13 @@ function SplitForkView({
     },
     []
   )
+  // 快照比例 → flex-basis 同步：非拖动路径（重启恢复、切会话、拖拽拆分改树）都
+  // 经此落到布局。拖动进行中由手势直写，跳过以免把手写的瞬时值冲回快照值
+  useEffect(() => {
+    if (dragRef.current !== null) return
+    applyRatio(fork.ratio)
+  })
 
-  const applyRatio = (ratio: number): void => {
-    forkRef.current?.style.setProperty('--ratio', String(ratio))
-  }
   const detachEsc = (): void => {
     if (escRef.current !== null) {
       document.removeEventListener('keydown', escRef.current, true)
@@ -287,11 +303,11 @@ function SplitForkView({
       /* 指针已随 up/cancel 隐式释放 */
     }
     if (commitRatio === null) {
+      // Esc/pointercancel：恢复快照值零 IPC
       applyRatio(drag.snapshotRatio)
       return
     }
-    // 快照回填后本地值作废以快照为准：成功时新快照驱动 React 重设同值（then 内校平
-    // 与之幂等）；提交失败（快照未动）无重渲染可依，此处按 store 现值手动校平回滚
+    // 提交：瞬时值已是终值（不闪）。失败时快照未动，按 store 现值校平回滚
     void useBrowserStore
       .getState()
       .setSplitRatio(drag.nodeId, commitRatio)
@@ -307,7 +323,6 @@ function SplitForkView({
       className="split-node"
       data-direction={fork.direction}
       data-node-id={fork.nodeId}
-      style={{ '--ratio': fork.ratio } as CSSProperties}
     >
       {renderNode(fork.children[0])}
       <div
@@ -332,6 +347,7 @@ function SplitForkView({
             nodeId: fork.nodeId,
             horizontal,
             snapshotRatio,
+            lastRatio: snapshotRatio,
             originX: e.clientX,
             originY: e.clientY,
             axisSpan: span
@@ -360,15 +376,15 @@ function SplitForkView({
           if (!drag || e.pointerId !== drag.pointerId) return
           const delta = drag.horizontal ? e.clientX - drag.originX : e.clientY - drag.originY
           const raw = drag.snapshotRatio + delta / drag.axisSpan
-          // 本地瞬时态直写 CSS 变量（钳制 0.25–0.75 即相邻窗格最小尺寸），不走状态树
-          applyRatio(Math.min(RATIO_MAX, Math.max(RATIO_MIN, raw)))
+          // 本地瞬时态直写 flex-basis（钳制 0.25–0.75 即相邻窗格最小尺寸），不走状态树
+          drag.lastRatio = Math.min(RATIO_MAX, Math.max(RATIO_MIN, raw))
+          applyRatio(drag.lastRatio)
         }}
         onPointerUp={(e) => {
           const drag = dragRef.current
           if (!drag || e.pointerId !== drag.pointerId) return
-          // 终值取 DOM 现值（move 已钳制），读不出（未 move 过）按快照值提交
-          const current = parseFloat(forkRef.current?.style.getPropertyValue('--ratio') ?? '')
-          endDrag(Number.isFinite(current) ? current : drag.snapshotRatio)
+          // 终值取手势态里最近一次钳制后的比例（未 move 过即快照值）
+          endDrag(drag.lastRatio)
         }}
         onPointerCancel={(e) => {
           const drag = dragRef.current
