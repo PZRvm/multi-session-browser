@@ -7,8 +7,10 @@
 // - 落盘 schema version 4（v3 增 tabs/activeTabIndex；v4 增工作区三件——快照
 //   workspaces/activeWorkspaceId 与会话 workspaceId；v1—v3 文件读取时按默认值
 //   迁移（空工作区、全会话未分组、视野 'all'），写盘恒出 v4，见 src/main/store.ts）
-// - status 是运行时状态不落盘，由"该会话任一 Tab loading"聚合而来，经
-//   statusChanged 全量 map 推送；renderer 先订阅后拉取（getStatuses）防启动竞态
+// - 会话运行状态链路（2026-12-11 下线）：status 聚合（任一 Tab loading）与
+//   get-statuses / status-changed 两通道曾服务左侧列表加载转轮（先订阅后拉取防
+//   启动竞态），转轮移除后失去消费方整链删除，SessionStatus / SessionStatusesPayload
+//   类型同撤；会话行不再展示加载态
 // - setActive 通道在主进程内附带副作用：触发浏览器切换到目标会话（编排见 registry）
 // - 阶段 5 增量：clone（分区数据+元数据复制）、deleteBatch（批量关闭=彻底删除
 //   选中会话，替代早期 delete-all）；通道整单校验拒绝制，无部分成功。
@@ -32,7 +34,7 @@
 // - 恢复出厂增量（2026-09-18，计划 notes/plans/20260918010928-设置阶段七恢复
 //   出厂设置开发计划.md 第 2.4 节）：changed（17 → 18，推送通道）——跨窗口发起
 //   的会话事实变更通知：payload = 完整 SessionsSnapshot，主进程定向推送主窗口
-//   （会话面板只在主窗，接线对齐 statusChanged 先例），收方以快照权威接管
+//   （会话面板只在主窗），收方以快照权威接管
 //   （adoptSnapshot）；现触发源仅恢复出厂完成时，其他跨窗 mutation 未来复用
 // - 会话备注编辑增量（2026-09-18，计划 notes/plans/20260918155214-会话备注编辑
 //   开发计划.md 第 2.4 节）：set-note（18 → 19，invoke）——会话行菜单编辑账号
@@ -77,8 +79,6 @@ export const SESSIONS_CHANNELS = {
   setNote: 'sessions:set-note',
   delete: 'sessions:delete',
   setActive: 'sessions:set-active',
-  getStatuses: 'sessions:get-statuses',
-  statusChanged: 'sessions:status-changed',
   /** 会话事实变更推送（乐观操作/恢复出厂/独立窗合并）：payload = 完整快照，定向主窗，收方权威接管 */
   changed: 'sessions:changed',
   /** 会话落盘锚点推送（导航/标题去抖落盘成功后）：payload = 单会话锚点窄载荷，定向主窗，收方仅更新对应条目 */
@@ -294,14 +294,6 @@ export interface StoredWorkspace {
   id: string
   name: string
   lastActiveSessionId: string | null
-}
-
-/** renderer 运行时会话 = 落盘数据 + 状态 */
-export type SessionStatus = 'idle' | 'loading'
-
-/** 全量会话运行状态 map（key 为会话 id）；推送与拉取同构，整体替换不合并 */
-export interface SessionStatusesPayload {
-  statuses: Record<string, SessionStatus>
 }
 
 export interface SessionsSnapshot {

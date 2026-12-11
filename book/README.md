@@ -311,7 +311,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-停靠DevTools拖动反馈待复现.md](notes/issue/2026-12/2026-12-11-停靠DevTools拖动反馈待复现.md) — 官方 DevTools 拖动条在 Shadow DOM 中可用，用户无法拖动的实际平台与输入条件仍待确认
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
 
-**Resolved (142)**
+**Resolved (144)**
 
 - [20260910192721-阶段1会话持久化审查.md](notes/issue/2026-09/20260910192721-阶段1会话持久化审查.md) — "阶段 1 会话持久化审查清单"
 - [20260911004439-阶段2浏览器内嵌.md](notes/issue/2026-09/20260911004439-阶段2浏览器内嵌.md) — "代码审查：阶段 2 浏览器内嵌（未提交改动 + 未跟踪文件全量）"
@@ -454,6 +454,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-移动工作区目标选择器缺少名称.md](notes/issue/2026-12/2026-12-10-移动工作区目标选择器缺少名称.md) — 移动到工作区改用原生 select 后，辅助功能树中的目标选择器没有可访问名称
 - [2026-12-10-网页全屏仍保留画布边距.md](notes/issue/2026-12/2026-12-10-网页全屏仍保留画布边距.md) — macOS 主窗和独立窗的网页进入 HTML 全屏后，悬浮画布仍在左右和底部留出 8 px
 - [2026-12-10-通透重构遗留的死代码清单.md](notes/issue/2026-12/2026-12-10-通透重构遗留的死代码清单.md) — 通透重构后仍留在仓库里但已无消费方的代码与文案——冻结的 chrome 色变量、孤儿词条、未用图标路径与导出、失效的状态与注释、重复的查找条样式
+- [2026-12-11-会话状态聚合管线失去渲染消费方.md](notes/issue/2026-12/2026-12-11-会话状态聚合管线失去渲染消费方.md) — 转轮移除后 renderer 侧会话级 status 变只写字段，主进程聚合与 IPC 链路仍在全量运行
+- [2026-12-11-原生底角告警一次性旗标吞后续失败.md](notes/issue/2026-12/2026-12-11-原生底角告警一次性旗标吞后续失败.md) — nativeBottomCorners 的 warned 一次性置位后所有后续失败永久静默，Electron 升级重验时可能零诊断
 - [2026-12-11-原生网页底角仍为直角.md](notes/issue/2026-12/2026-12-11-原生网页底角仍为直角.md) — 1.1.20 的 macOS 原生网页底角直角问题已用窗口合成层双底角蒙版修复
 
 ### notes/learn/2026-09/
@@ -852,4 +854,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 715 documents -->
+<!-- 717 documents -->

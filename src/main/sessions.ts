@@ -1,13 +1,14 @@
 import { handleUpdateMutation } from './updatePreparation'
-// 会话 IPC handlers：十八条 invoke 通道（阶段 4 六条 + 阶段 5 clone / delete-batch
+// 会话 IPC handlers：invoke 通道（阶段 4 六条 + 阶段 5 clone / delete-batch
 // 两条 + 排序专项 reorder 一条 + 工作区专项六条 create/rename/delete/move-session/
 // reorder/set-active + 备注编辑 set-note 一条 + 独立代理 set-proxy / check-proxy
 // 两条，2026-10-15 增量）的业务实现，读写一律经 store.ts
-// 的快照接口；status-changed 推送不经本文件（index.ts 直连 registry）。通道名一律取自
+// 的快照接口；changed 推送定向主窗（本文件 pushSnapshot 与 index.ts 恢复出厂注入
+// 两处发送；status-changed 已随 2026-12-11 状态链路下线删除）。通道名一律取自
 // shared/sessions 的
 // SESSIONS_CHANNELS，禁止手写字符串。快照读-改-写一律经 mutateSnapshot 串行执行；
 // 入参先过运行时守卫（shared 中的 payload 类型只是编译期约定，跨 IPC 边界不可信任）。
-// 浏览器编排（切换/销毁联动、状态数据源）经 deps 注入回调触达，本文件不 import registry
+// 浏览器编排（切换/销毁联动）经 deps 注入回调触达，本文件不 import registry
 // （装配在 index.ts，契约见开发计划第 3 节契约点 3/4）。工作区六通道纯元数据：唯一
 // 编排触点是 workspaceSetActive 的激活位级联（复用 onActiveChanged），其余零回调。
 // 2026-10-23 批量多选退役：batch-open-url 与 move-sessions-batch 两通道删除；
@@ -34,7 +35,6 @@ import {
   type OkResult,
   type ProxyCheckResult,
   type SessionProxyConfig,
-  type SessionStatusesPayload,
   type SessionsSnapshot,
   type StoredSession,
   type StoredTab,
@@ -50,7 +50,6 @@ import { createIpcGuards, logFailureAsync } from './ipc-utils'
  * - onActiveChanged：setActive 落盘成功后通知编排层切换浏览器
  * - onDeleted：delete 落盘成功后通知编排层销毁该会话并跟随级联后的 activeId
  * - onRenamed：rename 落盘成功后通知编排层同步该会话全部独立窗口标题（阶段 7—8）
- * - getStatuses：get-statuses 拉取通道的数据源（registry 状态聚合）
  * - clonePartition：clone 的分区数据复制（close-then-copy），失败上抛即不落元数据
  * - getRestoreSet：源会话恢复集缓存（阶段 10）——clone 的 tabs/activeTabIndex 取
  *   closeSession 冲刷（settle 时点）后的归并集缓存值，不重读盘；缓存未命中（源从未
@@ -68,7 +67,6 @@ interface SessionIpcDeps {
   onDeleted(id: string, nextActiveId: string | null): void | Promise<void>
   /** rename 落盘成功后回调（clamp 后的实际落盘名）：独立窗口标题与会话名严格同源的同步入口 */
   onRenamed(id: string, name: string): void
-  getStatuses(): SessionStatusesPayload
   clonePartition(srcId: string, dstId: string): Promise<void>
   getRestoreSet(srcId: string): { tabs: StoredTab[]; activeTabIndex: number } | undefined
   onBatchDeleted(ids: string[], nextActiveId: string | null): void | Promise<void>
@@ -436,12 +434,6 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
         pushSnapshot(stored)
         return { ok: true }
       })
-  )
-
-  // get-statuses：全量会话状态 map 拉取（renderer 启动竞态兜底），
-  // 数据源经 deps 注入（registry 聚合「任一 Tab loading」），本文件不自持状态
-  ipcMain.handle(SESSIONS_CHANNELS.getStatuses, async (): Promise<SessionStatusesPayload> =>
-    logFailure(SESSIONS_CHANNELS.getStatuses, undefined, async () => deps.getStatuses())
   )
 
   // clone：复制源会话的分区数据（登录态等持久环境）与元数据，生成同款新环境；
@@ -956,6 +948,6 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
     })()
   })
 
-  // 本文件注册 18 条 invoke 通道 + popup-row-menu / workspace-popup-menu 两条 on 通道；status-changed 与 changed（恢复出厂增量，2026-09-18）两条推送通道由 index.ts 接线（registry / factoryReset → renderer），row-menu-action / workspace-menu-action 推送由本文件两 popup handler 定向回推，合计 24 条
+  // 本文件注册 17 条 invoke 通道 + popup-row-menu / workspace-popup-menu 两条 on 通道；changed（恢复出厂增量，2026-09-18）推送由本文件 pushSnapshot 与 index.ts 恢复出厂注入发送，row-menu-action / workspace-menu-action 推送由本文件两 popup handler 定向回推，合计 22 条
   console.log(`[sessions] IPC handlers 已注册（${Object.keys(SESSIONS_CHANNELS).length} 条通道）`)
 }

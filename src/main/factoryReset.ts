@@ -41,7 +41,7 @@ export interface FactoryResetDeps {
   /** 外观偏好重置（appearance 控制器 resetToDefaults） */
   resetAppearancePreferences(): Promise<unknown>
   /** 会话事实变更推送：当下权威快照定向主窗（成功与失败路径都推，审查中 1/中 2 定案；
-   * 接线对齐 statusChanged 先例，无窗静默跳过） */
+   * 无窗静默跳过） */
   pushSessionsChanged(snapshot: SessionsSnapshot): void
 }
 

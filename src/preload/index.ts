@@ -90,7 +90,6 @@ import type {
   RenameWorkspacePayload,
   ReorderSessionsPayload,
   ReorderWorkspacesPayload,
-  SessionStatusesPayload,
   SessionsSnapshot,
   SetActiveSessionPayload,
   SetActiveWorkspacePayload,
@@ -178,8 +177,6 @@ const api = {
       ipcRenderer.invoke(SESSIONS_CHANNELS.delete, payload),
     setActive: (payload: SetActiveSessionPayload): Promise<OkResult> =>
       ipcRenderer.invoke(SESSIONS_CHANNELS.setActive, payload),
-    getStatuses: (): Promise<SessionStatusesPayload> =>
-      ipcRenderer.invoke(SESSIONS_CHANNELS.getStatuses),
     clone: (payload: CloneSessionPayload): Promise<StoredSession> =>
       ipcRenderer.invoke(SESSIONS_CHANNELS.clone, payload),
     // delete-batch 由工作区删除「删除全部会话」处置编排消费（2026-10-23 批量模式退役）
@@ -241,18 +238,8 @@ const api = {
         ipcRenderer.removeListener(SESSIONS_CHANNELS.workspaceMenuAction, listener)
       }
     },
-    // 推送订阅：剥离 ipc 事件对象，回调只收全量状态 map；退订必须 removeListener 同一 listener
-    onStatusChanged: (callback: (payload: SessionStatusesPayload) => void): (() => void) => {
-      const listener = (_event: IpcRendererEvent, payload: SessionStatusesPayload): void => {
-        callback(payload)
-      }
-      ipcRenderer.on(SESSIONS_CHANNELS.statusChanged, listener)
-      return () => {
-        ipcRenderer.removeListener(SESSIONS_CHANNELS.statusChanged, listener)
-      }
-    },
     // 会话事实变更订阅（恢复出厂增量）：回调收完整快照，收方以快照权威接管；
-    // 订阅/退订形态对齐 onStatusChanged 先例
+    // 退订必须 removeListener 同一 listener
     onChanged: (callback: (snapshot: SessionsSnapshot) => void): (() => void) => {
       const listener = (_event: IpcRendererEvent, snapshot: SessionsSnapshot): void => {
         callback(snapshot)
