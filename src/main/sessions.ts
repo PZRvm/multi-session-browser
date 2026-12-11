@@ -30,6 +30,7 @@ import {
   WORKSPACE_VIEW_ALL,
   WORKSPACE_VIEW_UNGROUPED,
   cascadeActiveAfterDelete,
+  cloneSplit,
   cloneTabs,
   normalizeProxyConfig,
   type OkResult,
@@ -37,13 +38,14 @@ import {
   type SessionProxyConfig,
   type SessionsSnapshot,
   type StoredSession,
-  type StoredTab,
+  type StoredSessionSplit,
   type StoredWorkspace
 } from '../shared/sessions'
 import { dialogIconForDarwin } from './dialogs'
 import { t } from './i18n'
 import { loadSnapshot, mutateSnapshot } from './store'
 import { createIpcGuards, logFailureAsync } from './ipc-utils'
+import type { RestoreSet } from './browser/persistence'
 
 /**
  * 编排依赖（冻结签名，见开发计划第 3 节契约点 3/4），由 index.ts 注入：
@@ -51,7 +53,7 @@ import { createIpcGuards, logFailureAsync } from './ipc-utils'
  * - onDeleted：delete 落盘成功后通知编排层销毁该会话并跟随级联后的 activeId
  * - onRenamed：rename 落盘成功后通知编排层同步该会话全部独立窗口标题（阶段 7—8）
  * - clonePartition：clone 的分区数据复制（close-then-copy），失败上抛即不落元数据
- * - getRestoreSet：源会话恢复集缓存（阶段 10）——clone 的 tabs/activeTabIndex 取
+ * - getRestoreSet：源会话恢复集缓存（阶段 10）——clone 的 tabs/activeTabIndex/split 取
  *   closeSession 冲刷（settle 时点）后的归并集缓存值，不重读盘；缓存未命中（源从未
  *   激活过）返回 undefined，调用方回退落盘值
  * - onBatchDeleted：deleteBatch 落盘成功后通知编排层一次切换到级联 activeId + 逐会话销毁清分区
@@ -68,7 +70,7 @@ interface SessionIpcDeps {
   /** rename 落盘成功后回调（clamp 后的实际落盘名）：独立窗口标题与会话名严格同源的同步入口 */
   onRenamed(id: string, name: string): void
   clonePartition(srcId: string, dstId: string): Promise<void>
-  getRestoreSet(srcId: string): { tabs: StoredTab[]; activeTabIndex: number } | undefined
+  getRestoreSet(srcId: string): RestoreSet | undefined
   onBatchDeleted(ids: string[], nextActiveId: string | null): void | Promise<void>
   /** set-proxy 落盘成功后的分区应用入口（proxy 传 null = 清除回直连） */
   onProxyChanged(id: string, proxy: SessionProxyConfig | null): Promise<void>
@@ -475,15 +477,25 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
             // 窗口期的任何落盘重写都不影响克隆产物；缓存未命中（源从未激活过）回退落盘值
             const source = data.sessions.find((item) => item.id === srcId) ?? src
             const restore = deps.getRestoreSet(srcId)
+            // 分栏随元数据复制（B9）：settle 时点缓存优先（与 tabs/activeTabIndex 同源），
+            // 未命中回退落盘值；结构化拷贝与源对象隔离
+            let split: StoredSessionSplit | null = null
+            if (restore !== undefined) {
+              split = restore.split !== null ? cloneSplit(restore.split) : null
+            } else if (source.split) {
+              split = cloneSplit(source.split)
+            }
             const cloned: StoredSession = {
               id: newId,
               name: clampString(`${source.name} ${t('sessions.defaults.copySuffix')}`, NAME_MAX),
               note: source.note,
               pageTitle: source.pageTitle,
               lastUrl: source.lastUrl,
-              // 阶段 6：恢复集随元数据复制（克隆产物同款页面集，URL 级）
+              // 阶段 6：恢复集随元数据复制（克隆产物同款页面集，URL 级；paneId 随
+              // cloneTabs 复制）
               tabs: cloneTabs(restore ? restore.tabs : source.tabs),
               activeTabIndex: restore ? restore.activeTabIndex : source.activeTabIndex,
+              split,
               // 工作区专项：可选归属（undefined 随源 / null 未分组 / 须存在）
               workspaceId: resolveMembership(
                 membership,

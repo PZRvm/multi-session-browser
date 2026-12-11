@@ -69,8 +69,14 @@
 //   portal 锁挂/overlay 登记/.ant-dropdown 豁免/延迟挂弹层——原生菜单无关闭
 //   动画，useDeferredMenuAction 末位消费者消失随之退役）；i18n 零新增
 //   （rowRename/rowDelete 既有键）
+// - 会话内分栏落盘增量（2026-12-11，计划 book/plans/2026-12-11-会话内分栏.md B9）：
+//   StoredTab 增可选 paneId、StoredSession 增可选 split（schema v6，见 src/main/store.ts）
+//   ——主窗作用域布局树 + 焦点窗格随恢复集落盘；落盘树叶不带 activeTabId（恢复按
+//   focusedPaneId + activeTabIndex 收口）；旧文件缺字段迁移单窗格，字段损坏丢布局
+//   保标签；克隆随元数据复制。布局树类型单源 shared/splitLayout
 
 import { isRecord } from './guards'
+import { cloneTree, type SplitNode } from './splitLayout'
 
 export const SESSIONS_CHANNELS = {
   list: 'sessions:list',
@@ -218,18 +224,49 @@ export function toProxyRules(config: SessionProxyConfig): string {
 export const PROXY_PROBE_URL = 'https://ip.3322.net'
 export const PROXY_PROBE_TIMEOUT_MS = 8000
 
-/** 落盘的单个恢复用 Tab（仅 URL；页面运行态不持久化） */
+/**
+ * 落盘的单个恢复用 Tab（URL + 窗格归属；页面运行态不持久化）。
+ * paneId（v6 增量，B9 分栏随恢复集落盘）：该 Tab 落盘时归属的窗格 id；缺省 =
+ * 旧文件迁移或窗格归属已失效（恢复时落焦点窗格/阅读序末叶，见 persistence.applyRestore）
+ */
 export interface StoredTab {
   url: string
+  paneId?: string
 }
 
 /**
- * StoredTab[] 浅克隆（新建元素对象，防与落盘/缓存对象共享可变引用）。
+ * 会话分栏落盘结构（v6 增量，B9）：主窗作用域的布局树与焦点窗格。layout 叶不带
+ * activeTabId（写侧落盘前剥离——窗格级激活态是运行期事实，恢复时按 focusedPaneId
+ * + activeTabIndex 收口）；单窗格会话落 null（树形状口径见 shared/splitLayout 的
+ * isValidSplitTreeShape）
+ */
+export interface StoredSessionSplit {
+  layout: SplitNode
+  focusedPaneId: string
+}
+
+/**
+ * StoredSessionSplit 深拷贝（cloneTree 重建契约结构，与源树完全隔离，顺带剥叶上
+ * activeTabId 等附加字段）。单一事实源：persistence 恢复集缓存、store 读盘重建、
+ * sessions clone 元数据复制共用；调用方须先过 isValidSplitTreeShape（cloneTree 对
+ * 畸形树抛错）。split 结构演进时只改此处与 cloneTabs
+ */
+export function cloneSplit(split: StoredSessionSplit): StoredSessionSplit {
+  return { layout: cloneTree(split.layout), focusedPaneId: split.focusedPaneId }
+}
+
+/**
+ * StoredTab[] 浅克隆（新建元素对象，防与落盘/缓存对象共享可变引用；paneId 随行复制，
+ * 非空字符串之外的脏值一律剔除——落盘跨边界输入不可信，净化在此单点收口）。
  * 单一事实源：store 重建、registry 恢复集缓存、clone 元数据复制三处消费同一实现，
  * tabs 结构演进（如阶段 7 增字段）时只改此处
  */
 export function cloneTabs(tabs: readonly StoredTab[]): StoredTab[] {
-  return tabs.map((tab) => ({ url: tab.url }))
+  return tabs.map((tab) =>
+    typeof tab.paneId === 'string' && tab.paneId.length > 0
+      ? { url: tab.url, paneId: tab.paneId }
+      : { url: tab.url }
+  )
 }
 
 /**
@@ -282,6 +319,12 @@ export interface StoredSession {
    * 克隆随元数据复制；修改/清除由 set-proxy 通道闭环（清除传 null）
    */
   proxy: SessionProxyConfig | null
+  /**
+   * 会话分栏落盘（v6 增量，B9 分栏随恢复集落盘）：主窗作用域布局树 + 焦点窗格；
+   * null/缺省 = 单窗格。旧文件缺字段迁移单窗格（静默）；字段损坏丢布局、保标签和
+   * 会话（store 读盘净化）；克隆随元数据复制（结构化拷贝）
+   */
+  split?: StoredSessionSplit | null
 }
 
 /**

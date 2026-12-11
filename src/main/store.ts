@@ -11,16 +11,22 @@ import { isRecord } from '../shared/guards'
 import type {
   SessionsSnapshot,
   StoredSession,
+  StoredSessionSplit,
   StoredTab,
   StoredWorkspace
 } from '../shared/sessions'
 import { cloneTabs, WORKSPACE_VIEW_ALL, WORKSPACE_VIEW_UNGROUPED } from '../shared/sessions'
 import { normalizeProxyConfig, type SessionProxyConfig } from '../shared/sessions'
+import { cloneTree, isValidSplitTreeShape } from '../shared/splitLayout'
 import { atomicWriteJson } from './fs-utils'
 import { summarize } from './ipc-utils'
 
-/** 当前落盘 schema 版本（v3 增 tabs/activeTabIndex；v4 增工作区三件；v5 增会话 proxy）；读到不认识的版本一律按坏数据回退，v1—v4 读取时迁移 */
-const SNAPSHOT_VERSION = 5
+/**
+ * 当前落盘 schema 版本（v3 增 tabs/activeTabIndex；v4 增工作区三件；v5 增会话 proxy；
+ * v6 增会话分栏 split 与 tab paneId，B9 2026-12-11）；读到不认识的版本一律按坏数据
+ * 回退，v1—v5 读取时迁移
+ */
+const SNAPSHOT_VERSION = 6
 
 /** 回退用的空快照（每次新建，避免共享可变数组） */
 function emptySnapshot(): SessionsSnapshot {
@@ -84,6 +90,16 @@ function restoreTabs(
   if (version >= 3 && Array.isArray(item.tabs)) {
     if (item.tabs.every(isStoredTab)) {
       tabs = cloneTabs(item.tabs)
+      // v6 增量（B9）：tab paneId 容错——存在但非字符串或空串时剔除（cloneTabs 只复制
+      // 合法值）并告警，标签本体保留（恢复时该 Tab 落焦点窗格，不丢标签）
+      for (const rawTab of item.tabs) {
+        if (
+          rawTab.paneId !== undefined &&
+          (typeof rawTab.paneId !== 'string' || rawTab.paneId.length === 0)
+        ) {
+          warn(`tabs 存在非法 paneId（${summarize(rawTab.paneId)}），已剔除该标签的窗格归属`)
+        }
+      }
     } else {
       warn('tabs 存在类型错元素（非对象或 url 非 string）')
     }
@@ -117,6 +133,38 @@ function restoreTabs(
     }
   }
   return { tabs, activeTabIndex }
+}
+
+/**
+ * v6 会话分栏 split 的迁移与净化（B9 单一出口，照 v5 proxy 段的宽容口径）：
+ * - 缺失：v1—v5 元素按单窗格静默迁移（null）；v6 缺字段告警（写侧恒出该字段）
+ * - null：单窗格直通
+ * - 非 null：layout 过 isValidSplitTreeShape 形状校验且 focusedPaneId 为非空字符串，
+ *   任一不过整体置 null 并告警——丢布局、保标签和会话（布局损坏不得连坐标签列表，
+ *   照「配置损坏不得丢会话」口径；焦点窗格是否仍在树内由恢复端钳制，读侧只查类型）
+ * - 校验通过后经 cloneTree 重建为纯契约结构：剔除注入的未知字段与叶上的 activeTabId
+ *   （落盘口径叶不带激活态，恢复时按 focusedPaneId + activeTabIndex 收口）
+ */
+function restoreSplit(item: StoredSession, version: number): { split: StoredSessionSplit | null } {
+  const raw = item.split
+  if (raw === undefined) {
+    if (version >= SNAPSHOT_VERSION) {
+      console.warn(`[store] 会话 ${item.id} 缺 split，已按单窗格处理`)
+    }
+    return { split: null }
+  }
+  if (raw === null) return { split: null }
+  if (
+    !isValidSplitTreeShape(raw.layout) ||
+    typeof raw.focusedPaneId !== 'string' ||
+    raw.focusedPaneId.length === 0
+  ) {
+    console.warn(
+      `[store] 会话 ${item.id} 的 split 非法（${summarize(raw)}），已丢弃布局（标签保留）`
+    )
+    return { split: null }
+  }
+  return { split: { layout: cloneTree(raw.layout), focusedPaneId: raw.focusedPaneId } }
 }
 
 /**
@@ -198,19 +246,23 @@ export function mutateSnapshot<T>(
  * v4 工作区三件扩写，2026-09-15；v5 会话 proxy 扩写，2026-10-15）：
  * - 非法 JSON（截断 / BOM / 二进制垃圾 / 空串）：JSON.parse 抛错 → 回退空快照并告警
  * - 根节点为数组 / 字符串 / null 等非普通对象：回退空快照（深嵌套数组即使解析成功也在此被拒）
- * - version 缺失或非 1/2/3/4/5（含 0、6、字符串 "1"）：回退空快照
+ * - version 缺失或非 1/2/3/4/5/6（含 0、7、字符串 "1"）：回退空快照
  *   （v1/v2 按 lastUrl 派生单元素 tabs、v1—v3 按默认值迁工作区、v1—v4 按未配置迁
- *   proxy，写盘恒出 v5）
+ *   proxy、v1—v5 按单窗格迁 split，写盘恒出 v6）
  * - sessions 为对象 / 字符串等非数组，或元素为 null / 嵌套数组 / 缺四硬字段 / 硬字段类型错：
- *   回退空快照（lastUrl/tabs/activeTabIndex/workspaceId 例外：缺失或类型错按各自迁移/回退
- *   规则处理，不回退）
+ *   回退空快照（lastUrl/tabs/activeTabIndex/workspaceId/split/paneId 例外：缺失或类型错
+ *   按各自迁移/回退规则处理，不回退）
  * - 元素含多余字段：容忍，但重建时只保留契约字段（注入的未知字段不会被回存落盘）
  * - v3+ 元素 tabs 非数组 / 元素非对象 / url 非 string：回退 lastUrl 派生列表并告警；
- *   activeTabIndex 非整数 / 负数 / 越上界：钳制到有效范围（空列表恒 0）并告警
+ *   activeTabIndex 非整数 / 负数 / 越上界：钳制到有效范围（空列表恒 0）并告警；
+ *   tab paneId 非字符串或空串（v6）：剔除并告警，标签保留
  * - v4 元素 workspaceId 非法（非 string/null）或悬空（不指向任何工作区）：置 null 并告警，
  *   会话保留（v1—v3 元素无此字段，静默迁移 null）
  * - v5 元素 proxy 缺失/类型错/结构非法（normalizeProxyConfig 不过）：置 null 并告警，
  *   会话保留（v1—v4 元素无此字段，静默迁移 null；代理配置损坏不得丢会话，PRD 4.14）
+ * - v6 元素 split 缺失（v1—v5 静默迁移 null / v6 缺字段告警）置 null 单窗格；split 非 null
+ *   但结构非法（isValidSplitTreeShape 不过或 focusedPaneId 类型错）：置 null 并告警，
+ *   会话与标签保留（分栏计划 B9「字段损坏时丢布局、保标签和会话」）
  * - sessions 内重复 id：保留首个、剔除后续重复项并告警
  * - workspaces 缺失/非数组/元素缺 id 或 name 硬字段：回退空工作区并告警（**不回退会话**——
  *   工作区数据损坏不得丢会话列表，PRD 4.8）；元素 lastActiveSessionId 非法或悬空（不指向
@@ -243,13 +295,14 @@ function parseSnapshot(raw: string, strict = false): SessionsSnapshot {
     fallback('根节点不是对象')
     return emptySnapshot()
   }
-  // v1（无 lastUrl）/v2（无 tabs）/v3（无工作区三件）与 v4（无 proxy）与当前 v5 均接受，
-  // 其余版本按坏数据回退
+  // v1（无 lastUrl）/v2（无 tabs）/v3（无工作区三件）/v4（无 proxy）/v5（无分栏 split
+  // 与 tab paneId）与当前 v6 均接受，其余版本按坏数据回退
   if (
     data.version !== 1 &&
     data.version !== 2 &&
     data.version !== 3 &&
     data.version !== 4 &&
+    data.version !== 5 &&
     data.version !== SNAPSHOT_VERSION
   ) {
     fallback(`version 不认识: ${JSON.stringify(data.version)}`)
@@ -271,8 +324,10 @@ function parseSnapshot(raw: string, strict = false): SessionsSnapshot {
 
   // 只保留契约字段，剔除可能被注入的多余字段，防止落盘文件原样保留未知字段。
   // lastUrl 迁移（v1 → v2+）：老落盘元素无此字段，缺失或类型错一律补空串；
-  // tabs/activeTabIndex 重建（v1/v2 迁移 + v3 容错）统一走 restoreTabs 单一出口；
-  // workspaceId/proxy 原始值先并行带出，悬空净化 / 容错重建在各自解析段统一处理（下方）
+  // tabs/activeTabIndex 重建（v1/v2 迁移 + v3 容错 + v6 paneId 容错）统一走
+  // restoreTabs 单一出口；split 迁移/净化（v1—v5 静默迁 null + v6 容错）走
+  // restoreSplit 单一出口；workspaceId/proxy 原始值先并行带出，悬空净化 / 容错重建
+  // 在各自解析段统一处理（下方）
   const rawWorkspaceIds: unknown[] = []
   const rawProxies: unknown[] = []
   const sessions: StoredSession[] = data.sessions.map((item) => {
@@ -286,7 +341,8 @@ function parseSnapshot(raw: string, strict = false): SessionsSnapshot {
       lastUrl: typeof item.lastUrl === 'string' ? item.lastUrl : '',
       workspaceId: null,
       proxy: null,
-      ...restoreTabs(item, version)
+      ...restoreTabs(item, version),
+      ...restoreSplit(item, version)
     }
   })
 

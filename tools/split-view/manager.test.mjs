@@ -699,3 +699,166 @@ test('引擎对齐：挂摘与焦点变化后对齐焦点窗格激活 Tab（noti
   h.manager.focusPane('main', pane2)
   assert.ok(engineAlignCalls.length > 0, 'focusPane 应触发引擎对齐')
 })
+
+// —— B9 restoreLayout（分栏随恢复集落盘的恢复原语） ——
+
+const paneNode = (paneId) => ({ type: 'pane', paneId })
+const forkNode = (nodeId, ratio, first, second, direction = 'horizontal') => ({
+  type: 'split',
+  nodeId,
+  direction,
+  ratio,
+  children: [first, second]
+})
+
+test('restoreLayout 形状拒绝：叶超限/重复 paneId/非法节点返回 false 且零槽位改动', () => {
+  const h = createHarness()
+  // 叶 > 4（五叶链）
+  const five = forkNode(
+    'f1',
+    0.5,
+    paneNode('pane-1'),
+    forkNode(
+      'f2',
+      0.5,
+      paneNode('pane-2'),
+      forkNode(
+        'f3',
+        0.5,
+        paneNode('pane-3'),
+        forkNode('f4', 0.5, paneNode('pane-4'), paneNode('pane-5'))
+      )
+    )
+  )
+  assert.equal(h.manager.restoreLayout('main', five, 'pane-1'), false)
+  // 重复 paneId
+  assert.equal(
+    h.manager.restoreLayout(
+      'main',
+      forkNode('f1', 0.5, paneNode('pane-1'), paneNode('pane-1')),
+      'pane-1'
+    ),
+    false
+  )
+  // 非法节点：children 恰二破坏、direction 闭集外、ratio 非有限数、空串 paneId、非对象
+  assert.equal(
+    h.manager.restoreLayout(
+      'main',
+      {
+        type: 'split',
+        nodeId: 'f1',
+        direction: 'horizontal',
+        ratio: 0.5,
+        children: [paneNode('pane-1')]
+      },
+      null
+    ),
+    false
+  )
+  assert.equal(
+    h.manager.restoreLayout(
+      'main',
+      forkNode('f1', 0.5, paneNode('pane-1'), paneNode('pane-2'), 'diagonal'),
+      'pane-1'
+    ),
+    false
+  )
+  assert.equal(
+    h.manager.restoreLayout(
+      'main',
+      forkNode('f1', Number.NaN, paneNode('pane-1'), paneNode('pane-2')),
+      'pane-1'
+    ),
+    false
+  )
+  assert.equal(h.manager.restoreLayout('main', paneNode(''), null), false)
+  assert.equal(h.manager.restoreLayout('main', 'not-a-tree', null), false)
+  // 拒绝后零槽位改动：布局仍是空态占位单叶，焦点仍 null
+  const snap = h.manager.getSnapshot('main')
+  assert.deepEqual(snap.layout, { type: 'pane', paneId: '', activeTabId: null })
+  assert.equal(snap.focusedPaneId, null)
+})
+
+test('restoreLayout 成功：落盘 paneId 直用、焦点钳制回退首叶、有效焦点生效、叶 activeTabId 忽略', () => {
+  const h = createHarness()
+  // 叶带 activeTabId（写侧剥离前的快照形态）照常通过：形状校验忽略该字段
+  const leafWithActive = (paneId) => ({ type: 'pane', paneId, activeTabId: 'tab-x' })
+  // 焦点无效（不在树中）→ 回退首叶；落盘 paneId 原样入树（不走分配器）
+  assert.equal(
+    h.manager.restoreLayout(
+      'main',
+      forkNode('fork-7', 0.3, leafWithActive('pane-11'), leafWithActive('pane-12')),
+      'pane-nope'
+    ),
+    true
+  )
+  let snap = h.manager.getSnapshot('main')
+  assert.deepEqual(
+    leavesInOrder(snap.layout).map((leaf) => leaf.paneId),
+    ['pane-11', 'pane-12']
+  )
+  assert.equal(snap.layout.ratio, 0.3)
+  assert.equal(snap.focusedPaneId, 'pane-11')
+  // 重建后的树不带落盘残留激活态（快照叶的 activeTabId 由 activeByPane 现算，无 Tab 为 null）
+  assert.deepEqual(leavesInOrder(snap.layout)[0], {
+    type: 'pane',
+    paneId: 'pane-11',
+    activeTabId: null
+  })
+  assertInvariants(snap, 'restore 后')
+  // 焦点有效 → 生效
+  assert.equal(
+    h.manager.restoreLayout(
+      'main',
+      forkNode('fork-7', 0.5, paneNode('pane-11'), paneNode('pane-12')),
+      'pane-12'
+    ),
+    true
+  )
+  snap = h.manager.getSnapshot('main')
+  assert.equal(snap.focusedPaneId, 'pane-12')
+})
+
+test('restore 后 paneSeq 不复用：预设空槽分配的窗格 id 落在落盘最大编号之后', () => {
+  const h = createHarness()
+  // 落盘编号恰好与分配器起点撞号（pane-1/pane-2）：不推进则空槽会复用这两个 id
+  assert.equal(
+    h.manager.restoreLayout(
+      'main',
+      forkNode('fork-7', 0.5, paneNode('pane-1'), paneNode('pane-2')),
+      'pane-1'
+    ),
+    true
+  )
+  const s2 = h.manager.applySplitPreset('main', 'quad')
+  const ids = leavesInOrder(s2.layout).map((leaf) => leaf.paneId)
+  // 阅读序：pane-1/pane-2 占前两槽，后两槽新分配 pane-3/pane-4（不复用落盘编号）
+  assert.deepEqual(ids, ['pane-1', 'pane-2', 'pane-3', 'pane-4'])
+  assertInvariants(s2, 'restore 后切四宫格')
+})
+
+test('restore 后 newTab：paneId 命中落指定窗格、不在树中回退焦点窗格（newTab 既有语义）', () => {
+  const h = createHarness()
+  assert.equal(
+    h.manager.restoreLayout(
+      'main',
+      forkNode('fork-7', 0.5, paneNode('pane-11'), paneNode('pane-12')),
+      'pane-12'
+    ),
+    true
+  )
+  // paneId 命中树中窗格 → 落指定窗格；activate 随之把焦点带到该窗格
+  const a = h.manager.newTab('https://a.example', 'main', 'pane-11')
+  assert.equal(a.tabs[0].paneId, 'pane-11')
+  assert.equal(a.focusedPaneId, 'pane-11')
+  // paneId 不在树中（越权/悬空 id）→ newTab 既有回退语义：落当前焦点窗格。
+  // （applyRestore 的「paneId 不在树 → 追加阅读序末叶」是显式传末叶 paneId 的编排层
+  // 行为，端到端覆盖见 persist.test.mjs 的 applyRestore 链路组）
+  const b = h.manager.newTab('https://b.example', 'main', 'pane-99')
+  assert.equal(b.tabs[1].paneId, 'pane-11')
+  // paneId 缺省 → 落焦点窗格
+  h.manager.focusPane('main', 'pane-12')
+  const c = h.manager.newTab('https://c.example', 'main')
+  assert.equal(c.tabs[2].paneId, 'pane-12')
+  assertInvariants(c, 'restore 后逐条建标签')
+})

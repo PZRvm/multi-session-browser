@@ -38,6 +38,8 @@ import { createDevToolsHost, type DevToolsHost } from './devtools'
 import { createBottomRoundedContainer, type BottomRoundedContainer } from './roundedBottomContainer'
 import {
   adjacentPane,
+  cloneTree,
+  isValidSplitTreeShape,
   leavesInOrder,
   presetTree,
   removePane as removePaneFromTree,
@@ -200,6 +202,20 @@ export interface TabManager {
    * 逐个走关闭标签拆除步骤后移除窗格。唯一窗格 no-op；全屏期间不生效
    */
   closePane: (windowId: string, paneId: string, action: 'close-tabs' | 'merge') => BrowserSnapshot
+  /**
+   * 恢复落盘分栏布局（B9 分栏随恢复集落盘，persistence.applyRestore 主窗作用域消费）：
+   * 形状校验（isValidSplitTreeShape——叶 ≤ 上限、paneId 非空且全树唯一、节点结构合法）
+   * 不过返回 false 并中文告警、零槽位改动（调用方走现状单窗格路径）；通过则深拷贝
+   * 落盘树（剥叶上 activeTabId 只留契约字段）写入该窗口布局槽，焦点窗格钳制到树内
+   *（无效回退首叶），逐叶初始化激活槽位（null = 待首个标签建立），并把 paneSeq/forkSeq
+   * 推进到落盘 pane-N/fork-N 形态 id 的最大编号之后（恢复后新分配不复用落盘编号）。
+   * 落盘 paneId 由外部给定、不走分配器（与 realizePaneIds 的分叉点）；HTML 全屏/
+   * 悬挂槽位不受影响；不主动 emitChange——恢复链随后的逐条 newTab 各自收口快照。
+   * 声明为可选成员的原因：SessionBrowserRegistry（registry.ts）extends 本基面且其
+   * 返回对象逐项枚举成员，必选成员会强制该文件扩列（B9 不触碰 registry.ts）；
+   * createTabManager 产出的实例恒提供实现，消费方（persistence）经 ?. 调用即可
+   */
+  restoreLayout?: (windowId: string, layout: SplitNode, focusedPaneId: string | null) => boolean
   /**
    * 注销本 manager：此后 newTab 一律 no-op。注册表销毁会话时于关闭 webContents 前
    * 调用——销毁等待期内垂死页面仍可能经 window.open 触发 newTab，若放行会在同分区
@@ -453,6 +469,75 @@ export function createTabManager(
     }
   }
 
+  /**
+   * 序号推进（B9）：恢复落盘树后把 paneSeq/forkSeq 推进到树内 pane-N/fork-N 形态 id
+   * 的最大编号之后——allocatePaneId/allocateNodeId 自增分配，推进即保证恢复后新建的
+   * 窗格/分叉不复用落盘编号（同会话内 id 唯一的前提；分叉 id 撞号会让 setRatio 的
+   * findForkPath 命中错分叉）。非 pane-N/fork-N 形态的落盘 id（如预设骨架的 p1/p2，
+   * 不出自本分配器）不参与推进
+   */
+  function advanceSeqPastRestoredTree(tree: SplitNode): void {
+    let maxPane = paneSeq
+    let maxFork = forkSeq
+    const walk = (node: SplitNode): void => {
+      if (node.type === 'pane') {
+        const m = /^pane-(\d+)$/.exec(node.paneId)
+        if (m) {
+          const n = Number(m[1])
+          if (Number.isSafeInteger(n) && n > maxPane) maxPane = n
+        }
+        return
+      }
+      const m = /^fork-(\d+)$/.exec(node.nodeId)
+      if (m) {
+        const n = Number(m[1])
+        if (Number.isSafeInteger(n) && n > maxFork) maxFork = n
+      }
+      walk(node.children[0])
+      walk(node.children[1])
+    }
+    walk(tree)
+    paneSeq = maxPane
+    forkSeq = maxFork
+  }
+
+  /**
+   * 恢复落盘分栏布局（B9，消费方 persistence.applyRestore；语义见 TabManager 接口注）：
+   * 形状校验不过返回 false 零改动（调用方走现状单窗格路径）；通过则深拷贝写槽 +
+   * 焦点钳制 + 逐叶激活槽位初始化 + 序号推进 + 旧树孤儿槽位清理（补载径空白占位
+   * 窗格等）。落盘 paneId 外部给定，不走分配器
+   */
+  function restoreLayout(
+    windowId: string,
+    layout: SplitNode,
+    focusedPaneId: string | null
+  ): boolean {
+    if (!isValidSplitTreeShape(layout)) {
+      console.warn(
+        `[browser] 会话 ${opts.sessionId} 恢复分栏布局被拒绝：形状校验未过（窗格数超限/窗格 id 非法或重复/节点结构非法），已按单窗格继续`
+      )
+      return false
+    }
+    // cloneTree 复验形状（前已过校验不抛）并深拷贝：与调用方入参隔离，剥叶上
+    // activeTabId 等附加字段只留契约结构
+    const tree = cloneTree(layout)
+    const leaves = leavesInOrder(tree)
+    layoutByWindow.set(windowId, tree)
+    // 焦点窗格钳制到树内，无效回退首叶
+    focusedPaneByWindow.set(
+      windowId,
+      focusedPaneId !== null && leaves.some((leaf) => leaf.paneId === focusedPaneId)
+        ? focusedPaneId
+        : (leaves[0]?.paneId ?? null)
+    )
+    // 落盘不携带窗格级激活态，逐叶置空待首个标签建立
+    for (const leaf of leaves) activeByPane.set(leaf.paneId, null)
+    advanceSeqPastRestoredTree(tree)
+    // 旧树被替换后的孤儿槽位清理（不触碰 HTML 全屏/悬挂等窗口级槽位）
+    prunePaneSlots()
+    return true
+  }
+
   /** 迁移 Tab 的目标窗格：焦点窗格优先；窗口尚无布局则建单叶 */
   function targetPaneFor(windowId: string): string {
     const layout = ensureLayout(windowId)
@@ -501,7 +586,10 @@ export function createTabManager(
    * 真正跳过重渲染（Toolbar/TabStrip 收窄的前置） */
   const lastSnapshots = new Map<string, BrowserSnapshot>()
   /** 快照布局树的叶补 activeTabId 副本缓存：键 = 布局树引用 + 各窗格激活位摘要，内容不变引用不变（结构共享前置） */
-  const enrichedLayoutCache = new Map<string, { layout: SplitNode; key: string; enriched: SplitNode }>()
+  const enrichedLayoutCache = new Map<
+    string,
+    { layout: SplitNode; key: string; enriched: SplitNode }
+  >()
 
   function enrichedLayout(windowId: string): SplitNode {
     const layout = layoutByWindow.get(windowId) ?? EMPTY_LAYOUT
@@ -1829,6 +1917,7 @@ export function createTabManager(
     applySplitPreset,
     setSplitRatio,
     closePane,
+    restoreLayout,
     toggleDevTools,
     closeDevTools,
     getActiveWebContents,

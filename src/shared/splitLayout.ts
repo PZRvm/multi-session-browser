@@ -237,6 +237,43 @@ export function cloneTree(tree: SplitNode): SplitNode {
   return cloneNode(tree)
 }
 
+/**
+ * 落盘/跨边界输入的布局树形状校验（B9 分栏随恢复集落盘）。递归检查：
+ * - pane 节点：type 为 'pane' 且 paneId 为非空字符串（activeTabId 等附加字段忽略）
+ * - split 节点：type 为 'split'、nodeId 非空字符串、direction ∈ {horizontal, vertical}、
+ *   ratio 为有限数字、children 恰为二
+ * - 全局：叶数 ≤ SPLIT_MAX_PANES，paneId 全树唯一
+ * 校验不过返回 false 不抛错——落盘恢复的坏数据走「丢布局、保标签」的告警回退，
+ * 不走 assertValidNode 的抛错口径。与 assertValidNode 的分叉点：本函数按落盘口径
+ * 收紧 paneId 为非空（assertValidNode 允许空串占位叶），两者用途不同勿混用。
+ * 纯函数，不改入参。
+ */
+export function isValidSplitTreeShape(value: unknown): boolean {
+  const seenPaneIds = new Set<string>()
+  let leafCount = 0
+  const visit = (node: unknown): boolean => {
+    if (node === null || typeof node !== 'object' || Array.isArray(node)) return false
+    const record = node as Record<string, unknown>
+    if (record.type === 'pane') {
+      leafCount += 1
+      if (leafCount > SPLIT_MAX_PANES) return false
+      if (typeof record.paneId !== 'string' || record.paneId.length === 0) return false
+      if (seenPaneIds.has(record.paneId)) return false
+      seenPaneIds.add(record.paneId)
+      return true
+    }
+    if (record.type === 'split') {
+      if (typeof record.nodeId !== 'string' || record.nodeId.length === 0) return false
+      if (record.direction !== 'horizontal' && record.direction !== 'vertical') return false
+      if (typeof record.ratio !== 'number' || !Number.isFinite(record.ratio)) return false
+      if (!Array.isArray(record.children) || record.children.length !== 2) return false
+      return visit(record.children[0]) && visit(record.children[1])
+    }
+    return false
+  }
+  return visit(value)
+}
+
 // ---- 以下为内部实现 ----
 
 /** 从根到目标叶途经的分叉与所走分支（0 = 第一子即左/上，1 = 第二子即右/下）。 */
