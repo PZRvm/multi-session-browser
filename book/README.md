@@ -174,6 +174,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-移除左侧会话加载动画.md](changelogs/2026-12/2026-12-11-移除左侧会话加载动画.md) — 移除左侧会话加载和克隆转轮，保留浏览器标签页加载提示与原有操作
 - [2026-12-11-空页面会话副标题.md](changelogs/2026-12/2026-12-11-空页面会话副标题.md) — 会话备注与页面标题都为空时显示三语未打开页面占位，保持数据种子与克隆语义
 - [2026-12-11-网页圆角复现与方案边界.md](changelogs/2026-12/2026-12-11-网页圆角复现与方案边界.md) — 实机确认网页底角回归，记录父 View 裁切限制，等待用户选择修复范围
+- [2026-12-12-会话内分栏.md](changelogs/2026-12/2026-12-12-会话内分栏.md) — 浏览区支持 1–4 窗格分栏，随会话恢复集落盘
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -218,6 +219,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [ADR-013-sparkle标准界面与安装许可.md](docs/decisions/ADR-013-sparkle标准界面与安装许可.md) — 用 electron-sparkle 打包标准窗口，将安装许可和普通退出取消保留在主进程
 - [ADR-014-发布链接入electron-release-kit.md](docs/decisions/ADR-014-发布链接入electron-release-kit.md) — 发布链与 Sparkle 嵌入交给 electron-release-kit，项目保留自己的原生桥与安装许可
 - [ADR-015-macos-browser-bottom-corners.md](docs/decisions/ADR-015-macos-browser-bottom-corners.md) — macOS 网页双底角改在窗口合成层裁切，保持顶部直角，不修改网页和子视图归属
+- [ADR-016-会话内分栏窗格模型.md](docs/decisions/ADR-016-会话内分栏窗格模型.md) — 会话内分栏把「一窗一激活视图」改为窗格模型——布局树按窗口存、槽位下沉窗格维度、覆盖层走透明 WebContentsView
 - [README.md](docs/decisions/README.md) — How to write an ADR here — sections, naming, numbering, and when a decision needs a record
 
 ### docs/design/
@@ -284,7 +286,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (25)**
+**Open (26)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -311,6 +313,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-通透重构新增逻辑的可维护性问题.md](notes/issue/2026-12/2026-12-10-通透重构新增逻辑的可维护性问题.md) — 本分支新增逻辑里靠手工对账的常量和重复的判断——扩展面板高度的四个魔数、重复五次的显窗条件、每标签页提前创建的两个视图、只按高度限制的圆角
 - [2026-12-11-停靠DevTools拖动反馈待复现.md](notes/issue/2026-12/2026-12-11-停靠DevTools拖动反馈待复现.md) — 官方 DevTools 拖动条在 Shadow DOM 中可用，用户无法拖动的实际平台与输入条件仍待确认
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
+- [2026-12-12-会话内分栏审查.md](notes/issue/2026-12/2026-12-12-会话内分栏审查.md) — 会话内分栏 Phase 5 代码审查记录：0 高 / 2 中 / 9 低，含 11 项清单逐项结论（只记录不修）
 
 **Resolved (144)**
 
@@ -720,6 +723,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-底角色差修复.md](notes/summary/2026-12/2026-12-11-底角色差修复.md) — 保留网页双底角圆弧，恢复壳层半透明底色与阴影，消除角落块状色差并记录验收步骤
 - [2026-12-11-网页打开后的双底角圆角.md](notes/summary/2026-12/2026-12-11-网页打开后的双底角圆角.md) — 修复 macOS 网页打开后底角变直，主窗独立窗和停靠 DevTools 保持双底角圆弧，记录平台待测范围
 - [2026-12-11-通透重构回归修复与发版.md](notes/summary/2026-12/2026-12-11-通透重构回归修复与发版.md) — 合并前审查拦下两处通透重构回归——模态 sheet 高度公式整体失配与英文勾选标签溢出——修复、实测与发版记录
+- [2026-12-12-会话内分栏.md](notes/summary/2026-12/2026-12-12-会话内分栏.md) — 会话内分栏交付报告——1–4 窗格、拖拽拆分、关闭窗格选择框、落盘 v6 与验证证据清单
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
@@ -858,4 +862,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 721 documents -->
+<!-- 725 documents -->
