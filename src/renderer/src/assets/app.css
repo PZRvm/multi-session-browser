@@ -741,6 +741,10 @@ body.col-resizing {
   white-space: nowrap;
 }
 
+.session-note--placeholder {
+  color: var(--label-2);
+}
+
 /* ⋮ 菜单钮：悬停显（行尾，覆盖 sub 行溢出省略） */
 .session-menu {
   flex: none;

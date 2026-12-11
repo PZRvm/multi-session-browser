@@ -14,6 +14,7 @@ export const sessions: Dictionary['sessions'] = {
     copySuffix: 'copy'
   },
   sessionRow: {
+    noPageTitle: 'No page open',
     noteInputAria: 'Session note',
     editFailed: 'Save failed, please try again',
     menuAria: 'Session actions',

@@ -19,6 +19,7 @@ export const sessions: Dictionary['sessions'] = {
   },
   /** 会话行（SessionPanel 内 SessionRow）：状态字/备注/行菜单/删除确认 */
   sessionRow: {
+    noPageTitle: '未開啟頁面',
     noteInputAria: '會話備註',
     editFailed: '儲存失敗，請重試',
     menuAria: '會話操作',

@@ -347,10 +347,12 @@ function SessionRow({
                 {session.note}
               </span>
             </Tooltip>
-          ) : (
-            // 第二行兜底 = 页面标题（2026-12-10 定稿稿：有备注显备注，否则显页面标题，
-            // 两者不同时显示；空备注不渲染任何占位）
+          ) : session.pageTitle ? (
             <span className="session-note">{session.pageTitle}</span>
+          ) : (
+            <span className="session-note session-note--placeholder">
+              {t('sessions.sessionRow.noPageTitle')}
+            </span>
           )}
           <button
             type="button"
