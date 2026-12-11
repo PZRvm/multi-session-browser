@@ -634,9 +634,8 @@ body.col-resizing {
 .session-row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 16px 15px;
-  column-gap: 9px;
   row-gap: 1px;
   align-items: center;
   padding: 5px 10px;
@@ -691,19 +690,6 @@ body.col-resizing {
   text-overflow: ellipsis;
   font-weight: 400;
   color: var(--label);
-}
-
-/* 加载中/克隆中：行尾 13px 步进转轮（macOS 惯例），空闲无状态显示 */
-.session-row-spin {
-  grid-column: 2;
-  grid-row: 1;
-  display: inline-flex;
-  color: var(--label-2);
-}
-
-.session-row-spin .spin {
-  width: 13px;
-  height: 13px;
 }
 
 .spin {

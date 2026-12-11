@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, memo } from 'react'
 import type { RefObject } from 'react'
 import { App, Input, Tooltip } from 'antd'
 import { MoreOutlined } from '@ant-design/icons'
-import { Spinner } from './icons'
 import { useT } from '../i18n'
 import { confirmDestructive } from '../dialogs'
 import { SESSION_NOTE_MAX } from '../../../shared/sessions'
@@ -115,7 +114,6 @@ function useNoteTip(): NoteTipApi {
 
 interface SessionRowProps {
   session: SessionItem
-  cloning: boolean
   // 拖拽排序（面板级手势的面注入）：isDragSource/dropPos 只驱视觉，可拖性由本组件
   // 按行内编辑态收敛（编辑中禁拖）
   isDragSource: boolean
@@ -133,7 +131,6 @@ interface SessionRowProps {
 
 function SessionRow({
   session,
-  cloning,
   isDragSource,
   dropPos,
   wsTag,
@@ -271,13 +268,6 @@ function SessionRow({
         ) : (
           <span className="session-name">{session.name}</span>
         )}
-        {(session.status === 'loading' || cloning) && (
-          // 加载中/克隆中：行尾 13px 步进转轮（macOS 惯例），不显示状态字（定稿：
-          // 空闲会话不显示状态）
-          <span className={`session-row-spin${cloning ? ' cloning' : ''}`}>
-            <Spinner />
-          </span>
-        )}
         <div className="session-row-sub">
           {wsTag !== null && <span className="ws-tag">{wsTag}</span>}
           {session.proxy !== null && (
@@ -368,8 +358,6 @@ function SessionRow({
           >
             <MoreOutlined />
           </button>
-          {/* 克隆中转轮与加载转轮共用同一指示（渲染于第二行之外的列表项直接子元素，
-              非本行行尾）；克隆指示仅由 cloning prop 驱动 */}
         </div>
       </li>
     </>
