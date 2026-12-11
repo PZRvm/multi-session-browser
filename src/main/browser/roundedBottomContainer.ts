@@ -1,10 +1,11 @@
 import { View } from 'electron'
 import type { BrowserWindow, Rectangle } from 'electron'
+import { applyNativeBottomCorners } from './nativeBottomCorners'
 
 /**
- * 底部双角圆角裁切容器（顶部两角保持直角）：
- * Electron `View.setBorderRadius(r)` 仅支持四角统一半径。此处用两层 `View` 实现
- * 仅裁切底两角：
+ * 底部双角圆角布局容器（顶部两角保持直角）：
+ * Electron `View.setBorderRadius(r)` 仅支持四角统一半径。两层 `View` 为支持子视图
+ * 裁切的平台提供底角布局；macOS 的原生网页另经窗口合成层裁切：
  * - `outer` 挂入宿主窗口 `contentView`，按目标矩形定位、不设圆角（充当矩形裁切口）；
  * - `inner` 作为 `outer` 唯一子视图，当 `r > 0` 时向上伸出 `r`（`y = -r, height = h + r`）
  *   并设置 `inner.setBorderRadius(r)`，使顶部两角被 `outer` 上缘自然裁成直角、底部两角
@@ -28,6 +29,18 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
   let owner: BrowserWindow | null = null
   let currentRadius = 0
   let canRoundCorners = true
+  let currentRect: Rectangle = { x: 0, y: 0, width: 0, height: 0 }
+  let refresh: ReturnType<typeof setImmediate> | null = null
+
+  function refreshNativeCorners(): void {
+    if (refresh) return
+    refresh = setImmediate(() => {
+      refresh = null
+      if (owner && !owner.isDestroyed()) {
+        applyNativeBottomCorners(owner, currentRect, currentRadius)
+      }
+    })
+  }
 
   function attachTo(win: BrowserWindow): void {
     if (win.isDestroyed()) return
@@ -36,9 +49,13 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
     if (!win.contentView.children.includes(outer)) {
       win.contentView.addChildView(outer)
     }
+    refreshNativeCorners()
   }
 
   function detach(): void {
+    if (refresh) clearImmediate(refresh)
+    refresh = null
+    if (owner && !owner.isDestroyed()) applyNativeBottomCorners(owner, currentRect, 0)
     if (owner && !owner.isDestroyed() && owner.contentView.children.includes(outer)) {
       owner.contentView.removeChildView(outer)
     }
@@ -67,6 +84,7 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
     const height = Math.max(0, Math.round(rect.height))
     const x = Math.round(rect.x)
     const y = Math.round(rect.y)
+    currentRect = { x, y, width, height }
 
     outer.setBounds({ x, y, width, height })
 
@@ -99,6 +117,7 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
       width,
       height: height + appliedRadius
     })
+    refreshNativeCorners()
   }
 
   function setChildBounds(child: View, localRect: Rectangle): void {
@@ -108,6 +127,7 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
       width: Math.round(localRect.width),
       height: Math.round(localRect.height)
     })
+    refreshNativeCorners()
   }
 
   return {
