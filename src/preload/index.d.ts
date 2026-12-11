@@ -15,6 +15,7 @@ import type {
   PanesBoundsPayload,
   ReorderTabsPayload,
   SetSplitRatioPayload,
+  SplitPaneCommandPayload,
   SwitchTabPayload,
   TabDragEndPayload,
   TabDragHoverPayload,
@@ -181,8 +182,9 @@ declare global {
         stop(): Promise<BrowserSnapshot>
         /** 分栏布局矩形上报（2026-12-11）：container + 窗格矩形列表，未列出的窗格按收起处理 */
         setBounds(payload: PanesBoundsPayload): Promise<OkResult>
-        /** 分栏命令四条（2026-12-11，契约见 shared/browser.ts 头注 2026-12-11 节） */
+        /** 分栏命令五条（2026-12-11，2026-12-12 增 split-pane；契约见 shared/browser.ts 头注） */
         applySplitPreset(payload: ApplySplitPresetPayload): Promise<BrowserSnapshot>
+        splitPane(payload: SplitPaneCommandPayload): Promise<BrowserSnapshot>
         setSplitRatio(payload: SetSplitRatioPayload): Promise<BrowserSnapshot>
         focusPane(payload: FocusPanePayload): Promise<BrowserSnapshot>
         closePane(payload: ClosePanePayload): Promise<BrowserSnapshot>

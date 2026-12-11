@@ -20,7 +20,13 @@ import {
   type PanesBoundsPayload,
   type SetBoundsPayload
 } from '../../shared/browser'
-import { leavesInOrder, type DropZone, type SplitPreset } from '../../shared/splitLayout'
+import {
+  allowedDropZones,
+  leavesInOrder,
+  type DropZone,
+  type SplitDirection,
+  type SplitPreset
+} from '../../shared/splitLayout'
 import {
   SESSION_ID_RE,
   WORKSPACE_VIEW_ALL,
@@ -172,10 +178,13 @@ export interface SessionBrowserRegistry extends TabManager {
   ): void
   /**
    * 各窗格内容矩形只读快照（分栏 B8 拖拽落点命中的布局事实源）：转发该窗口作用域
-   * manager 的 getPaneRects（悬挂空集、全屏单叶整窗、零尺寸窗格不列入）；无作用域
-   * manager 返回空集
+   * manager 的 getPaneRects（悬挂空集、全屏单叶整窗、零尺寸窗格不列入）并逐项补
+   * zones = allowedDropZones（2026-12-12 规则收窄：不可拆窗格为空集，拖拽裁决把四向
+   * 一律按 center 移入处理）；无作用域 manager 返回空集
    */
-  getPaneRects(windowId: string): Array<{ paneId: string; rect: SetBoundsPayload }>
+  getPaneRects(
+    windowId: string
+  ): Array<{ paneId: string; rect: SetBoundsPayload; zones: DropZone[] }>
   /** 将本独立窗全部 Tab 合回主窗；保存激活偏好后同步迁移，失败不关闭源窗。 */
   mergeWindowToMain(windowId: string): Promise<void>
   /** 当前激活会话 id（拖拽命中主窗口的判据：主窗激活会话 = 拖拽会话，PRD 3.6.2） */
@@ -1164,10 +1173,20 @@ export function createSessionBrowserRegistry(deps: {
     return manager ? manager.focusPane(windowId, paneId) : emptySnapshot()
   }
 
-  /** 应用分栏预设布局（分栏，2026-12-11）：路由到作用域 manager。 */
+  /** 应用分栏预设布局（分栏，2026-12-11；2026-12-12 收窄为仅单窗格可用）：路由到作用域 manager。 */
   function applySplitPreset(windowId: string, preset: SplitPreset): BrowserSnapshot {
     const manager = scopedManager(windowId)
     return manager ? manager.applySplitPreset(windowId, preset) : emptySnapshot()
+  }
+
+  /** 已分栏窗格按方向拆分（2026-12-12 规则收窄）：路由到作用域 manager。 */
+  function splitPaneAt(
+    windowId: string,
+    paneId: string,
+    direction: SplitDirection
+  ): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.splitPaneAt(windowId, paneId, direction) : emptySnapshot()
   }
 
   /** 分界线比例提交（分栏，2026-12-11）：路由到作用域 manager。 */
@@ -1288,8 +1307,28 @@ export function createSessionBrowserRegistry(deps: {
     emitLifecycle('tab-moved', sessionId, id, sourceWindowId)
   }
 
-  function getPaneRects(windowId: string): Array<{ paneId: string; rect: SetBoundsPayload }> {
-    return scopedManager(windowId)?.getPaneRects(windowId) ?? []
+  /**
+   * 各窗格内容矩形只读快照（manager 矩形 + zones 逐项补齐，2026-12-12 规则收窄）：
+   * zones = allowedDropZones(该 manager 该窗口布局, paneId)——布局快照现取，窗格
+   * 已从布局移除（矩形查询与快照间的极端竞态）等取值失败时按不可拆（空集）收口，
+   * 拖拽裁决退化为移入，不抛错
+   */
+  function getPaneRects(
+    windowId: string
+  ): Array<{ paneId: string; rect: SetBoundsPayload; zones: DropZone[] }> {
+    const manager = scopedManager(windowId)
+    const items = manager?.getPaneRects(windowId) ?? []
+    if (items.length === 0) return []
+    const layout = manager!.getSnapshot(windowId).layout
+    return items.map((item) => {
+      let zones: DropZone[] = []
+      try {
+        zones = allowedDropZones(layout, item.paneId)
+      } catch {
+        zones = []
+      }
+      return { ...item, zones }
+    })
   }
 
   async function mergeWindowToMain(windowId: string): Promise<void> {
@@ -1456,6 +1495,7 @@ export function createSessionBrowserRegistry(deps: {
     setContainerOnly,
     focusPane,
     applySplitPreset,
+    splitPaneAt,
     setSplitRatio,
     closePane,
     toggleDevTools,

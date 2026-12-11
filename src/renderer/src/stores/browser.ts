@@ -8,7 +8,7 @@ import type {
   TabDragPreviewPayload
 } from '../../../shared/browser'
 import { WINDOW_ID_MAIN } from '../../../shared/browser'
-import type { SplitNode, SplitPreset } from '../../../shared/splitLayout'
+import type { SplitDirection, SplitNode, SplitPreset } from '../../../shared/splitLayout'
 import { leavesInOrder } from '../../../shared/splitLayout'
 import {
   CAPTURE_FEEDBACK_RING,
@@ -83,8 +83,14 @@ interface BrowserState {
    * 重排按其自身窗格整单校验）；缺省回退焦点窗格 ?? 布局首叶（单窗格路径，热读取）
    */
   reorderTabs: (ids: string[], paneId?: string) => Promise<void>
-  /** 应用分栏预设布局（2026-12-11）：快照返回值走 applySnapshot。 */
+  /** 应用分栏预设布局（2026-12-11；2026-12-12 收窄为仅单窗格可用）：快照返回值走 applySnapshot。 */
   applySplitPreset: (preset: SplitPreset) => Promise<void>
+  /**
+   * 已分栏窗格按方向拆分（2026-12-12 规则收窄，窗格分栏按钮径）：direction 须为该
+   * 窗格 allowedSplitDirections 的允许项，不允许主进程 no-op 返回快照。快照返回值
+   * 走 applySnapshot。
+   */
+  splitPane: (paneId: string, direction: SplitDirection) => Promise<void>
   /** 分界线比例提交（主进程钳制）：快照返回值走 applySnapshot。 */
   setSplitRatio: (nodeId: string, ratio: number) => Promise<void>
   /** 焦点窗格切换：快照返回值走 applySnapshot。 */
@@ -691,6 +697,15 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
       applySnapshot(set, get, await window.api.browser.applySplitPreset({ preset }))
     } catch (error) {
       console.error('分栏布局切换失败', error)
+    }
+  },
+
+  // 已分栏窗格按方向拆分（2026-12-12 规则收窄）：与分栏命令同规，快照返回值走 applySnapshot
+  splitPane: async (paneId, direction) => {
+    try {
+      applySnapshot(set, get, await window.api.browser.splitPane({ paneId, direction }))
+    } catch (error) {
+      console.error('窗格拆分失败', error)
     }
   },
 

@@ -28,7 +28,11 @@ const {
   adjacentPane,
   setRatio,
   isTopRow,
-  cloneTree
+  cloneTree,
+  paneDepth,
+  allowedSplitDirections,
+  allowedDropZones,
+  isValidSplitTreeShape
 } = layout
 
 const pane = (paneId) => ({ type: 'pane', paneId })
@@ -67,7 +71,11 @@ test('导出齐全，常量与阅读序遍历正确', () => {
     'adjacentPane',
     'setRatio',
     'isTopRow',
-    'cloneTree'
+    'cloneTree',
+    'paneDepth',
+    'allowedSplitDirections',
+    'allowedDropZones',
+    'isValidSplitTreeShape'
   ]) {
     assert.equal(typeof layout[name], 'function', name)
   }
@@ -101,7 +109,7 @@ test('导出齐全，常量与阅读序遍历正确', () => {
   assert.equal(leafCount(pane('only')), 1)
 })
 
-test('presetSkeleton：四种骨架形状，single 与未知预设拒绝', () => {
+test('presetSkeleton：三种骨架形状（逐层交替方向），single/three 与未知预设拒绝', () => {
   const columns = presetSkeleton('two-columns')
   assert.deepEqual(columns, {
     type: 'split',
@@ -118,19 +126,6 @@ test('presetSkeleton：四种骨架形状，single 与未知预设拒绝', () =>
     '上下应是纵切对半'
   )
 
-  // 三栏：横切 1.2 : 2.2，右子再纵切对半
-  const three = presetSkeleton('three')
-  assert.equal(three.direction, 'horizontal')
-  assert.equal(three.ratio, 1.2 / 2.2)
-  assert.ok(three.ratio > SPLIT_RATIO_MIN && three.ratio < SPLIT_RATIO_MAX)
-  const [threeLeft, threeRight] = three.children
-  assert.deepEqual(threeLeft, pane(''))
-  assert.equal(threeRight.type, 'split')
-  assert.equal(threeRight.direction, 'vertical')
-  assert.equal(threeRight.ratio, 0.5)
-  assert.deepEqual(threeRight.children, [pane(''), pane('')])
-  assert.equal(forkIds(three).length, 2)
-
   // 四宫格：纵切对半后两半各横切对半
   const quad = presetSkeleton('quad')
   assert.equal(quad.direction, 'vertical')
@@ -144,21 +139,23 @@ test('presetSkeleton：四种骨架形状，single 与未知预设拒绝', () =>
   assert.equal(forkIds(quad).length, 3)
 
   // 叶位都是空串占位；nodeId 是 p 序号且一次调用内唯一
-  for (const skeleton of [columns, rows, three, quad]) {
+  for (const skeleton of [columns, rows, quad]) {
     for (const id of forkIds(skeleton)) {
       assert.match(id, /^p\d+$/)
     }
     assert.equal(new Set(forkIds(skeleton)).size, forkIds(skeleton).length)
   }
 
-  assert.throws(() => presetSkeleton('single'), /单叶布局/)
+  // 2026-12-12 规则收窄：single 与 three 从预设闭集移除，运行期与未知预设同样拒绝
+  assert.throws(() => presetSkeleton('single'), /未知分栏预设/)
+  assert.throws(() => presetSkeleton('three'), /未知分栏预设/)
   assert.throws(() => presetSkeleton('nope'), /未知分栏预设/)
 
   // 两次调用不共享对象
   assert.notEqual(presetSkeleton('quad'), presetSkeleton('quad'))
 })
 
-test('presetTree：富余并入 absorbedPaneIds，不足置空串占位，单屏单叶', () => {
+test('presetTree：富余并入 absorbedPaneIds，不足置空串占位，single/three 拒绝', () => {
   // 富余：多余 id 不丢，按「并入最后一个填上的叶」的语义交还调用方
   const rich = presetTree('two-columns', ['a', 'b', 'c'])
   assert.deepEqual(idsInOrder(rich.tree), ['a', 'b'])
@@ -168,11 +165,10 @@ test('presetTree：富余并入 absorbedPaneIds，不足置空串占位，单屏
   assert.deepEqual(idsInOrder(quadRich.tree), ['a', 'b', 'c', 'd'])
   assert.deepEqual(quadRich.absorbedPaneIds, ['e'])
 
-  // 恰好
-  const exact = presetTree('three', ['a', 'b', 'c'])
-  assert.deepEqual(idsInOrder(exact.tree), ['a', 'b', 'c'])
+  // 恰好（四宫格满配）
+  const exact = presetTree('quad', ['a', 'b', 'c', 'd'])
+  assert.deepEqual(idsInOrder(exact.tree), ['a', 'b', 'c', 'd'])
   assert.deepEqual(exact.absorbedPaneIds, [])
-  assert.equal(exact.tree.ratio, 1.2 / 2.2)
 
   // 不足：空出的叶置空串占位
   const poor = presetTree('two-columns', ['a'])
@@ -183,14 +179,9 @@ test('presetTree：富余并入 absorbedPaneIds，不足置空串占位，单屏
   assert.deepEqual(idsInOrder(empty.tree), ['', '', '', ''])
   assert.deepEqual(empty.absorbedPaneIds, [])
 
-  // 单屏是单叶：第一个 id 落叶，其余并入；没有 id 时叶也是空占位
-  const single = presetTree('single', ['a', 'b'])
-  assert.deepEqual(single.tree, pane('a'))
-  assert.deepEqual(single.absorbedPaneIds, ['b'])
-
-  const singleEmpty = presetTree('single', [])
-  assert.deepEqual(singleEmpty.tree, pane(''))
-  assert.deepEqual(singleEmpty.absorbedPaneIds, [])
+  // 2026-12-12 规则收窄：single 与 three 不在预设闭集，运行期按未知预设拒绝
+  assert.throws(() => presetTree('single', ['a', 'b']), /未知分栏预设/)
+  assert.throws(() => presetTree('three', ['a']), /未知分栏预设/)
 
   // 入参数组只读
   const input = ['a', 'b']
@@ -239,23 +230,6 @@ test('splitPane：满 4 个、center、非法落区、找不到都拒绝', () =>
   assert.throws(() => splitPane(two, 'missing', 'top', 'e', 'n9'), /找不到窗格/)
   // 空串占位叶不可被命中，当作找不到
   assert.throws(() => splitPane(two, '', 'top', 'e', 'n9'), /找不到窗格/)
-
-  // 三栏拆出第 4 个是允许的
-  const three = presetTree('three', ['a', 'b', 'c']).tree
-  const four = splitPane(three, 'c', 'right', 'd', 'n9')
-  assert.equal(leafCount(four), 4)
-  assert.equal(
-    shapeOf(four),
-    shapeOf(
-      fork(
-        'x',
-        'horizontal',
-        1.2 / 2.2,
-        pane('a'),
-        fork('x', 'vertical', 0.5, pane('b'), fork('x', 'horizontal', 0.5, pane('c'), pane('d')))
-      )
-    )
-  )
 })
 
 test('removePane：兄弟子树接上、内部比例保留、adjacentPaneId 正确', () => {
@@ -284,15 +258,21 @@ test('removePane：兄弟子树接上、内部比例保留、adjacentPaneId 正�
   assert.equal(removedA.adjacentPaneId, 'b')
   assert.deepEqual(idsInOrder(removedA.tree), ['b', 'c', 'd'])
 
-  // 三栏：b 在右半 vertical 的第一子，相邻是 c；根 fork 的比例与 nodeId 保留
-  const three = presetTree('three', ['a', 'b', 'c']).tree
-  const [threeRootId] = forkIds(three)
-  const removedBInThree = removePane(three, 'b')
-  assert.equal(removedBInThree.adjacentPaneId, 'c')
-  assert.equal(removedBInThree.tree.type, 'split')
-  assert.equal(removedBInThree.tree.nodeId, threeRootId)
-  assert.equal(removedBInThree.tree.ratio, 1.2 / 2.2)
-  assert.deepEqual(idsInOrder(removedBInThree.tree), ['a', 'c'])
+  // 嵌套三叶（横根 + 右侧纵切）：b 在右半 vertical 的第一子，相邻是 c；
+  // 根 fork 的比例与 nodeId 保留
+  const nested = fork(
+    't0',
+    'horizontal',
+    0.6,
+    pane('a'),
+    fork('t1', 'vertical', 0.5, pane('b'), pane('c'))
+  )
+  const removedBInNested = removePane(nested, 'b')
+  assert.equal(removedBInNested.adjacentPaneId, 'c')
+  assert.equal(removedBInNested.tree.type, 'split')
+  assert.equal(removedBInNested.tree.nodeId, 't0')
+  assert.equal(removedBInNested.tree.ratio, 0.6)
+  assert.deepEqual(idsInOrder(removedBInNested.tree), ['a', 'c'])
 
   // 逐个移除到只剩一叶，再移除被拒
   let current = presetTree('two-columns', ['p', 'q']).tree
@@ -351,10 +331,16 @@ test('isTopRow：vertical 走第一子才算顶排，horizontal 两侧都算', (
   assert.equal(isTopRow(rows, 't'), true)
   assert.equal(isTopRow(rows, 'b'), false)
 
-  // 三栏：左叶顶排，右半两叶分属上、下
-  const three = presetTree('three', ['a', 'b', 'c']).tree
+  // 嵌套三叶（横根 + 右侧纵切）：左叶顶排，右半两叶分属上、下
+  const nested = fork(
+    't0',
+    'horizontal',
+    0.6,
+    pane('a'),
+    fork('t1', 'vertical', 0.5, pane('b'), pane('c'))
+  )
   assert.deepEqual(
-    ['a', 'b', 'c'].map((id) => isTopRow(three, id)),
+    ['a', 'b', 'c'].map((id) => isTopRow(nested, id)),
     [true, true, false]
   )
 
@@ -370,6 +356,88 @@ test('isTopRow：vertical 走第一子才算顶排，horizontal 两侧都算', (
   assert.equal(isTopRow(pane('only'), 'only'), true)
 
   assert.throws(() => isTopRow(rows, 'missing'), /找不到窗格/)
+})
+
+test('规则收窄矩阵（2026-12-12）：paneDepth / allowedSplitDirections / allowedDropZones', () => {
+  // 根叶（唯一窗格）：深度 0，两向皆可拆，四向落区全开
+  const root = pane('only')
+  assert.equal(paneDepth(root, 'only'), 0)
+  assert.deepEqual(allowedSplitDirections(root, 'only'), ['horizontal', 'vertical'])
+  assert.deepEqual(allowedDropZones(root, 'only'), ['left', 'right', 'top', 'bottom'])
+
+  // 深度 1 横分叉的子（左右分栏窗格）：只能上下拆，落区只留 top/bottom
+  const columns = presetTree('two-columns', ['a', 'b']).tree
+  for (const id of ['a', 'b']) {
+    assert.equal(paneDepth(columns, id), 1)
+    assert.deepEqual(allowedSplitDirections(columns, id), ['vertical'])
+    assert.deepEqual(allowedDropZones(columns, id), ['top', 'bottom'])
+  }
+
+  // 深度 1 纵分叉的子（上下分栏窗格）：只能左右拆，落区只留 left/right
+  const rows = presetTree('two-rows', ['a', 'b']).tree
+  for (const id of ['a', 'b']) {
+    assert.equal(paneDepth(rows, id), 1)
+    assert.deepEqual(allowedSplitDirections(rows, id), ['horizontal'])
+    assert.deepEqual(allowedDropZones(rows, id), ['left', 'right'])
+  }
+
+  // 深度 2（四宫格叶，等价「已是 1/4」）：不可再拆，落区空集
+  const quad = presetTree('quad', ['a', 'b', 'c', 'd']).tree
+  for (const id of ['a', 'b', 'c', 'd']) {
+    assert.equal(paneDepth(quad, id), 2)
+    assert.deepEqual(allowedSplitDirections(quad, id), [])
+    assert.deepEqual(allowedDropZones(quad, id), [])
+  }
+
+  // 叶数 4 恒不可拆（即使某窗格深度只有 1）
+  const fourLeaf = fork(
+    'f1',
+    'horizontal',
+    0.5,
+    pane('a'),
+    fork('f2', 'vertical', 0.5, pane('b'), fork('f3', 'horizontal', 0.5, pane('c'), pane('d')))
+  )
+  assert.equal(leafCount(fourLeaf), SPLIT_MAX_PANES)
+  assert.equal(paneDepth(fourLeaf, 'a'), 1)
+  assert.deepEqual(allowedSplitDirections(fourLeaf, 'a'), [])
+  assert.deepEqual(allowedDropZones(fourLeaf, 'a'), [])
+
+  // 交替推进：单叶横拆出深度 1 子后，允许方向随之交替（横分叉子 → 上下拆）
+  const afterSplit = splitPane(pane('a'), 'a', 'right', 'b', 'n1')
+  assert.deepEqual(allowedSplitDirections(afterSplit, 'a'), ['vertical'])
+  assert.deepEqual(allowedDropZones(afterSplit, 'a'), ['top', 'bottom'])
+
+  // 找不到窗格：三个函数同口径抛错；paneId 非字符串同样拒绝
+  for (const fn of [paneDepth, allowedSplitDirections, allowedDropZones]) {
+    assert.throws(() => fn(root, 'missing'), /找不到窗格/)
+    assert.throws(() => fn(root, ''), /找不到窗格/, '空串占位叶不可命中')
+    assert.throws(() => fn(root, 42), /必须是字符串/)
+  }
+
+  // 旧 three 形态（横根 + 右侧纵切）仍合法可渲染：形状校验通过；左叶深度 1 按交替
+  // 只可上下拆，右侧两叶深度 2 不可拆（UI 不再提供该预设，但落盘数据不拒绝）
+  const legacyThree = fork(
+    't0',
+    'horizontal',
+    1.2 / 2.2,
+    pane('a'),
+    fork('t1', 'vertical', 0.5, pane('b'), pane('c'))
+  )
+  assert.equal(isValidSplitTreeShape(legacyThree), true)
+  assert.equal(leafCount(legacyThree), 3)
+  assert.deepEqual(idsInOrder(legacyThree), ['a', 'b', 'c'])
+  assert.deepEqual(allowedSplitDirections(legacyThree, 'a'), ['vertical'])
+  assert.deepEqual(allowedSplitDirections(legacyThree, 'b'), [])
+  assert.deepEqual(allowedSplitDirections(legacyThree, 'c'), [])
+  assert.deepEqual(allowedDropZones(legacyThree, 'a'), ['top', 'bottom'])
+  assert.deepEqual(allowedDropZones(legacyThree, 'b'), [])
+
+  // 输入树不被改动
+  const before = cloneTree(columns)
+  allowedSplitDirections(columns, 'a')
+  allowedDropZones(columns, 'a')
+  paneDepth(columns, 'a')
+  assert.deepEqual(columns, before)
 })
 
 test('adjacentPane：跨层嵌套取兄弟子树的边缘叶，占位不算命中', () => {

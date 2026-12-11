@@ -192,16 +192,18 @@ export const browser = {
     /** 关闭窗格按钮 aria-label（B5b，多窗格时渲染于标签栏行内分栏钮右侧） */
     closePaneAria: '关闭此窗格'
   },
-  /** 分栏布局选择器子窗（B7 原生子窗承载；五项一行网格，当前项打勾） */
+  /** 分栏布局选择器子窗（B7 原生子窗承载；选项一行网格；2026-12-12 规则收窄：按发起窗格可拆方向列选项，无当前勾选态，三栏预设已移除） */
   splitPicker: {
     /** 面板标题（role=dialog 的 aria-label 与标题行可见文案，同一词） */
     title: '分栏布局',
-    /** 五个布局缩略项文案（原型稿 openSplitPopover 同序：单屏/左右/上下/三栏/四宫格） */
-    single: '单屏',
+    /** 预设选项文案（单窗格可拆时的三预设；单屏预设已随规则收窄移除） */
     twoColumns: '左右',
     twoRows: '上下',
-    three: '三栏',
-    quad: '四宫格'
+    quad: '四宫格',
+    /** 方向选项文案（已分栏窗格按可拆方向列单项；horizontal = 左右分栏） */
+    splitHorizontal: '左右分栏',
+    /** 方向选项文案（已分栏窗格按可拆方向列单项；vertical = 上下分栏） */
+    splitVertical: '上下分栏'
   },
 
   extpanel: {

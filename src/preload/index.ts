@@ -19,6 +19,7 @@ import type {
   PanesBoundsPayload,
   ReorderTabsPayload,
   SetSplitRatioPayload,
+  SplitPaneCommandPayload,
   SwitchTabPayload,
   TabDragEndPayload,
   TabDragHoverPayload,
@@ -297,12 +298,15 @@ const api = {
     // 分栏布局矩形上报（2026-12-11）：container + 窗格矩形列表，未列出的窗格按收起处理
     setBounds: (payload: PanesBoundsPayload): Promise<BrowserOkResult> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.setBounds, payload),
-    // 分栏命令四条（2026-12-11，契约见 shared/browser.ts 头注 2026-12-11 节）：
-    // applySplitPreset 切预设、setSplitRatio 提交分界线比例（主进程钳制）、
+    // 分栏命令五条（2026-12-11，2026-12-12 增 split-pane；契约见 shared/browser.ts 头注）：
+    // applySplitPreset 切预设（仅单窗格可用）、setSplitRatio 提交分界线比例（主进程钳制）、
     // focusPane 焦点窗格切换（先发本命令再发具体命令，同源有序）、
-    // closePane 关闭窗格（编排与选择框属 B5 渲染层）
+    // closePane 关闭窗格（编排与选择框属 B5 渲染层）、
+    // splitPane 已分栏窗格按方向拆分（方向须为 allowedSplitDirections 允许项，不允许主进程 no-op）
     applySplitPreset: (payload: ApplySplitPresetPayload): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.applySplitPreset, payload),
+    splitPane: (payload: SplitPaneCommandPayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.splitPane, payload),
     setSplitRatio: (payload: SetSplitRatioPayload): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.setSplitRatio, payload),
     focusPane: (payload: FocusPanePayload): Promise<BrowserSnapshot> =>

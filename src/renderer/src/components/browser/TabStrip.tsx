@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTabInsertIndicator } from './useTabInsertIndicator'
 import { Glyph, ICON_PATHS, Spinner } from '../icons'
 import type { BrowserTabState } from '../../../../shared/browser'
+import { allowedSplitDirections } from '../../../../shared/splitLayout'
 import { useAppearanceStore } from '../../stores/appearance'
 import { currentFocusedPaneId, useBrowserStore, windowIdentity } from '../../stores/browser'
 import { useT } from '../../i18n'
@@ -396,16 +397,17 @@ function TabItem({
   )
 }
 
-// 分栏按钮（分栏 B7）：每窗格标签栏行内恒渲染（单窗格与独立窗口同样——它是进入
-// 分栏的入口；窗格 id 无需传入，applySplitPreset 按窗口作用域路由）。独立组件使
+// 分栏按钮（分栏 B7；2026-12-12 规则收窄为按窗格可拆性显隐）：该窗格
+// allowedSplitDirections 非空才渲染——单窗格路径（paneId undefined）恒渲染（它是进入
+// 分栏的入口）；深度 ≥2（已是 1/4）或叶满 4 的窗格不再提供分栏入口。独立组件使
 // useSplitPickerWindow 的开合态只随本钮挂载；编排（开合 / mousedown-toggle 竞态 /
-// pick 消费）全在 useSplitPickerWindow，本组件只管视觉。stopPropagation 防触发外层
-// 拖拽/焦点链（SplitView 窗格根的 focusPane capture 先行不受影响——capture 阶段早于
-// 本钮的 bubble 处理）。
-function PaneSplitButton(): React.JSX.Element {
+// pick 消费）全在 useSplitPickerWindow（paneId 随钮传入，选项按发起窗格现算），本
+// 组件只管视觉。stopPropagation 防触发外层拖拽/焦点链（SplitView 窗格根的 focusPane
+// capture 先行不受影响——capture 阶段早于本钮的 bubble 处理）。
+function PaneSplitButton({ paneId }: { paneId?: string }): React.JSX.Element {
   const t = useT()
   const sessionId = useBrowserStore((s) => s.sessionId)
-  const { presented, onButtonMouseDown, onButtonClick } = useSplitPickerWindow()
+  const { presented, onButtonMouseDown, onButtonClick } = useSplitPickerWindow(paneId)
   return (
     <button
       type="button"
@@ -473,6 +475,16 @@ function TabStrip({ paneId }: { paneId?: string }): React.JSX.Element {
   const scopedActiveTabId = paneId !== undefined ? paneActiveTabId(layout, paneId) : activeTabId
   // 窗格总数（分栏 B5b）：关闭窗格钮的渲染条件——仅多窗格布局（>1）才有窗格处置语义
   const paneCount = useMemo(() => paneIdsInReadingOrder(layout).length, [layout])
+  // 分栏钮显隐（2026-12-12 规则收窄）：该窗格 allowedSplitDirections 非空才渲染——
+  // 单窗格路径按布局根叶判定（单叶恒可拆）；找不到窗格（布局漂移竞态）按不可拆隐藏
+  const canSplit = useMemo(() => {
+    if (paneId === undefined) return layout.type === 'pane'
+    try {
+      return allowedSplitDirections(layout, paneId).length > 0
+    } catch {
+      return false
+    }
+  }, [layout, paneId])
   // 栏内重排编排（2026-09-18）：单实例挂本层，本地预览序存在时以预览序渲染
   //（拖动 Tab 实时让位）；提交即全序覆盖回快照真相。悬停指示器与重排互斥
   //（跨窗拖拽 vs 本地手势），共用容器 ref 无冲突
@@ -576,9 +588,10 @@ function TabStrip({ paneId }: { paneId?: string }): React.JSX.Element {
       >
         <Glyph paths={ICON_PATHS.plus} strokeWidth={1.9} />
       </button>
-      {/* 分栏按钮（分栏 B7）：新建钮右侧恒渲染——单窗格与独立窗口同样（进入分栏的
-          入口；原型稿 .group-acts「分屏钮在左、关闭钮在右」并排序） */}
-      <PaneSplitButton />
+      {/* 分栏按钮（分栏 B7；2026-12-12 收窄为按窗格可拆性显隐）：新建钮右侧——单窗格
+          与可拆窗格渲染（进入分栏的入口；原型稿 .group-acts「分屏钮在左、关闭钮在右」
+          并排序）；不可拆窗格（深度 ≥2 / 叶满 4）不渲染 */}
+      {canSplit && <PaneSplitButton paneId={paneId} />}
       {/* 关闭窗格钮（分栏 B5b）：分栏钮右侧，仅多窗格布局渲染（paneCount > 1；
           单窗格与独立窗口单窗格无窗格处置语义不渲染） */}
       {paneId !== undefined && paneCount > 1 && <PaneCloseButton paneId={paneId} />}

@@ -142,20 +142,26 @@ function addWindow(h, id, sessionId, contentBounds) {
   return win
 }
 
-/** 源窗格 pane-A 的栏/网页区矩形（主窗原点 0,0） */
+/** 源窗格 pane-A 的栏/网页区矩形（主窗原点 0,0）——单窗格根叶，四向落区全开 */
 function setupSourcePane(h) {
   h.controller.setTabstripRect('main', PANE_A, rect(0, 0, 800, 40))
-  h.paneRects.set('main', [{ paneId: PANE_A, rect: rect(0, 40, 800, 560) }])
+  h.paneRects.set('main', [
+    { paneId: PANE_A, rect: rect(0, 40, 800, 560), zones: ['left', 'right', 'top', 'bottom'] }
+  ])
 }
 
-/** 同会话双窗格独立窗 w2：pane-B（x 0–400）/ pane-C（x 400–800），栏 y 0–40、网页区 y 40–600 */
+/**
+ * 同会话双窗格独立窗 w2：pane-B（x 0–400）/ pane-C（x 400–800），栏 y 0–40、网页区
+ * y 40–600。窗格语义 = 上下分栏布局的深度 1 子窗格（2026-12-12 逐层交替规则）：
+ * zones 只留 left/right——top/bottom 落区由控制器按 center 移入收口
+ */
 function setupTwoPaneTarget(h) {
   const win = addWindow(h, 'w2', 'sess-1', W2_BOUNDS)
   h.controller.setTabstripRect('w2', PANE_B, rect(0, 0, 400, 40))
   h.controller.setTabstripRect('w2', PANE_C, rect(400, 0, 400, 40))
   h.paneRects.set('w2', [
-    { paneId: PANE_B, rect: rect(0, 40, 400, 560) },
-    { paneId: PANE_C, rect: rect(400, 40, 400, 560) }
+    { paneId: PANE_B, rect: rect(0, 40, 400, 560), zones: ['left', 'right'] },
+    { paneId: PANE_C, rect: rect(400, 40, 400, 560), zones: ['left', 'right'] }
   ])
   return win
 }
@@ -164,7 +170,9 @@ function setupTwoPaneTarget(h) {
 function setupForeignTarget(h) {
   addWindow(h, 'w3', 'sess-2', W3_BOUNDS)
   h.controller.setTabstripRect('w3', PANE_X, rect(0, 0, 800, 40))
-  h.paneRects.set('w3', [{ paneId: PANE_X, rect: rect(0, 40, 800, 560) }])
+  h.paneRects.set('w3', [
+    { paneId: PANE_X, rect: rect(0, 40, 800, 560), zones: ['left', 'right', 'top', 'bottom'] }
+  ])
 }
 
 /** 开启拖拽会话：光标默认停在源窗格栏上（无悬停反馈的中性起点） */
@@ -259,7 +267,7 @@ test('同窗口其他窗格标签栏释放 → 移入该窗格（moved-window，
   assert.equal(h.calls.move[0].insertIndex, undefined)
 })
 
-test('同会话其他窗口：标签栏按 hint 插入移入、网页区 center 移入激活、四向拆分', async () => {
+test('同会话其他窗口：标签栏按 hint 插入移入、网页区 center 移入激活、允许方向拆分（zones 过滤收窄 top → center）', async () => {
   const h = createHarness()
   setupSourcePane(h)
   setupTwoPaneTarget(h)
@@ -297,7 +305,7 @@ test('同会话其他窗口：标签栏按 hint 插入移入、网页区 center 
   assert.equal(h.calls.move[4].targetPaneId, PANE_B)
   assert.equal(h.calls.move[4].insertIndex, undefined)
 
-  // 网页区四向 → 拆分（zone 透传）
+  // 网页区允许方向（left ∈ zones）→ 拆分（zone 透传）
   startDrag(h)
   assert.equal(await endDrag(h, 910, 300), 'split')
   assert.deepEqual(h.calls.split, [
@@ -310,28 +318,91 @@ test('同会话其他窗口：标签栏按 hint 插入移入、网页区 center 
     }
   ])
 
-  // 右窗格四向（top 带内）
+  // 右窗格 top 落区：不在 zones（只留 left/right）内 → center 移入（2026-12-12 收窄）
   startDrag(h)
-  assert.equal(await endDrag(h, 1350, 60), 'split')
-  assert.equal(h.calls.split[1].targetPaneId, PANE_C)
-  assert.equal(h.calls.split[1].zone, 'top')
+  assert.equal(await endDrag(h, 1350, 60), 'moved-window')
+  assert.equal(h.calls.move[5].targetWindowId, 'w2')
+  assert.equal(h.calls.move[5].targetPaneId, PANE_C)
+  assert.equal(h.calls.split.length, 1, 'top 落区不应触发拆分')
 })
 
 test('满 4 叶四向释放退化移入该窗格（moved-window，不拆分）', async () => {
   const h = createHarness()
   setupSourcePane(h)
   setupTwoPaneTarget(h)
-  // 目标窗补足 4 窗格矩形（pane-D/E 仅作矩形，无栏条目——栏外命中）
+  // 目标窗补足 4 窗格矩形（pane-D/E 仅作矩形，无栏条目——栏外命中；zones 空集 = 深度 2 语义）
   const panes = h.paneRects.get('w2')
   panes.push(
-    { paneId: PANE_D, rect: rect(0, 320, 400, 280) },
-    { paneId: 'pane-E', rect: rect(400, 320, 400, 280) }
+    { paneId: PANE_D, rect: rect(0, 320, 400, 280), zones: [] },
+    { paneId: 'pane-E', rect: rect(400, 320, 400, 280), zones: [] }
   )
   startDrag(h)
   assert.equal(await endDrag(h, 910, 300), 'moved-window')
   assert.equal(h.calls.move.length, 1)
   assert.equal(h.calls.move[0].targetPaneId, PANE_B)
   assert.deepEqual(h.calls.split, [])
+})
+
+// —— zones 过滤（2026-12-12 规则收窄）：可拆性在 paneContentAt 单点收口 ——
+
+test('zones 过滤：不可拆窗格四向均按 center 移入（悬停 dropZone 同步退化）', async () => {
+  const h = createHarness()
+  setupSourcePane(h)
+  setupTwoPaneTarget(h)
+  // 深度 2 形态（四宫格叶语义）：pane-B/C zones 空集 → 四向落区全部退化 center
+  h.paneRects.set('w2', [
+    { paneId: PANE_B, rect: rect(0, 40, 400, 560), zones: [] },
+    { paneId: PANE_C, rect: rect(400, 40, 400, 560), zones: [] }
+  ])
+  // 左带内释放 → center → moved-window
+  startDrag(h)
+  assert.equal(await endDrag(h, 910, 300), 'moved-window')
+  // top 带内释放 → center → moved-window
+  startDrag(h)
+  assert.equal(await endDrag(h, 1100, 60), 'moved-window')
+  assert.deepEqual(h.calls.split, [])
+  assert.equal(h.calls.move.length, 2)
+  // 悬停推送的 dropZone 同步退化 center（窗格级高亮保留，kind 仍 content）
+  const payloads = []
+  h.controller.onHoverChanged((p) => payloads.push(p))
+  screen.__cursor = { x: 910, y: 300 }
+  h.controller.dragStart({
+    sessionId: 'sess-1',
+    tabId: 'tab-1',
+    sourceWindowId: 'main',
+    sourcePaneId: PANE_A
+  })
+  assert.equal(payloads[payloads.length - 1].hoverWindowId, 'w2')
+  assert.equal(payloads[payloads.length - 1].dropPaneId, PANE_B)
+  assert.equal(payloads[payloads.length - 1].dropZone, 'center')
+  await endDrag(h, 910, 300)
+})
+
+test('zones 过滤：横分叉子窗格 left/right → center、top/bottom → split', async () => {
+  const h = createHarness()
+  setupSourcePane(h)
+  setupTwoPaneTarget(h)
+  // 左右分栏布局的深度 1 子窗格语义：zones 只留 top/bottom
+  h.paneRects.set('w2', [
+    { paneId: PANE_B, rect: rect(0, 40, 400, 560), zones: ['top', 'bottom'] },
+    { paneId: PANE_C, rect: rect(400, 40, 400, 560), zones: ['top', 'bottom'] }
+  ])
+  // left 落区不在 zones 内 → center 移入
+  startDrag(h)
+  assert.equal(await endDrag(h, 910, 300), 'moved-window')
+  assert.equal(h.calls.move[0].targetPaneId, PANE_B)
+  // top 落区在 zones 内 → split（zone 透传）
+  startDrag(h)
+  assert.equal(await endDrag(h, 1100, 60), 'split')
+  assert.deepEqual(h.calls.split, [
+    {
+      tabId: 'tab-1',
+      sourceWindowId: 'main',
+      targetWindowId: 'w2',
+      targetPaneId: PANE_B,
+      zone: 'top'
+    }
+  ])
 })
 
 test('异会话标签栏 rejected（零副作用）；异会话网页区不接收、按现状建新窗', async () => {

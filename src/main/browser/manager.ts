@@ -38,6 +38,7 @@ import { createDevToolsHost, type DevToolsHost } from './devtools'
 import { createBottomRoundedContainer, type BottomRoundedContainer } from './roundedBottomContainer'
 import {
   adjacentPane,
+  allowedSplitDirections,
   cloneTree,
   isValidSplitTreeShape,
   leavesInOrder,
@@ -46,6 +47,7 @@ import {
   setRatio as setRatioInTree,
   splitPane,
   type DropZone,
+  type SplitDirection,
   type SplitNode,
   type SplitPreset
 } from '../../shared/splitLayout'
@@ -195,8 +197,20 @@ export interface TabManager {
   applyFallbackBackground: (color: string) => void
   /** 切换焦点窗格（I3）：布局树中不存在的窗格 no-op；全屏期间不生效 */
   focusPane: (windowId: string, paneId: string) => BrowserSnapshot
-  /** 应用分栏预设布局（2026-12-11）：见分栏计划 R4；全屏期间不生效 */
+  /**
+   * 应用分栏预设布局（2026-12-11）：见分栏计划 R4。2026-12-12 规则收窄：预设只在
+   * 单窗格可用——该窗口叶数 > 1 时 no-op 返回快照。全屏期间不生效
+   */
   applySplitPreset: (windowId: string, preset: SplitPreset) => BrowserSnapshot
+  /**
+   * 已分栏窗格按方向拆分（2026-12-12 规则收窄，窗格分栏按钮径）：direction 须为
+   * allowedSplitDirections 的允许项（根叶两向皆可；horizontal 分叉子只能 'vertical'、
+   * vertical 分叉子只能 'horizontal'；深度 ≥2 或叶满 4 无允许项）——不允许即 no-op
+   * 返回快照。拆分落 zone：horizontal → 'right'、vertical → 'bottom'；新窗格各开一个
+   * 新标签页，焦点收口回拆分前的焦点窗格（newUserTab 的 activate 会把焦点切到新窗格，
+   * 创建完成后恢复）。全屏期间不生效；窗格不在树中 no-op
+   */
+  splitPaneAt: (windowId: string, paneId: string, direction: SplitDirection) => BrowserSnapshot
   /** 分界线比例（主进程钳制 0.25–0.75 后写树）；全屏期间不生效 */
   setSplitRatio: (windowId: string, nodeId: string, ratio: number) => BrowserSnapshot
   /**
@@ -1747,53 +1761,22 @@ export function createTabManager(
   }
 
   /**
-   * 应用分栏预设布局（分栏计划 R4）：已有窗格按阅读序对应到新树槽位，多出的窗格
-   * （absorbed）标签并入 placed 末槽（标签保活，已挂入的激活视图摘下不重挂——并入
-   * 窗格已有激活视图），空槽各开一个新标签页。焦点收口：预设前焦点仍在树中则恢复，
-   * 否则落首叶。全屏期间不生效
+   * 应用分栏预设布局（分栏计划 R4；2026-12-12 规则收窄）：预设只在单窗格可用——
+   * 入口守卫该窗口叶数 > 1 时 no-op 返回快照（已分栏的窗格不再接受预设切换，树的
+   * 深层调整只能走按方向的 splitPaneAt / 拖拽落区）。守卫后 presetTree 从单叶出发
+   * 不会再产生 absorbed 窗格（absorbed 并入逻辑已随之删除），实现即「建骨架 → 空
+   * 槽各开一个新标签页 → 焦点收口回原窗格」。全屏期间不生效
    */
   function applySplitPreset(windowId: string, preset: SplitPreset): BrowserSnapshot {
     if (htmlFullscreenByWindow.has(windowId)) return buildSnapshot(windowId)
     const layout = ensureLayout(windowId)
     const currentPaneIds = leavesInOrder(layout).map((leaf) => leaf.paneId)
+    // 新规则守卫：预设只对单窗格可用，多窗格 no-op
+    if (currentPaneIds.length > 1) return buildSnapshot(windowId)
     const previousFocusedPaneId = focusedPaneByWindow.get(windowId) ?? null
-    const { tree, absorbedPaneIds } = presetTree(preset, currentPaneIds)
+    const { tree } = presetTree(preset, currentPaneIds)
     const realized = realizePaneIds(tree)
     layoutByWindow.set(windowId, realized)
-    // absorbed 窗格标签并入 placed 末槽（标签保活）：窗格激活视图仍挂入的先摘下，
-    // 改 paneId 后不重挂——target 窗格已有激活视图挂入，并入标签未挂入即合规。
-    // 并入标签按吸收序（阅读序）接到 target 窗格既有标签末尾（Map 迭代序应用走
-    // applyTabOrder 单源），与 closePane merge 的接尾语义一致
-    const placed = currentPaneIds.slice(0, leavesInOrder(realized).length)
-    const targetPaneId = placed[placed.length - 1]
-    const win = getWindow(windowId)
-    const absorbedTabIds: string[] = []
-    for (const absorbedId of absorbedPaneIds) {
-      const absorbedActiveId = activeByPane.get(absorbedId) ?? null
-      const absorbedActive = absorbedActiveId !== null ? tabs.get(absorbedActiveId) : undefined
-      if (
-        absorbedActive &&
-        win &&
-        (absorbedActive.devtoolsHost || absorbedActive.clipHost.isAttachedTo(win))
-      ) {
-        detachView(absorbedActive)
-      }
-      for (const tab of tabs.values()) {
-        if (tab.windowId === windowId && tab.paneId === absorbedId) {
-          tab.paneId = targetPaneId
-          absorbedTabIds.push(tab.id)
-        }
-      }
-    }
-    if (absorbedTabIds.length > 0) {
-      const targetExisting = scopedTabIds(windowId).filter(
-        (tid) => tabs.get(tid)?.paneId === targetPaneId && !absorbedTabIds.includes(tid)
-      )
-      applyTabOrder([...targetExisting, ...absorbedTabIds])
-    }
-    // 吸收产生的窗格槽位孤儿先清（开新标签会向 activate 写 activeByPane，之后的清理
-    // 只删真孤儿，不误伤）
-    prunePaneSlots()
     // 空槽位各开一个新标签页（newUserTab → activate 会把焦点切到新窗格，创建全部
     // 完成后统一收口焦点）
     for (const leaf of leavesInOrder(realized)) {
@@ -1811,6 +1794,42 @@ export function createTabManager(
     } else {
       focusedPaneByWindow.set(windowId, finalLeaves[0]?.paneId ?? null)
     }
+    emitChange()
+    return buildSnapshot(windowId)
+  }
+
+  /**
+   * 已分栏窗格按方向拆分（2026-12-12 规则收窄，窗格分栏按钮径；语义见 TabManager
+   * splitPaneAt 接口注）：树改写走 splitPane 纯函数（zone：horizontal → 'right'、
+   * vertical → 'bottom'），可拆性由 allowedSplitDirections 前置裁决——不允许（错误
+   * 方向 / 深度 ≥2 / 叶满 4 / 窗格不在树中）一律 no-op 返回快照，不抛错。新窗格开
+   * 新页后焦点收口回拆分前的焦点窗格
+   */
+  function splitPaneAt(
+    windowId: string,
+    paneId: string,
+    direction: SplitDirection
+  ): BrowserSnapshot {
+    if (htmlFullscreenByWindow.has(windowId)) return buildSnapshot(windowId)
+    const layout = ensureLayout(windowId)
+    // 窗格须在树中；direction 须为该窗格允许项（含叶满 4 / 深度 ≥2 的不可拆裁决）
+    if (!leavesInOrder(layout).some((leaf) => leaf.paneId === paneId)) {
+      return buildSnapshot(windowId)
+    }
+    if (!allowedSplitDirections(layout, paneId).includes(direction)) {
+      return buildSnapshot(windowId)
+    }
+    const previousFocusedPaneId = focusedPaneIdOf(windowId)
+    const zone: DropZone = direction === 'horizontal' ? 'right' : 'bottom'
+    const newPane = allocatePaneId()
+    layoutByWindow.set(windowId, splitPane(layout, paneId, zone, newPane, allocateNodeId()))
+    // 新窗格初始化激活槽并开新页（newUserTab → activate 会把焦点切到新窗格）
+    activeByPane.set(newPane, null)
+    newUserTab(windowId, newPane)
+    // 焦点收口回拆分前的焦点窗格（拆分不改变窗口焦点语义；原窗格 = 拆分发起窗格，
+    // 通常即焦点窗格）
+    focusedPaneByWindow.set(windowId, previousFocusedPaneId ?? paneId)
+    alignEngineToFocused(windowId)
     emitChange()
     return buildSnapshot(windowId)
   }
@@ -2080,6 +2099,7 @@ export function createTabManager(
     setContainerOnly,
     focusPane,
     applySplitPreset,
+    splitPaneAt,
     setSplitRatio,
     closePane,
     getPaneRects,

@@ -105,9 +105,9 @@ export function createSplitPickerWindows(deps: {
     winReady: boolean
     /** 面板是否应可见（hide/blur 可先于首帧就绪到达，就绪时据此决定是否显窗） */
     visible: boolean
-    /** 缓存锚点与当前预设：宿主 move/resize 跟随重定位的数据源 */
+    /** 缓存锚点与当前选项：宿主 move/resize 跟随重定位的数据源 */
     anchor: SplitPickerAnchorPayload
-    currentPreset: SplitPickerShowPayload['currentPreset']
+    options: SplitPickerShowPayload['options']
     /** 就绪前最后一条 show 的数据（仅保留最新），就绪即 flush */
     pendingData: SplitPickerDataPayload | null
     /** 宿主 move/resize 跟随监听挂摘（show 挂、hide/dispose 摘，防泄漏） */
@@ -157,7 +157,7 @@ export function createSplitPickerWindows(deps: {
     const existing = children.get(windowId)
     if (existing) {
       existing.anchor = payload.anchor
-      existing.currentPreset = payload.currentPreset
+      existing.options = payload.options
       existing.visible = true
       // 复显重置穿通态：隐藏期若停在忽略态，复显后鼠标落面板实域无接管路径
       if (existing.passthrough) {
@@ -170,7 +170,7 @@ export function createSplitPickerWindows(deps: {
         return false
       }
       existing.win.setBounds(bounds)
-      const data: SplitPickerDataPayload = { currentPreset: payload.currentPreset }
+      const data: SplitPickerDataPayload = { options: payload.options }
       if (!existing.win.isDestroyed()) {
         if (existing.ready) {
           existing.win.webContents.send(SPLIT_PICKER_CHANNELS.data, data)
@@ -186,7 +186,7 @@ export function createSplitPickerWindows(deps: {
     // 懒创建：隐藏建窗，data flush 就绪后显窗（面板取焦供 blur 关闭语义）
     const initial = computeBounds(owner, payload.anchor)
     if (!initial.canPresent) return false
-    const data: SplitPickerDataPayload = { currentPreset: payload.currentPreset }
+    const data: SplitPickerDataPayload = { options: payload.options }
     const win = new BrowserWindow({
       x: initial.bounds.x,
       y: initial.bounds.y,
@@ -223,7 +223,7 @@ export function createSplitPickerWindows(deps: {
       winReady: false,
       visible: true,
       anchor: payload.anchor,
-      currentPreset: payload.currentPreset,
+      options: payload.options,
       pendingData: data,
       passthrough: false,
       detachFollow: () => undefined

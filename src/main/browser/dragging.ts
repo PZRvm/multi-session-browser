@@ -20,6 +20,10 @@
 //（splitTabToPane，返回 'split'）、异会话标签栏 rejected、异会话网页区与其余位置
 // 建新窗（分栏计划 B8 验证：异会话不接收、按现状建新窗）。落点在 dragEnd 按上报
 // 坐标重算，不消费悬停缓存的落点；hint 只在标签栏命中路径消费。
+// 2026-12-12 分栏规则收窄：窗格矩形逐项携带 zones（allowedDropZones 单源），网页区
+// zone 计算后按可拆性过滤——四向 zone 不在允许集内（不可拆窗格 / 违反逐层交替方向）
+// 一律按 center 移入处理（paneContentAt 单点过滤，悬停与 dragEnd 裁决同源收口）；
+// dropHighlight 行为不变（窗格级高亮保留）。
 // 分层约束：不拼分区串（persist:sess-<id> 单源在 registry）、不碰持久化、不直接持有
 // 页面视图——迁移一律经注入的 registry 原语（moveTabToWindow / splitTabToPane /
 // tearOffAt），高亮层经注入的 dropHighlight（其内部 WebContentsView 自管）；
@@ -205,10 +209,14 @@ export function createTabDragController(deps: {
     zone: DropZone
   ) => void
   /**
-   * 各窗格内容矩形（分栏 B8，registry 转发 manager.getPaneRects）：窗口内容坐标系
-   * 的 { paneId, rect } 列表——窗格网页区命中判定、zone 计算与满 4 叶预判的布局事实源
+   * 各窗格内容矩形（分栏 B8，registry 转发 manager.getPaneRects 并逐项补 zones）：
+   * 窗口内容坐标系的 { paneId, rect, zones } 列表——窗格网页区命中判定、zone 计算
+   * 与满 4 叶预判的布局事实源。zones = allowedDropZones（2026-12-12 规则收窄：该
+   * 窗格允许的四向落区；不可拆窗格为空集，算出的四向 zone 一律按 center 移入处理）
    */
-  getPaneContentRects: (windowId: string) => Array<{ paneId: string; rect: SetBoundsPayload }>
+  getPaneContentRects: (
+    windowId: string
+  ) => Array<{ paneId: string; rect: SetBoundsPayload; zones: DropZone[] }>
   /** 落点高亮覆盖层（分栏 B8，透明 WebContentsView「网页盖网页」载体）：挂/摘/级联清理 */
   dropHighlight: DropHighlight
   /** 跟随虚影窗（可选携带时 dragStart 建窗，轮询驱动跟随，收口统一销毁） */
@@ -379,14 +387,16 @@ export function createTabDragController(deps: {
    * 点命中的该窗口窗格网页区（分栏 B8）：窗格内容矩形（registry 转发 manager
    * getPaneRects——悬挂空集、全屏单叶整窗、零尺寸窗格不列入）叠加 contentBounds
    * 原点换算屏幕矩形，命中即按局部坐标算 zone。矩形列表缺失（会话无 manager 等极端
-   * 态）或窗口已销毁视为不命中
+   * 态）或窗口已销毁视为不命中。2026-12-12 规则收窄：算出的 zone 不在该窗格 zones
+   * （allowedDropZones）内 → 按 'center'（移入）处理——悬停与 dragEnd 裁决共用本
+   * 解析单源，四向落区在此一次过滤即同时收口两条路径
    */
   function paneContentAt(
     candidate: HitCandidate,
     point: { x: number; y: number }
   ): { paneId: string; zone: DropZone; rect: SetBoundsPayload } | null {
     if (candidate.win.isDestroyed()) return null
-    let panes: Array<{ paneId: string; rect: SetBoundsPayload }>
+    let panes: Array<{ paneId: string; rect: SetBoundsPayload; zones: DropZone[] }>
     try {
       panes = getPaneContentRects(candidate.windowId)
     } catch {
@@ -400,7 +410,7 @@ export function createTabDragController(deps: {
     } catch {
       return null
     }
-    for (const { paneId, rect } of panes) {
+    for (const { paneId, rect, zones } of panes) {
       if (rect.width <= 0 || rect.height <= 0) continue
       const sx = origin.x + rect.x
       const sy = origin.y + rect.y
@@ -410,11 +420,11 @@ export function createTabDragController(deps: {
         point.y >= sy &&
         point.y <= sy + rect.height
       ) {
-        return {
-          paneId,
-          zone: dropZoneFor(point.x - sx, point.y - sy, rect.width, rect.height),
-          rect
-        }
+        const computed = dropZoneFor(point.x - sx, point.y - sy, rect.width, rect.height)
+        // 可拆性过滤（2026-12-12）：四向 zone 不在该窗格允许集内 → 退化为移入
+        const zone: DropZone =
+          computed !== 'center' && !zones.includes(computed) ? 'center' : computed
+        return { paneId, zone, rect }
       }
     }
     return null
@@ -572,11 +582,12 @@ export function createTabDragController(deps: {
   }
 
   /**
-   * 网页区命中的裁决（分栏 B8 矩阵 c）：异会话窗口的窗格网页区不接收（分栏计划 B8
-   * 验证口径：不接收、按现状建新窗）；同会话——center 或该窗布局已满 4 叶 → 移入该
-   * 窗格并激活（'moved-window'，插入位 = 该窗格末位）；四向 → splitTabToPane 拆出
-   * 新窗格（'split'），拆分前置突变（全屏等布局命令不生效场景）抛错时回退移入，
-   * 落点不落空。回退移入仍失败按 stayed 收场
+   * 网页区命中的裁决（分栏 B8 矩阵 c；2026-12-12 zones 过滤已在 paneContentAt 收口
+   * ——不可拆窗格的四向 zone 一律以 center 到达本函数）：异会话窗口的窗格网页区不
+   * 接收（分栏计划 B8 验证口径：不接收、按现状建新窗）；同会话——center 或该窗布局
+   * 已满 4 叶 → 移入该窗格并激活（'moved-window'，插入位 = 该窗格末位）；四向 →
+   * splitTabToPane 拆出新窗格（'split'），拆分前置突变（全屏等布局命令不生效场景）
+   * 抛错时回退移入，落点不落空。回退移入仍失败按 stayed 收场
    */
   function adjudicateContent(
     active: DragSession,

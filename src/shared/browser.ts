@@ -39,6 +39,12 @@
 // tab-drag-hover / focus-address / find-request 增窗格字段；TabDragOutcome 增 'split'。
 // 单窗格（single 布局）下各载荷与旧契约兼容。activeTabId / devtoolsOpen 的语义收窄为
 // 「焦点窗格的激活标签」。
+// 2026-12-12 分栏规则收窄（用户裁决，修订记录 = 分栏计划 Phase 2）：SplitPreset 移除
+// single 与 three（预设只在单窗格可用）；已分栏窗格只能垂直于父分叉方向再拆，深度 ≥2
+// 或叶满 4 不可拆（shared/splitLayout 的 paneDepth / allowedSplitDirections /
+// allowedDropZones 单源）；窗格分栏按钮与拖拽落区按可拆性退化；新增 split-pane 命令
+//（窗格按钮径的方向拆分，见 SplitPaneCommandPayload）。旧数据里的 three 形态天然满足
+// 逐层交替，仍可渲染。
 
 import type { DropZone, SplitNode, SplitPreset } from './splitLayout'
 
@@ -69,6 +75,8 @@ export const BROWSER_CHANNELS = {
   focusPane: 'browser:focus-pane',
   /** 关闭窗格（带处置动作），编排见分栏计划「关闭窗格」节 */
   closePane: 'browser:close-pane',
+  /** 已分栏窗格按方向拆分（2026-12-12 规则收窄：窗格按钮径，方向须为 allowedSplitDirections 允许项），见 SplitPaneCommandPayload */
+  splitPane: 'browser:split-pane',
   dragStart: 'browser:tab-drag-start',
   dragEnd: 'browser:tab-drag-end',
   dragInsert: 'browser:tab-drag-insert',
@@ -314,9 +322,21 @@ export interface PanesBoundsPayload {
   panes: Array<{ paneId: string; rect: SetBoundsPayload }>
 }
 
-/** 分栏预设切换（apply-split-preset） */
+/** 分栏预设切换（apply-split-preset）：预设只在单窗格可用（2026-12-12 规则收窄，多叶主进程 no-op） */
 export interface ApplySplitPresetPayload {
   preset: SplitPreset
+}
+
+/**
+ * 已分栏窗格按方向拆分（split-pane，2026-12-12 规则收窄）：direction 须为该窗格
+ * allowedSplitDirections 的允许项（左右分叉子窗格只能 'vertical'、上下分叉子窗格只能
+ * 'horizontal'、根叶两向皆可）；不允许（含深度 ≥2、叶满 4）主进程 no-op 返回快照。
+ * 拆出的新窗格落在 paneId 叶的右/下侧（zone 映射：horizontal → 'right'、vertical →
+ * 'bottom'），各开一个新标签页，焦点收口回原窗格
+ */
+export interface SplitPaneCommandPayload {
+  paneId: string
+  direction: 'horizontal' | 'vertical'
 }
 
 /** 分界线比例提交（set-split-ratio）：主进程钳制后写树 */

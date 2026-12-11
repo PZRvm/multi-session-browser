@@ -505,7 +505,7 @@ test('closePane：焦点叶被移除时焦点转移给相邻窗格', () => {
   assert.equal(s3.focusedPaneId, pane1)
 })
 
-test('applySplitPreset quad：四窗格各一页（I4 上限）；再切 two-columns 吸收多余窗格', () => {
+test('applySplitPreset quad：四窗格各一页（I4 上限）；多窗格再切预设 no-op（2026-12-12 收窄）', () => {
   const h = createHarness()
   const t1 = h.manager.newTab().activeTabId
   const s2 = h.manager.applySplitPreset('main', 'quad')
@@ -518,30 +518,118 @@ test('applySplitPreset quad：四窗格各一页（I4 上限）；再切 two-col
   // 四宫格各窗格标签按阅读序为 [t1, t2, t3, t4]
   const quadIds = s2.tabs.map((tab) => tab.id)
   assert.deepEqual(quadIds, [t1, ...quadIds.slice(1)])
-  const [t2, t3, t4] = quadIds.slice(1)
-  // 切两栏：前两窗格对应槽位，后两窗格标签按吸收序接到第二槽末尾
+  // 2026-12-12 规则收窄：预设只在单窗格可用——多窗格再切预设一律 no-op（返回快照
+  // 引用相等 = 零改动），树形只能经 splitPaneAt / 拖拽落区调整
   const s3 = h.manager.applySplitPreset('main', 'two-columns')
-  const leaves2 = leavesInOrder(s3.layout)
-  assert.equal(leaves2.length, 2)
-  assertInvariants(s3, '四宫格收两栏后')
+  assert.equal(s3, s2)
+  assert.equal(leavesInOrder(s3.layout).length, 4)
   assert.deepEqual(
-    s3.tabs.filter((tab) => tab.paneId === leaves2[0].paneId).map((tab) => tab.id),
-    [t1]
-  )
-  assert.deepEqual(
-    s3.tabs.filter((tab) => tab.paneId === leaves2[1].paneId).map((tab) => tab.id),
-    [t2, t3, t4]
+    s3.tabs.map((tab) => tab.id),
+    quadIds
   )
 })
 
-test('closeTab 后 splitPane 前置：单窗格 applySplitPreset single 收拢多窗格', () => {
+test('applySplitPreset 多窗格 no-op：预设对已分栏窗口零副作用', () => {
   const h = createHarness()
   h.manager.newTab()
-  h.manager.applySplitPreset('main', 'two-columns')
-  const s3 = h.manager.applySplitPreset('main', 'single')
-  assert.equal(leavesInOrder(s3.layout).length, 1)
-  assertInvariants(s3, '收单屏后')
-  assert.equal(s3.tabs.length, 2)
+  const s2 = h.manager.applySplitPreset('main', 'two-columns')
+  // 两种预设均 no-op：布局、标签、焦点全不动（结构共享使快照引用相等）
+  const s3 = h.manager.applySplitPreset('main', 'two-rows')
+  assert.equal(s3, s2)
+  const s4 = h.manager.applySplitPreset('main', 'quad')
+  assert.equal(s4, s2)
+  assert.equal(leavesInOrder(s4.layout).length, 2)
+  assertInvariants(s4, '多窗格预设 no-op 后')
+  assert.equal(s4.tabs.length, 2)
+})
+
+// —— 2026-12-12 规则收窄：splitPaneAt（窗格按钮径的按方向拆分） ——
+
+test('splitPaneAt 根叶横拆/纵拆：新窗格右/下侧、新窗格各开新页、焦点收口回原窗格', () => {
+  // 横拆（horizontal → zone 'right'，新叶在阅读序后位）
+  const h1 = createHarness()
+  const s1 = h1.manager.newTab()
+  const t1 = s1.activeTabId
+  const pane1 = s1.focusedPaneId
+  const s2 = h1.manager.splitPaneAt('main', pane1, 'horizontal')
+  assertInvariants(s2, '根叶横拆后')
+  const leaves2 = leavesInOrder(s2.layout)
+  assert.equal(leaves2.length, 2)
+  assert.equal(leaves2[0].paneId, pane1, '原窗格保留左位')
+  const paneR = leaves2[1].paneId
+  // 新窗格各开一个新标签页（原窗格标签不动）
+  assert.equal(s2.tabs.filter((tab) => tab.paneId === paneR).length, 1)
+  assert.deepEqual(
+    s2.tabs.filter((tab) => tab.paneId === pane1).map((tab) => tab.id),
+    [t1]
+  )
+  // 焦点收口回拆分前焦点窗格（原窗格），激活 Tab 不变
+  assert.equal(s2.focusedPaneId, pane1)
+  assert.equal(s2.activeTabId, t1)
+  // 新窗格视图已挂入并激活其新页
+  const newPaneTabId = s2.tabs.find((tab) => tab.paneId === paneR).id
+  assert.equal(artifactFor(h1, newPaneTabId).clip.__state.attachedTo, h1.windows.get('main'))
+
+  // 纵拆（vertical → zone 'bottom'，新叶在下）
+  const h2 = createHarness()
+  const p1 = h2.manager.newTab().focusedPaneId
+  const s3 = h2.manager.splitPaneAt('main', p1, 'vertical')
+  assertInvariants(s3, '根叶纵拆后')
+  const rowsLeaves = leavesInOrder(s3.layout)
+  assert.equal(rowsLeaves.length, 2)
+  assert.equal(rowsLeaves[0].paneId, p1)
+  // 纵切根：树形 = vertical [p1, 新叶]
+  assert.equal(s3.layout.direction, 'vertical')
+})
+
+test('splitPaneAt 深度 1 垂直于父方向成功：横分叉子窗格上下拆出第三窗格', () => {
+  const h = createHarness()
+  const pane1 = h.manager.newTab().focusedPaneId
+  const s2 = h.manager.splitPaneAt('main', pane1, 'horizontal')
+  const pane2 = leavesInOrder(s2.layout)[1].paneId
+  const tabsBefore = s2.tabs.length
+  // 横分叉的子窗格按交替规则上下拆（'vertical'）→ 深度 2 嵌套，叶数 3
+  const s3 = h.manager.splitPaneAt('main', pane2, 'vertical')
+  assertInvariants(s3, '深度 1 纵拆后')
+  const leaves = leavesInOrder(s3.layout)
+  assert.equal(leaves.length, 3)
+  // 树形恒逐层交替：根 horizontal，被拆子树 vertical
+  assert.equal(s3.layout.direction, 'horizontal')
+  const rightSubtree = s3.layout.children[1]
+  assert.equal(rightSubtree.direction, 'vertical')
+  assert.equal(rightSubtree.children[0].paneId, pane2)
+  // 新窗格开新页（共 3 页：2 旧 + 1 新）
+  assert.equal(s3.tabs.length, tabsBefore + 1)
+  // 焦点收口回拆分前焦点窗格（第一次拆分后焦点在 pane1，本轮拆分不改变它）
+  assert.equal(s3.focusedPaneId, pane1)
+})
+
+test('splitPaneAt no-op 矩阵：错误方向 / 深度 2 / 叶满 4 / 全屏 / 未知窗格', () => {
+  const h = createHarness()
+  const pane1 = h.manager.newTab().focusedPaneId
+  const s1 = h.manager.splitPaneAt('main', pane1, 'horizontal')
+  const pane2 = leavesInOrder(s1.layout)[1].paneId
+  // 错误方向（horizontal 分叉子只能 vertical）：no-op 返回同引用快照
+  assert.equal(h.manager.splitPaneAt('main', pane1, 'horizontal'), s1)
+  assert.equal(h.manager.splitPaneAt('main', pane2, 'horizontal'), s1)
+  // 深度 1 正确方向推进到四叶（vertical → 每窗格深度 2）
+  h.manager.splitPaneAt('main', pane1, 'vertical')
+  const s3 = h.manager.splitPaneAt('main', pane2, 'vertical')
+  assert.equal(leavesInOrder(s3.layout).length, 4)
+  assertInvariants(s3, '四叶后')
+  // 深度 2：任一窗格任一方向 no-op
+  for (const leaf of leavesInOrder(s3.layout)) {
+    assert.equal(h.manager.splitPaneAt('main', leaf.paneId, 'horizontal'), s3)
+    assert.equal(h.manager.splitPaneAt('main', leaf.paneId, 'vertical'), s3)
+  }
+  // 全屏期间布局命令不生效：no-op
+  const activeId = s3.activeTabId
+  artifactFor(h, activeId).view.webContents.__emit('enter-html-full-screen')
+  const s4 = h.manager.splitPaneAt('main', leavesInOrder(s3.layout)[0].paneId, 'horizontal')
+  assert.equal(leavesInOrder(s4.layout).length, 4)
+  // 未知窗格 no-op
+  assert.equal(h.manager.splitPaneAt('main', 'pane-nope', 'horizontal'), s4)
+  wcOf(h, activeId).__emit('leave-html-full-screen')
 })
 
 test('多窗格 HTML 全屏：只挂全屏一个视图、其余摘下保活，退出全部重挂', () => {
@@ -1068,9 +1156,9 @@ test('restoreLayout 成功：落盘 paneId 直用、焦点钳制回退首叶、�
   assert.equal(snap.focusedPaneId, 'pane-12')
 })
 
-test('restore 后 paneSeq 不复用：预设空槽分配的窗格 id 落在落盘最大编号之后', () => {
+test('restore 后 paneSeq 不复用：恢复树后再拆分分配的窗格 id 落在落盘最大编号之后', () => {
   const h = createHarness()
-  // 落盘编号恰好与分配器起点撞号（pane-1/pane-2）：不推进则空槽会复用这两个 id
+  // 落盘编号恰好与分配器起点撞号（pane-1/pane-2）：不推进则新拆分窗格会复用这两个 id
   assert.equal(
     h.manager.restoreLayout(
       'main',
@@ -1079,11 +1167,15 @@ test('restore 后 paneSeq 不复用：预设空槽分配的窗格 id 落在落�
     ),
     true
   )
-  const s2 = h.manager.applySplitPreset('main', 'quad')
+  // 恢复链先建齐各窗格标签（applyRestore 同构，I1「窗格至少一标签」前提）
+  h.manager.newTab('https://a.example', 'main', 'pane-1')
+  h.manager.newTab('https://b.example', 'main', 'pane-2')
+  // 2026-12-12 规则收窄：预设只在单窗格可用，恢复树（两叶）上的新窗格走 splitPaneAt
+  const s2 = h.manager.splitPaneAt('main', 'pane-1', 'vertical')
   const ids = leavesInOrder(s2.layout).map((leaf) => leaf.paneId)
-  // 阅读序：pane-1/pane-2 占前两槽，后两槽新分配 pane-3/pane-4（不复用落盘编号）
-  assert.deepEqual(ids, ['pane-1', 'pane-2', 'pane-3', 'pane-4'])
-  assertInvariants(s2, 'restore 后切四宫格')
+  // 阅读序：pane-1 纵切（原叶保上位），新分配 pane-3 为其下叶（不复用落盘编号 pane-1/pane-2）
+  assert.deepEqual(ids, ['pane-1', 'pane-3', 'pane-2'])
+  assertInvariants(s2, 'restore 后拆分')
 })
 
 test('restore 后 newTab：paneId 命中落指定窗格、不在树中回退焦点窗格（newTab 既有语义）', () => {

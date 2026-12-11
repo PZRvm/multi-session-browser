@@ -1,6 +1,6 @@
 import { handleUpdateMutation } from '../updatePreparation'
-// 浏览器 IPC handlers：四十九条通道（浏览器域 31 条（25 命令 + 6 推送，含分栏四命令
-// apply-split-preset / set-split-ratio / focus-pane / close-pane）+ 建议子窗域
+// 浏览器 IPC handlers：五十条通道（浏览器域 32 条（26 命令 + 6 推送，含分栏命令
+// apply-split-preset / split-pane / set-split-ratio / focus-pane / close-pane）+ 建议子窗域
 // 7 条（原生子窗口化专项：4 命令 + 3 推送）+ 扩展面板子窗域 4 条 + 分栏选择器子窗域
 // 7 条（2026-12-11 分栏 B7：3 命令 + 4 推送/承载））的装配层。
 // 命令一律先经 registry.resolveSenderScope 按来源窗口解析作用域——主窗口来源
@@ -35,10 +35,11 @@ import {
   type OkResult,
   type PanesBoundsPayload,
   type SetSplitRatioPayload,
+  type SplitPaneCommandPayload,
   type TabDragOutcome,
   type TabDragPreviewPayload
 } from '../../shared/browser'
-import type { SplitPreset } from '../../shared/splitLayout'
+import type { SplitDirection, SplitPreset } from '../../shared/splitLayout'
 import { HISTORY_CHANNELS, SUGGEST_MAX_RESULTS } from '../../shared/history'
 import type { HistoryEntry } from '../../shared/history'
 import { OMNIBOX_SUGGEST_CHANNELS, SUGGEST_TEXT_MAX } from '../../shared/omniboxSuggest'
@@ -515,23 +516,22 @@ export function registerBrowserIpc(
     })
   )
 
-  // —— 分栏命令域（2026-12-11，契约见 shared/browser.ts 头注 2026-12-11 节）——
-  // 四条命令均 requireScope（paneId/nodeId 归属校验在 manager 内完成），
+  // —— 分栏命令域（2026-12-11；2026-12-12 规则收窄，契约见 shared/browser.ts 头注）——
+  // 五条命令均 requireScope（paneId/nodeId 归属校验在 manager 内完成），
   // handleUpdateMutation 包裹（更新准备期拦截），载荷结构垃圾按命令口径拒绝
 
-  /** 分栏预设闭集（shared/splitLayout 的 SplitPreset 五枚举，跨 IPC 边界显式校验） */
-  const SPLIT_PRESETS: readonly SplitPreset[] = [
-    'single',
-    'two-columns',
-    'two-rows',
-    'three',
-    'quad'
-  ]
+  /** 分栏预设闭集（shared/splitLayout 的 SplitPreset 三枚举，2026-12-12 收窄：single 与 three 已移除，跨 IPC 边界显式校验） */
+  const SPLIT_PRESETS: readonly SplitPreset[] = ['two-columns', 'two-rows', 'quad']
+
+  /** 拆分方向闭集（split-pane 命令载荷守卫用） */
+  const SPLIT_DIRECTIONS: readonly SplitDirection[] = ['horizontal', 'vertical']
 
   /**
    * 分栏布局选择器子窗 show 载荷运行时守卫（parseExtensionsPanelShow 同口径）：anchor
    * 四有限数（x/y 非负——内容坐标系不会为负，负值属垃圾入参整单拒绝；宽高须为正）、
-   * currentPreset ∈ SPLIT_PRESETS（与 apply-split-preset 命令同闭集单源）
+   * options 非空且 ≤3（2026-12-12 规则收窄：单叶三预设 / 深度 1 单方向选项），条目
+   * key/label 非空字符串（label 截断防超长）、preset ∈ SPLIT_PRESETS、direction ∈
+   * 闭集（与 apply-split-preset / split-pane 命令同闭集单源）
    */
   function parseSplitPickerShow(value: unknown): SplitPickerShowPayload {
     if (!isRecord(value) || !isRecord(value.anchor)) throw invalidParams()
@@ -543,16 +543,36 @@ export function registerBrowserIpc(
     }
     if (anchor.x < 0 || anchor.y < 0) throw invalidParams()
     if (anchor.width <= 0 || anchor.height <= 0) throw invalidParams()
-    if (!SPLIT_PRESETS.includes(value.currentPreset as SplitPreset)) throw invalidParams()
-    return { anchor, currentPreset: value.currentPreset as SplitPreset }
+    if (!Array.isArray(value.options) || value.options.length === 0 || value.options.length > 3) {
+      throw invalidParams()
+    }
+    const options: SplitPickerShowPayload['options'] = value.options.map((item) => {
+      if (!isRecord(item) || typeof item.key !== 'string' || item.key.length === 0) {
+        throw invalidParams()
+      }
+      const option: SplitPickerShowPayload['options'][number] = {
+        key: item.key,
+        label: typeof item.label === 'string' ? item.label.slice(0, 64) : item.key
+      }
+      if (item.preset !== undefined) {
+        if (!SPLIT_PRESETS.includes(item.preset as SplitPreset)) throw invalidParams()
+        option.preset = item.preset as SplitPreset
+      }
+      if (item.direction !== undefined) {
+        if (!SPLIT_DIRECTIONS.includes(item.direction as SplitDirection)) throw invalidParams()
+        option.direction = item.direction as SplitDirection
+      }
+      return option
+    })
+    return { anchor, options }
   }
 
-  /** 分栏布局选择器子窗 pick 载荷运行时守卫（parseExtensionsPanelPick 同口径双语义）：pick 时 preset ∈ 闭集，dismiss 无附加字段 */
+  /** 分栏布局选择器子窗 pick 载荷运行时守卫（parseExtensionsPanelPick 同口径双语义）：pick 时 key 为非空字符串（语义对账在宿主侧），dismiss 无附加字段 */
   function parseSplitPickerPick(value: unknown): SplitPickerPickPayload {
     if (!isRecord(value)) throw invalidParams()
     if (value.kind === 'dismiss') return { kind: 'dismiss' }
-    if (value.kind === 'pick' && SPLIT_PRESETS.includes(value.preset as SplitPreset)) {
-      return { kind: 'pick', preset: value.preset as SplitPreset }
+    if (value.kind === 'pick' && typeof value.key === 'string' && value.key.length > 0) {
+      return { kind: 'pick', key: value.key }
     }
     throw invalidParams()
   }
@@ -569,6 +589,27 @@ export function registerBrowserIpc(
         const request: ApplySplitPresetPayload = { preset: payload.preset as SplitPreset }
         return manager.applySplitPreset(scope.windowId, request.preset)
       })
+  )
+
+  // splitPane：已分栏窗格按方向拆分（2026-12-12 规则收窄）。direction 闭集守卫；
+  // paneId 归属与可拆性（叶满 4 / 深度 ≥2 / 方向须垂直于父分叉）由 manager 按
+  // allowedSplitDirections 裁决，不允许 no-op 返回快照
+  handleUpdateMutation(BROWSER_CHANNELS.splitPane, (event, payload: unknown): BrowserSnapshot =>
+    logFailure(BROWSER_CHANNELS.splitPane, payload, () => {
+      const scope = requireScope(event)
+      if (
+        !isRecord(payload) ||
+        typeof payload.paneId !== 'string' ||
+        !SPLIT_DIRECTIONS.includes(payload.direction as SplitDirection)
+      ) {
+        throw invalidParams()
+      }
+      const request: SplitPaneCommandPayload = {
+        paneId: payload.paneId,
+        direction: payload.direction as SplitDirection
+      }
+      return manager.splitPaneAt(scope.windowId, request.paneId, request.direction)
+    })
   )
 
   // setSplitRatio：分界线比例提交（ratio 有限数字守卫，钳制在 manager）
@@ -1043,6 +1084,6 @@ export function registerBrowserIpc(
   )
 
   console.log(
-    '[browser] IPC handlers 已注册（49 条通道：浏览器域 31 + 建议子窗域 7 + 扩展面板子窗域 4 + 分栏选择器子窗域 7，含历史补全与页内查找各 2 条、分栏命令 4 条）'
+    '[browser] IPC handlers 已注册（50 条通道：浏览器域 32 + 建议子窗域 7 + 扩展面板子窗域 4 + 分栏选择器子窗域 7，含历史补全与页内查找各 2 条、分栏命令 5 条）'
   )
 }

@@ -1,7 +1,13 @@
 // 会话内分栏的布局纯函数：布局是一棵二叉树，叶是窗格，分叉是左右（horizontal）或上下（vertical）的切分。
 // 本模块零依赖（不引 electron / node / react），主进程与渲染层共用；全部函数纯、不改入参，非法输入抛中文 Error。
 
-export type SplitPreset = 'single' | 'two-columns' | 'two-rows' | 'three' | 'quad'
+/**
+ * 分栏预设闭集（2026-12-12 规则收窄）：预设只在单窗格可用，'single'（单屏，无需操作）
+ * 与 'three'（三栏，违反逐层交替方向）整体移除——树形状恒为「逐层交替方向、深度 ≤2、
+ * 叶 ≤4」，旧落盘数据里的 three 形态（horizontal 根 + 右侧 vertical）天然满足交替，
+ * 仍可渲染，只是 UI 不再提供该预设
+ */
+export type SplitPreset = 'two-columns' | 'two-rows' | 'quad'
 export type DropZone = 'left' | 'right' | 'top' | 'bottom' | 'center'
 export type SplitDirection = 'horizontal' | 'vertical' // horizontal=左右分栏，vertical=上下分栏
 
@@ -30,9 +36,6 @@ export const SPLIT_MAX_PANES = 4
 export const SPLIT_RATIO_MIN = 0.25
 export const SPLIT_RATIO_MAX = 0.75
 
-// 三栏预设的分界取 1.2 : 2.2（原型稿 bindResizer 的取值），约 0.545，落在钳制区间内。
-const THREE_RATIO = 1.2 / 2.2
-
 /** 阅读序（先左后右、先上后下）的叶列表。 */
 export function leavesInOrder(tree: SplitNode): SplitPane[] {
   assertValidNode(tree)
@@ -49,7 +52,8 @@ export function leafCount(tree: SplitNode): number {
 
 /**
  * 预设的骨架树，叶位都是空串占位，nodeId 按创建序编为 p1、p2…（一次调用内唯一）。
- * 单屏是单叶，没有骨架，传入即抛错。
+ * 2026-12-12 规则收窄：闭集只剩左右/上下/四宫格三种骨架（全部满足逐层交替方向），
+ * single 与未知预设同样抛中文错。
  */
 export function presetSkeleton(preset: SplitPreset): SplitFork {
   let seq = 0
@@ -68,17 +72,11 @@ export function presetSkeleton(preset: SplitPreset): SplitFork {
       return fork('horizontal', 0.5, leaf(), leaf())
     case 'two-rows':
       return fork('vertical', 0.5, leaf(), leaf())
-    case 'three': {
-      const right = fork('vertical', 0.5, leaf(), leaf())
-      return fork('horizontal', THREE_RATIO, leaf(), right)
-    }
     case 'quad': {
       const left = fork('horizontal', 0.5, leaf(), leaf())
       const right = fork('horizontal', 0.5, leaf(), leaf())
       return fork('vertical', 0.5, left, right)
     }
-    case 'single':
-      throw new Error('single 是单叶布局，不走骨架')
     default:
       throw new Error(`未知分栏预设：${String(preset)}`)
   }
@@ -87,7 +85,7 @@ export function presetSkeleton(preset: SplitPreset): SplitFork {
 /**
  * 用预设骨架造树：paneIds 按阅读序填进叶，多余的不丢，作为 absorbedPaneIds 返回
  * （调用方语义：这些标签并入最后一个填上的叶）；不足的叶 paneId 置空串占位。
- * 单屏是单叶：第一个 id 落叶，其余并入。
+ * 2026-12-12 规则收窄：预设只在单窗格可用（调用方守卫），单叶出发 absorbed 恒为空。
  */
 export function presetTree(
   preset: SplitPreset,
@@ -95,10 +93,6 @@ export function presetTree(
 ): { tree: SplitNode; absorbedPaneIds: string[] } {
   for (const id of paneIds) {
     assertId(id, '窗格 id')
-  }
-  if (preset === 'single') {
-    const [first, ...rest] = paneIds
-    return { tree: { type: 'pane', paneId: first ?? '' }, absorbedPaneIds: rest }
   }
   const skeleton = presetSkeleton(preset)
   const leaves: SplitPane[] = []
@@ -229,6 +223,65 @@ export function isTopRow(tree: SplitNode, paneId: string): boolean {
     throw new Error(`找不到窗格：${paneId}`)
   }
   return path.steps.every((step) => !(step.node.direction === 'vertical' && step.branch === 1))
+}
+
+/**
+ * 窗格深度（2026-12-12 规则收窄）：从根到该叶途经的分叉数（根叶 = 0，一次拆分的
+ * 子窗格 = 1）。深度 ≥2 等价于「已是 1/4」——第二层拆分不允许再拆。找不到窗格
+ * 抛错（isTopRow 同款口径）。
+ */
+export function paneDepth(tree: SplitNode, paneId: string): number {
+  assertValidNode(tree)
+  assertId(paneId, '窗格 id')
+  const path = findPanePath(tree, paneId, [])
+  if (!path) {
+    throw new Error(`找不到窗格：${paneId}`)
+  }
+  return path.steps.length
+}
+
+/**
+ * 该窗格允许的拆分方向（2026-12-12 规则收窄，树的形状恒为「逐层交替方向、深度 ≤2、
+ * 叶 ≤4」）：
+ * - 叶数已达 SPLIT_MAX_PANES 或深度 ≥2 → []（不可再拆）；
+ * - 深度 0（根叶，唯一窗格）→ ['horizontal', 'vertical']（单窗格任拆）；
+ * - 深度 1 → 父分叉方向取垂直（horizontal 分叉的子只能上下拆 ['vertical']，
+ *   vertical 分叉的子只能左右拆 ['horizontal']）。
+ * 找不到窗格抛错。
+ */
+export function allowedSplitDirections(
+  tree: SplitNode,
+  paneId: string
+): Array<'horizontal' | 'vertical'> {
+  assertValidNode(tree)
+  assertId(paneId, '窗格 id')
+  const path = findPanePath(tree, paneId, [])
+  if (!path) {
+    throw new Error(`找不到窗格：${paneId}`)
+  }
+  if (countLeaves(tree) >= SPLIT_MAX_PANES) return []
+  if (path.steps.length >= 2) return []
+  if (path.steps.length === 0) return ['horizontal', 'vertical']
+  const parent = path.steps[path.steps.length - 1].node
+  return parent.direction === 'horizontal' ? ['vertical'] : ['horizontal']
+}
+
+/**
+ * 该窗格允许的拖拽落区（2026-12-12 规则收窄）：allowedSplitDirections 的落区映射
+ * ——horizontal → ['left','right']、vertical → ['top','bottom']；不可拆 → []
+ * （拖拽裁决把四向一律按 center 移入处理，消费方 dragging.ts）。
+ */
+export function allowedDropZones(tree: SplitNode, paneId: string): DropZone[] {
+  const directions = allowedSplitDirections(tree, paneId)
+  const zones: DropZone[] = []
+  for (const direction of directions) {
+    if (direction === 'horizontal') {
+      zones.push('left', 'right')
+    } else {
+      zones.push('top', 'bottom')
+    }
+  }
+  return zones
 }
 
 /** 深拷贝布局树，与原树完全隔离。 */

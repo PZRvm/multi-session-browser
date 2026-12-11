@@ -668,8 +668,10 @@ app.whenReady().then(async () => {
   // 空态，天然覆盖「会话 manager 仍在注册表」的 dragEnd 重验判据。虚影窗（阶段 9
   // 修订追加：透明置顶预览窗随光标跟随）随拖拽会话生命周期由控制器统一驱动。
   // 分栏 B8（2026-12-11）：getPaneContentRects 转发 registry.getPaneRects（窗格内容
-  // 矩形命中与满 4 叶预判）、splitTabToPane 转发 registry 同名拆分迁移、dropHighlight
-  // 透明覆盖层承担网页区落点高亮（模块级引用供 closed 级联 dispose）
+  // 矩形命中与满 4 叶预判；2026-12-12 规则收窄起逐项携带 zones = allowedDropZones，
+  // 不可拆窗格的四向落区由控制器按 center 移入收口）、splitTabToPane 转发 registry
+  // 同名拆分迁移、dropHighlight 透明覆盖层承担网页区落点高亮（模块级引用供 closed
+  // 级联 dispose）
   const dropHighlight = createDropHighlight()
   dragDropHighlight = dropHighlight
   const tabDragController = createTabDragController({

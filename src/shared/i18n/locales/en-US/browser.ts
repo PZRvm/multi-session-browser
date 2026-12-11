@@ -155,18 +155,23 @@ export const browser: Dictionary['browser'] = {
      *  multi-pane layouts) */
     closePaneAria: 'Close this pane'
   },
-  /** Split layout picker child window (B7, native child window; five items in one
-   *  row grid, current preset checked) */
+  /** Split layout picker child window (B7, native child window; options in one row
+   *  grid; 2026-12-12 rule narrowing: options follow the initiated pane's allowed
+   *  split directions, no current-preset check, three-column preset removed) */
   splitPicker: {
     /** Panel title (role=dialog aria-label and visible title line, same word) */
     title: 'Split layout',
-    /** Five layout option labels (prototype openSplitPopover order: single /
-     *  columns / rows / three / grid) */
-    single: 'Single',
+    /** Preset option labels (the three presets available on a single pane; the
+     *  single-pane preset was removed with the rule narrowing) */
     twoColumns: 'Columns',
     twoRows: 'Rows',
-    three: 'Three',
-    quad: 'Grid'
+    quad: 'Grid',
+    /** Direction option label (split panes list a single direction; horizontal =
+     *  split left-right) */
+    splitHorizontal: 'Split left-right',
+    /** Direction option label (split panes list a single direction; vertical =
+     *  split top-bottom) */
+    splitVertical: 'Split top-bottom'
   },
 
   extpanel: {
