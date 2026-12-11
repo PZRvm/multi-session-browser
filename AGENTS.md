@@ -82,7 +82,7 @@ Local commands are disposable and have no production access — npm scripts, tes
 - 本项目按 ADOPT Option B 保留根目录 package.json、src/、resources/、build/ 与 CI 路径；所有命令在仓库根运行，不创建 code/。
 - 阅读 book/README.md 后按任务查阅；业务需求唯一依据是 book/docs/requirements/PRD.md。旧步骤已迁到 book/docs/requirements/stages/，只按涉及内容查阅，不再全量预读或重新执行历史阶段。
 - PRODUCT.md、DESIGN.md 保留根目录，供 impeccable 直接发现；book/docs/product/ 与 book/docs/design/ 负责索引入口，不另建副本。界面语言以当前 i18n 与产品事实为准。
-- 新工作使用 bocode / boscope / book-writeback / bowrite。项目技能同时放于 .agents/skills/ 与 .zcode/skills/；四份镜像必须同步，项目内安装不修改用户全局技能。
+- 新工作使用 bocode / boscope / book-writeback / bowrite。项目技能同时放于 .agents/skills/ 与 .zcode/skills/；四份镜像必须同步（本地维护，不入库），项目内安装不修改用户全局技能。
 - 计划编写与执行统一遵循 BoCode：先分级，M/L 先写 Step 0，再按 book/guidelines/workflow.md 推进；计划写入 book/plans/，每次进度变化同步更新同一份 Todo List，已通过、失败和待测项分开记录。
 - 项目级 write-plan、subagent-execute-plan 与独立 code-review 技能已删除，历史文档中的名称和模板路径仅为历史记录，不再调用。代码审查统一走 BoCode Phase 5 与 book/guidelines/review-checklist.md，新问题落入 book/notes/issue/YYYY-MM/。research-feature、neat-freak 的领域检查仍可复用，路由与阶段流程服从 BoCode；不重建根 notes/ 或 docs/。旧 worktree 操作规则与设计技能仍保留。
 - record: legacy 的文档与 status 是历史证据，不代表当前重新验证；legacy_status: requires_triage 的 open 审查不能冒充已关闭。旧源路径通过 book/docs/migration/source-map.json 查询；历史原文在 15e9b11。
@@ -141,6 +141,7 @@ Electron 三进程结构（electron-vite 脚手架）：
 
 ## 坑点
 
+- **macOS 开发/构建前置**（2026-12-11）：electron-vite 配置加载即编译原生底角桥（`scripts/build-browser-corners.mjs`），要求 Xcode Command Line Tools 与完整 Node 发行包 `include/node` 头文件；缺失时 `npm run dev` / `npm run build` 在配置加载阶段报错（报错文案已内建指引）。stamp 摘要含 `node_version.h`，切换 Node 版本后首个构建会自动重编
 - **agent 调试本应用一律用 `npm run dev:agent`，不要裸 `npm run dev` 反复重启**（2026-11-13）：agent 模式经 `--agent-debug` 开 CDP 端口 9222（chrome-devtools-mcp，六个 agent 已配置 electron-devtools MCP）+ 主窗静默隐藏不激活，agent 靠 CDP 截图/DOM/console 自主验证——renderer 改动走 HMR、主进程改动重启应用也全程不抢用户前台焦点。隐藏窗 CDP 截图已实测无黑帧（backgroundThrottling:false 保障）；并发实例用 MSB_DEV_PORT 换端口 + MSB_USER_DATA 隔离数据。用户日常 `npm run dev` 行为不变
 - `.npmrc` 配了 npmmirror 镜像下载 Electron 二进制（国内网络环境），不要删除；npm 11 对 `electron_mirror` 等键的 "Unknown project config" 警告无害，勿因警告删配置
 - 原 `electron-builder install-app-deps` postinstall 已移除（2026-10-30）；当前 `postinstall` 执行 `node scripts/patch-extension-preloads.mjs`，安装依赖后必须保留该受限 preload 补丁。npm依赖方面：classic-level 自带全平台 N-API 预编译二进制（Node/Electron 通用），源码重编译无必要、还要求 Windows 装 VS C++ 工具链；将来新增非 N-API 原生依赖时需恢复该步骤

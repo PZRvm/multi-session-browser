@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { App, ConfigProvider, theme } from 'antd'
 import AppearanceEntry from './AppearanceEntry'
 import { Glyph, ICON_PATHS } from './icons'
@@ -40,10 +40,6 @@ function SessionPanel({
   const refetchHistory = useBrowserStore((s) => s.refetchHistory)
   const { message } = App.useApp()
 
-  // 克隆反馈为面板本地 UI 态（不进 store、不进主进程）：克隆中的行 id。
-  // 批量模式（勾选集/URL 弹层/反馈条）已于 2026-10-23 随批量多选功能整体退役删除
-  const [cloningIds, setCloningIds] = useState<Set<string>>(new Set())
-
   // 工作区视野：'all' 全量，'ungrouped' 仅未分组（2026-09-21 增量），否则按归属
   // 过滤（store 仍持全量——拖拽全序与级联判定都以全量为准，视野只是渲染过滤，PRD 4.8）
   const viewIsAll = activeWorkspaceId === WORKSPACE_VIEW_ALL
@@ -69,22 +65,9 @@ function SessionPanel({
     message.error(t('sessions.panel.reorderFailed'))
   )
 
-  // 克隆含分区复制可能数秒：以 store.cloneSession 的函数体为耗时边界，
-  // 前后置位/复位 cloningIds（Set 支持并发克隆互不覆盖指示），该行状态字临时显示「克隆中…」
   const handleClone = useCallback(
-    async (id: string): Promise<void> => {
-      setCloningIds((prev) => new Set(prev).add(id))
-      try {
-        await cloneSession(id, membership)
-      } finally {
-        setCloningIds((prev) => {
-          const next = new Set(prev)
-          next.delete(id)
-          return next
-        })
-      }
-    },
-    [membership, cloneSession, setCloningIds]
+    (id: string): Promise<void> => cloneSession(id, membership),
+    [membership, cloneSession]
   )
 
   // 移动到工作区（原生模态框，PRD 4.11，2026-09-21 迁移）：入口不再弹渲染层 Modal，
@@ -189,7 +172,6 @@ function SessionPanel({
       <SessionRow
         key={session.id}
         session={session}
-        cloning={cloningIds.has(session.id)}
         wsTag={
           viewIsAll && workspaces.length > 0
             ? session.workspaceId !== null

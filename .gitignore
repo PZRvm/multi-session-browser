@@ -13,3 +13,11 @@ out
 # 自研插件构建产物与插件检查证据
 tools/plugin-preflight/out/
 tools/extension-preflight/host-smoke/out/
+
+# 本地 agent 技能
+.agents/
+
+# macOS 原生底角桥：开发/构建时按源码生成 universal 模块
+resources/native/browser-corners.node
+resources/native/browser-corners.build.json
+resources/native/.browser-corners-*/

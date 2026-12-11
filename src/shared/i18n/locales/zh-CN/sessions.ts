@@ -16,6 +16,7 @@ export const sessions = {
   },
   /** 会话行（SessionPanel 内 SessionRow）：状态字/备注/行菜单/删除确认 */
   sessionRow: {
+    noPageTitle: '未打开页面',
     /** 备注编辑态输入框 aria（2026-09-18 增量） */
     noteInputAria: '会话备注',
     /** 名称/备注行内保存失败的行内反馈（2026-09-18 审查修复） */

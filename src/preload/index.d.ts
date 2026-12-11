@@ -97,7 +97,6 @@ import type {
   RenameWorkspacePayload,
   ReorderSessionsPayload,
   ReorderWorkspacesPayload,
-  SessionStatusesPayload,
   SessionsSnapshot,
   SetActiveSessionPayload,
   SetActiveWorkspacePayload,
@@ -130,8 +129,6 @@ declare global {
         setNote(payload: SetNotePayload): Promise<StoredSession>
         delete(payload: DeleteSessionPayload): Promise<OkResult>
         setActive(payload: SetActiveSessionPayload): Promise<OkResult>
-        getStatuses(): Promise<SessionStatusesPayload>
-        onStatusChanged(callback: (payload: SessionStatusesPayload) => void): () => void
         onChanged(callback: (snapshot: SessionsSnapshot) => void): () => void
         onAnchorChanged(callback: (update: SessionAnchorUpdate) => void): () => void
         clone(payload: CloneSessionPayload): Promise<StoredSession>

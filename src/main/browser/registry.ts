@@ -20,8 +20,6 @@ import {
   WORKSPACE_VIEW_ALL,
   WORKSPACE_VIEW_UNGROUPED,
   type SessionAnchorUpdate,
-  type SessionStatus,
-  type SessionStatusesPayload,
   type SessionsSnapshot,
   type StoredSession
 } from '../../shared/sessions'
@@ -198,10 +196,6 @@ export interface SessionBrowserRegistry extends TabManager {
   getPartitionDir(id: string): string
   /** 启动恢复：读盘缓存各会话 lastUrl，恢复上次激活会话并重载其上次打开页 */
   init(activeId: string | null): void
-  /** 订阅会话运行状态（idle/loading）全量 map；状态 map 有变化时回调，返回退订函数 */
-  onSessionStatus(cb: (payload: SessionStatusesPayload) => void): () => void
-  /** 当前全量状态 map 的同步快照（sessions:get-statuses 拉取通道的数据源，兜底启动期推送竞态） */
-  getStatuses(): SessionStatusesPayload
   /** 退出前冲刷全部待写的上报去抖并封笔（此后 recordSnapshot/recordVisit no-op；index.ts 的 before-quit 钩子调用）；返回在途写盘的汇合 promise——before-quit 等它落定再放行（阶段 10 修复：异步写未落定即退进程会丢去抖窗口内的最后改动） */
   flushPendingReports(): Promise<void>
   prepareUpdate(): Promise<void>
@@ -366,11 +360,6 @@ export function createSessionBrowserRegistry(deps: {
   const focusListeners = new Set<FocusAddressListener>()
   const findRequestListeners = new Set<FindRequestListener>()
   const findResultListeners = new Set<FindResultListener>()
-  const statusListeners = new Set<(payload: SessionStatusesPayload) => void>()
-  /** 会话 → 运行状态；只有建过 manager 的会话有条目，其余隐含 idle */
-  const statuses = new Map<string, SessionStatus>()
-  /** 状态 map 序列化指纹：仅在内容变化时回调监听者（全量 map，整体替换不合并） */
-  let statusesKey = '{}'
   /**
    * 克隆进行中的会话 id（closeSession 源 → cp 完成 的窗口期，秒级）：期间禁止对其
    * 切换激活/批量打开/销毁——源分区正处于"已收尾待复制/复制中"状态，任何中途重建
@@ -442,33 +431,6 @@ export function createSessionBrowserRegistry(deps: {
    */
   function detachActiveView(manager: TabManager, windowId: string = WINDOW_ID_MAIN): void {
     manager.detachFromWindow(windowId)
-  }
-
-  function statusesPayload(): SessionStatusesPayload {
-    const sorted = [...statuses.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    return { statuses: Object.fromEntries(sorted) }
-  }
-
-  function notifyStatuses(): void {
-    const payload = statusesPayload()
-    const key = JSON.stringify(payload.statuses)
-    if (key === statusesKey) return
-    statusesKey = key
-    for (const cb of statusListeners) cb(payload)
-  }
-
-  function setStatus(id: string, status: SessionStatus): void {
-    // 已注销会话（destroySession 摘除后垂死 manager 的残余快照事件）不再回填，
-    // 防幽灵状态条目常驻 map（id 含时间戳不复用，一旦回填无法自然清除）
-    if (!managers.has(id)) return
-    if (statuses.get(id) === status) return
-    statuses.set(id, status)
-    notifyStatuses()
-  }
-
-  function deleteStatus(id: string): void {
-    if (!statuses.delete(id)) return
-    notifyStatuses()
   }
 
   /**
@@ -584,15 +546,13 @@ export function createSessionBrowserRegistry(deps: {
     // ① 快照定向转发（主窗口只收激活会话的 'main' 作用域快照——后台会话快照在此
     // 丢弃防串台，既有行为；独立窗口作用域快照一律放行，ipc 按 windowId 定向——其
     // 绑定会话相对主窗口可能"后台"，但对那个窗口而言永远是前台）；
-    // ② 状态聚合对全部作用域生效（后台会话的真实加载态如实驱动，不造假）；
-    // ③ 持久化上报由该会话任一作用域快照触发（阶段 10 归并口径放开：recordSnapshot
+    // ② 持久化上报由该会话任一作用域快照触发（阶段 10 归并口径放开：recordSnapshot
     // 内部经 listSessionSnapshots 重算「主窗在先 + 独立窗创建序」归并视图——独立窗
-    // 的 Tab 增删/导航/关窗级联收缩均如实驱动落盘）；④ 独立窗口作用域清空 → 收口关窗
+    // 的 Tab 增删/导航/关窗级联收缩均如实驱动落盘）；③ 独立窗口作用域清空 → 收口关窗
     manager.onSnapshotChanged((snapshot) => {
       if (snapshot.windowId !== WINDOW_ID_MAIN || snapshot.sessionId === activeSessionId) {
         for (const cb of snapshotListeners) cb(snapshot)
       }
-      setStatus(id, snapshot.tabs.some((tab) => tab.loading) ? 'loading' : 'idle')
       persistence.recordSnapshot(id)
       // 「窗口应销毁」信号取快照监听形态（设计取舍：closeTab 与 tear-off 两条清空
       // 路径一处收口，免为两处返回值扩签名；'main' 作用域空态合法，永不触发关窗）
@@ -788,7 +748,6 @@ export function createSessionBrowserRegistry(deps: {
     persistence.dropSession(id)
     // 历史随会话销毁彻底清除（PRD 3.1.2「永久删除」；deleteBatch 级联逐会话走本链天然覆盖）
     await history.dropHistory(id)
-    deleteStatus(id)
     // 正常编排里被删激活会话时 index.ts 已先切换走（onDeleted 级联）；此处兜底摘 view 与空态
     const wasActive = activeSessionId === id
     if (wasActive) activeSessionId = null
@@ -878,7 +837,6 @@ export function createSessionBrowserRegistry(deps: {
     managers.delete(id)
     // 恢复集保留（settleSession 的分叉点）：该会话仍在落盘元数据里存活，
     // 下次激活须按恢复集重载（PRD 3.1.4 恢复语义，计划用例 A 的"源会话切回重载"）
-    deleteStatus(id)
     if (activeSessionId === id) activeSessionId = null
     // 先 dispose 封死 newTab（销毁等待期内垂死页面 window.open 的复生路径），再摘 view、
     // 杀 webContents（共享销毁机制，含宽限与有界重扫）
@@ -1335,11 +1293,6 @@ export function createSessionBrowserRegistry(deps: {
     return () => findResultListeners.delete(cb)
   }
 
-  function onSessionStatus(cb: (payload: SessionStatusesPayload) => void): () => void {
-    statusListeners.add(cb)
-    return () => statusListeners.delete(cb)
-  }
-
   /** 退出前冲刷全部待写的上报去抖并封笔（index.ts 的 before-quit 钩子；聚合 persistence 与 history 两路写盘，返回全部在途写盘的汇合 promise） */
   function flushPendingReports(): Promise<void> {
     return Promise.all([
@@ -1348,10 +1301,6 @@ export function createSessionBrowserRegistry(deps: {
       history.flushAll(),
       historyIcons.shutdown().finally(historyIconTools.dispose)
     ]).then(() => undefined)
-  }
-
-  function getStatuses(): SessionStatusesPayload {
-    return statusesPayload()
   }
 
   /** 注销全部 manager（封死一切 newTab 创建路径）；单会话销毁走 destroySession */
@@ -1400,8 +1349,6 @@ export function createSessionBrowserRegistry(deps: {
     runImportQuiesced,
     getPartitionDir,
     init,
-    onSessionStatus,
-    getStatuses,
     flushPendingReports,
     async prepareUpdate() {
       const results = await Promise.allSettled([

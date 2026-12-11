@@ -67,8 +67,7 @@ import { getCurrentLanguage, initMainProcessLanguage, onMainLanguageChanged, t }
 import {
   SESSIONS_CHANNELS,
   type ProxyCheckResult,
-  type SessionProxyConfig,
-  type SessionStatusesPayload
+  type SessionProxyConfig
 } from '../shared/sessions'
 import { getAppDisplayNameForOS } from '../shared/appDisplay'
 import { WINDOW_ID_MAIN, browserViewFallbackBackground } from '../shared/browser'
@@ -667,10 +666,10 @@ app.whenReady().then(async () => {
 
   // IPC handlers 须在窗口创建前就绪（renderer 首帧即可调用）：浏览器命令经 ipc.ts 路由
   // 注册表；会话侧编排回调在此注入（签名按计划第 3 节契约点 3/4 冻结，内联声明）——
-  // 切换会话即切换浏览器（视图交换保活），删除先级联切换再异步销毁清分区，
-  // 状态拉取（get-statuses）兜底启动期推送竞态；阶段 5 增量：克隆分区复制（close-then-copy）、
-  // 批量关闭选中（一次切到级联激活 + 逐会话销毁——2026-10-23 批量模式退役后由工作区
-  // 删除「删除全部会话」处置触发）；batch-open-url 编排已随批量退役删除
+  // 切换会话即切换浏览器（视图交换保活），删除先级联切换再异步销毁清分区；
+  // 阶段 5 增量：克隆分区复制（close-then-copy）、批量关闭选中（一次切到级联激活 +
+  // 逐会话销毁——2026-10-23 批量模式退役后由工作区删除「删除全部会话」处置触发）；
+  // batch-open-url 编排已随批量退役删除
   registerBrowserIpc(created, {
     getMainWindow: () => mainWindow,
     windows: independentWindows,
@@ -690,7 +689,7 @@ app.whenReady().then(async () => {
   // 恢复出厂通道（设置专项阶段七）：sender 白名单 = 设置窗；编排链在 factoryReset.ts——
   // 单临界区清会话/工作区元数据 → 先切后毁（onBatchDeleted 先例）→ 逐会话既有销毁链 →
   // 偏好重置（外观 + 设置，主进程语言态回默认在前者链内）→ sessions:changed 推送清空
-  // 快照（主窗列表归零的跨窗事实通道，接线对齐下方 statusChanged：引用现取，无窗静默跳过）
+  // 快照（主窗列表归零的跨窗事实通道，引用现取，无窗静默跳过）
   registerFactoryResetIpc({
     getSettingsWindow: () => settingsWindowController?.getSettingsWindow() ?? null,
     switchToNoSession: () => {
@@ -766,7 +765,6 @@ app.whenReady().then(async () => {
     onRenamed: (id: string, name: string): void => {
       independentWindows.setTitleForSession(id, name)
     },
-    getStatuses: (): SessionStatusesPayload => created.getStatuses(),
     // 克隆：分区数据复制全在 registry 内完成（关闭源 webContents 收尾活库 → 排除缓存
     // 目录递归复制 → 失败清目标残留上抛）；失败上抛即不落元数据，renderer 乐观态回滚
     clonePartition: (srcId: string, dstId: string): Promise<void> =>
@@ -866,13 +864,6 @@ app.whenReady().then(async () => {
   registerWorkspacePickerIpc({
     getMainWindow: () => mainWindow,
     getResolvedTheme: () => appearanceController.getSnapshot().resolvedTheme
-  })
-
-  // 会话状态推送：注册表聚合的全量状态 map 直连主窗口（status-changed 通道不经
-  // sessions.ts，对齐 browser 侧 stateChanged 由 ipc.ts 接线的分工；会话面板只在主
-  // 窗口）；窗口引用现取不缓存，无窗口（macOS 关窗期间）时静默跳过
-  created.onSessionStatus((payload) => {
-    mainWindow?.webContents.send(SESSIONS_CHANNELS.statusChanged, payload)
   })
 
   if (process.env['MSB_EXTENSIONS_SELFTEST'] !== '1') createWindow()

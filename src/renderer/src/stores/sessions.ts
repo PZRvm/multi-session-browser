@@ -1,19 +1,12 @@
 import { create } from 'zustand'
-import type {
-  SessionProxyConfig,
-  SessionStatus,
-  SessionStatusesPayload,
-  StoredSession,
-  StoredWorkspace
-} from '../../../shared/sessions'
+import type { SessionProxyConfig, StoredSession, StoredWorkspace } from '../../../shared/sessions'
 import { WORKSPACE_VIEW_ALL, WORKSPACE_VIEW_UNGROUPED } from '../../../shared/sessions'
 // browser ↔ sessions 互相引用均为函数体内惰性取用（无模块级执行依赖），循环安全：
 // browser 的快照守卫读 sessions.activeId，sessions 删除会话后经 browser.resync 对齐
 import { useBrowserStore } from './browser'
 
-export interface SessionItem extends StoredSession {
-  status: SessionStatus
-}
+/** 状态链路下线后 SessionItem 与落盘元数据同构（status 字段已随链路整链删除） */
+export type SessionItem = StoredSession
 
 interface SessionsState {
   sessions: SessionItem[]
@@ -50,26 +43,10 @@ interface SessionsState {
 
 let initialized = false
 
-// 全量状态 map 写入各会话 status：map 中不存在的会话回 'idle'（推送与拉取同构，
-// 整体替换不合并）
-const applyStatuses = (
-  set: (updater: (state: SessionsState) => Partial<SessionsState>) => void,
-  { statuses }: SessionStatusesPayload
-): void => {
-  // 结构共享：状态未变的条目沿用原对象引用——高频状态推送（导航/加载）下
-  // 未变化的行可被 React.memo 跳过重渲染（第二轮渲染性能项）
-  set((state) => ({
-    sessions: state.sessions.map((item) => {
-      const next = statuses[item.id] ?? 'idle'
-      return item.status === next ? item : { ...item, status: next }
-    })
-  }))
-}
-
 /**
  * 以主进程快照为权威整体接管镜像（init 与各工作区动作失败重拉共用）：
- * 会话映射保留现有对象的实时 status（缺失项按 idle 补齐，reorderSessions 先例），
- * activeId/workspaces/activeWorkspaceId 一律以快照为准
+ * 会话映射逐条浅拷贝（与快照对象解耦），activeId/workspaces/activeWorkspaceId
+ * 一律以快照为准
  */
 const adoptSnapshot = (
   set: (partial: Partial<SessionsState>) => void,
@@ -78,14 +55,9 @@ const adoptSnapshot = (
     activeId: string | null
     workspaces: StoredWorkspace[]
     activeWorkspaceId: string
-  },
-  prevSessions: SessionItem[]
+  }
 ): void => {
-  const byId = new Map(prevSessions.map((s) => [s.id, s]))
-  const sessions: SessionItem[] = snapshot.sessions.map((item) => ({
-    ...item,
-    status: byId.get(item.id)?.status ?? 'idle'
-  }))
+  const sessions: SessionItem[] = snapshot.sessions.map((item) => ({ ...item }))
   const activeId = sessions.some((item) => item.id === snapshot.activeId) ? snapshot.activeId : null
   set({
     sessions,
@@ -150,25 +122,21 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
   workspaces: [],
   activeWorkspaceId: WORKSPACE_VIEW_ALL,
 
-  // 启动时从主进程加载持久化快照：先订阅状态推送、再拉列表、最后补拉一次全量状态
-  // （订阅先就位后拉取期间到达的推送不丢失，末次补拉兜底启动早期的推送竞态，
-  // 模式同 browser store init）；失败时如实呈现空列表，不伪造兜底数据
+  // 启动时从主进程加载持久化快照：先订阅事实变更/锚点推送、再拉列表
+  // （订阅先就位后拉取期间到达的推送不丢失，模式同 browser store init）；
+  // 失败时如实呈现空列表，不伪造兜底数据
   init: async () => {
     if (initialized) return
     initialized = true
-    let offStatusChanged: (() => void) | null = null
     let offChanged: (() => void) | null = null
     let offAnchorChanged: (() => void) | null = null
     try {
-      offStatusChanged = window.api.sessions.onStatusChanged((payload) => {
-        applyStatuses(set, payload)
-      })
       // 会话事实变更订阅（恢复出厂增量）：权威变更（来源 = 乐观操作/恢复出厂/独立窗合并
       // 完成）以主进程快照权威接管。adopt 后重拉浏览器快照——清盘级联的浏览器空态
       // 快照推送可能先于本地 activeId 更新到达而被守卫丢弃（deleteSessions 的
       // resync 先例）；通道低频，无条件 resync
       offChanged = window.api.sessions.onChanged((snapshot) => {
-        adoptSnapshot(set, snapshot, get().sessions)
+        adoptSnapshot(set, snapshot)
         void useBrowserStore.getState().resync()
       })
       // 会话落盘锚点订阅（导航/标题去抖落盘成功后推送）：副标题（备注或页面标题）
@@ -184,11 +152,9 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
         }))
       })
       const snapshot = await window.api.sessions.list()
-      adoptSnapshot(set, snapshot, [])
-      applyStatuses(set, await window.api.sessions.getStatuses())
+      adoptSnapshot(set, snapshot)
     } catch (error) {
       // 失败复位标志，允许下次调用重试；已建立的订阅一并退订，防止重试后重复接收推送
-      offStatusChanged?.()
       offChanged?.()
       offAnchorChanged?.()
       initialized = false
@@ -211,7 +177,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
     const prev = get().activeId
     try {
       const created = await window.api.sessions.create({ workspaceId })
-      const item: SessionItem = { ...created, status: 'idle' }
+      const item: SessionItem = { ...created }
       set((state) => ({ sessions: [...state.sessions, item], activeId: item.id }))
       try {
         await window.api.sessions.setActive({ id: item.id })
@@ -234,7 +200,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
       const cloned = await window.api.sessions.clone(
         workspaceId === undefined ? { id } : { id, workspaceId }
       )
-      const item: SessionItem = { ...cloned, status: 'idle' }
+      const item: SessionItem = { ...cloned }
       set((state) => ({ sessions: [...state.sessions, item], activeId: item.id }))
       try {
         await window.api.sessions.setActive({ id: item.id })
@@ -404,14 +370,8 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
         const current = get().sessions
         const stillOptimistic = current.map((s) => s.id).join('\n') === ids.join('\n')
         if (stillOptimistic) {
-          // 回滚按 prev 的 id 序合成、status 取当前实时值——直接整体恢复 prev 旧对象
-          // 会把乐观期间的状态推送翻转（如 loading→idle）拉回旧值，且推送是变化驱
-          // 动的，翻转后无新推送纠正，状态字滞留到下次真实加载
-          const statusById = new Map(current.map((s) => [s.id, s.status]))
-          set({
-            sessions: prev.map((s) => ({ ...s, status: statusById.get(s.id) ?? s.status })),
-            activeId: get().activeId
-          })
+          // 状态链路下线后条目无运行态字段，直接整体恢复 prev（保留乐观期间的元数据变更）
+          set({ sessions: prev, activeId: get().activeId })
         }
       }
       return false
@@ -440,7 +400,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
     } catch (error) {
       console.error('工作区排序失败', error)
       try {
-        adoptSnapshot(set, await window.api.sessions.list(), get().sessions)
+        adoptSnapshot(set, await window.api.sessions.list())
       } catch (listError) {
         console.error('重拉会话列表失败', listError)
       }
@@ -468,7 +428,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
     } catch (error) {
       console.error('切换工作区失败', error)
       try {
-        adoptSnapshot(set, await window.api.sessions.list(), get().sessions)
+        adoptSnapshot(set, await window.api.sessions.list())
       } catch (listError) {
         console.error('重拉会话列表失败', listError)
       }
