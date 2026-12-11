@@ -63,6 +63,7 @@ function SplitView({
   const t = useT()
   const layout = useBrowserStore((s) => s.layout)
   const focusedPaneId = useBrowserStore((s) => s.focusedPaneId)
+  const sessionId = useBrowserStore((s) => s.sessionId)
   const gridRef = useRef<HTMLDivElement | null>(null)
   // 锚点登记处（paneId → 元素）：BrowserContentAnchor 在窗格作用域下经 effect 登记，
   // SplitView 统一观察。anchorPaneIds 是登记集合的镜像 state——集合变化（窗格增减）
@@ -133,7 +134,10 @@ function SplitView({
       if (rafId !== 0) window.cancelAnimationFrame(rafId)
       observer.disconnect()
     }
-  }, [anchorPaneIds, layout])
+    // sessionId 入依赖（2026-12-12 顶栏闪失 bug）：多↔多会话切换时壳层 DOM 复用、
+    // 锚点矩形不变，ResizeObserver 不再触发——切换必须主动重报一次，否则新激活
+    // manager 以自身陈旧缓存挂入后无人纠正
+  }, [anchorPaneIds, layout, sessionId])
   // 卸载上报零容器（幂等）：多窗格壳整体退场（切零会话/单叶/HTML 全屏）时收起原生层，
   // 随后单窗格路径的锚点重挂即重报
   useEffect(

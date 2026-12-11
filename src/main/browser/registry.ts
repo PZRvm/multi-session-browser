@@ -20,7 +20,7 @@ import {
   type PanesBoundsPayload,
   type SetBoundsPayload
 } from '../../shared/browser'
-import type { DropZone, SplitPreset } from '../../shared/splitLayout'
+import { leavesInOrder, type DropZone, type SplitPreset } from '../../shared/splitLayout'
 import {
   SESSION_ID_RE,
   WORKSPACE_VIEW_ALL,
@@ -322,7 +322,13 @@ export function createSessionBrowserRegistry(deps: {
     }
     return false
   }
-  /** 最近一次非零内容区矩形：新建 manager 的 initialBounds（无窗口先建 manager 时的挂入兜底） */
+  /**
+   * 最近一次非零**单窗格形态**的主窗容器矩形：新建 manager 的 initialBounds（无窗口
+   * 先建 manager 时的挂入兜底）。只缓存 panes.length === 1 的上报——多窗格容器的
+   * 坐标系以 .pane-grid 为基准（顶栏带在窗格内部，y≈0），喂给新建的单窗格 manager
+   * 会把原生视图铺到整个浏览区盖住顶栏（2026-12-12 顶栏闪失 bug 实证）；多窗格
+   * 容器的坐标系各 manager 自持（广播按形状过滤，见 setBounds），不做全局缓存
+   */
   let globalBounds: SetBoundsPayload | null = null
   /**
    * 会话浏览历史（地址栏补全数据层）：每会话独立文件 userData/history/<id>.json，
@@ -1117,17 +1123,29 @@ export function createSessionBrowserRegistry(deps: {
   function setBounds(payload: PanesBoundsPayload, windowId: string = WINDOW_ID_MAIN): void {
     if (windowId === WINDOW_ID_MAIN) {
       const container = payload.container
-      // 全局缓存最近一次非零主窗口容器矩形：新建 manager 的 initialBounds（切换瞬间
-      // 新 manager 无自身缓存时的挂入矩形兜底）；零容器是收起信号（弹层悬挂），不进
-      // 缓存。分栏（2026-12-11）起窗格矩形是会话私有布局，不再广播给全部 manager——
-      // 激活 manager 收完整载荷（窗格矩形只作用于它），其余 manager 仅透传容器矩形
-      // 更新缓存（其窗格缓存与 'main' 挂摘在会话切回重挂时按容器折算，见
-      // manager.attachToWindow）
-      if (container.width > 0 && container.height > 0) globalBounds = container
+      // 全局缓存最近一次非零**单窗格形态**的主窗容器矩形：新建 manager 的 initialBounds
+      // （managers 恒以单叶布局创建，见 ensureManager）。多窗格容器的 y≈0 坐标系与单
+      // 窗格不同（顶栏带在窗格内部），喂给单窗格 manager 会盖住顶栏（2026-12-12
+      // 顶栏闪失 bug 实证）；零容器是收起信号（弹层悬挂），不进缓存
+      if (container.width > 0 && container.height > 0 && payload.panes.length === 1) {
+        globalBounds = container
+      }
       const active = activeManager()
+      const reportLeafCount = payload.panes.length
       for (const manager of managers.values()) {
-        if (manager === active) manager.setBounds(payload, WINDOW_ID_MAIN)
-        else manager.setContainerOnly(container, WINDOW_ID_MAIN)
+        if (manager === active) {
+          manager.setBounds(payload, WINDOW_ID_MAIN)
+          continue
+        }
+        // 形状过滤（2026-12-12 顶栏闪失 bug）：非激活 manager 只接受与自己布局叶数
+        // 一致的容器透传——单/多窗格容器的坐标系不同（多窗格含顶栏带），跨形状透传
+        // 会让切回重挂的折算把窗格矩形算错。形状不符时保持自身缓存（陈旧尺寸但形状
+        // 正确），切回由渲染层会话切换重报（SplitView/useBrowserBounds 的 sessionId
+        // 依赖）即时纠正
+        const inactiveLeafCount = leavesInOrder(manager.getSnapshot(WINDOW_ID_MAIN).layout).length
+        if (reportLeafCount > 0 && reportLeafCount === inactiveLeafCount) {
+          manager.setContainerOnly(container, WINDOW_ID_MAIN)
+        }
       }
       return
     }
