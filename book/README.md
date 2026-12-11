@@ -552,8 +552,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-用真实源码渲染基准图来复刻现有界面.md](notes/learn/2026-12/2026-12-10-用真实源码渲染基准图来复刻现有界面.md) — 要把界面做得和项目现状完全一致时，用真实的样式表、主题变量和图标渲染一张基准图，再和复刻结果逐像素对齐比较
 - [2026-12-10-量取macOS系统原生控件的真实尺寸.md](notes/learn/2026-12/2026-12-10-量取macOS系统原生控件的真实尺寸.md) — 量取 macOS 系统原生控件真实尺寸的做法——用 JXA 弹出真实 sheet、导出视图层级坐标、不抢焦点地截图，以及四条走不通的路
 - [2026-12-11-DevTools拖动条位于ShadowDOM.md](notes/learn/2026-12/2026-12-11-DevTools拖动条位于ShadowDOM.md) — 官方 DevTools 停靠拖动条藏在 Shadow DOM，本机正确 CDP 拖动会同步布局，原生自动拖动的 buttons 为零需单独识别
+- [2026-12-11-WebContentsView合成层级与原生层验收.md](notes/learn/2026-12/2026-12-11-WebContentsView合成层级与原生层验收.md) — 含网页视图的窗口里纯 View 永远被合成在网页之下——原生覆盖层要用网页盖网页，截屏验收须同管线对照
 - [2026-12-11-macOS网页圆角要裁窗口合成层.md](notes/learn/2026-12/2026-12-11-macOS网页圆角要裁窗口合成层.md) — macOS 原生网页像素位于窗口合成层，Cocoa 视图自身圆角无效，需用合成层双底角蒙版并正确借用句柄
 - [2026-12-11-原生圆角蒙版须恢复壳层底图.md](notes/learn/2026-12/2026-12-11-原生圆角蒙版须恢复壳层底图.md) — 全窗口圆角蒙版也会裁去半透明底色和阴影，须用壳层原图及 AppKit 管理的底图视图恢复
+- [2026-12-11-原生桥构建脚本无CLI入口.md](notes/learn/2026-12/2026-12-11-原生桥构建脚本无CLI入口.md) — build-browser-corners 脚本只导出函数无 CLI 入口，裸跑 node scripts/build-browser-corners.mjs 是无操作
 - [2026-12-11-父View圆角不会裁切原生网页子视图.md](notes/learn/2026-12/2026-12-11-父View圆角不会裁切原生网页子视图.md) — macOS 实测两层 View 的圆角不裁切原生网页子视图，必须检查底角像素而非只验证 bounds
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
@@ -856,4 +858,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 719 documents -->
+<!-- 721 documents -->
