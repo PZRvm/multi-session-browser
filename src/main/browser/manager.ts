@@ -1179,6 +1179,8 @@ export function createTabManager(
 
   function applyFallbackBackground(color: string): void {
     for (const tab of tabs.values()) tab.view.setBackgroundColor(color)
+    // 亮暗切换也需更新底角下的壳层底图；矩形未变时 ResizeObserver 不会重新上报。
+    for (const windowId of activeByWindow.keys()) applyRectToActive(windowId)
   }
 
   return {
