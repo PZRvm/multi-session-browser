@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/explicit-function-return-type */
+
 // B0 遗留问题探针（probe2，计划 B0，不进产品代码）：独立 Electron 程序。
 // 主 B0 探针（probe.mjs）确认四窗格并排可用，但「半透明原生 View 盖在网页视图上方」
 // 取到纯白像素。本探针回答四个问题：
@@ -185,7 +187,9 @@ app.whenReady().then(async () => {
     overlay.setBackgroundColor('#00000000') // 原生层透明底，页面 alpha 才可能透到下层视图
     win.contentView.addChildView(overlay)
     overlay.setBounds(R3)
-    await overlay.webContents.loadURL(dataHtml(`<body style="margin:0;background:rgba(0,122,255,0.10)"></body>`))
+    await overlay.webContents.loadURL(
+      dataHtml(`<body style="margin:0;background:rgba(0,122,255,0.10)"></body>`)
+    )
     await wait(600)
     const pxWhite = shotStable(R3, 0.25, 0.5, join(outDir, 'q3-white.png'))
     const pxRed = shotStable(R3, 0.75, 0.5, join(outDir, 'q3-red.png'))
@@ -202,23 +206,43 @@ app.whenReady().then(async () => {
       const whiteUnchanged = dist(pxWhite, ctrlWhite) <= 20
       const redUnchanged = dist(pxRed, ctrlRed) <= 20
       const redTinted =
-        dist(pxRed, wantRed) + 20 < dist(pxRed, ctrlRed) && dist(pxRed, wantRed) + 20 < dist(pxRed, wantWhite)
+        dist(pxRed, wantRed) + 20 < dist(pxRed, ctrlRed) &&
+        dist(pxRed, wantRed) + 20 < dist(pxRed, wantWhite)
       info('Q3-期望', `白区期望${rgbText(wantWhite)}、红区期望${rgbText(wantRed)}`)
       info(
         'Q3-距离',
         `白区→混色${dist(pxWhite, wantWhite)}/→对照${dist(pxWhite, ctrlWhite)}；红区→混色${dist(pxRed, wantRed)}/→对照红${dist(pxRed, ctrlRed)}/→混白${dist(pxRed, wantWhite)}`
       )
       if (whiteMixOk && redTinted) {
-        say(true, 'Q3 透明网页盖网页混色', `白区${rgbText(pxWhite)}、红区${rgbText(pxRed)}：页面 alpha 真正透到下层视图`)
+        say(
+          true,
+          'Q3 透明网页盖网页混色',
+          `白区${rgbText(pxWhite)}、红区${rgbText(pxRed)}：页面 alpha 真正透到下层视图`
+        )
       } else if (whiteMixOk && redUnchanged) {
-        say(false, 'Q3 透明网页盖网页混色', `白区混了${rgbText(pxWhite)}但红区${rgbText(pxRed)}没变：alpha 只对部分内容生效`)
+        say(
+          false,
+          'Q3 透明网页盖网页混色',
+          `白区混了${rgbText(pxWhite)}但红区${rgbText(pxRed)}没变：alpha 只对部分内容生效`
+        )
       } else if (whiteUnchanged && redUnchanged) {
-        say(false, 'Q3 透明网页盖网页混色', `白区${rgbText(pxWhite)}、红区${rgbText(pxRed)}均未变：透明网页视图未渲染/未盖住`)
+        say(
+          false,
+          'Q3 透明网页盖网页混色',
+          `白区${rgbText(pxWhite)}、红区${rgbText(pxRed)}均未变：透明网页视图未渲染/未盖住`
+        )
       } else {
-        say(false, 'Q3 透明网页盖网页混色', `白区${rgbText(pxWhite)}、红区${rgbText(pxRed)}，与期望${rgbText(wantWhite)}/${rgbText(wantRed)}不符`)
+        say(
+          false,
+          'Q3 透明网页盖网页混色',
+          `白区${rgbText(pxWhite)}、红区${rgbText(pxRed)}，与期望${rgbText(wantWhite)}/${rgbText(wantRed)}不符`
+        )
       }
       const cap = await overlay.webContents.capturePage()
-      info('Q3-信息 透明网页视图自身出图', cap.isEmpty() ? '空' : `${cap.getSize().width}x${cap.getSize().height}`)
+      info(
+        'Q3-信息 透明网页视图自身出图',
+        cap.isEmpty() ? '空' : `${cap.getSize().width}x${cap.getSize().height}`
+      )
     }
     await drop([overlay])
   }
@@ -230,7 +254,10 @@ app.whenReady().then(async () => {
     const web = await addWeb(R4a, dataHtml(`<body style="margin:0;background:#fff"></body>`))
     await wait(400)
     const cap = await web.webContents.capturePage()
-    info('Q4a-信息 白网页自身出图', cap.isEmpty() ? '空（结果不可信）' : `${cap.getSize().width}x${cap.getSize().height} 非空`)
+    info(
+      'Q4a-信息 白网页自身出图',
+      cap.isEmpty() ? '空（结果不可信）' : `${cap.getSize().width}x${cap.getSize().height} 非空`
+    )
     const px = shotStable(R4a, 0.5, 0.5, join(outDir, 'q4a.png'))
     if (px === null) {
       say(true, 'Q4a 后加网页盖住先加纯 View', 'SKIP：screencapture 不可用（权限），像素证据待人工')
@@ -252,11 +279,23 @@ app.whenReady().then(async () => {
     await wait(500)
     const px = shotStable(R4b, 0.5, 0.5, join(outDir, 'q4b.png'))
     if (px === null) {
-      say(true, 'Q4b 含网页环境 后加纯 View 盖住先加纯 View', 'SKIP：screencapture 不可用（权限），像素证据待人工')
+      say(
+        true,
+        'Q4b 含网页环境 后加纯 View 盖住先加纯 View',
+        'SKIP：screencapture 不可用（权限），像素证据待人工'
+      )
     } else if (near(px, ORANGE, 40)) {
-      say(true, 'Q4b 含网页环境 后加纯 View 盖住先加纯 View', `${rgbText(px)} 橙，后加的纯 View 在顶层`)
+      say(
+        true,
+        'Q4b 含网页环境 后加纯 View 盖住先加纯 View',
+        `${rgbText(px)} 橙，后加的纯 View 在顶层`
+      )
     } else if (near(px, WHITE, 20)) {
-      say(false, 'Q4b 含网页环境 后加纯 View 盖住先加纯 View', `${rgbText(px)} 白，两个纯 View 都不可见（网页视图始终在上）`)
+      say(
+        false,
+        'Q4b 含网页环境 后加纯 View 盖住先加纯 View',
+        `${rgbText(px)} 白，两个纯 View 都不可见（网页视图始终在上）`
+      )
     } else if (near(px, BLUE, 40)) {
       say(false, 'Q4b 含网页环境 后加纯 View 盖住先加纯 View', `${rgbText(px)} 蓝，先加的在顶层`)
     } else {
@@ -276,7 +315,8 @@ app.whenReady().then(async () => {
     await wait(500)
     const pxBlue = shotStable(R4b, 0.5, 0.5, join(outDir, 'ctl-blue.png'))
     if (pxBlue === null) info('控制-纯 View 无网页时渲染', 'SKIP：screencapture 不可用')
-    else if (near(pxBlue, BLUE, 40)) info('控制-纯 View 无网页时渲染', `${rgbText(pxBlue)} 蓝，纯 View 自己能画`)
+    else if (near(pxBlue, BLUE, 40))
+      info('控制-纯 View 无网页时渲染', `${rgbText(pxBlue)} 蓝，纯 View 自己能画`)
     else info('控制-纯 View 无网页时渲染', `${rgbText(pxBlue)} 非蓝，纯 View 完全不渲染`)
 
     const orange = addPlain(R4b, '#ff8800') // 后加
@@ -285,7 +325,11 @@ app.whenReady().then(async () => {
     if (pxOrder === null) {
       say(true, 'Q4b-控制 无网页环境 addChildView 顺序', 'SKIP：screencapture 不可用')
     } else if (near(pxOrder, ORANGE, 40)) {
-      say(true, 'Q4b-控制 无网页环境 addChildView 顺序', `${rgbText(pxOrder)} 橙，纯 View 之间后加在上（顺序即 z 序）`)
+      say(
+        true,
+        'Q4b-控制 无网页环境 addChildView 顺序',
+        `${rgbText(pxOrder)} 橙，纯 View 之间后加在上（顺序即 z 序）`
+      )
     } else if (near(pxOrder, BLUE, 40)) {
       say(false, 'Q4b-控制 无网页环境 addChildView 顺序', `${rgbText(pxOrder)} 蓝，先加的仍在顶层`)
     } else {

@@ -57,8 +57,16 @@ const { outputFiles } = await build({
   plugins: [stubPlugin]
 })
 
-const { createTabManager, leavesInOrder, WebContentsView, containers, engineAlignCalls, cornerCalls, takeCornerCalls } =
-  await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`)
+const {
+  createTabManager,
+  leavesInOrder,
+  WebContentsView,
+  containers,
+  engineAlignCalls,
+  takeCornerCalls
+} = await import(
+  `data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`
+)
 
 // —— 桩面工具 ——
 

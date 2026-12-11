@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/explicit-function-return-type */
+
 // B0 技术验证探针（计划 B0，不进产品代码）：独立 Electron 程序。
 // 验证三件事：
 // 1. 四个 WebContentsView 并排同窗：都能渲染、都能接收输入、焦点事件行为
@@ -73,8 +75,20 @@ app.whenReady().then(async () => {
 
   // 1b 输入：sendInputEvent 用视图本地坐标点各窗格按钮（按钮中心 ≈ 110, 62）
   for (let i = 0; i < 4; i++) {
-    views[i].webContents.sendInputEvent({ type: 'mouseDown', x: 110, y: 62, button: 'left', clickCount: 1 })
-    views[i].webContents.sendInputEvent({ type: 'mouseUp', x: 110, y: 62, button: 'left', clickCount: 1 })
+    views[i].webContents.sendInputEvent({
+      type: 'mouseDown',
+      x: 110,
+      y: 62,
+      button: 'left',
+      clickCount: 1
+    })
+    views[i].webContents.sendInputEvent({
+      type: 'mouseUp',
+      x: 110,
+      y: 62,
+      button: 'left',
+      clickCount: 1
+    })
   }
   await wait(300)
   for (let i = 0; i < 4; i++) {
@@ -83,17 +97,27 @@ app.whenReady().then(async () => {
   }
 
   // 1c 焦点：合成点击是否触发原生焦点（信息项）；wc.focus() 是否触发 focus 事件
-  views[1].webContents.sendInputEvent({ type: 'mouseDown', x: 110, y: 62, button: 'left', clickCount: 1 })
-  views[1].webContents.sendInputEvent({ type: 'mouseUp', x: 110, y: 62, button: 'left', clickCount: 1 })
+  views[1].webContents.sendInputEvent({
+    type: 'mouseDown',
+    x: 110,
+    y: 62,
+    button: 'left',
+    clickCount: 1
+  })
+  views[1].webContents.sendInputEvent({
+    type: 'mouseUp',
+    x: 110,
+    y: 62,
+    button: 'left',
+    clickCount: 1
+  })
   await wait(250)
   const syntheticFocus = views[1].webContents.isFocused()
   say(true, '1c-信息 合成点击触发原生焦点', syntheticFocus ? '是' : '否（真实用户点击待人工确认）')
   const focusCountBefore = focusLog.length
   views[2].webContents.focus()
   await wait(200)
-  const gotFocusEvent = focusLog
-    .slice(focusCountBefore)
-    .some((entry) => entry === 'focus-2')
+  const gotFocusEvent = focusLog.slice(focusCountBefore).some((entry) => entry === 'focus-2')
   say(gotFocusEvent, '1c wc.focus() 触发 focus 事件', focusLog.slice(focusCountBefore).join(','))
   const focusedCount = views.filter((v) => v.webContents.isFocused()).length
   say(focusedCount <= 1, '1c 同窗同时至多一个 webContents 持焦点', `focused=${focusedCount}`)
@@ -121,8 +145,7 @@ app.whenReady().then(async () => {
   // 期望值同样排序后比较：截屏带显示色彩配置偏移且字节序随平台（BGRA/RGBA），
   // 双方排序 + 容差是唯一稳妥口径（probe2 实证：理论混色与实测有 40+ 偏移）
   const near = (pixel, want, tol = 14) =>
-    pixel !== null &&
-    sortRgb(pixel).every((value, i) => Math.abs(value - sortRgb(want)[i]) <= tol)
+    pixel !== null && sortRgb(pixel).every((value, i) => Math.abs(value - sortRgb(want)[i]) <= tol)
 
   // 2 半透明原生层盖在网页上方：载体选型见 probe2.mjs（纯 View 恒被网页压住，
   // 透明 WebContentsView 可行）。本项按「网页盖网页」验证：透明背景 WebContentsView
@@ -167,7 +190,9 @@ app.whenReady().then(async () => {
   childView.setBounds({ x: 0, y: 0, width: 240, height: 120 })
   await childView.webContents.loadURL(
     'data:text/html;charset=utf-8,' +
-      encodeURIComponent('<body style="margin:0;background:#7C4DFF;color:#fff;font-size:18px">子窗</body>')
+      encodeURIComponent(
+        '<body style="margin:0;background:#7C4DFF;color:#fff;font-size:18px">子窗</body>'
+      )
   )
   const childRect = { x: rects[3].x + 180, y: rects[3].y + 140, width: 240, height: 120 }
   child.setPosition(origin.x + childRect.x, origin.y + childRect.y)
