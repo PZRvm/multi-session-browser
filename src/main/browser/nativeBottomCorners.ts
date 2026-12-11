@@ -25,8 +25,17 @@ interface CornerState {
 }
 
 let bridge: CornerBridge | undefined
+// 瞬时类失败（底图为空、采样期窗口销毁等）只告警一次，防止 resize 循环刷屏
 let warned = false
+// 持久类失败（桥加载失败/合成层缺失/蒙版冲突）按 30 秒冷却重复告警：一次性旗标会把
+// Electron 升级后合成层类名变更这类持久失败吞成永久静默（2026-12-11 审查项）
+const PAINT_WARN_COOLDOWN_MS = 30_000
+let lastPaintWarnAt = 0
 const states = new WeakMap<BrowserWindow, CornerState>()
+
+function logCornerFailure(error: unknown): void {
+  console.warn('[browser] 原生网页底角裁切失败:', error)
+}
 
 function paint(window: BrowserWindow, state: CornerState): void {
   bridge ??= createRequire(__filename)(
@@ -51,7 +60,15 @@ function paint(window: BrowserWindow, state: CornerState): void {
 function warn(error: unknown): void {
   if (warned) return
   warned = true
-  console.warn('[browser] 原生网页底角裁切失败:', error)
+  logCornerFailure(error)
+}
+
+/** 持久类失败：每次冷却窗口到期即重告，升级后类名变更等持久故障不静默 */
+function warnPaint(error: unknown): void {
+  const now = Date.now()
+  if (now - lastPaintWarnAt < PAINT_WARN_COOLDOWN_MS) return
+  lastPaintWarnAt = now
+  logCornerFailure(error)
 }
 
 async function refresh(window: BrowserWindow, state: CornerState): Promise<void> {
@@ -82,7 +99,11 @@ async function refresh(window: BrowserWindow, state: CornerState): Promise<void>
       if (revision !== state.revision) continue
       if (images.some((image) => image.isEmpty())) throw new Error('窗口角落底图为空')
       state.images = [images[0].toPNG(), images[1].toPNG()]
-      paint(window, state)
+      try {
+        paint(window, state)
+      } catch (error) {
+        warnPaint(error)
+      }
       return
     }
   } catch (error) {
@@ -118,7 +139,7 @@ export function applyNativeBottomCorners(
   try {
     paint(window, state)
   } catch (error) {
-    warn(error)
+    warnPaint(error)
   }
   void refresh(window, state)
 }
