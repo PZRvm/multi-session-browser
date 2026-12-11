@@ -185,8 +185,10 @@ export const browser = {
   },
   /** 会话内分栏（SplitView，2026-12-11 分栏专项；B3 仅分界线可及名） */
   split: {
-    /** 分界线（role=separator）aria-label（拖动调整比例，B4 接线） */
-    resizerAria: '调整分栏比例'
+    /** 分界线（role=separator）aria-label（拖动调整比例） */
+    resizerAria: '调整分栏比例',
+    /** 关闭窗格按钮 aria-label（B5b，多窗格时渲染于标签栏行内新建钮右侧） */
+    closePaneAria: '关闭此窗格'
   },
 
   extpanel: {

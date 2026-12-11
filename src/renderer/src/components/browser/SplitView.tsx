@@ -20,9 +20,40 @@ import type { ExtensionsPanelControl } from './useExtensionsPanelWindow'
 // ResizeObserver 统一观察全部窗格锚点（useRectObserver 的 rAF 节流模式），任一
 // 变化即一次性上报 container = 窗格容器整体矩形、panes = 各锚点矩形；锚点自身
 // 在窗格作用域下不再自报（见 BrowserContentAnchor）。卸载上报零容器收起原生层。
-// 分界线本步仅视觉（hover 高亮照分屏交互稿），拖动逻辑 B4 接线。
+//
+// 焦点时序（2026-12-11 B4）：窗格根节点 onPointerDownCapture 先抢焦点——非焦点
+// 窗格的任何按下（标签栏/工具栏/网页卡片区）在 capture 阶段先发 focus-pane，随后
+// 才轮到目标元素自己的 pointerdown/click（点标签的 switchTab 等命令 IPC 与之同源
+// 有序，到达主进程时窗口激活标签已是该窗格的）；同窗格重复按下读 store 现值短路
+// 零 IPC。网页区点击聚焦走主进程 webContents focus 事件（B2 随快照下发），.focused
+// 类完全由 store 的 focusedPaneId 驱动，渲染层不抢网页区。
+//
+// 分界线拖动（B4）：resizer 指针捕获自绘——pointerdown 记起点与 store layout 中该
+// nodeId 的现值比例，pointermove 本地即时写 CSS --ratio（ref 直改 style 的本地瞬时
+// 态，不进 React 状态树，钳制 0.25–0.75）；pointerup 一次提交 setSplitRatio，快照
+// 回填后本地值作废以快照为准（提交失败时快照未动，同样按快照现值校平回滚）。Esc
+// 取消恢复快照值。相邻窗格最小尺寸即钳制值，无需额外测量。
 
 const ZERO_RECT = { x: 0, y: 0, width: 0, height: 0 }
+
+/** 分叉比例钳制界（计划边界：主进程同值钳制，渲染层本地拖拽预览先行同界） */
+const RATIO_MIN = 0.25
+const RATIO_MAX = 0.75
+
+/** 从布局树找 nodeId 分叉的现值比例（树里没有该分叉返回 null） */
+function forkRatioInLayout(tree: SplitNode, nodeId: string): number | null {
+  if (tree.type !== 'split') return null
+  if (tree.nodeId === nodeId) return tree.ratio
+  return forkRatioInLayout(tree.children[0], nodeId) ?? forkRatioInLayout(tree.children[1], nodeId)
+}
+
+/** 窗格根的按下抢焦点（B4 焦点时序，capture 阶段先于子元素全部手势）：同窗格
+ *  重复按下读 store 现值短路零 IPC */
+function focusPaneOnPointerDown(paneId: string): void {
+  const state = useBrowserStore.getState()
+  if (state.focusedPaneId === paneId) return
+  void state.focusPane(paneId)
+}
 
 function SplitView({
   extensionsPanel
@@ -137,7 +168,14 @@ function SplitView({
       .filter(Boolean)
       .join(' ')
     return (
-      <div className={classes} data-pane-id={paneId}>
+      <div
+        className={classes}
+        data-pane-id={paneId}
+        // B4 焦点时序：capture 阶段先抢焦点（含标签栏/工具栏/卡片内一切按下），再放行
+        // 子元素手势；点标签的 switchTab 不变——activate 主进程侧也对齐焦点，渲染层
+        // 先发 focus-pane 保证两条 IPC 同源有序
+        onPointerDownCapture={() => focusPaneOnPointerDown(paneId)}
+      >
         {/* 顶排窗格标签栏落壳层 40px 顶栏带（透明融壳）；下排紧凑栏同为 TabStrip，
             高度与内距由 .sub-row 变体接管 */}
         <TabStrip paneId={paneId} />
@@ -181,8 +219,9 @@ function SplitView({
   )
 }
 
-/** 分叉节点：按 direction 横/纵排布两棵子树，中间插仅视觉的分界线（--ratio 供 CSS
- *  折算第一子树占比；data-node-id 供 B4 拖动接线取 nodeId）。 */
+/** 分叉节点：按 direction 横/纵排布两棵子树，中间插分界线（--ratio 供 CSS 折算
+ *  第一子树占比；data-node-id 供拖动接线取 nodeId）。拖动（B4）：指针捕获自绘，
+ *  move 本地写 CSS --ratio 瞬时态（ref 直改 style，不进状态树），up 一次提交。 */
 function SplitForkView({
   fork,
   renderNode,
@@ -193,8 +232,74 @@ function SplitForkView({
   resizerLabel: string
 }): React.JSX.Element {
   const horizontal = fork.direction === 'horizontal'
+  const forkRef = useRef<HTMLDivElement | null>(null)
+  const resizerRef = useRef<HTMLDivElement | null>(null)
+  // 拖拽手势态与 Esc 取消监听经 ref 持有：收尾可能发生在组件卸载后不可达（布局
+  // 切换快照摘除本分叉），卸载清理须能独立于事件流安全复位
+  const escRef = useRef<((e: KeyboardEvent) => void) | null>(null)
+  const dragRef = useRef<{
+    pointerId: number
+    nodeId: string
+    horizontal: boolean
+    /** pointerdown 时刻快照现值比例（store layout 热读），取消恢复与提交终值基准 */
+    snapshotRatio: number
+    originX: number
+    originY: number
+    /** 分叉容器轴向尺寸（拖动期间的换算分母，拖拽中容器尺寸不变） */
+    axisSpan: number
+  } | null>(null)
+  useEffect(
+    () => () => {
+      if (escRef.current !== null) {
+        document.removeEventListener('keydown', escRef.current, true)
+        escRef.current = null
+      }
+      dragRef.current = null
+    },
+    []
+  )
+
+  const applyRatio = (ratio: number): void => {
+    forkRef.current?.style.setProperty('--ratio', String(ratio))
+  }
+  const detachEsc = (): void => {
+    if (escRef.current !== null) {
+      document.removeEventListener('keydown', escRef.current, true)
+      escRef.current = null
+    }
+  }
+  /** 拖动收尾：摘 Esc → 清 .dragging → 复位手势态 → 释放捕获（Esc 中途取消时指针
+   *  仍按下，须显式释放；up/cancel 已隐式释放则此处抛错吞掉）。commitRatio=null =
+   *  Esc/pointercancel 取消：恢复快照值零 IPC；否则一次提交 setSplitRatio */
+  const endDrag = (commitRatio: number | null): void => {
+    detachEsc()
+    resizerRef.current?.classList.remove('dragging')
+    const drag = dragRef.current
+    dragRef.current = null
+    if (!drag) return
+    try {
+      resizerRef.current?.releasePointerCapture(drag.pointerId)
+    } catch {
+      /* 指针已随 up/cancel 隐式释放 */
+    }
+    if (commitRatio === null) {
+      applyRatio(drag.snapshotRatio)
+      return
+    }
+    // 快照回填后本地值作废以快照为准：成功时新快照驱动 React 重设同值（then 内校平
+    // 与之幂等）；提交失败（快照未动）无重渲染可依，此处按 store 现值手动校平回滚
+    void useBrowserStore
+      .getState()
+      .setSplitRatio(drag.nodeId, commitRatio)
+      .then(() => {
+        const ratio = forkRatioInLayout(useBrowserStore.getState().layout, drag.nodeId)
+        if (ratio !== null && Math.abs(ratio - commitRatio) > Number.EPSILON) applyRatio(ratio)
+      })
+  }
+
   return (
     <div
+      ref={forkRef}
       className="split-node"
       data-direction={fork.direction}
       data-node-id={fork.nodeId}
@@ -202,10 +307,78 @@ function SplitForkView({
     >
       {renderNode(fork.children[0])}
       <div
+        ref={resizerRef}
         className={`resizer ${horizontal ? 'col' : 'row'}`}
         role="separator"
         aria-orientation={horizontal ? 'vertical' : 'horizontal'}
         aria-label={resizerLabel}
+        onPointerDown={(e) => {
+          // 仅主键；已有拖拽进行中忽略（捕获自绘单会话约束）
+          if (e.button !== 0 || dragRef.current !== null) return
+          const el = e.currentTarget
+          const parent = el.parentElement
+          const rect = parent?.getBoundingClientRect()
+          const span = horizontal ? rect?.width : rect?.height
+          if (span === undefined || span <= 0) return
+          // 起点比例从 store layout 热读现值（props 仅为渲染基线）
+          const snapshotRatio =
+            forkRatioInLayout(useBrowserStore.getState().layout, fork.nodeId) ?? fork.ratio
+          dragRef.current = {
+            pointerId: e.pointerId,
+            nodeId: fork.nodeId,
+            horizontal,
+            snapshotRatio,
+            originX: e.clientX,
+            originY: e.clientY,
+            axisSpan: span
+          }
+          el.classList.add('dragging')
+          // 指针捕获：按住期间 move/up 持续送达本元素（现有 TabItem 手势同款模式，
+          // 窗口内捕获；极端平台态捕获失败降级窗内元素自身事件流）
+          try {
+            el.setPointerCapture(e.pointerId)
+          } catch {
+            /* 降级：move/up 仍由元素自身监听覆盖 */
+          }
+          // Esc 取消（capture 阶段吞键，照 TabItem 手势先例）：恢复快照值零 IPC
+          const onEsc = (ev: KeyboardEvent): void => {
+            if (ev.key !== 'Escape') return
+            ev.preventDefault()
+            ev.stopPropagation()
+            if (dragRef.current === null) return
+            endDrag(null)
+          }
+          escRef.current = onEsc
+          document.addEventListener('keydown', onEsc, true)
+        }}
+        onPointerMove={(e) => {
+          const drag = dragRef.current
+          if (!drag || e.pointerId !== drag.pointerId) return
+          const delta = drag.horizontal ? e.clientX - drag.originX : e.clientY - drag.originY
+          const raw = drag.snapshotRatio + delta / drag.axisSpan
+          // 本地瞬时态直写 CSS 变量（钳制 0.25–0.75 即相邻窗格最小尺寸），不走状态树
+          applyRatio(Math.min(RATIO_MAX, Math.max(RATIO_MIN, raw)))
+        }}
+        onPointerUp={(e) => {
+          const drag = dragRef.current
+          if (!drag || e.pointerId !== drag.pointerId) return
+          // 终值取 DOM 现值（move 已钳制），读不出（未 move 过）按快照值提交
+          const current = parseFloat(forkRef.current?.style.getPropertyValue('--ratio') ?? '')
+          endDrag(Number.isFinite(current) ? current : drag.snapshotRatio)
+        }}
+        onPointerCancel={(e) => {
+          const drag = dragRef.current
+          if (!drag || e.pointerId !== drag.pointerId) return
+          // 系统接管（应用切换等）：等同 Esc 取消恢复快照值
+          endDrag(null)
+        }}
+        onLostPointerCapture={(e) => {
+          // 异常失捕兜底（正常 up/cancel 已复位手势态，此处自然跳过）：按取消收尾
+          // 不悬挂半程本地态
+          const drag = dragRef.current
+          if (!drag || e.pointerId !== drag.pointerId) return
+          endDrag(null)
+        }}
       />
       {renderNode(fork.children[1])}
     </div>

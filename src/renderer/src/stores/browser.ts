@@ -79,10 +79,10 @@ interface BrowserState {
   switchTab: (id: string) => Promise<void>
   /**
    * 同窗格 Tab 重排（栏内拖拽排序）：全序提交，成功以返回快照更新，失败保持原状。
-   * paneId 由本 action 内部注入（焦点窗格 ?? 布局首叶，热读取）——手势层不感知窗格，
-   * 按窗格细化推迟到 B8 拖拽分栏
+   * paneId 显式传入时透传（B4：手势层自被拖标签 tab.paneId 取，非焦点窗格的栏内
+   * 重排按其自身窗格整单校验）；缺省回退焦点窗格 ?? 布局首叶（单窗格路径，热读取）
    */
-  reorderTabs: (ids: string[]) => Promise<void>
+  reorderTabs: (ids: string[], paneId?: string) => Promise<void>
   /** 应用分栏预设布局（2026-12-11）：快照返回值走 applySnapshot。 */
   applySplitPreset: (preset: SplitPreset) => Promise<void>
   /** 分界线比例提交（主进程钳制）：快照返回值走 applySnapshot。 */
@@ -673,13 +673,13 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
 
   // 重排与其他命令同规：不乐观更新（本地预览序由 useTabReorder 持有），IPC 成功以
   // 返回快照更新（全序覆盖），失败保持原状——预览序已由手势层清空即自然回滚。
-  // paneId 注入焦点窗格（?? 布局首叶，热读取）：单窗格布局下即唯一窗格，手势层
-  // 不感知窗格（按窗格细化推迟到 B8 拖拽分栏）
-  reorderTabs: async (ids) => {
+  // paneId 显式传入时透传（B4：被拖标签的 tab.paneId，非焦点窗格栏内重排按其自身
+  // 窗格校验不再被整单拒绝）；缺省注入焦点窗格（?? 布局首叶，热读取）
+  reorderTabs: async (ids, paneId) => {
     try {
-      const paneId = currentFocusedPaneId()
-      if (paneId === null) return
-      applySnapshot(set, get, await window.api.browser.reorderTabs({ paneId, ids }))
+      const scopedPaneId = paneId ?? currentFocusedPaneId()
+      if (scopedPaneId === null) return
+      applySnapshot(set, get, await window.api.browser.reorderTabs({ paneId: scopedPaneId, ids }))
     } catch (error) {
       console.error('标签页排序失败', error)
     }

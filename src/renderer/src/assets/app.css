@@ -2091,6 +2091,61 @@ img.chrome-tab-favicon {
   cursor: default;
 }
 
+/* 关闭窗格钮（分栏 2026-12-11 B5b）：.chrome-tabs 行内 28×28 圆形幽灵钮，配方
+   同 .chrome-newtab（原型稿 .gbtn.danger 视觉落位）；仅多窗格布局渲染。危险态 =
+   悬停/按下图标转 --danger（底色沿用 hover/pressed 灰阶，点按目标稳定） */
+.chrome-closepane {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 8px 6px 1px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tab-text);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.chrome-closepane .glyph {
+  width: 15px;
+  height: 15px;
+}
+
+.chrome-closepane:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--danger);
+}
+
+.chrome-closepane:not(:disabled):active {
+  background: var(--pressed);
+  color: var(--danger);
+}
+
+.chrome-closepane:focus-visible {
+  outline: none;
+  background: var(--pressed);
+  color: var(--label);
+}
+
+.chrome-closepane:disabled {
+  color: var(--label-4);
+  cursor: default;
+}
+
+/* 关闭窗格钮与新建钮相邻时收敛新建钮右侧 32px 拖动留白（留白让位给关闭钮；
+   多窗格下各窗格 .chrome-tabs 的右内距已承担窗口拖动区职责） */
+.chrome-tabs:has(> .chrome-closepane) .chrome-newtab {
+  margin-right: 2px;
+}
+
 /* ---------- 拖拽手势视觉 ---------- */
 
 /* 悬停落点高亮：同会话拖拽悬停到本窗时整条标签带抬升一档（灰阶语义 token） */
@@ -2777,7 +2832,8 @@ body[data-role='capture-feedback'] {
    会话内分栏（SplitView，2026-12-11 分栏专项 B3）
    按布局树递归：.pane-grid 容器接管原 .canvas-panel 的外边距 0 8px 8px；
    .split-node 分叉按 --ratio 折算第一子树占比（分界线 8px 两侧各让 4px）；
-   .resizer 分界线本步仅视觉（hover 短杆照分屏交互稿，拖动 B4 接线）；
+   .resizer 分界线（B4 起指针捕获拖动：.dragging 拖动态高亮，本地 --ratio 瞬时态
+   由组件 ref 直写）；
    .pane-group 窗格 = 标签栏（顶排融壳 40px / 下排 .sub-row 34px 紧凑）+ 卡片
    （.canvas-panel 类沿用、外边距归零）。焦点窗格卡片 1.5px 强调色描边，非焦点
    窗格激活标签与工具栏降噪 --bar-dim（VS Code 式主次窗格区分）。
@@ -2901,6 +2957,10 @@ body[data-role='capture-feedback'] {
 }
 
 .pane-group.sub-row .chrome-newtab {
+  margin-bottom: 3px;
+}
+
+.pane-group.sub-row .chrome-closepane {
   margin-bottom: 3px;
 }
 

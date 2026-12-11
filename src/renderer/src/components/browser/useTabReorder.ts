@@ -111,10 +111,13 @@ export function useTabReorder(tabs: BrowserTabState[]): {
     // 无位移/拖回原位：与原序相同即短路零 IPC（对齐会话重排先例）
     if (originalIds.join('\u0000') === nextIds.join('\u0000')) return false
     try {
+      // 被拖标签所属窗格显式透传（B4 修复 B3 遗留疑点 2）：非焦点窗格的栏内重排按
+      // 其自身窗格整单校验，不再依赖「拖拽前焦点已在该窗格」的隐式时序
+      const draggedPaneId = tabs.find((t) => t.id === id)?.paneId
       // await 到快照回达：升级 tear-off 路径保证「主进程已应用重排」后 dragStart 才
       // 上报（commitIfMoved 的 settle 即此语义）；renderer↔main IPC 本就按序处理，
       // await 把依赖显式化不依赖隐式排队
-      await useBrowserStore.getState().reorderTabs(nextIds)
+      await useBrowserStore.getState().reorderTabs(nextIds, draggedPaneId)
       return true
     } catch {
       // 快照未动（IPC 失败或整单拒绝，仅竞态可达）：预览已清即回滚原位，无显式

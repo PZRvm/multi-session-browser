@@ -147,7 +147,10 @@ export const browser: Dictionary['browser'] = {
     adjustWidth: 'Adjust panel width'
   },
   split: {
-    resizerAria: 'Adjust split ratio'
+    resizerAria: 'Adjust split ratio',
+    /** Close-pane button aria-label (B5b, rendered next to the new-tab button in
+     *  multi-pane layouts) */
+    closePaneAria: 'Close this pane'
   },
 
   extpanel: {

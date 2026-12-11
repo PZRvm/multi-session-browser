@@ -90,9 +90,10 @@ function omniboxScopeKey(sessionId: string | null, tabId: string | null): string
 // 消费的编排整体在 useOmniboxSuggestWindow hook，本组件只供状态机与回调。
 // 分栏（2026-12-11 B3）：传入 paneId 即按快照 layout 叶的 activeTabId 取「该窗格的
 // 激活标签」（地址栏显示自己的激活页）；不传（单窗格路径）取窗口级激活位不变。
-// 导航/后退等命令仍走 store 现有命令（主进程按焦点窗格执行，「先 focus-pane 后
-// 命令」时序 B4 再接）；扩展区与「合并回主窗」钮保持窗口级判定，后者仅渲染在最
-// 右上窗格（topRight，单窗格路径缺省即真，行为不变）。
+// 导航/后退等命令仍走 store 现有命令，主进程按焦点窗格执行——「先 focus-pane 后
+// 命令」时序由根节点 onPointerDownCapture（B4）保证，命令代码不变；扩展区与
+// 「合并回主窗」钮保持窗口级判定，后者仅渲染在最右上窗格（topRight，单窗格路径
+// 缺省即真，行为不变）。
 function Toolbar({
   extensionsPanel,
   paneId,
@@ -680,7 +681,18 @@ function Toolbar({
     : null
 
   return (
-    <div className="chrome-toolbar">
+    <div
+      className="chrome-toolbar"
+      // B4 焦点时序：capture 阶段先抢焦点（地址栏点击聚焦等一切按下），命令点击/
+      // 键盘随后派发——「先 focus-pane 后命令」两条 IPC 同源有序，主进程按焦点窗格
+      // 执行。单窗格路径（paneId 缺省）不参与；同窗格重复按下读 store 现值短路零 IPC
+      onPointerDownCapture={() => {
+        if (paneId === undefined) return
+        const state = useBrowserStore.getState()
+        if (state.focusedPaneId === paneId) return
+        void state.focusPane(paneId)
+      }}
+    >
       {/* 导航三键（步骤 2：自绘 glyph + 悬停气泡 TooltipSlot 槽，.chrome-tools 同构——
           四件套单点接线；React 焦点事件按 focusin/focusout 冒泡，内层 button 聚焦
           即达 span。原生 title 提示退役，气泡 label 渲染期经 kind 动态取——刷新/停止

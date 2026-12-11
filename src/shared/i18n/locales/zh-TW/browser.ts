@@ -188,8 +188,10 @@ export const browser: Dictionary['browser'] = {
   },
   /** 會話內分欄（SplitView，2026-12-11 分欄專項；B3 僅分界線可及名） */
   split: {
-    /** 分界線（role=separator）aria-label（拖動調整比例，B4 接線） */
-    resizerAria: '調整分欄比例'
+    /** 分界線（role=separator）aria-label（拖動調整比例） */
+    resizerAria: '調整分欄比例',
+    /** 關閉窗格按鈕 aria-label（B5b，多窗格時渲染於標籤欄行內新建鈕右側） */
+    closePaneAria: '關閉此窗格'
   },
 
   extpanel: {

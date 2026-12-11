@@ -5,9 +5,10 @@ import type { BrowserTabState } from '../../../../shared/browser'
 import { useAppearanceStore } from '../../stores/appearance'
 import { currentFocusedPaneId, useBrowserStore, windowIdentity } from '../../stores/browser'
 import { useT } from '../../i18n'
-import { paneActiveTabId } from './paneLayout'
+import { paneActiveTabId, paneIdsInReadingOrder } from './paneLayout'
 import { useRectObserver } from './useRectObserver'
 import { useTabReorder, type TabReorderApi } from './useTabReorder'
+import { useClosePane } from './useClosePane'
 
 interface TabItemProps {
   tab: BrowserTabState
@@ -386,6 +387,31 @@ function TabItem({
   )
 }
 
+// 关闭窗格钮（分栏 B5b）：只在多窗格布局的窗格作用域下渲染（独立组件使 useClosePane
+// 的 busy 态只随本钮挂载；单窗格路径与独立窗口单窗格不渲染——单窗格无「窗格处置」
+// 语义）。编排（读偏好 / ask 选择框 / close-pane / remember 写偏好）全在 useClosePane，
+// 本组件只管视觉与防连点。stopPropagation 防触发外层拖拽/焦点链。
+function PaneCloseButton({ paneId }: { paneId: string }): React.JSX.Element {
+  const t = useT()
+  const { close, busy } = useClosePane(paneId)
+  return (
+    <button
+      type="button"
+      className="chrome-closepane"
+      aria-label={t('browser.split.closePaneAria')}
+      aria-busy={busy}
+      disabled={busy}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation()
+        close()
+      }}
+    >
+      <Glyph paths={ICON_PATHS.x} strokeWidth={1.9} />
+    </button>
+  )
+}
+
 // Tab 栏：渲染主进程推送的真实 tab 列表；store 初始为空（init 未 resolve 前）只显示新建按钮，
 // 零会话（快照 sessionId === null）时新建按钮禁用（主进程命令守卫同拒「未选择会话」）。
 // 0-Tab 组合（sessionId 非 null 且 tabs 空，移出唯一 Tab 后可达）：列表区天然为空、
@@ -405,6 +431,8 @@ function TabStrip({ paneId }: { paneId?: string }): React.JSX.Element {
     [allTabs, paneId]
   )
   const scopedActiveTabId = paneId !== undefined ? paneActiveTabId(layout, paneId) : activeTabId
+  // 窗格总数（分栏 B5b）：关闭窗格钮的渲染条件——仅多窗格布局（>1）才有窗格处置语义
+  const paneCount = useMemo(() => paneIdsInReadingOrder(layout).length, [layout])
   // 栏内重排编排（2026-09-18）：单实例挂本层，本地预览序存在时以预览序渲染
   //（拖动 Tab 实时让位）；提交即全序覆盖回快照真相。悬停指示器与重排互斥
   //（跨窗拖拽 vs 本地手势），共用容器 ref 无冲突
@@ -508,6 +536,9 @@ function TabStrip({ paneId }: { paneId?: string }): React.JSX.Element {
       >
         <Glyph paths={ICON_PATHS.plus} strokeWidth={1.9} />
       </button>
+      {/* 关闭窗格钮（分栏 B5b）：新建钮右侧，仅多窗格布局渲染（paneCount > 1；
+          单窗格与独立窗口单窗格无窗格处置语义不渲染） */}
+      {paneId !== undefined && paneCount > 1 && <PaneCloseButton paneId={paneId} />}
       {/* 更新入口已随分栏骨架（2026-12-11 B3）迁出到 browser-frame 右上角固定位：
           多窗格时各窗格标签栏共享整窗右上角的一个更新入口，不再逐栏渲染 */}
     </div>
