@@ -20,7 +20,7 @@ import {
   type PanesBoundsPayload,
   type SetBoundsPayload
 } from '../../shared/browser'
-import type { SplitPreset } from '../../shared/splitLayout'
+import type { DropZone, SplitPreset } from '../../shared/splitLayout'
 import {
   SESSION_ID_RE,
   WORKSPACE_VIEW_ALL,
@@ -136,20 +136,46 @@ export interface SessionBrowserRegistry extends TabManager {
     at?: { x?: number; y?: number }
   ): Promise<BrowserSnapshot>
   /**
-   * 并入既有窗口（阶段 9 拖拽 'moved-window' 裁决的迁移编排）：Tab 从 source 作用域
-   * 移入 target 窗口（activate 收尾防双 view 叠加，见 manager.moveTabToWindow）。
-   * 强校验不留宽容路径：Tab 须属 source 作用域、target 须与 source 同会话——
-   * target 为 'main' 时要求当前激活会话相符，独立窗口要求其绑定会话相符，异会话抛
-   * 中文错误（拒绝判定在拖拽控制器按命中集预判，本接口兜底防竞态）。insertIndex 按
-   * 目标窗作用域 Tab 序列计（阶段 10 按位插入），透传 manager（缺省 = 末位）。
+   * 并入既有窗口（阶段 9 拖拽 'moved-window' 裁决的迁移编排；分栏 B8 增目标窗格
+   * 定向）：Tab 从 source 作用域移入 target 窗口（activate 收尾防双 view 叠加，见
+   * manager.moveTabToWindow）。强校验不留宽容路径：Tab 须属 source 作用域、target
+   * 须与 source 同会话——target 为 'main' 时要求当前激活会话相符，独立窗口要求其
+   * 绑定会话相符，异会话抛中文错误（拒绝判定在拖拽控制器按命中集预判，本接口兜底
+   * 防竞态）。targetPaneId（分栏 B8，可缺省）：给定且为 target 布局树中的叶 → 迁入
+   * 该窗格，insertIndex 按该窗格自身标签序列计（manager 侧语义）；缺省 = 现行为
+   * （焦点窗格、窗作用域序列计）。targetWindowId === sourceWindowId 仅在带
+   * targetPaneId 时放行（同窗跨窗格移入，拖拽控制器已滤源窗格 stayed，此处放行是
+   * 分栏 B8 矩阵 b 的「本窗口其他窗格」路径；无窗格定向的同窗调用维持既有拒绝）。
    * 双侧作用域快照经 emitChange 自动分发，无返回值
    */
   moveTabToWindow(
     id: string,
     sourceWindowId: string,
     targetWindowId: string,
-    insertIndex?: number
+    insertIndex?: number,
+    targetPaneId?: string
   ): void
+  /**
+   * 拆分迁移（分栏 B8 拖拽 'split' 裁决的编排）：在 target 窗口的 targetPaneId 叶位
+   * 置按 zone 拆出新窗格并迁入被拖 Tab（manager.splitTabToPane）。会话强校验同
+   * moveTabToWindow（target 须与 source 同会话；同窗拆分天然放行——targetWindowId
+   * 即 source 的场景是四向落区的主路径）。满 4 叶/center 由 manager 的 splitPane
+   * 抛错（拖拽控制器已按窗格矩形数预判退化移入），此处不重复校验
+   */
+  splitTabToPane(
+    id: string,
+    sourceWindowId: string,
+    targetWindowId: string,
+    targetPaneId: string,
+    zone: DropZone,
+    newPaneId?: string
+  ): void
+  /**
+   * 各窗格内容矩形只读快照（分栏 B8 拖拽落点命中的布局事实源）：转发该窗口作用域
+   * manager 的 getPaneRects（悬挂空集、全屏单叶整窗、零尺寸窗格不列入）；无作用域
+   * manager 返回空集
+   */
+  getPaneRects(windowId: string): Array<{ paneId: string; rect: SetBoundsPayload }>
   /** 将本独立窗全部 Tab 合回主窗；保存激活偏好后同步迁移，失败不关闭源窗。 */
   mergeWindowToMain(windowId: string): Promise<void>
   /** 当前激活会话 id（拖拽命中主窗口的判据：主窗激活会话 = 拖拽会话，PRD 3.6.2） */
@@ -1208,17 +1234,44 @@ export function createSessionBrowserRegistry(deps: {
     id: string,
     sourceWindowId: string,
     targetWindowId: string,
-    insertIndex?: number
+    insertIndex?: number,
+    targetPaneId?: string
   ): void {
     const { sessionId, manager } = requireScopeForTab(id, sourceWindowId)
     // 目标窗同会话强校验（拒绝判定已在拖拽控制器按命中集预判，此处兜底拦截竞态与
-    // 内部误用——异会话一律拒绝，无任何宽容路径，计划 2.2 定案）
-    if (targetWindowId === sourceWindowId) throw new Error(t('errors.moveTargetSameWindow'))
+    // 内部误用——异会话一律拒绝，无任何宽容路径，计划 2.2 定案）。同窗调用仅在带
+    // 目标窗格定向时放行（分栏 B8「本窗口其他窗格」移入路径；无窗格定向的同窗调用
+    // 维持既有拒绝——旧语义下同窗并入即无操作，不是合法迁移）
+    if (targetWindowId === sourceWindowId && targetPaneId === undefined) {
+      throw new Error(t('errors.moveTargetSameWindow'))
+    }
     const targetSessionId =
       targetWindowId === WINDOW_ID_MAIN ? activeSessionId : windows.getSessionId(targetWindowId)
     if (targetSessionId !== sessionId) throw new Error(t('errors.moveTargetSessionMismatch'))
-    manager.moveTabToWindow(id, sourceWindowId, targetWindowId, insertIndex)
+    manager.moveTabToWindow(id, sourceWindowId, targetWindowId, insertIndex, targetPaneId)
     emitLifecycle('tab-moved', sessionId, id, sourceWindowId)
+  }
+
+  function splitTabToPane(
+    id: string,
+    sourceWindowId: string,
+    targetWindowId: string,
+    targetPaneId: string,
+    zone: DropZone,
+    newPaneId?: string
+  ): void {
+    const { sessionId, manager } = requireScopeForTab(id, sourceWindowId)
+    // 目标窗同会话强校验（同 moveTabToWindow 口径；同窗拆分 = targetWindowId 即
+    // source，天然放行——四向落区的主路径）
+    const targetSessionId =
+      targetWindowId === WINDOW_ID_MAIN ? activeSessionId : windows.getSessionId(targetWindowId)
+    if (targetSessionId !== sessionId) throw new Error(t('errors.moveTargetSessionMismatch'))
+    manager.splitTabToPane(id, sourceWindowId, targetWindowId, targetPaneId, zone, newPaneId)
+    emitLifecycle('tab-moved', sessionId, id, sourceWindowId)
+  }
+
+  function getPaneRects(windowId: string): Array<{ paneId: string; rect: SetBoundsPayload }> {
+    return scopedManager(windowId)?.getPaneRects(windowId) ?? []
   }
 
   async function mergeWindowToMain(windowId: string): Promise<void> {
@@ -1371,6 +1424,8 @@ export function createSessionBrowserRegistry(deps: {
     closeTab,
     tearOffTab,
     moveTabToWindow,
+    splitTabToPane,
+    getPaneRects,
     mergeWindowToMain,
     getActiveSessionId,
     getRestoreSet,

@@ -700,6 +700,255 @@ test('引擎对齐：挂摘与焦点变化后对齐焦点窗格激活 Tab（noti
   assert.ok(engineAlignCalls.length > 0, 'focusPane 应触发引擎对齐')
 })
 
+// —— B8 splitTabToPane / getPaneRects（拖拽分栏的原语面） ——
+
+test('splitTabToPane 同窗单窗格拆分：被拖 Tab 进新窗格并激活，唯一源窗格补新页（两窗格落地）', () => {
+  const h = createHarness()
+  const s1 = h.manager.newTab()
+  const t1 = s1.activeTabId
+  const pane1 = s1.focusedPaneId
+  h.manager.setBounds(
+    { container: rect(0, 0, 800, 600), panes: [{ paneId: pane1, rect: rect(0, 0, 800, 600) }] },
+    'main'
+  )
+  const s2 = h.manager.splitTabToPane(t1, 'main', 'main', pane1, 'right')
+  assertInvariants(s2, '单窗格拆分后')
+  const leaves = leavesInOrder(s2.layout)
+  // right 拆分：老叶在前、新叶在后
+  assert.equal(leaves.length, 2)
+  assert.equal(leaves[0].paneId, pane1)
+  const newPane = leaves[1].paneId
+  // 被拖 Tab paneId 路由到新窗格并激活（拆分意图的焦点在被拖 Tab）
+  const moved = s2.tabs.find((tab) => tab.id === t1)
+  assert.equal(moved.paneId, newPane)
+  assert.equal(s2.focusedPaneId, newPane)
+  assert.equal(s2.activeTabId, t1)
+  // 唯一源窗格变空 → 补一个新标签页（源窗格保留）
+  const sourceTabs = s2.tabs.filter((tab) => tab.paneId === pane1)
+  assert.equal(sourceTabs.length, 1)
+  assert.notEqual(sourceTabs[0].id, t1)
+  // 新窗格视图即时挂入（activate 收尾）
+  assert.equal(artifactFor(h, t1).clip.__state.attachedTo, h.windows.get('main'))
+})
+
+test('splitTabToPane 同窗多窗格拆分：源窗格变空即移除、焦点落新窗格', () => {
+  const h = createHarness()
+  const t1 = h.manager.newTab().activeTabId
+  h.manager.applySplitPreset('main', 'two-columns')
+  const before = h.manager.getSnapshot('main')
+  const paneA = before.tabs.find((tab) => tab.id === t1).paneId
+  const paneB = leavesInOrder(before.layout)
+    .map((leaf) => leaf.paneId)
+    .find((id) => id !== paneA)
+  const s3 = h.manager.splitTabToPane(t1, 'main', 'main', paneA, 'right')
+  assertInvariants(s3, '多窗格拆分后')
+  const leaves = leavesInOrder(s3.layout)
+  // paneA 变空被移除，其叶位由新窗格顶替（原 paneA 位置的 right 拆分折叠回单叶）
+  assert.equal(leaves.length, 2)
+  const newPane = leaves.find((leaf) => leaf.paneId !== paneB).paneId
+  assert.equal(s3.tabs.find((tab) => tab.id === t1).paneId, newPane)
+  assert.equal(s3.focusedPaneId, newPane)
+  assert.equal(s3.activeTabId, t1)
+  assert.ok(!leaves.some((leaf) => leaf.paneId === paneA), '空源窗格应被移除')
+})
+
+test('splitTabToPane 跨窗拆分：目标窗新窗格收编被拖 Tab，源窗唯一窗格补新页', () => {
+  const h = createHarness()
+  const s1 = h.manager.newTab()
+  const t1 = s1.activeTabId
+  const paneMain = s1.focusedPaneId
+  addWindow(h, 'win-1', 600, 400)
+  h.manager.newUserTab('win-1')
+  const paneWin = h.manager.getSnapshot('win-1').focusedPaneId
+  const mainSnap = h.manager.splitTabToPane(t1, 'main', 'win-1', paneWin, 'bottom')
+  assertInvariants(mainSnap, '源窗迁出后')
+  // 源窗唯一窗格变空 → 补新页（Tab 原位不丢）
+  assert.equal(mainSnap.tabs.length, 1)
+  assert.equal(mainSnap.tabs[0].paneId, paneMain)
+  assert.notEqual(mainSnap.tabs[0].id, t1)
+  // 目标窗：bottom 拆分 → 纵切两叶，老叶在前、新叶在后且收编被拖 Tab
+  const winSnap = h.manager.getSnapshot('win-1')
+  assertInvariants(winSnap, '目标窗拆分后')
+  const winLeaves = leavesInOrder(winSnap.layout)
+  assert.equal(winLeaves.length, 2)
+  assert.equal(winLeaves[0].paneId, paneWin)
+  const movedPane = winSnap.tabs.find((tab) => tab.id === t1).paneId
+  assert.equal(movedPane, winLeaves[1].paneId)
+  assert.equal(winSnap.focusedPaneId, movedPane)
+  assert.equal(winSnap.activeTabId, t1)
+  // 目标窗已就绪 → activate 收尾即时挂入
+  assert.equal(artifactFor(h, t1).clip.__state.attachedTo, h.windows.get('win-1'))
+})
+
+test('splitTabToPane 前置守卫：满四叶/center 抛错、未知窗格与失效 Tab no-op、全屏抛错', () => {
+  const h = createHarness()
+  const t1 = h.manager.newTab().activeTabId
+  const s1 = h.manager.applySplitPreset('main', 'quad')
+  const paneIds = leavesInOrder(s1.layout).map((leaf) => leaf.paneId)
+  // 满 4 叶：splitPane 上抛（拖拽控制器按窗格矩形数预判退化移入，不进本原语）
+  assert.throws(() => h.manager.splitTabToPane(t1, 'main', 'main', paneIds[0], 'left'), /最多/)
+  assert.throws(() => h.manager.splitTabToPane(t1, 'main', 'main', paneIds[0], 'center'), /center/)
+  const before = h.manager.getSnapshot('main')
+  // 未知窗格 no-op 返回源快照（引用相等 = 零改动）
+  assert.equal(h.manager.splitTabToPane(t1, 'main', 'main', 'pane-unknown', 'left'), before)
+  // 失效 Tab no-op
+  assert.equal(h.manager.splitTabToPane('tab-404', 'main', 'main', paneIds[0], 'left'), before)
+  // 全屏期间布局命令不生效：抛错（拖拽控制器回退移入）
+  const pane1 = h.manager.getSnapshot('main').focusedPaneId
+  const { view } = artifactFor(h, t1)
+  view.webContents.__emit('enter-html-full-screen')
+  assert.throws(() => h.manager.splitTabToPane(t1, 'main', 'main', pane1, 'left'), /全屏/)
+})
+
+test('getPaneRects：正常逐叶矩形、未列出窗格（收起）不列入、悬挂空集、全屏单叶整窗', () => {
+  const h = createHarness()
+  h.manager.newTab()
+  const s1 = h.manager.applySplitPreset('main', 'two-columns')
+  const panes = leavesInOrder(s1.layout).map((leaf) => leaf.paneId)
+  h.manager.setBounds(
+    {
+      container: rect(0, 0, 800, 600),
+      panes: [
+        { paneId: panes[0], rect: rect(0, 0, 400, 600) },
+        { paneId: panes[1], rect: rect(400, 0, 400, 600) }
+      ]
+    },
+    'main'
+  )
+  assert.deepEqual(h.manager.getPaneRects('main'), [
+    { paneId: panes[0], rect: rect(0, 0, 400, 600) },
+    { paneId: panes[1], rect: rect(400, 0, 400, 600) }
+  ])
+  // 未列出的窗格按收起处理（HIDDEN_RECT 缓存）→ 不列入
+  h.manager.setBounds(
+    { container: rect(0, 0, 800, 600), panes: [{ paneId: panes[0], rect: rect(0, 0, 400, 600) }] },
+    'main'
+  )
+  assert.deepEqual(h.manager.getPaneRects('main'), [
+    { paneId: panes[0], rect: rect(0, 0, 400, 600) }
+  ])
+  // 悬挂（零容器收起信号）→ 空集
+  h.manager.setBounds({ container: rect(0, 0, 0, 0), panes: [] }, 'main')
+  assert.deepEqual(h.manager.getPaneRects('main'), [])
+  // 恢复后切焦点到第二窗格并进入 HTML 全屏：单叶整窗（全屏 Tab 所在窗格）
+  h.manager.setBounds(
+    {
+      container: rect(0, 0, 800, 600),
+      panes: [
+        { paneId: panes[0], rect: rect(0, 0, 400, 600) },
+        { paneId: panes[1], rect: rect(400, 0, 400, 600) }
+      ]
+    },
+    'main'
+  )
+  const activeId = h.manager.focusPane('main', panes[1]).activeTabId
+  const { view } = artifactFor(h, activeId)
+  view.webContents.__emit('enter-html-full-screen')
+  assert.deepEqual(h.manager.getPaneRects('main'), [
+    { paneId: panes[1], rect: rect(0, 0, 800, 600) }
+  ])
+})
+
+test('moveTabToWindow 窗格定向：插入位按窗格自身序列计、其余窗格相对序不受扰动、未知窗格回退焦点窗格', () => {
+  // 场景基座：main 有 t1（tab-1）；win-1 两窗格 paneW1（tab-2）/ paneW2（tab-3，
+  // 预设空槽填充），阅读序 [paneW1, paneW2]。快照断言取 win-1 作用域
+  //（moveTabToWindow 返回源作用域快照）
+  const build = () => {
+    const h = createHarness()
+    h.manager.newTab()
+    const t1 = h.manager.getSnapshot('main').activeTabId
+    addWindow(h, 'win-1', 800, 600)
+    h.manager.newUserTab('win-1')
+    h.manager.applySplitPreset('win-1', 'two-columns')
+    const winPanes = leavesInOrder(h.manager.getSnapshot('win-1').layout).map((leaf) => leaf.paneId)
+    return { h, t1, winPanes }
+  }
+
+  // index 0 → paneW1 内 [t1, tab-2]：阅读序 [t1, tab-2, tab-3]
+  {
+    const { h, t1, winPanes } = build()
+    h.manager.moveTabToWindow(t1, 'main', 'win-1', 0, winPanes[0])
+    const snap = h.manager.getSnapshot('win-1')
+    assertInvariants(snap, '窗格定向 index 0')
+    assert.deepEqual(
+      snap.tabs.map((tab) => tab.id),
+      [t1, 'tab-2', 'tab-3']
+    )
+    assert.equal(snap.tabs[0].paneId, winPanes[0])
+  }
+  // index 1 → paneW1 内 [tab-2, t1]：阅读序 [tab-2, t1, tab-3]
+  {
+    const { h, t1, winPanes } = build()
+    h.manager.moveTabToWindow(t1, 'main', 'win-1', 1, winPanes[0])
+    const snap = h.manager.getSnapshot('win-1')
+    assertInvariants(snap, '窗格定向 index 1')
+    assert.deepEqual(
+      snap.tabs.map((tab) => tab.id),
+      ['tab-2', t1, 'tab-3']
+    )
+    assert.equal(snap.tabs[1].paneId, winPanes[0])
+  }
+  // index 0 → paneW2：窗格内 [t1, tab-3]，阅读序 [tab-2, t1, tab-3]
+  {
+    const { h, t1, winPanes } = build()
+    h.manager.moveTabToWindow(t1, 'main', 'win-1', 0, winPanes[1])
+    const snap = h.manager.getSnapshot('win-1')
+    assertInvariants(snap, '窗格定向另一窗格')
+    assert.deepEqual(
+      snap.tabs.map((tab) => tab.id),
+      ['tab-2', t1, 'tab-3']
+    )
+    assert.equal(snap.tabs[1].paneId, winPanes[1])
+  }
+  // 未知窗格 → 回退焦点窗格（paneW1），插入位按窗作用域序列计（现行为）：
+  // Map 序 [tab-2, tab-3, t1]，阅读序 paneW1 [tab-2, t1] / paneW2 [tab-3]
+  {
+    const { h, t1, winPanes } = build()
+    h.manager.moveTabToWindow(t1, 'main', 'win-1', undefined, 'pane-unknown')
+    const snap = h.manager.getSnapshot('win-1')
+    assertInvariants(snap, '未知窗格回退')
+    assert.deepEqual(
+      snap.tabs.map((tab) => tab.id),
+      ['tab-2', t1, 'tab-3']
+    )
+    assert.equal(snap.tabs[1].paneId, winPanes[0])
+  }
+  // 无窗格定向（缺省）保持现行为：焦点窗格 + 窗作用域末位（同上回退形态）
+  {
+    const { h, t1, winPanes } = build()
+    h.manager.moveTabToWindow(t1, 'main', 'win-1')
+    const snap = h.manager.getSnapshot('win-1')
+    assertInvariants(snap, '缺省现行为')
+    assert.deepEqual(
+      snap.tabs.map((tab) => tab.id),
+      ['tab-2', t1, 'tab-3']
+    )
+    assert.equal(snap.tabs[1].paneId, winPanes[0])
+  }
+})
+
+test('moveTabToWindow 同窗窗格定向：跨窗格移入放行（registry 守卫只在无窗格定向时拒绝同窗）', () => {
+  const h = createHarness()
+  const s1 = h.manager.newTab()
+  const t1 = s1.activeTabId
+  h.manager.applySplitPreset('main', 'two-columns')
+  const before = h.manager.getSnapshot('main')
+  const paneA = before.tabs.find((tab) => tab.id === t1).paneId
+  const paneB = leavesInOrder(before.layout)
+    .map((leaf) => leaf.paneId)
+    .find((id) => id !== paneA)
+  const t2 = h.manager.newUserTab('main', paneA).activeTabId
+  const snap = h.manager.moveTabToWindow(t1, 'main', 'main', 0, paneB)
+  assertInvariants(snap, '同窗跨窗格移入')
+  assert.equal(snap.tabs.find((tab) => tab.id === t1).paneId, paneB)
+  assert.equal(snap.tabs.find((tab) => tab.id === t2).paneId, paneA)
+  // 阅读序：paneA（t2）在前、paneB（t1 → 预设填充 Tab）在后
+  assert.deepEqual(
+    snap.tabs.map((tab) => tab.id),
+    [t2, t1, 'tab-2']
+  )
+})
+
 // —— B9 restoreLayout（分栏随恢复集落盘的恢复原语） ——
 
 const paneNode = (paneId) => ({ type: 'pane', paneId })

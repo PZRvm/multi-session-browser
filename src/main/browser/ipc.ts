@@ -632,18 +632,24 @@ export function registerBrowserIpc(
   )
 
   // dragStart：拖拽开始。命令语义守卫（来源作用域 + Tab 存在性 + payload 结构），
-  // 通过后交控制器开启拖拽会话与光标轮询；返回 OkResult——裁决结果在 dragEnd 取回
+  // 通过后交控制器开启拖拽会话与光标轮询；返回 OkResult——裁决结果在 dragEnd 取回。
+  // 分栏 B8：随行解析被拖 Tab 的源窗格 id（快照现查；requireTabId 已保证存在）——
+  // 源窗格标签栏/源窗格网页区 center 的 stayed 判定依据
   handleUpdateMutation(BROWSER_CHANNELS.dragStart, (event, payload: unknown): OkResult =>
     logFailure(BROWSER_CHANNELS.dragStart, payload, () => {
       const scope = requireScope(event)
       if (!isRecord(payload) || typeof payload.id !== 'string') throw invalidParams()
       requireTabId(scope.windowId, payload.id)
+      const sourcePaneId =
+        manager.getSnapshot(scope.windowId).tabs.find((tab) => tab.id === payload.id)?.paneId ??
+        null
       // 虚影描述可选携带（缺省 = 无虚影拖拽，功能不受影响）
       const preview = payload.preview === undefined ? undefined : parseDragPreview(payload.preview)
       dragController.dragStart({
         sessionId: scope.sessionId,
         tabId: payload.id,
         sourceWindowId: scope.windowId,
+        sourcePaneId,
         preview
       })
       return { ok: true }
@@ -680,10 +686,11 @@ export function registerBrowserIpc(
   )
 
   // dragInsert：目标窗插入位上报（阶段 10）。结构垃圾按命令口径拒绝（tabId string +
-  // paneId string（2026-12-11 分栏，B2 仅守卫结构——插入位按窗格细分属拖拽裁决 B8）
-  // + index 有限非负整数）；通过结构守卫后按「hint 口径」处理——sender 解析出的 windowId
-  // 须等于当前活动拖拽会话的悬停窗且 tabId 匹配才存储，不符静默返回 ok（hint 是尽力
-  // 而为通道，陈旧属设计内常态：悬停已切走 / 会话已收尾 / 异窗上报都不是错误）
+  // paneId string + index 有限非负整数）；通过结构守卫后按「hint 口径」处理——sender
+  // 解析出的 windowId 须等于当前活动拖拽会话的悬停窗且 tabId 匹配才存储，不符静默
+  // 返回 ok（hint 是尽力而为通道，陈旧属设计内常态：悬停已切走 / 会话已收尾 / 异窗
+  // 上报都不是错误）。分栏 B8：paneId 透传 hint（dragEnd 标签栏裁决按窗格双匹配消费，
+  // 渲染层指示器已按窗格自守卫上报本窗格 paneId）
   handleUpdateMutation(BROWSER_CHANNELS.dragInsert, (event, payload: unknown): OkResult =>
     logFailure(BROWSER_CHANNELS.dragInsert, payload, () => {
       const scope = resolveScope(event)
@@ -699,17 +706,21 @@ export function registerBrowserIpc(
       }
       const hover = dragController.getDragHoverState()
       if (hover && hover.hoverWindowId === scope.windowId && hover.tabId === payload.tabId) {
-        dragController.setInsertHint({ windowId: scope.windowId, index: payload.index })
+        dragController.setInsertHint({
+          windowId: scope.windowId,
+          paneId: payload.paneId,
+          index: payload.index
+        })
       }
       return { ok: true }
     })
   )
 
   // reportTabstripRect：Tab 栏矩形上报（2026-09-25 拖出裁决阈值修订）。尽力而为
-  // 布局通道（同 dragInsert 口径）：结构垃圾按命令口径拒绝（paneId string（2026-12-11
-  // 分栏，B2 仅守卫结构——Tab 栏矩形按窗格细分属拖拽裁决 B8）+ 四有限 number，零/负
-  // 尺寸 = TabStrip 卸载清条目），通过后按 sender 归属窗口存入控制器缓存——丢失/陈旧
-  // 上报的后果是该窗 Tab 栏不被命中（释放走建窗），TabStrip 重挂载/resize 即自愈。
+  // 布局通道（同 dragInsert 口径）：结构垃圾按命令口径拒绝（paneId string + 四有限
+  // number，零/负尺寸 = TabStrip 卸载清条目），通过后按 sender 归属窗口、按 paneId
+  // 分条存入控制器缓存（分栏 B8：每窗每窗格一条，裁决按窗格命中）——丢失/陈旧上报
+  // 的后果是该窗格 Tab 栏不被命中（释放走建窗），TabStrip 重挂载/resize 即自愈。
   // 作用域解析用 resolveScope（不要求激活会话）：主窗零会话空态 Tab 栏仍在，矩形
   // 须可上报
   ipcMain.handle(BROWSER_CHANNELS.reportTabstripRect, (event, payload: unknown): OkResult =>
@@ -729,12 +740,18 @@ export function registerBrowserIpc(
       ) {
         throw invalidParams()
       }
-      dragController.setTabstripRect(scope.windowId, {
-        x: payload.x,
-        y: payload.y,
-        width: payload.width,
-        height: payload.height
-      })
+      dragController.setTabstripRect(
+        scope.windowId,
+        payload.paneId,
+        payload.width <= 0 || payload.height <= 0
+          ? null
+          : {
+              x: payload.x,
+              y: payload.y,
+              width: payload.width,
+              height: payload.height
+            }
+      )
       return { ok: true }
     })
   )

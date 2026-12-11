@@ -20,6 +20,7 @@ import { registerBrowserIpc } from './browser/ipc'
 import { registerToolbarTooltipIpc } from './browser/toolbarTooltip'
 import { createTabDragController } from './browser/dragging'
 import { createDragPreview } from './browser/dragPreview'
+import { createDropHighlight, type DropHighlight } from './browser/dropHighlight'
 import {
   createSessionBrowserRegistry,
   partitionFor,
@@ -166,6 +167,10 @@ let splitPickerWindows: SplitPickerWindows | null = null
 // 截图反馈子窗池（快速截图专项反馈轮三）：宿主窗口 closed 级联销毁各自子窗——
 // 主窗 closed 钩子与独立窗 onWindowClosed 调用（同建议子窗池）；whenReady 创建回填
 let captureFeedbackWindows: CaptureFeedbackWindows | null = null
+// 拖拽落点高亮覆盖层（分栏 B8，透明 WebContentsView「网页盖网页」载体）：随拖拽会话
+// 挂/摘（dragging.ts 轮询驱动），宿主窗口 closed 级联 dispose（同建议子窗池接线）——
+// 主窗 closed 钩子与独立窗 onWindowClosed 调用；whenReady 创建回填
+let dragDropHighlight: DropHighlight | null = null
 // 设置窗控制器（设置专项阶段一）：单例设置子窗的创建/聚焦/主窗级联——应用菜单
 //「设置… ⌘,」直连 open()（模块级晚绑定：菜单安装先于控制器创建，click 触发必在
 // 用户交互时、控制器已就绪），板头齿轮经设置域 open IPC 通道；主窗 closed 钩子经
@@ -464,6 +469,8 @@ function createWindow(): void {
     extensionsPanelWindows?.dispose(WINDOW_ID_MAIN)
     splitPickerWindows?.dispose(WINDOW_ID_MAIN)
     captureFeedbackWindows?.dispose(WINDOW_ID_MAIN)
+    // 落点高亮覆盖层级联 dispose（分栏 B8）：关页面清条目，重开主窗后下次悬停重建
+    dragDropHighlight?.disposeWindow(WINDOW_ID_MAIN)
     settingsWindowController?.dispose()
     // 全部编辑窗一并级联关闭（controller 内自清引用，重开主窗后可再次开窗）
     captureEditorWindowController?.dispose()
@@ -541,6 +548,8 @@ app.whenReady().then(async () => {
       extensionsPanelWindows?.dispose(windowId)
       splitPickerWindows?.dispose(windowId)
       captureFeedbackWindows?.dispose(windowId)
+      // 落点高亮覆盖层级联 dispose（分栏 B8）：关页面清条目，防销毁窗口的覆盖页面泄漏
+      dragDropHighlight?.disposeWindow(windowId)
       registry?.onIndependentWindowClosed(sessionId, windowId)
     }
   })
@@ -653,11 +662,16 @@ app.whenReady().then(async () => {
   })
   registry = created
 
-  // 拖拽会话控制器（阶段 9）：光标轮询/同会话窗口命中/悬停推送/四态裁决/60s 过期
+  // 拖拽会话控制器（阶段 9）：光标轮询/同会话窗口命中/悬停推送/裁决/60s 过期
   // 兜底。迁移原语经 registry 薄接口包装注入（控制器不拼分区串、不碰持久化、不直接
-  // 持有 WebContentsView）；isTabInScope 谓词取自作用域快照——manager 摘除后快照为
+  // 持有页面视图）；isTabInScope 谓词取自作用域快照——manager 摘除后快照为
   // 空态，天然覆盖「会话 manager 仍在注册表」的 dragEnd 重验判据。虚影窗（阶段 9
-  // 修订追加：透明置顶预览窗随光标跟随）随拖拽会话生命周期由控制器统一驱动
+  // 修订追加：透明置顶预览窗随光标跟随）随拖拽会话生命周期由控制器统一驱动。
+  // 分栏 B8（2026-12-11）：getPaneContentRects 转发 registry.getPaneRects（窗格内容
+  // 矩形命中与满 4 叶预判）、splitTabToPane 转发 registry 同名拆分迁移、dropHighlight
+  // 透明覆盖层承担网页区落点高亮（模块级引用供 closed 级联 dispose）
+  const dropHighlight = createDropHighlight()
+  dragDropHighlight = dropHighlight
   const tabDragController = createTabDragController({
     getMainWindow: (): BrowserWindow | null => mainWindow,
     windows: independentWindows,
@@ -668,10 +682,22 @@ app.whenReady().then(async () => {
       tabId: string,
       sourceWindowId: string,
       targetWindowId: string,
-      insertIndex?: number
+      insertIndex?: number,
+      targetPaneId?: string
     ): void => {
-      created.moveTabToWindow(tabId, sourceWindowId, targetWindowId, insertIndex)
+      created.moveTabToWindow(tabId, sourceWindowId, targetWindowId, insertIndex, targetPaneId)
     },
+    splitTabToPane: (
+      tabId: string,
+      sourceWindowId: string,
+      targetWindowId: string,
+      targetPaneId: string,
+      zone
+    ): void => {
+      created.splitTabToPane(tabId, sourceWindowId, targetWindowId, targetPaneId, zone)
+    },
+    getPaneContentRects: (windowId: string) => created.getPaneRects(windowId),
+    dropHighlight,
     tearOffAt: (tabId: string, sourceWindowId: string, at: { x: number; y: number }) =>
       created.tearOffTab(tabId, sourceWindowId, at).then(() => undefined),
     preview: createDragPreview()

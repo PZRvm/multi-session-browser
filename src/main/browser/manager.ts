@@ -44,6 +44,8 @@ import {
   presetTree,
   removePane as removePaneFromTree,
   setRatio as setRatioInTree,
+  splitPane,
+  type DropZone,
   type SplitNode,
   type SplitPreset
 } from '../../shared/splitLayout'
@@ -203,6 +205,15 @@ export interface TabManager {
    */
   closePane: (windowId: string, paneId: string, action: 'close-tabs' | 'merge') => BrowserSnapshot
   /**
+   * 各窗格内容矩形只读快照（分栏 B8 拖拽落点命中的主进程布局事实源，registry 转发
+   * 给拖拽控制器依赖注入）：返回值按窗口内容坐标系（DIP，与 renderer CSS px 同值）。
+   * 口径——悬挂窗返回空集（确认框等弹层收起态无可见内容可命中）；HTML 全屏窗返回
+   * 单叶整窗（全屏 Tab 所在窗格的 fullWindowRect，与实际挂入的唯一视图一致）；正常
+   * 窗逐叶给出窗格矩形缓存（缺省回退容器矩形——与 paneRect 的视图兜底口径一致），
+   * 零尺寸窗格（收起态）不列入。只读不触发任何视图动作
+   */
+  getPaneRects: (windowId: string) => Array<{ paneId: string; rect: SetBoundsPayload }>
+  /**
    * 恢复落盘分栏布局（B9 分栏随恢复集落盘，persistence.applyRestore 主窗作用域消费）：
    * 形状校验（isValidSplitTreeShape——叶 ≤ 上限、paneId 非空且全树唯一、节点结构合法）
    * 不过返回 false 并中文告警、零槽位改动（调用方走现状单窗格路径）；通过则深拷贝
@@ -251,19 +262,40 @@ export type TearOffTabManager = TabManager & {
   tearOffTab: (id: string, sourceWindowId: string, targetWindowId: string) => BrowserSnapshot
   /**
    * 把 Tab 从 sourceWindowId 作用域并入既有 targetWindowId 窗口（阶段 9 拖拽
-   * 'moved-window' 裁决的迁移原语；阶段 10 增按位插入）。与 tearOffTab 同构（摘 view
-   * 保活 + 归属改写 + 源窗邻位补位），收尾差异：目标窗已就绪，走 activate 收尾——摘目标
-   * 窗旧激活 view 并即时挂入新 view。不复用 tearOffTab：它对目标窗只置激活位不挂 view
-   * （新建窗的防白屏时序），对已就绪窗口会造成新旧激活 view 双挂叠加。insertIndex 按
-   * 目标窗作用域 Tab 序列计（0 = 最左，tabs.length = 末位之后），缺省 = 末位（无 hint
-   * 兜底）；越界钳制（负 → 0、超上界 → 末位）。id 不存在或不属 source 作用域时 no-op
-   * 返回源作用域快照（作用域/会话强校验在 registry）
+   * 'moved-window' 裁决的迁移原语；阶段 10 增按位插入；分栏 B8 增目标窗格定向）。
+   * 与 tearOffTab 同构（摘 view 保活 + 归属改写 + 源窗邻位补位），收尾差异：目标窗
+   * 已就绪，走 activate 收尾——摘目标窗旧激活 view 并即时挂入新 view。不复用
+   * tearOffTab：它对目标窗只置激活位不挂 view（新建窗的防白屏时序），对已就绪窗口
+   * 会造成新旧激活 view 双挂叠加。
+   * targetPaneId（分栏 B8，可缺省）：给定且为该窗口布局树中的叶 → 迁入该窗格，
+   * insertIndex 按**该窗格自身**标签序列计（0 = 最左，窗格标签数 = 末位之后；负 → 0、
+   * 超上界 → 末位钳制），其余窗格的标签相对序不受扰动（I2 按窗格子序成立）；
+   * 未给定或窗格已不存在 → 现行为（目标窗焦点窗格，insertIndex 按窗作用域 Tab 序列计）
    */
   moveTabToWindow: (
     id: string,
     sourceWindowId: string,
     targetWindowId: string,
-    insertIndex?: number
+    insertIndex?: number,
+    targetPaneId?: string
+  ) => BrowserSnapshot
+  /**
+   * 拆分迁移原语（分栏 B8 拖拽 'split' 裁决）：在 targetWindowId 的 targetPaneId 叶
+   * 位置按 zone（left/right/top/bottom）拆出新窗格，被拖 Tab 迁入新窗格并激活（焦点
+   * 随 activate 落到新窗格）。源窗格变空的两种结果（分栏计划 R4）：源窗格仍为该窗口
+   * 唯一窗格 → newUserTab 补一个新标签页；否则 removePaneIfEmpty 移除。满 4 叶由
+   * 调用方先判定（拖拽控制器按 getPaneRects 长度预判退化移入）；zone=center、窗格
+   * 不在树中、Tab 失效等前置不符时 no-op 返回源作用域快照。全屏期间布局命令不生效
+   * （分栏计划「视图挂摘」节）——抛中文错误由调用方回退移入。newPaneId 可选覆盖
+   * （测试注入用；缺省走分配器，会话存活期间不复用）
+   */
+  splitTabToPane: (
+    id: string,
+    sourceWindowId: string,
+    targetWindowId: string,
+    targetPaneId: string,
+    zone: DropZone,
+    newPaneId?: string
   ) => BrowserSnapshot
   /** 本独立窗全部 Tab 按序追加到主窗，保留激活页；批量完成后才发快照。 */
   mergeAllTabsToMain: (sourceWindowId: string) => void
@@ -1307,7 +1339,8 @@ export function createTabManager(
     id: string,
     sourceWindowId: string,
     targetWindowId: string,
-    insertIndex?: number
+    insertIndex?: number,
+    targetPaneId?: string
   ): BrowserSnapshot {
     const target = tabs.get(id)
     // 校验 Tab 属发起作用域（跨作用域/会话越权的强校验在 registry，此处防御性 no-op）
@@ -1325,8 +1358,13 @@ export function createTabManager(
     releaseFullscreenSlot(target)
     detachView(target)
     target.windowId = targetWindowId
-    // 目标窗格 = 目标窗焦点窗格（缺省建单叶）
-    target.paneId = targetPaneFor(targetWindowId)
+    // 目标窗格（分栏 B8）：显式 paneId 须为该窗口树中的叶，否则回退目标窗焦点窗格
+    //（缺省建单叶）——陈旧 hint 的窗格被移除时静默回退焦点窗格，迁移不因此失败
+    const layout = ensureLayout(targetWindowId)
+    const leaves = leavesInOrder(layout)
+    const paneTargeted =
+      targetPaneId !== undefined && leaves.some((leaf) => leaf.paneId === targetPaneId)
+    target.paneId = paneTargeted ? targetPaneId : targetPaneFor(targetWindowId)
     // 源窗格激活位补位：被移出的是源窗格激活 Tab 时按窗格内邻位规则（右邻优先，退
     // 左邻，再回退窗口序）
     const activeId = activeByPane.get(sourcePaneId) ?? null
@@ -1340,17 +1378,118 @@ export function createTabManager(
       activeByPane.set(sourcePaneId, null)
       if (nextId !== null) activate(nextId, sourceWindowId)
     }
-    // 按位插入（阶段 10）：目标作用域期望序 = 现序摘出本 Tab 后在第 insertIndex 位放入
-    //（缺省 = 末位；负 → 0、超上界 → 末位钳制）；Map 迭代序应用走 applyTabOrder 单源
-    const rest = scopedTabIds(targetWindowId).filter((tabId) => tabId !== id)
-    const insertAt =
-      insertIndex === undefined ? rest.length : Math.min(Math.max(insertIndex, 0), rest.length)
-    applyTabOrder([...rest.slice(0, insertAt), id, ...rest.slice(insertAt)])
+    // 按位插入（阶段 10；分栏 B8 增窗格定向口径）：窗格定向时 insertIndex 按**该窗格
+    // 自身**标签序列计，其余窗格标签的相对序不受扰动（I2 按窗格子序成立）——被迁 Tab
+    // 插到窗格第 at 个既有标签之前（at = 窗格标签数 → 最后一个窗格标签之后，窗格
+    // 原空则追加窗作用域末尾）；非窗格定向沿用现行为（窗作用域序列计）
+    const seq = scopedTabIds(targetWindowId).filter((tabId) => tabId !== id)
+    if (paneTargeted) {
+      const paneRest = seq.filter((tabId) => tabs.get(tabId)?.paneId === targetPaneId)
+      const at =
+        insertIndex === undefined
+          ? paneRest.length
+          : Math.min(Math.max(insertIndex, 0), paneRest.length)
+      let ordered: string[]
+      if (paneRest.length === 0) {
+        ordered = [...seq, id]
+      } else if (at >= paneRest.length) {
+        const anchor = seq.indexOf(paneRest[paneRest.length - 1])
+        ordered = [...seq.slice(0, anchor + 1), id, ...seq.slice(anchor + 1)]
+      } else {
+        const anchor = seq.indexOf(paneRest[at])
+        ordered = [...seq.slice(0, anchor), id, ...seq.slice(anchor)]
+      }
+      applyTabOrder(ordered)
+    } else {
+      const insertAt =
+        insertIndex === undefined ? seq.length : Math.min(Math.max(insertIndex, 0), seq.length)
+      applyTabOrder([...seq.slice(0, insertAt), id, ...seq.slice(insertAt)])
+    }
     // 目标窗已就绪，activate 收尾：摘目标窗格旧激活 view + 即时挂入新 view——只置激活位
     // 会与目标窗格旧激活 view 双挂叠加（tearOffTab 的只置位是新建窗的防白屏时序，不适用）
     activate(id, targetWindowId)
     // 源侧收尾：源窗格因此变空时从布局树移除（唯一窗格保留）
     removePaneIfEmpty(sourcePaneId, sourceWindowId)
+    emitChange()
+    return buildSnapshot(sourceWindowId)
+  }
+
+  /**
+   * 拆分迁移原语（分栏 B8 拖拽 'split' 裁决，语义见 TearOffTabManager.splitTabToPane
+   * 接口注）：树改写走 splitPane 纯函数（满 4 叶/center 落区由其抛错，调用方按契约
+   * 预判退化移入），迁移与补位同 moveTabToWindow，源窗格两种空态在此收口
+   */
+  function splitTabToPane(
+    id: string,
+    sourceWindowId: string,
+    targetWindowId: string,
+    targetPaneId: string,
+    zone: DropZone,
+    newPaneId?: string
+  ): BrowserSnapshot {
+    const target = tabs.get(id)
+    if (!target || target.windowId !== sourceWindowId) {
+      return buildSnapshot(sourceWindowId)
+    }
+    const layout = layoutByWindow.get(targetWindowId)
+    if (!layout) return buildSnapshot(sourceWindowId)
+    if (!leavesInOrder(layout).some((leaf) => leaf.paneId === targetPaneId)) {
+      // 目标窗格已被移除（拖拽期间布局漂移）：防御性 no-op，Tab 原位不丢
+      return buildSnapshot(sourceWindowId)
+    }
+    // 全屏期间布局命令不生效（分栏计划「视图挂摘」节）：抛错由拖拽控制器回退移入
+    if (htmlFullscreenByWindow.has(targetWindowId)) {
+      throw new Error('全屏期间不拆分窗格')
+    }
+    // 迁移前判据快照：源窗在拆分前的叶数——同窗拆分先加叶，迁移后再数叶会把单窗格
+    // 拆分误判成多窗格而移除源窗格，拆分形态不落地（分栏计划 R4「唯一窗格补新页」
+    // 的判据以迁移前为准）
+    const sourceLayoutBefore = layoutByWindow.get(sourceWindowId)
+    const sourcePaneWasSoleLeaf =
+      sourceLayoutBefore !== undefined && leavesInOrder(sourceLayoutBefore).length === 1
+    const newPane = newPaneId ?? allocatePaneId()
+    const nextTree = splitPane(layout, targetPaneId, zone, newPane, allocateNodeId())
+    layoutByWindow.set(targetWindowId, nextTree)
+    activeByPane.set(newPane, null)
+    // 迁移前源侧取序（含本 Tab，归属改写之前）：与 moveTabToWindow 同规则的补位序
+    const sourcePaneId = target.paneId
+    const order = scopedTabIds(sourceWindowId)
+    const paneOrder = order.filter((tid) => tabs.get(tid)?.paneId === sourcePaneId)
+    const indexInPane = paneOrder.indexOf(id)
+    const windowIndex = order.indexOf(id)
+    // 摘 view 保活（被拖 Tab 持有源窗 HTML 全屏槽位时一并释放，wc 不保证补发 leave）
+    releaseFullscreenSlot(target)
+    detachView(target)
+    target.windowId = targetWindowId
+    target.paneId = newPane
+    // 源窗格激活位补位：被移出的是源窗格激活 Tab 时按窗格内邻位规则（右邻优先，退
+    // 左邻，再回退窗口序）
+    const activeId = activeByPane.get(sourcePaneId) ?? null
+    if (activeId === id) {
+      const nextId =
+        paneOrder[indexInPane + 1] ??
+        (indexInPane > 0 ? paneOrder[indexInPane - 1] : null) ??
+        order[windowIndex + 1] ??
+        (windowIndex > 0 ? order[windowIndex - 1] : null) ??
+        null
+      activeByPane.set(sourcePaneId, null)
+      if (nextId !== null) activate(nextId, sourceWindowId)
+    }
+    // 被拖 Tab 迁入新窗格并激活（activate 把焦点窗格落到新窗格；新窗格视图即时挂入）
+    activate(id, targetWindowId)
+    // 源窗格两种空态（分栏计划 R4，判据见上方迁移前快照）：唯一窗格 → 保留并补一个
+    // 新标签页（同窗单窗格拆分因此落地为两窗格形态）；否则变空即移除
+    const sourcePaneHasTabs = [...tabs.values()].some(
+      (tab) => tab.windowId === sourceWindowId && tab.paneId === sourcePaneId
+    )
+    if (sourcePaneWasSoleLeaf) {
+      if (!sourcePaneHasTabs) newUserTab(sourceWindowId, sourcePaneId)
+    } else {
+      removePaneIfEmpty(sourcePaneId, sourceWindowId)
+    }
+    // 补页的 activate 会把焦点抢回源窗格（同窗拆分 + 补页路径）：拆分意图的焦点在被
+    // 拖 Tab 的新窗格，收口回新窗格（跨窗路径幂等——activate 已设同一窗格）
+    focusedPaneByWindow.set(targetWindowId, newPane)
     emitChange()
     return buildSnapshot(sourceWindowId)
   }
@@ -1759,6 +1898,31 @@ export function createTabManager(
     return buildSnapshot(windowId)
   }
 
+  /**
+   * 各窗格内容矩形只读快照（语义见 TabManager.getPaneRects 接口注）：悬挂空集、
+   * 全屏单叶整窗、正常逐叶矩形缓存（缺省回退容器矩形，与 paneRect 视图兜底同口径），
+   * 零尺寸窗格不列入
+   */
+  function getPaneRects(windowId: string): Array<{ paneId: string; rect: SetBoundsPayload }> {
+    if (suspendedByWindow.has(windowId)) return []
+    const fullscreenTabId = htmlFullscreenByWindow.get(windowId)
+    if (fullscreenTabId !== undefined) {
+      const fullscreenTab = tabs.get(fullscreenTabId)
+      return fullscreenTab ? [{ paneId: fullscreenTab.paneId, rect: fullWindowRect(windowId) }] : []
+    }
+    const layout = layoutByWindow.get(windowId)
+    if (!layout) return []
+    const container = containerByWindow.get(windowId)
+    const result: Array<{ paneId: string; rect: SetBoundsPayload }> = []
+    for (const leaf of leavesInOrder(layout)) {
+      const rect = boundsByPane.get(leaf.paneId) ?? container ?? HIDDEN_RECT
+      if (rect.width > 0 && rect.height > 0) {
+        result.push({ paneId: leaf.paneId, rect: { ...rect } })
+      }
+    }
+    return result
+  }
+
   function getSnapshot(windowId: string = WINDOW_ID_MAIN): BrowserSnapshot {
     return buildSnapshot(windowId)
   }
@@ -1906,6 +2070,7 @@ export function createTabManager(
     closeTab,
     tearOffTab,
     moveTabToWindow,
+    splitTabToPane,
     mergeAllTabsToMain,
     destroyTabsInWindow,
     applyFallbackBackground,
@@ -1917,6 +2082,7 @@ export function createTabManager(
     applySplitPreset,
     setSplitRatio,
     closePane,
+    getPaneRects,
     restoreLayout,
     toggleDevTools,
     closeDevTools,

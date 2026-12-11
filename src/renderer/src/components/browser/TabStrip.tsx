@@ -221,11 +221,19 @@ function TabItem({
     document.addEventListener('keydown', onReorderEsc, true)
   }
 
-  /** 重排拖动中：光标出栏矩形（±4px 容差防边缘抖动）升级拖出；栏内则换位判定 + 跟手 */
+  /** 重排拖动中：光标离开本窗格栏矩形（四方向都算，±4px 容差防边缘抖动）升级拖出；
+   *  栏内则换位判定 + 跟手（分栏 B8：并排窗格下横向拖向邻窗格标签栏也要升级——主进程
+   *  悬停按窗格标签栏命中，纵向-only 判定会把横向拖动困在栏内重排） */
   const handleReorderMove = (e: React.PointerEvent<HTMLDivElement>): void => {
     const bar = e.currentTarget.closest('.chrome-tabs')
     const rect = bar?.getBoundingClientRect()
-    if (rect && (e.clientY < rect.top - 4 || e.clientY > rect.bottom + 4)) {
+    if (
+      rect &&
+      (e.clientX < rect.left - 4 ||
+        e.clientX > rect.right + 4 ||
+        e.clientY < rect.top - 4 ||
+        e.clientY > rect.bottom + 4)
+    ) {
       upgradeToDragOut(e)
       return
     }
