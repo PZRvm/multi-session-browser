@@ -788,6 +788,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-浏览器界面布局回归修复.md](plans/2026-12-10-浏览器界面布局回归修复.md) — 修复标签与画布接缝、工作区下拉和设置页间距，并接通侧栏扩展入口
 - [2026-12-10-空间界面审查回归修复.md](plans/2026-12-10-空间界面审查回归修复.md) — 修复空间界面分支审查确认的七项回归，并将首个标签向右移 2 像素
 - [2026-12-10-网页上直角多标签拖动与扩展网格面板.md](plans/2026-12-10-网页上直角多标签拖动与扩展网格面板.md) — 网页上直角两层裁切容器、多标签右端拖动区、设置显隐开关核验与扩展网格面板重构计划
+- [2026-12-11-会话内分栏.md](plans/2026-12-11-会话内分栏.md) — 会话内分栏的 L 级开发计划——需求与用户裁决、影响面、窗格模型设计、十一步构建顺序与测试矩阵
 - [2026-12-11-底角色差修复.md](plans/2026-12-11-底角色差修复.md) — 恢复原生底角裁切外的界面底图，消除透明材质与阴影断层，保留两个底角圆弧
 - [2026-12-11-网页底角原生裁切.md](plans/2026-12-11-网页底角原生裁切.md) — 保留网页顶部直角和底部双圆角，先验证 macOS 原生裁切再落实构建与回归
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
@@ -855,4 +856,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 718 documents -->
+<!-- 719 documents -->
