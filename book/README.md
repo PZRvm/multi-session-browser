@@ -166,6 +166,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-空间界面审查回归修复.md](changelogs/2026-12/2026-12-10-空间界面审查回归修复.md) — 修复停靠 DevTools 白屏、全屏留边、扩展面板裁剪及原生弹窗回归，增加首个标签左边距
 - [2026-12-10-线性图标与扩展弹窗修复.md](changelogs/2026-12/2026-12-10-线性图标与扩展弹窗修复.md) — 合并回主窗口图标与插件入口图标改用线性风格，并修复经扩展网格面板打开插件弹窗失效与越界问题
 - [2026-12-10-网页上直角与扩展网格面板.md](changelogs/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页视图仅保留底两角圆角、多标签右端留白拖动，以及新扩展图标与无固定图标网格面板
+- [2026-12-11-本地Agent技能移出跟踪.md](changelogs/2026-12/2026-12-11-本地Agent技能移出跟踪.md) — 将本地 .agents 技能移出 Git 跟踪，保留磁盘文件并加入忽略规则
 - [2026-12-11-模态sheet高度修复.md](changelogs/2026-12/2026-12-11-模态sheet高度修复.md) — 修复通透重构后六种模态 sheet 的高度失配与英文勾选标签溢出，CI 检查补布局断言
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
@@ -833,4 +834,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 696 documents -->
+<!-- 697 documents -->
