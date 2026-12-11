@@ -2140,9 +2140,70 @@ img.chrome-tab-favicon {
   cursor: default;
 }
 
-/* 关闭窗格钮与新建钮相邻时收敛新建钮右侧 32px 拖动留白（留白让位给关闭钮；
+/* 分栏按钮（分栏 2026-12-11 B7）：.chrome-tabs 行内 28×28 圆形幽灵钮，配方同
+   .chrome-closepane（原型稿 .gbtn「分屏钮在左、关闭钮在右」并排序）；每窗格恒渲染
+   （单窗格即入口）。选中态（选择器子窗呈现中）转强调色（原型稿 .gbtn.on） */
+.chrome-splitpane {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 1px 6px 1px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tab-text);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.chrome-splitpane .glyph {
+  width: 15px;
+  height: 15px;
+}
+
+.chrome-splitpane:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--label);
+}
+
+.chrome-splitpane:not(:disabled):active {
+  background: var(--pressed);
+  color: var(--label);
+}
+
+.chrome-splitpane.on {
+  background: var(--ctrl);
+  color: var(--accent);
+}
+
+.chrome-splitpane:focus-visible {
+  outline: none;
+  background: var(--pressed);
+  color: var(--label);
+}
+
+.chrome-splitpane:disabled {
+  color: var(--label-4);
+  cursor: default;
+}
+
+/* 分栏钮为行尾时（单窗格路径：其后无关闭钮）承担 32px 窗口拖动留白（原型稿
+   .browser.single .tabs padding-right: 32px 同职责——留白自新建钮转移到本钮；
+   多窗格下分栏钮后恒随关闭钮，右缘留白由关闭钮与 .chrome-tabs 右内距承担） */
+.chrome-splitpane:last-child {
+  margin-right: 32px;
+}
+
+/* 分栏/关闭窗格钮与新建钮相邻时收敛新建钮右侧 32px 拖动留白（留白让位给行尾钮；
    多窗格下各窗格 .chrome-tabs 的右内距已承担窗口拖动区职责） */
-.chrome-tabs:has(> .chrome-closepane) .chrome-newtab {
+.chrome-tabs:has(> .chrome-splitpane) .chrome-newtab {
   margin-right: 2px;
 }
 
@@ -2583,6 +2644,142 @@ img.chrome-omnibox-suggest-favicon {
   color: var(--label);
 }
 
+/* ---------- 分栏布局选择器子窗（2026-12-11 分栏 B7，原生子窗承载） ---------- */
+/* 视觉钉死依据：原型稿 .popover / .layout-grid / .layout-opt / .layout-ico——宽 248
+   （border-box）、内距 8、圆角 10、--sheet 不透明浮层面、项 hover/选中态。子窗本体
+   = 面板矩形外扩 24px 阴影环带（SPLIT_PICKER_SHADOW_MARGIN，契约常量同源配对），
+   阴影由本段双层短模糊 box-shadow 承担（跟随 CSS 圆角形状，环带边缘自然归零无切
+   线）；承载态尺寸 = 主进程按契约度量常量确定性计算（shared/splitPicker.ts），改
+   CSS 尺寸必须同步改契约常量 */
+body[data-role='split-picker'] {
+  background: transparent;
+}
+
+.split-picker {
+  position: fixed;
+  top: 24px; /* SPLIT_PICKER_SHADOW_MARGIN */
+  left: 24px;
+  width: 248px; /* SPLIT_PICKER_WIDTH */
+  height: 90px; /* SPLIT_PICKER_HEIGHT */
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--label);
+  box-shadow:
+    0 10px 12px rgba(0, 0, 0, 0.1),
+    0 3px 6px rgba(0, 0, 0, 0.06);
+}
+
+.split-picker-title {
+  padding: 4px 6px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--label-2);
+  user-select: none;
+}
+
+.split-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.split-picker-opt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 48px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--label-2);
+  font-weight: 400;
+  cursor: default;
+  user-select: none;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.split-picker-opt:hover {
+  background: var(--hover);
+  color: var(--label);
+}
+
+.split-picker-opt.on {
+  background: var(--sel);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.split-picker-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+/* 布局缩略图标（原型稿 .layout-ico 同构）：26×18 圆角框内以色块示意窗格划分 */
+.split-picker-ico {
+  display: flex;
+  gap: 1.5px;
+  width: 26px;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1.5px solid currentColor;
+  border-radius: 3.5px;
+}
+
+.split-picker-ico i {
+  flex: 1;
+  border-radius: 1.5px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+.split-picker-opt.on .split-picker-ico i {
+  opacity: 0.85;
+}
+
+.split-picker-ico.is-rows {
+  flex-direction: column;
+}
+
+.split-picker-ico.is-three {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.split-picker-ico.is-three i:first-child {
+  grid-row: 1 / 3;
+}
+
+.split-picker-ico.is-quad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+/* 当前项打勾徽标（B7 验证项）：右上角 10px 对勾（Glyph check），绝对定位不挤压
+   缩略图标；覆盖全局 .glyph 的 1em 尺寸 */
+svg.split-picker-check {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+}
+
 /* 页内查找栏：面板内停靠条 36px、--bar 底、下缘 --bar-line；右对齐的查找框 */
 .chrome-findbar {
   flex: none;
@@ -2961,6 +3158,10 @@ body[data-role='capture-feedback'] {
 }
 
 .pane-group.sub-row .chrome-closepane {
+  margin-bottom: 3px;
+}
+
+.pane-group.sub-row .chrome-splitpane {
   margin-bottom: 3px;
 }
 

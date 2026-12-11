@@ -31,6 +31,13 @@ import { HISTORY_CHANNELS } from '../shared/history'
 import type { HistoryChangedPayload, HistoryEntry } from '../shared/history'
 import { OMNIBOX_SUGGEST_CHANNELS } from '../shared/omniboxSuggest'
 import { EXTENSIONS_PANEL_CHANNELS } from '../shared/extensionsPanel'
+import { SPLIT_PICKER_CHANNELS } from '../shared/splitPicker'
+import type {
+  SplitPickerDataPayload,
+  SplitPickerPickedPayload,
+  SplitPickerPickPayload,
+  SplitPickerShowPayload
+} from '../shared/splitPicker'
 import type {
   OmniboxSuggestDataPayload,
   OmniboxSuggestHoverPayload,
@@ -645,6 +652,46 @@ const api = {
       ipcRenderer.on(EXTENSIONS_PANEL_CHANNELS.closed, listener)
       return () => {
         ipcRenderer.removeListener(EXTENSIONS_PANEL_CHANNELS.closed, listener)
+      }
+    }
+  },
+  // 分栏布局选择器原生子窗口（承载机制见 shared/splitPicker.ts 头注释；扩展面板
+  // 命名空间同构）：宿主 shell 用 show/hide 编排开合 + onPicked/onClosed 消费子窗
+  // 转发与主进程关闭推送；选择器子窗用 pick 上报 + onData 接收渲染数据。同一 preload
+  // 按窗口角色各取所需
+  splitPicker: {
+    show: (payload: SplitPickerShowPayload): Promise<{ ok: boolean; canPresent: boolean }> =>
+      ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.show, payload),
+    hide: (): Promise<OkResult> => ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.hide),
+    pick: (payload: SplitPickerPickPayload): Promise<OkResult> =>
+      ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.pick, payload),
+    setMousePassthrough: (enabled: boolean): Promise<OkResult> =>
+      ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.setMousePassthrough, { enabled }),
+    onData: (callback: (payload: SplitPickerDataPayload) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, payload: SplitPickerDataPayload): void => {
+        callback(payload)
+      }
+      ipcRenderer.on(SPLIT_PICKER_CHANNELS.data, listener)
+      return () => {
+        ipcRenderer.removeListener(SPLIT_PICKER_CHANNELS.data, listener)
+      }
+    },
+    onPicked: (callback: (payload: SplitPickerPickedPayload) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, payload: SplitPickerPickedPayload): void => {
+        callback(payload)
+      }
+      ipcRenderer.on(SPLIT_PICKER_CHANNELS.picked, listener)
+      return () => {
+        ipcRenderer.removeListener(SPLIT_PICKER_CHANNELS.picked, listener)
+      }
+    },
+    onClosed: (callback: () => void): (() => void) => {
+      const listener = (): void => {
+        callback()
+      }
+      ipcRenderer.on(SPLIT_PICKER_CHANNELS.closed, listener)
+      return () => {
+        ipcRenderer.removeListener(SPLIT_PICKER_CHANNELS.closed, listener)
       }
     }
   },

@@ -30,6 +30,7 @@ import { buildDefaultUserAgent } from './browser/userAgent'
 import { createIndependentWindows, type IndependentWindows } from './browser/windows'
 import { createOmniboxSuggestWindows, type OmniboxSuggestWindows } from './browser/omniboxSuggest'
 import { createExtensionsPanelWindows, type ExtensionsPanelWindows } from './extensions/panel'
+import { createSplitPickerWindows, type SplitPickerWindows } from './browser/splitPicker'
 import { registerExtensionShims } from './extensions/shims'
 import {
   createCaptureFeedbackWindows,
@@ -158,6 +159,9 @@ let independentWindowsForAppearance: IndependentWindows | null = null
 // 钩子与独立窗 onWindowClosed 回调经此引用（whenReady 内创建，回调触发时必已就绪）
 let suggestWindows: OmniboxSuggestWindows | null = null
 let extensionsPanelWindows: ExtensionsPanelWindows | null = null
+// 分栏布局选择器子窗池（分栏 B7）：宿主窗口 closed 级联销毁各自子窗——主窗 closed
+// 钩子与独立窗 onWindowClosed 调用（同建议子窗池）；whenReady 创建回填
+let splitPickerWindows: SplitPickerWindows | null = null
 
 // 截图反馈子窗池（快速截图专项反馈轮三）：宿主窗口 closed 级联销毁各自子窗——
 // 主窗 closed 钩子与独立窗 onWindowClosed 调用（同建议子窗池）；whenReady 创建回填
@@ -458,6 +462,7 @@ function createWindow(): void {
     if (mainWindow === win) mainWindow = null
     suggestWindows?.dispose(WINDOW_ID_MAIN)
     extensionsPanelWindows?.dispose(WINDOW_ID_MAIN)
+    splitPickerWindows?.dispose(WINDOW_ID_MAIN)
     captureFeedbackWindows?.dispose(WINDOW_ID_MAIN)
     settingsWindowController?.dispose()
     // 全部编辑窗一并级联关闭（controller 内自清引用，重开主窗后可再次开窗）
@@ -534,6 +539,7 @@ app.whenReady().then(async () => {
     onWindowClosed: (sessionId: string, windowId: string): void => {
       suggestWindows?.dispose(windowId)
       extensionsPanelWindows?.dispose(windowId)
+      splitPickerWindows?.dispose(windowId)
       captureFeedbackWindows?.dispose(windowId)
       registry?.onIndependentWindowClosed(sessionId, windowId)
     }
@@ -551,6 +557,13 @@ app.whenReady().then(async () => {
   // move-resize 跟随/closed 级联）；分歧 focusable+blur 关闭与 preferred-size 自适应
   // 见 extensions/panel.ts 头注
   extensionsPanelWindows = createExtensionsPanelWindows({
+    getWindow: resolveHostWindow
+  })
+
+  // 分栏布局选择器子窗池（分栏 B7）：布局选择器原生子窗承载（盖在网页上方，宿主
+  // 内容区零压缩），机制同扩展面板池（focusable + blur 关闭/懒创建/隐藏复用/宿主
+  // move-resize 跟随/closed 级联）；分歧定高定位见 browser/splitPicker.ts 头注
+  splitPickerWindows = createSplitPickerWindows({
     getWindow: resolveHostWindow
   })
 
@@ -675,7 +688,8 @@ app.whenReady().then(async () => {
     windows: independentWindows,
     dragController: tabDragController,
     suggestWindows,
-    extensionsPanelWindows
+    extensionsPanelWindows,
+    splitPickerWindows
   })
   registerToolbarTooltipIpc(created)
   registerAppearanceIpc(appearanceController)

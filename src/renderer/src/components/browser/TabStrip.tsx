@@ -9,6 +9,7 @@ import { paneActiveTabId, paneIdsInReadingOrder } from './paneLayout'
 import { useRectObserver } from './useRectObserver'
 import { useTabReorder, type TabReorderApi } from './useTabReorder'
 import { useClosePane } from './useClosePane'
+import { useSplitPickerWindow } from './useSplitPickerWindow'
 
 interface TabItemProps {
   tab: BrowserTabState
@@ -387,6 +388,37 @@ function TabItem({
   )
 }
 
+// 分栏按钮（分栏 B7）：每窗格标签栏行内恒渲染（单窗格与独立窗口同样——它是进入
+// 分栏的入口；窗格 id 无需传入，applySplitPreset 按窗口作用域路由）。独立组件使
+// useSplitPickerWindow 的开合态只随本钮挂载；编排（开合 / mousedown-toggle 竞态 /
+// pick 消费）全在 useSplitPickerWindow，本组件只管视觉。stopPropagation 防触发外层
+// 拖拽/焦点链（SplitView 窗格根的 focusPane capture 先行不受影响——capture 阶段早于
+// 本钮的 bubble 处理）。
+function PaneSplitButton(): React.JSX.Element {
+  const t = useT()
+  const sessionId = useBrowserStore((s) => s.sessionId)
+  const { presented, onButtonMouseDown, onButtonClick } = useSplitPickerWindow()
+  return (
+    <button
+      type="button"
+      className={`chrome-splitpane${presented ? ' on' : ''}`}
+      aria-label={t('browser.split.splitButtonAria')}
+      aria-expanded={presented}
+      disabled={sessionId === null}
+      onPointerDown={(e) => {
+        e.stopPropagation()
+        onButtonMouseDown()
+      }}
+      onClick={(e) => {
+        e.stopPropagation()
+        onButtonClick(e)
+      }}
+    >
+      <Glyph paths={ICON_PATHS.splitPane} strokeWidth={1.65} />
+    </button>
+  )
+}
+
 // 关闭窗格钮（分栏 B5b）：只在多窗格布局的窗格作用域下渲染（独立组件使 useClosePane
 // 的 busy 态只随本钮挂载；单窗格路径与独立窗口单窗格不渲染——单窗格无「窗格处置」
 // 语义）。编排（读偏好 / ask 选择框 / close-pane / remember 写偏好）全在 useClosePane，
@@ -536,7 +568,10 @@ function TabStrip({ paneId }: { paneId?: string }): React.JSX.Element {
       >
         <Glyph paths={ICON_PATHS.plus} strokeWidth={1.9} />
       </button>
-      {/* 关闭窗格钮（分栏 B5b）：新建钮右侧，仅多窗格布局渲染（paneCount > 1；
+      {/* 分栏按钮（分栏 B7）：新建钮右侧恒渲染——单窗格与独立窗口同样（进入分栏的
+          入口；原型稿 .group-acts「分屏钮在左、关闭钮在右」并排序） */}
+      <PaneSplitButton />
+      {/* 关闭窗格钮（分栏 B5b）：分栏钮右侧，仅多窗格布局渲染（paneCount > 1；
           单窗格与独立窗口单窗格无窗格处置语义不渲染） */}
       {paneId !== undefined && paneCount > 1 && <PaneCloseButton paneId={paneId} />}
       {/* 更新入口已随分栏骨架（2026-12-11 B3）迁出到 browser-frame 右上角固定位：

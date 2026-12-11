@@ -148,9 +148,25 @@ export const browser: Dictionary['browser'] = {
   },
   split: {
     resizerAria: 'Adjust split ratio',
-    /** Close-pane button aria-label (B5b, rendered next to the new-tab button in
+    /** Split button aria-label (B7, rendered in every pane's tabstrip row — the
+     *  entry point in single-pane layouts too) */
+    splitButtonAria: 'Split layout',
+    /** Close-pane button aria-label (B5b, rendered next to the split button in
      *  multi-pane layouts) */
     closePaneAria: 'Close this pane'
+  },
+  /** Split layout picker child window (B7, native child window; five items in one
+   *  row grid, current preset checked) */
+  splitPicker: {
+    /** Panel title (role=dialog aria-label and visible title line, same word) */
+    title: 'Split layout',
+    /** Five layout option labels (prototype openSplitPopover order: single /
+     *  columns / rows / three / grid) */
+    single: 'Single',
+    twoColumns: 'Columns',
+    twoRows: 'Rows',
+    three: 'Three',
+    quad: 'Grid'
   },
 
   extpanel: {

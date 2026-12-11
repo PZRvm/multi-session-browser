@@ -63,6 +63,12 @@ import type {
   ExtensionsPanelPickPayload,
   ExtensionsPanelShowPayload
 } from '../shared/extensionsPanel'
+import type {
+  SplitPickerDataPayload,
+  SplitPickerPickedPayload,
+  SplitPickerPickPayload,
+  SplitPickerShowPayload
+} from '../shared/splitPicker'
 import type { AppearanceSnapshot, SetAppearanceModePayload } from '../shared/appearance'
 import type {
   OkResult as SettingsOkResult,
@@ -285,6 +291,18 @@ declare global {
         setMousePassthrough(enabled: boolean): Promise<OkResult>
         onData(callback: (payload: ExtensionsPanelDataPayload) => void): () => void
         onPicked(callback: (payload: ExtensionsPanelPickedPayload) => void): () => void
+        onClosed(callback: () => void): () => void
+      }
+      /** 分栏布局选择器原生子窗口（契约 shared/splitPicker.ts）：宿主 shell 用
+       *  show/hide 编排开合 + onPicked/onClosed 消费转发与关闭推送；选择器子窗用
+       *  pick 上报 + onData 接收渲染数据。同一 preload 按窗口角色各取所需 */
+      splitPicker: {
+        show(payload: SplitPickerShowPayload): Promise<{ ok: boolean; canPresent: boolean }>
+        hide(): Promise<OkResult>
+        pick(payload: SplitPickerPickPayload): Promise<OkResult>
+        setMousePassthrough(enabled: boolean): Promise<OkResult>
+        onData(callback: (payload: SplitPickerDataPayload) => void): () => void
+        onPicked(callback: (payload: SplitPickerPickedPayload) => void): () => void
         onClosed(callback: () => void): () => void
       }
       dialog: {

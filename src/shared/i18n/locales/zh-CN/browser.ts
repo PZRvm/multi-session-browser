@@ -187,8 +187,21 @@ export const browser = {
   split: {
     /** 分界线（role=separator）aria-label（拖动调整比例） */
     resizerAria: '调整分栏比例',
-    /** 关闭窗格按钮 aria-label（B5b，多窗格时渲染于标签栏行内新建钮右侧） */
+    /** 分栏按钮 aria-label（B7，各窗格标签栏行内新建钮右侧恒渲染——单窗格即入口） */
+    splitButtonAria: '分栏布局',
+    /** 关闭窗格按钮 aria-label（B5b，多窗格时渲染于标签栏行内分栏钮右侧） */
     closePaneAria: '关闭此窗格'
+  },
+  /** 分栏布局选择器子窗（B7 原生子窗承载；五项一行网格，当前项打勾） */
+  splitPicker: {
+    /** 面板标题（role=dialog 的 aria-label 与标题行可见文案，同一词） */
+    title: '分栏布局',
+    /** 五个布局缩略项文案（原型稿 openSplitPopover 同序：单屏/左右/上下/三栏/四宫格） */
+    single: '单屏',
+    twoColumns: '左右',
+    twoRows: '上下',
+    three: '三栏',
+    quad: '四宫格'
   },
 
   extpanel: {

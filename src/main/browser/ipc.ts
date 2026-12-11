@@ -1,7 +1,8 @@
 import { handleUpdateMutation } from '../updatePreparation'
-// 浏览器 IPC handlers：三十八条通道（浏览器域 31 条（25 命令 + 6 推送，含分栏四命令
+// 浏览器 IPC handlers：四十九条通道（浏览器域 31 条（25 命令 + 6 推送，含分栏四命令
 // apply-split-preset / set-split-ratio / focus-pane / close-pane）+ 建议子窗域
-// 7 条（原生子窗口化专项：4 命令 + 3 推送））的装配层。
+// 7 条（原生子窗口化专项：4 命令 + 3 推送）+ 扩展面板子窗域 4 条 + 分栏选择器子窗域
+// 7 条（2026-12-11 分栏 B7：3 命令 + 4 推送/承载））的装配层。
 // 命令一律先经 registry.resolveSenderScope 按来源窗口解析作用域——主窗口来源
 //（sender 属主窗口 webContents）→ 激活会话的 'main' 作用域（现行为）；独立窗口来源
 // → windows.ts 登记的绑定会话的该窗口作用域；未知窗口/已销毁/绑定会话失效一律抛
@@ -52,6 +53,13 @@ import type {
   ExtensionsPanelShowPayload
 } from '../../shared/extensionsPanel'
 import type { ExtensionsPanelWindows } from '../extensions/panel'
+import { SPLIT_PICKER_CHANNELS } from '../../shared/splitPicker'
+import type {
+  SplitPickerPickPayload,
+  SplitPickerPickedPayload,
+  SplitPickerShowPayload
+} from '../../shared/splitPicker'
+import type { SplitPickerWindows } from './splitPicker'
 import { createIpcGuards, logFailure, logFailureAsync } from '../ipc-utils'
 import { t } from '../i18n'
 import { dialogIconForDarwin } from '../dialogs'
@@ -228,9 +236,18 @@ export function registerBrowserIpc(
     suggestWindows: OmniboxSuggestWindows
     /** 扩展面板子窗池（原生子窗口化，白屏根除专项）：同建议子窗池形态 */
     extensionsPanelWindows: ExtensionsPanelWindows
+    /** 分栏布局选择器子窗池（分栏 B7）：同扩展面板子窗池形态 */
+    splitPickerWindows: SplitPickerWindows
   }
 ): void {
-  const { getMainWindow, windows, dragController, suggestWindows, extensionsPanelWindows } = deps
+  const {
+    getMainWindow,
+    windows,
+    dragController,
+    suggestWindows,
+    extensionsPanelWindows,
+    splitPickerWindows
+  } = deps
 
   /** 推送目标窗口：'main' → 主窗口显式引用；独立窗口 → 登记表现取（销毁即跳过；主窗口 macOS 关窗期间为 null，均静默跳过） */
   function windowForId(windowId: string): BrowserWindow | null {
@@ -510,6 +527,35 @@ export function registerBrowserIpc(
     'three',
     'quad'
   ]
+
+  /**
+   * 分栏布局选择器子窗 show 载荷运行时守卫（parseExtensionsPanelShow 同口径）：anchor
+   * 四有限数（x/y 非负——内容坐标系不会为负，负值属垃圾入参整单拒绝；宽高须为正）、
+   * currentPreset ∈ SPLIT_PRESETS（与 apply-split-preset 命令同闭集单源）
+   */
+  function parseSplitPickerShow(value: unknown): SplitPickerShowPayload {
+    if (!isRecord(value) || !isRecord(value.anchor)) throw invalidParams()
+    const anchor = {
+      x: requiredNumber(value.anchor.x),
+      y: requiredNumber(value.anchor.y),
+      width: requiredNumber(value.anchor.width),
+      height: requiredNumber(value.anchor.height)
+    }
+    if (anchor.x < 0 || anchor.y < 0) throw invalidParams()
+    if (anchor.width <= 0 || anchor.height <= 0) throw invalidParams()
+    if (!SPLIT_PRESETS.includes(value.currentPreset as SplitPreset)) throw invalidParams()
+    return { anchor, currentPreset: value.currentPreset as SplitPreset }
+  }
+
+  /** 分栏布局选择器子窗 pick 载荷运行时守卫（parseExtensionsPanelPick 同口径双语义）：pick 时 preset ∈ 闭集，dismiss 无附加字段 */
+  function parseSplitPickerPick(value: unknown): SplitPickerPickPayload {
+    if (!isRecord(value)) throw invalidParams()
+    if (value.kind === 'dismiss') return { kind: 'dismiss' }
+    if (value.kind === 'pick' && SPLIT_PRESETS.includes(value.preset as SplitPreset)) {
+      return { kind: 'pick', preset: value.preset as SplitPreset }
+    }
+    throw invalidParams()
+  }
 
   // applySplitPreset：分栏预设布局切换
   handleUpdateMutation(
@@ -919,7 +965,67 @@ export function registerBrowserIpc(
       })
   )
 
+  // —— 分栏布局选择器子窗域（2026-12-11 分栏 B7，契约见 shared/splitPicker.ts）——
+  // 身份解析：show/hide 复用建议子窗域的 requireOwnerWindow（宿主 shell 专属）；
+  // pick/passthrough 用 requireSplitPickerChildOwner（本池专属——建议/扩展面板/本池
+  // 三个子窗池各自独立，learn 反馈轮教训：身份白名单混查邻近池即全拒，且
+  // typecheck/lint/build 查不出）
+
+  /** 分栏选择器子窗身份解析：sender 须属分栏选择器子窗池，返回宿主 windowId 供定向转发 */
+  function requireSplitPickerChildOwner(event: IpcMainInvokeEvent): string {
+    const windowId = splitPickerWindows.resolveOwnerOf(event.sender)
+    if (windowId === null) throw new Error(t('errors.unknownCommandSource'))
+    return windowId
+  }
+
+  // split-picker-show：开/更新面板（幂等全量）。返回 canPresent：工作区下方空间放不下
+  // 整面板高度时主进程拒绝展示（不建不显），shell 据此不翻转开合态
+  ipcMain.handle(
+    SPLIT_PICKER_CHANNELS.show,
+    (event, payload: unknown): { ok: boolean; canPresent: boolean } =>
+      logFailure(SPLIT_PICKER_CHANNELS.show, payload, () => {
+        const windowId = requireOwnerWindow(event)
+        const canPresent = splitPickerWindows.show(windowId, parseSplitPickerShow(payload))
+        return { ok: true, canPresent }
+      })
+  )
+
+  // split-picker-hide：收起面板（无 payload，隐藏复用不销毁；blur 关闭由主进程推送 closed）
+  ipcMain.handle(SPLIT_PICKER_CHANNELS.hide, (event): OkResult =>
+    logFailure(SPLIT_PICKER_CHANNELS.hide, undefined, () => {
+      splitPickerWindows.hide(requireOwnerWindow(event))
+      return { ok: true }
+    })
+  )
+
+  // split-picker-pick：子窗点选布局项 / Esc 关闭上报 → 转发宿主 shell（双语义状态机
+  // 唯一在宿主 shell：pick → store.applySplitPreset，dismiss → 仅收面板。转发前同步
+  // 隐藏面板子窗，避免 macOS 上子窗延迟 hide 抢回宿主焦点——panel-pick 同款先例）
+  ipcMain.handle(SPLIT_PICKER_CHANNELS.pick, (event, payload: unknown): OkResult =>
+    logFailure(SPLIT_PICKER_CHANNELS.pick, payload, () => {
+      const windowId = requireSplitPickerChildOwner(event)
+      const pick = parseSplitPickerPick(payload)
+      splitPickerWindows.hide(windowId)
+      const owner = windowForId(windowId)
+      if (!owner) return { ok: true }
+      const forward: SplitPickerPickedPayload = pick
+      owner.webContents.send(SPLIT_PICKER_CHANNELS.picked, forward)
+      return { ok: true }
+    })
+  )
+
+  // split-picker-set-mouse-passthrough：子窗渲染端按光标位置切换阴影环带点击穿透——
+  // sender 必须是池内选择器子窗本人（requireSplitPickerChildOwner 白名单）
+  ipcMain.handle(SPLIT_PICKER_CHANNELS.setMousePassthrough, (event, payload: unknown): OkResult =>
+    logFailure(SPLIT_PICKER_CHANNELS.setMousePassthrough, payload, () => {
+      const windowId = requireSplitPickerChildOwner(event)
+      if (!isRecord(payload) || typeof payload.enabled !== 'boolean') throw invalidParams()
+      splitPickerWindows.setMousePassthrough(windowId, payload.enabled)
+      return { ok: true }
+    })
+  )
+
   console.log(
-    '[browser] IPC handlers 已注册（42 条通道：浏览器域 31 + 建议子窗域 7 + 扩展面板子窗域 4，含历史补全与页内查找各 2 条、分栏命令 4 条）'
+    '[browser] IPC handlers 已注册（49 条通道：浏览器域 31 + 建议子窗域 7 + 扩展面板子窗域 4 + 分栏选择器子窗域 7，含历史补全与页内查找各 2 条、分栏命令 4 条）'
   )
 }

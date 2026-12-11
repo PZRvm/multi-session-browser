@@ -190,8 +190,21 @@ export const browser: Dictionary['browser'] = {
   split: {
     /** 分界線（role=separator）aria-label（拖動調整比例） */
     resizerAria: '調整分欄比例',
-    /** 關閉窗格按鈕 aria-label（B5b，多窗格時渲染於標籤欄行內新建鈕右側） */
+    /** 分欄按鈕 aria-label（B7，各窗格標籤欄行內新建鈕右側恆渲染——單窗格即入口） */
+    splitButtonAria: '分欄版面',
+    /** 關閉窗格按鈕 aria-label（B5b，多窗格時渲染於標籤欄行內分欄鈕右側） */
     closePaneAria: '關閉此窗格'
+  },
+  /** 分欄版面選擇器子窗（B7 原生子窗承載；五項一行網格，當前項打勾） */
+  splitPicker: {
+    /** 面板標題（role=dialog 的 aria-label 與標題行可見文案，同一詞） */
+    title: '分欄版面',
+    /** 五個版面縮略項文案（原型稿 openSplitPopover 同序：單屏/左右/上下/三欄/四宮格） */
+    single: '單屏',
+    twoColumns: '左右',
+    twoRows: '上下',
+    three: '三欄',
+    quad: '四宮格'
   },
 
   extpanel: {
