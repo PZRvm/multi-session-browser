@@ -83,6 +83,10 @@ import type { SessionProxyConfig } from './sessions'
 export const DIALOG_CHANNELS = {
   confirmDestructive: 'dialog:confirm-destructive',
   confirmWorkspaceDelete: 'dialog:confirm-workspace-delete',
+  // 关闭窗格处置选择框（2026-12-11 分栏 B5，计划 book/plans/2026-12-11-会话内分栏.md
+  // Phase 2「关闭窗格」）：sender 须是主窗口或登记在册的独立窗口，只确认不执行——
+  // close-pane 命令由 renderer 依结论另行编排
+  confirmClosePane: 'dialog:confirm-close-pane',
   showWorkspacePicker: 'dialog:show-workspace-picker',
   workspacePickerPayload: 'dialog:workspace-picker-payload',
   workspacePickerPick: 'dialog:workspace-picker-pick',
@@ -125,6 +129,36 @@ export interface ConfirmWorkspaceDeletePayload {
  * 入参守卫失败/invoke 异常（renderer 薄封装吞错）等全部未确认路径
  */
 export type WorkspaceDeleteChoice = 'delete-all' | 'keep-sessions' | 'cancel'
+
+/**
+ * 关闭窗格处置选择载荷（2026-12-11 分栏 B5）：count 为窗格内标签数，供正文 {n}
+ * 插值，仅展示用不落盘；显示面由主进程按显示上限 clamp 兜底（跨 IPC 载荷不可信任
+ * 口径，与 confirmWorkspaceDelete 同惯例）
+ */
+export interface ConfirmClosePanePayload {
+  /** 窗格内标签页数：detail {n} 插值（有限数 ≥0，显示面 clamp） */
+  count: number
+}
+
+/**
+ * 关闭窗格处置结论（三态）：merge = 用户按下「并入相邻窗格」（标签并窗格移除）；
+ * close-tabs = 用户按下「全部关闭」（逐标签走关闭拆除）；cancel 覆盖 取消钮/Esc/
+ * 关框/宿主窗缺失/sender 非壳层窗/入参守卫拒绝 等全部未处置路径——执行仍由
+ * renderer 依结论编排 browser:close-pane 闭环（确认与执行两段解耦同先例）
+ */
+export type ClosePaneChoice = 'cancel' | 'merge' | 'close-tabs'
+
+/**
+ * 关闭窗格处置选择框结果：choice 为处置结论；remember 为「记住选择，下次不再提示」
+ * 复选框事实——勾选后选取消不记（choice=cancel 时 remember 恒 false，复选框勾选
+ * 不上浮），choice 为 merge/close-tabs 时原样返回 checkboxChecked；renderer 仅在
+ * remember=true 时发 settings:set-close-pane-action 写偏好（主进程只返回事实，
+ * 不落盘本结论）
+ */
+export interface ConfirmClosePaneResult {
+  choice: ClosePaneChoice
+  remember: boolean
+}
 
 /** 建窗 query role 值与 main.tsx 角色分流单源（SETTINGS_WINDOW_ROLE 同款先例） */
 export const WORKSPACE_PICKER_WINDOW_ROLE = 'workspace-picker'

@@ -34,6 +34,7 @@ export const errors = {
   invalidHomepageParams: '无效的主页设置参数',
   invalidLanguageParams: '无效的语言设置参数',
   invalidToolbarButtonParams: '无效的工具栏按钮显隐设置参数',
+  invalidClosePaneActionParams: '无效的关闭窗格处置设置参数',
   // invalidShortcut / invalidShortcutParams / shortcutConflict 三键已随 2026-10-29
   // 截图快捷键退役删除（原设置域 set-screenshot-shortcut handler 消费）
 

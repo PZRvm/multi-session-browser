@@ -1,8 +1,8 @@
 // 设置域偏好存储与值域 IPC（设置专项）：userData/settings.json 的读写与
 // get / changed / set-homepage / set-language / set-show-capture / set-show-recorder
-// 六通道（阶段四入住首个真实键 homepageUrl，阶段六入住第二键 language，插件专项
-// 收尾入住第三/四键 showCaptureButton / showRecorderButton——v1 内增键属兼容扩展，
-// 不升 version）。
+// / set-close-pane-action 七通道（阶段四入住首个真实键 homepageUrl，阶段六入住第二键
+// language，插件专项收尾入住第三/四键 showCaptureButton / showRecorderButton，
+// 2026-12-11 分栏 B5 入住第五键 closePaneAction——v1 内增键属兼容扩展，不升 version）。
 // 容错/原子写/串行队列逐条对齐外观域 preferences.json（src/main/appearance.ts）的
 // 实现模式，告警一律 [settings] 前缀与外观域区分；与 preferences.json 分域并行存储
 //（PRD 4.9：设置与 sessions.json、分区数据分别独立读写），两域各自的写队列互不耦合。
@@ -17,7 +17,7 @@ import { isRecord } from '../shared/guards'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../shared/i18n'
 import type { SupportedLanguage } from '../shared/i18n'
 import { SETTINGS_CHANNELS } from '../shared/settings'
-import type { SettingsSnapshot } from '../shared/settings'
+import type { ClosePaneAction, SettingsSnapshot } from '../shared/settings'
 import { atomicWriteJson } from './fs-utils'
 import { setMainProcessLanguage, t } from './i18n'
 import { normalizeInput } from './browser/url'
@@ -42,6 +42,9 @@ export interface StoredSettings {
   showCaptureButton: boolean
   /** 浏览器工具栏录屏按钮显隐（同上）；默认 true */
   showRecorderButton: boolean
+  /** 关闭窗格处置偏好（2026-12-11 分栏 B5，v1 内兼容扩展）：默认 ask——每次点
+   * 「关闭窗格」按钮先弹原生选择框；close-tabs = 全部关闭、merge = 并入相邻窗格 */
+  closePaneAction: ClosePaneAction
 }
 
 function settingsPath(): string {
@@ -55,7 +58,8 @@ function defaultSettings(): StoredSettings {
     homepageUrl: '',
     language: DEFAULT_LANGUAGE,
     showCaptureButton: true,
-    showRecorderButton: true
+    showRecorderButton: true,
+    closePaneAction: 'ask'
   }
 }
 
@@ -101,7 +105,8 @@ export async function loadSettings(): Promise<StoredSettings> {
     homepageUrl: readHomepageUrl(data),
     language: readLanguage(data),
     showCaptureButton: readToolbarButtonFlag(data, 'showCaptureButton'),
-    showRecorderButton: readToolbarButtonFlag(data, 'showRecorderButton')
+    showRecorderButton: readToolbarButtonFlag(data, 'showRecorderButton'),
+    closePaneAction: readClosePaneAction(data)
   }
 }
 
@@ -183,6 +188,26 @@ function readToolbarButtonFlag(data: Record<string, unknown>, key: string): bool
   return value
 }
 
+/** 关闭窗格处置偏好闭集（与 ClosePaneAction 同构，读侧守卫共用） */
+const CLOSE_PANE_ACTIONS: readonly ClosePaneAction[] = ['ask', 'close-tabs', 'merge']
+
+/**
+ * 关闭窗格处置偏好读取（2026-12-11 分栏 B5，照 readToolbarButtonFlag 模式）：缺键
+ * （存量 v1 文件）静默补默认 ask（每次询问）；值不在闭集中文告警回退 ask——手改
+ * 盘值不直达消费面（分栏计划「关闭窗格」节：值不在闭集内时告警并回退）。
+ */
+function readClosePaneAction(data: Record<string, unknown>): ClosePaneAction {
+  const value = data.closePaneAction
+  if (value === undefined) return 'ask'
+  if (typeof value !== 'string' || !CLOSE_PANE_ACTIONS.includes(value as ClosePaneAction)) {
+    console.warn(
+      `[settings] closePaneAction 非法（不在处置闭集），已回退每次询问: ${JSON.stringify(value)}`
+    )
+    return 'ask'
+  }
+  return value as ClosePaneAction
+}
+
 async function writeSettingsFile(settings: StoredSettings): Promise<void> {
   // 原子写走 fs-utils.atomicWriteJson 单源（store.ts / history.ts 共用，tmp+rename
   // 失败清理的完整契约见其头注释），本模块不再持有副本
@@ -241,13 +266,14 @@ function normalizeHomepageInput(raw: string): string {
   return normalized
 }
 
-/** 存储形状 → renderer 快照的统一出口（四键齐全，防各构造点漏键漂移） */
+/** 存储形状 → renderer 快照的统一出口（五键齐全，防各构造点漏键漂移） */
 function toSnapshot(settings: StoredSettings): SettingsSnapshot {
   return {
     homepageUrl: settings.homepageUrl,
     language: settings.language,
     showCaptureButton: settings.showCaptureButton,
-    showRecorderButton: settings.showRecorderButton
+    showRecorderButton: settings.showRecorderButton,
+    closePaneAction: settings.closePaneAction
   }
 }
 
@@ -291,6 +317,20 @@ async function setToolbarButtonFlag(
 ): Promise<SettingsSnapshot> {
   const next = await mutateSettings((settings) => {
     settings[key] = value
+    return settings
+  })
+  return toSnapshot(next)
+}
+
+/**
+ * 关闭窗格处置偏好落盘（2026-12-11 分栏 B5）：读-改-写经 mutateSettings 串行临界区
+ * （与 setHomepage / setLanguage 同语义——并发以写队列为准、后写胜出）。主进程无
+ * 同步消费方（处置编排纯 renderer 面：读镜像、弹框、发 close-pane），不进主页/
+ * 语言同步缓存
+ */
+async function setClosePaneAction(action: ClosePaneAction): Promise<SettingsSnapshot> {
+  const next = await mutateSettings((settings) => {
+    settings.closePaneAction = action
     return settings
   })
   return toSnapshot(next)
@@ -385,4 +425,22 @@ export function registerSettingsValueIpc(): void {
   //（审查清单 20261113124504 低项同构抽象），守卫/落盘/推送语义不变
   ipcMain.handle(SETTINGS_CHANNELS.setShowCapture, handleToolbarButtonFlag('showCaptureButton'))
   ipcMain.handle(SETTINGS_CHANNELS.setShowRecorder, handleToolbarButtonFlag('showRecorderButton'))
+
+  // set-close-pane-action（2026-12-11 分栏 B5）：闭集守卫（照 set-language 的值守卫
+  // 口径，布尔守卫不适用）→ 落盘 → changed 全窗推送 → 快照返回（renderer 以返回值
+  // 为权威回填）；拒绝路径零变更。消费方 = 关闭窗格编排 hook「记住选择」落偏好 +
+  // 设置窗浏览版面行
+  ipcMain.handle(
+    SETTINGS_CHANNELS.setClosePaneAction,
+    (_event, payload: unknown): Promise<SettingsSnapshot> => {
+      const action = isRecord(payload) ? payload.closePaneAction : undefined
+      if (typeof action !== 'string' || !CLOSE_PANE_ACTIONS.includes(action as ClosePaneAction)) {
+        return Promise.reject(new Error(t('errors.invalidClosePaneActionParams')))
+      }
+      return setClosePaneAction(action as ClosePaneAction).then((snapshot) => {
+        broadcastSettingsChanged(snapshot)
+        return snapshot
+      })
+    }
+  )
 }

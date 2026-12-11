@@ -8,5 +8,19 @@ export const common = {
   cancel: '取消',
   /** 空白 Tab 标题（阶段六步骤 2 显式放行的键集扩展：主进程 manager 快照与 renderer
    * TabStrip 兜底共用，主进程侧经 t() 取词） */
-  blankTabTitle: '新标签页'
+  blankTabTitle: '新标签页',
+  /** 关闭窗格处置选择框（2026-12-11 分栏 B5，主进程 showMessageBox 组装消费；取消键
+   * 复用 common.cancel 不在此定义） */
+  closePane: {
+    /** 弹框标题（message 行） */
+    title: '关闭窗格',
+    /** 正文（detail 行，{n} = 窗格内标签页数，主进程插值） */
+    detail: '要关闭的窗格里有 {n} 个标签页。选择它们的去向，或取消本次关闭。',
+    /** 处置键：并入相邻窗格（标签并窗格移除） */
+    merge: '并入相邻窗格',
+    /** 处置键：全部关闭（标签逐个走关闭拆除） */
+    closeAll: '全部关闭',
+    /** 复选框：勾选后所选处置落盘不再询问（选取消不记） */
+    remember: '记住选择，下次不再提示'
+  }
 }

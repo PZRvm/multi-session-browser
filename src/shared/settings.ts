@@ -56,8 +56,19 @@ export const SETTINGS_CHANNELS = {
    * 与内置按钮功能重复，按需隐藏、功能保留） */
   setShowCapture: 'settings:set-show-capture',
   /** 设置窗 → 主进程：显示/隐藏浏览器工具栏录屏按钮（同上） */
-  setShowRecorder: 'settings:set-show-recorder'
+  setShowRecorder: 'settings:set-show-recorder',
+  /** 任意壳层 → 主进程：关闭窗格处置偏好（2026-12-11 分栏 B5；合法值 =
+   * ClosePaneAction 闭集，消费方 = 关闭窗格编排 hook「记住选择」落偏好 + 设置窗
+   * 浏览版面行） */
+  setClosePaneAction: 'settings:set-close-pane-action'
 } as const
+
+/**
+ * 关闭窗格处置偏好（2026-12-11 分栏 B5）：ask = 每次点「关闭窗格」按钮先弹原生
+ * 选择框（默认）；close-tabs = 全部关闭（窗格内标签逐个走关闭拆除）；merge =
+ * 并入相邻窗格（标签并窗格移除）
+ */
+export type ClosePaneAction = 'ask' | 'close-tabs' | 'merge'
 
 export interface OkResult {
   ok: true
@@ -88,6 +99,9 @@ export interface SettingsSnapshot {
   showCaptureButton: boolean
   /** 浏览器工具栏录屏按钮显隐（同上）；缺省语义 = 显示 */
   showRecorderButton: boolean
+  /** 关闭窗格处置偏好（2026-12-11 分栏 B5）：默认 ask（每次询问）——存量文件缺键
+   * 读侧补 ask、非法值告警回退，恢复出厂随默认骨架回 ask */
+  closePaneAction: ClosePaneAction
 }
 
 export interface SetHomepagePayload {
@@ -104,6 +118,10 @@ export interface SetShowCapturePayload {
 
 export interface SetShowRecorderPayload {
   showRecorderButton: boolean
+}
+
+export interface SetClosePaneActionPayload {
+  closePaneAction: ClosePaneAction
 }
 
 // —— 键帽显示派生（保留面）——

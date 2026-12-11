@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { SettingsSnapshot } from '../../../shared/settings'
+import type { ClosePaneAction, SettingsSnapshot } from '../../../shared/settings'
 import { createT, DICTIONARIES, type DictKey, type TParams } from '../../../shared/i18n'
 import { useI18nStore } from './i18n'
 
@@ -8,7 +8,9 @@ import { useI18nStore } from './i18n'
 // 重入共享同一次初始化、HMR dispose 精确移除当前有效 listener——模式逐条对齐
 // stores/appearance.ts。本 store 为纯镜像 + 命令转发：homepageUrl 恒以主进程快照
 // 为准，setHomepage 成功应用返回快照、失败保持旧值不造半态（工具栏按钮显隐两键
-// 同口径：showCaptureButton / showRecorderButton 默认显示，显隐纯 renderer 消费面）。
+// 同口径：showCaptureButton / showRecorderButton 默认显示，显隐纯 renderer 消费面；
+// 关闭窗格处置偏好 closePaneAction 同口径——2026-12-11 分栏 B5，默认 ask，
+// 消费方 = 关闭窗格编排 hook + 设置窗浏览版面行）。
 // 原 screenshotShortcut 镜像与 setScreenshotShortcut 命令转发已随 2026-10-29 截图
 // 快捷键退役删除
 
@@ -36,6 +38,9 @@ interface SettingsState {
   showCaptureButton: boolean
   /** 工具栏录屏按钮显隐镜像（同上） */
   showRecorderButton: boolean
+  /** 关闭窗格处置偏好镜像（2026-12-11 分栏 B5）：默认 ask（每次询问），消费方 =
+   * 关闭窗格编排 hook（非 ask 直接发命令）+ 设置窗浏览版面行 */
+  closePaneAction: ClosePaneAction
   setting: boolean
   init: () => Promise<void>
   setHomepage: (raw: string) => Promise<SetHomepageResult>
@@ -45,6 +50,9 @@ interface SettingsState {
     value: boolean,
     errorKey: DictKey
   ) => Promise<SetHomepageResult>
+  /** 关闭窗格处置偏好写盘（分栏 B5，照 setToolbarButton 模式）：errorKey 由调用方
+   * 提供；无 in-flight 互斥——写幂等且主进程写队列保序，快速连点按序收敛后写胜出 */
+  setClosePaneAction: (action: ClosePaneAction, errorKey: DictKey) => Promise<SetHomepageResult>
   /** 恢复出厂（阶段七）：成功返回 null，失败返回可呈现的中文错误；镜像不改——
    * 成功后各镜像（settings/appearance/i18n）经主进程 changed 广播自动回默认 */
   factoryReset: () => Promise<string | null>
@@ -61,7 +69,8 @@ const applySnapshot = (
   set({
     homepageUrl: snapshot.homepageUrl,
     showCaptureButton: snapshot.showCaptureButton,
-    showRecorderButton: snapshot.showRecorderButton
+    showRecorderButton: snapshot.showRecorderButton,
+    closePaneAction: snapshot.closePaneAction ?? 'ask'
   })
 }
 
@@ -69,6 +78,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   homepageUrl: '',
   showCaptureButton: true,
   showRecorderButton: true,
+  closePaneAction: 'ask',
 
   setting: false,
 
@@ -123,6 +133,19 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         key === 'showCaptureButton'
           ? await window.api.settings.setShowCapture({ showCaptureButton: value })
           : await window.api.settings.setShowRecorder({ showRecorderButton: value })
+      applySnapshot(set, snapshot)
+      return { snapshot }
+    } catch (error) {
+      return { error: readableIpcError(error, t(errorKey)) }
+    }
+  },
+
+  // 关闭窗格处置偏好（2026-12-11 分栏 B5，照 setToolbarButton 模式）：失败保持旧值
+  // （下拉随镜像回弹），错误文案键由调用方提供；无 in-flight 互斥——写幂等且主进程
+  // 写队列保序，快速连点按序收敛后写胜出
+  setClosePaneAction: async (action, errorKey) => {
+    try {
+      const snapshot = await window.api.settings.setClosePaneAction({ closePaneAction: action })
       applySnapshot(set, snapshot)
       return { snapshot }
     } catch (error) {

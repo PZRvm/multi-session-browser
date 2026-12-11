@@ -64,6 +64,17 @@ export const settings: Dictionary['settings'] = {
     desc: 'When off, the browser toolbar hides the screen recording button; the feature stays available',
     saveFailed: 'Failed to save setting'
   },
+
+  /** Browsing pane: close-pane disposal row (split-view B5, 2026-12-11). Option words
+   * match the dialog disposal buttons; ask = ask every time (restore the dialog) */
+  closePaneRow: {
+    label: 'When closing a pane',
+    desc: 'What happens when you click the close-pane button',
+    optionAsk: 'Ask every time',
+    optionCloseTabs: 'Close all tabs',
+    optionMerge: 'Merge into adjacent pane',
+    saveFailed: 'Failed to save setting'
+  },
   shortcutActions: {
     reload: 'Reload',
     newTab: 'New Tab',

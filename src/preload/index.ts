@@ -105,6 +105,7 @@ import type {
 import { SETTINGS_CHANNELS } from '../shared/settings'
 import type {
   OkResult as SettingsOkResult,
+  SetClosePaneActionPayload,
   SetHomepagePayload,
   SetLanguagePayload,
   SetShowCapturePayload,
@@ -117,6 +118,8 @@ import { isNativeEditCommand, NATIVE_EDITING_CHANNELS } from '../shared/nativeEd
 import type { NativeEditCommand } from '../shared/nativeEditing'
 import { EXTENSIONS_CHANNELS } from '../shared/extensions/management'
 import type {
+  ConfirmClosePanePayload,
+  ConfirmClosePaneResult,
   ConfirmDestructivePayload,
   ConfirmWorkspaceDeletePayload,
   ShowWorkspacePickerPayload,
@@ -536,6 +539,10 @@ const api = {
       ipcRenderer.invoke(SETTINGS_CHANNELS.setShowCapture, payload),
     setShowRecorder: (payload: SetShowRecorderPayload): Promise<SettingsSnapshot> =>
       ipcRenderer.invoke(SETTINGS_CHANNELS.setShowRecorder, payload),
+    // 关闭窗格处置偏好（2026-12-11 分栏 B5）：合法值 = ClosePaneAction 闭集，守卫在
+    // 主进程；消费方 = 关闭窗格编排 hook「记住选择」+ 设置窗浏览版面行
+    setClosePaneAction: (payload: SetClosePaneActionPayload): Promise<SettingsSnapshot> =>
+      ipcRenderer.invoke(SETTINGS_CHANNELS.setClosePaneAction, payload),
     // 恢复出厂（阶段七）：两步确认通过后调用；无 payload，sender 白名单 = 设置窗
     factoryReset: (): Promise<SettingsOkResult> =>
       ipcRenderer.invoke(SETTINGS_CHANNELS.factoryReset),
@@ -651,6 +658,12 @@ const api = {
       payload: ConfirmWorkspaceDeletePayload
     ): Promise<WorkspaceDeleteChoice> =>
       ipcRenderer.invoke(DIALOG_CHANNELS.confirmWorkspaceDelete, payload),
+    // 关闭窗格处置三选（2026-12-11 分栏 B5）：「取消 / 并入相邻窗格 / 全部关闭」+
+    // 「记住选择」复选框；cancel 覆盖全部未处置路径且 remember 恒 false（勾选后选
+    // 取消不记）；执行由 renderer 依结论编排 browser:close-pane 闭环，remember=true
+    // 时再发 settings.setClosePaneAction 写偏好
+    confirmClosePane: (payload: ConfirmClosePanePayload): Promise<ConfirmClosePaneResult> =>
+      ipcRenderer.invoke(DIALOG_CHANNELS.confirmClosePane, payload),
     showWorkspacePicker: (payload: ShowWorkspacePickerPayload): Promise<WorkspacePickerResult> =>
       ipcRenderer.invoke(DIALOG_CHANNELS.showWorkspacePicker, payload),
     workspacePickerPayload: (): Promise<WorkspacePickerContext | null> =>

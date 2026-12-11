@@ -56,7 +56,6 @@ export const settings = {
     modeAria: '外观模式'
   },
 
-
   /** 浏览版面：主页行（主进程守卫拒绝消息归 errors 命名空间随拒绝上浮，此处只放
    * renderer 侧自产文案） */
   homepageRow: {
@@ -78,6 +77,17 @@ export const settings = {
   recorderButtonRow: {
     label: '显示录屏按钮',
     desc: '关闭后浏览器工具栏不显示录屏按钮，录屏功能保留',
+    /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
+    saveFailed: '保存设置失败'
+  },
+  /** 浏览版面：关闭窗格处置行（2026-12-11 分栏 B5）：选项词与弹框处置键同词
+   * （common.closePane.merge / closeAll），选项 ask = 恢复每次弹框询问 */
+  closePaneRow: {
+    label: '关闭窗格时',
+    desc: '点「关闭窗格」按钮时的处置方式',
+    optionAsk: '每次询问',
+    optionCloseTabs: '全部关闭',
+    optionMerge: '并入相邻窗格',
     /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
     saveFailed: '保存设置失败'
   },
