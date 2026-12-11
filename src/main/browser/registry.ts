@@ -14,7 +14,13 @@ import { app, BrowserWindow, session, webContents, WebContentsView } from 'elect
 import type { Session, View, WebContents } from 'electron'
 import { cp, rm, stat } from 'fs/promises'
 import { basename, join } from 'path'
-import { WINDOW_ID_MAIN, type BrowserSnapshot, type SetBoundsPayload } from '../../shared/browser'
+import {
+  WINDOW_ID_MAIN,
+  type BrowserSnapshot,
+  type PanesBoundsPayload,
+  type SetBoundsPayload
+} from '../../shared/browser'
+import type { SplitPreset } from '../../shared/splitLayout'
 import {
   SESSION_ID_RE,
   WORKSPACE_VIEW_ALL,
@@ -406,13 +412,15 @@ export function createSessionBrowserRegistry(deps: {
 
   function emptySnapshot(): BrowserSnapshot {
     // 零会话空态恒属主窗口：无激活会话时不存在任何窗口托管该会话的 Tab（步骤 3 定向
-    // 推送同此口径——空态快照只发主窗口）
+    // 推送同此口径——空态快照只发主窗口）；布局树为单空叶、无焦点（分栏 2026-12-11）
     return {
       windowId: WINDOW_ID_MAIN,
       sessionId: null,
       tabs: [],
       activeTabId: null,
       devtoolsOpen: false,
+      layout: { type: 'pane', paneId: '' },
+      focusedPaneId: null,
       htmlFullscreen: false
     }
   }
@@ -1057,9 +1065,13 @@ export function createSessionBrowserRegistry(deps: {
     return snapshot
   }
 
-  function reorderTabs(ids: string[], windowId: string = WINDOW_ID_MAIN): BrowserSnapshot {
+  function reorderTabs(
+    paneId: string,
+    ids: string[],
+    windowId: string = WINDOW_ID_MAIN
+  ): BrowserSnapshot {
     const manager = scopedManager(windowId)
-    return manager ? manager.reorderTabs(ids, windowId) : emptySnapshot()
+    return manager ? manager.reorderTabs(paneId, ids, windowId) : emptySnapshot()
   }
 
   function toggleDevTools(windowId: string = WINDOW_ID_MAIN): BrowserSnapshot {
@@ -1076,18 +1088,58 @@ export function createSessionBrowserRegistry(deps: {
     return scopedManager(windowId)?.getActiveWebContents(windowId) ?? null
   }
 
-  function setBounds(rect: SetBoundsPayload, windowId: string = WINDOW_ID_MAIN): void {
+  function setBounds(payload: PanesBoundsPayload, windowId: string = WINDOW_ID_MAIN): void {
     if (windowId === WINDOW_ID_MAIN) {
-      // 全局缓存最近一次非零主窗口矩形：新建 manager 的 initialBounds（切换瞬间新
-      // manager 无自身缓存时的挂入矩形兜底）；零矩形是收起信号（弹层悬挂），不进缓存。
-      // 广播全部 manager：各自缓存 'main' 槽位布局、各自仅对激活 view 生效，悬挂态
-      // 语义随 manager 既有实现
-      if (rect.width > 0 && rect.height > 0) globalBounds = rect
-      for (const manager of managers.values()) manager.setBounds(rect, WINDOW_ID_MAIN)
+      const container = payload.container
+      // 全局缓存最近一次非零主窗口容器矩形：新建 manager 的 initialBounds（切换瞬间
+      // 新 manager 无自身缓存时的挂入矩形兜底）；零容器是收起信号（弹层悬挂），不进
+      // 缓存。分栏（2026-12-11）起窗格矩形是会话私有布局，不再广播给全部 manager——
+      // 激活 manager 收完整载荷（窗格矩形只作用于它），其余 manager 仅透传容器矩形
+      // 更新缓存（其窗格缓存与 'main' 挂摘在会话切回重挂时按容器折算，见
+      // manager.attachToWindow）
+      if (container.width > 0 && container.height > 0) globalBounds = container
+      const active = activeManager()
+      for (const manager of managers.values()) {
+        if (manager === active) manager.setBounds(payload, WINDOW_ID_MAIN)
+        else manager.setContainerOnly(container, WINDOW_ID_MAIN)
+      }
       return
     }
     // 独立窗口矩形只写该窗口绑定会话的 manager 槽位（其他会话无该窗口作用域，广播无意义）
-    scopedManager(windowId)?.setBounds(rect, windowId)
+    scopedManager(windowId)?.setBounds(payload, windowId)
+  }
+
+  /** 容器矩形透传（分栏）：'main' 广播对非激活 manager 只更新容器缓存，见 setBounds */
+  function setContainerOnly(rect: SetBoundsPayload, windowId: string = WINDOW_ID_MAIN): void {
+    scopedManager(windowId)?.setContainerOnly(rect, windowId)
+  }
+
+  /** 切换该窗口焦点窗格（分栏，2026-12-11）：路由到作用域 manager。 */
+  function focusPane(windowId: string, paneId: string): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.focusPane(windowId, paneId) : emptySnapshot()
+  }
+
+  /** 应用分栏预设布局（分栏，2026-12-11）：路由到作用域 manager。 */
+  function applySplitPreset(windowId: string, preset: SplitPreset): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.applySplitPreset(windowId, preset) : emptySnapshot()
+  }
+
+  /** 分界线比例提交（分栏，2026-12-11）：路由到作用域 manager。 */
+  function setSplitRatio(windowId: string, nodeId: string, ratio: number): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.setSplitRatio(windowId, nodeId, ratio) : emptySnapshot()
+  }
+
+  /** 关闭窗格（分栏，2026-12-11）：路由到作用域 manager。 */
+  function closePane(
+    windowId: string,
+    paneId: string,
+    action: 'close-tabs' | 'merge'
+  ): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.closePane(windowId, paneId, action) : emptySnapshot()
   }
 
   function attachToWindow(windowId: string = WINDOW_ID_MAIN): void {
@@ -1328,6 +1380,11 @@ export function createSessionBrowserRegistry(deps: {
     switchTab,
     reorderTabs,
     setBounds,
+    setContainerOnly,
+    focusPane,
+    applySplitPreset,
+    setSplitRatio,
+    closePane,
     toggleDevTools,
     closeDevTools,
     getActiveWebContents,

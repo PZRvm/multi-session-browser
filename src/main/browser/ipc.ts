@@ -1,5 +1,6 @@
 import { handleUpdateMutation } from '../updatePreparation'
-// 浏览器 IPC handlers：三十四条通道（浏览器域 27 条（21 命令 + 6 推送）+ 建议子窗域
+// 浏览器 IPC handlers：三十八条通道（浏览器域 31 条（25 命令 + 6 推送，含分栏四命令
+// apply-split-preset / set-split-ratio / focus-pane / close-pane）+ 建议子窗域
 // 7 条（原生子窗口化专项：4 命令 + 3 推送））的装配层。
 // 命令一律先经 registry.resolveSenderScope 按来源窗口解析作用域——主窗口来源
 //（sender 属主窗口 webContents）→ 激活会话的 'main' 作用域（现行为）；独立窗口来源
@@ -26,12 +27,17 @@ import {
   BROWSER_CHANNELS,
   FIND_TEXT_MAX,
   WINDOW_ID_MAIN,
+  type ApplySplitPresetPayload,
   type BrowserSnapshot,
+  type ClosePanePayload,
+  type FocusPanePayload,
   type OkResult,
-  type SetBoundsPayload,
+  type PanesBoundsPayload,
+  type SetSplitRatioPayload,
   type TabDragOutcome,
   type TabDragPreviewPayload
 } from '../../shared/browser'
+import type { SplitPreset } from '../../shared/splitLayout'
 import { HISTORY_CHANNELS, SUGGEST_MAX_RESULTS } from '../../shared/history'
 import type { HistoryEntry } from '../../shared/history'
 import { OMNIBOX_SUGGEST_CHANNELS, SUGGEST_TEXT_MAX } from '../../shared/omniboxSuggest'
@@ -252,7 +258,8 @@ export function registerBrowserIpc(
   })
 
   // focus-address 桥接：manager 的页面侧请求点（Cmd/Ctrl+L、页面侧快捷键新建空 Tab）
-  // 经此按来源窗口定向转发（焦点归还语义见 focusShellAndSend）
+  // 经此按来源窗口定向转发（焦点归还语义见 focusShellAndSend）。分栏 2026-12-11：
+  // 推送载荷增 paneId（焦点窗格标识）推迟到 B3 渲染层接线时同步落，本步只发窗口定向
   manager.onFocusAddressRequest((windowId) => {
     focusShellAndSend(windowId, BROWSER_CHANNELS.focusAddress)
   })
@@ -283,7 +290,8 @@ export function registerBrowserIpc(
   })
 
   // find-request 桥接：页面聚焦态 Cmd/Ctrl+F 请求唤起来源窗口 shell 查找栏
-  //（registry 接线已含会话归属守卫，此处定向 + 焦点归还见 focusShellAndSend）
+  //（registry 接线已含会话归属守卫，此处定向 + 焦点归还见 focusShellAndSend）。
+  // 分栏 2026-12-11：推送载荷增 paneId 推迟到 B3 渲染层接线时同步落，本步只发窗口定向
   manager.onFindRequest((windowId) => {
     focusShellAndSend(windowId, BROWSER_CHANNELS.findRequest)
   })
@@ -362,14 +370,16 @@ export function registerBrowserIpc(
     })
   )
 
-  // reorderTabs：同窗口 Tab 重排（栏内拖拽排序）。结构守卫（ids 非空数组、每项
-  // string、量级按该窗快照防御封顶）后委托 manager 全序整单校验（不匹配抛中文
-  // 错误，对齐 sessions reorder 整单拒绝口径），成功返回该窗作用域新快照
+  // reorderTabs：同窗格 Tab 重排（栏内拖拽排序，2026-12-11 收窄到窗格）。结构守卫
+  //（paneId string + ids 非空数组、每项 string、量级按该窗快照防御封顶）后委托
+  // manager 全序整单校验（不匹配抛中文错误，对齐 sessions reorder 整单拒绝口径），
+  // 成功返回该窗作用域新快照
   handleUpdateMutation(BROWSER_CHANNELS.reorderTabs, (event, payload: unknown): BrowserSnapshot =>
     logFailure(BROWSER_CHANNELS.reorderTabs, payload, () => {
       const scope = requireScope(event)
       if (
         !isRecord(payload) ||
+        typeof payload.paneId !== 'string' ||
         !Array.isArray(payload.ids) ||
         payload.ids.length === 0 ||
         payload.ids.some((id) => typeof id !== 'string')
@@ -378,7 +388,7 @@ export function registerBrowserIpc(
       }
       const tabCount = manager.getSnapshot(scope.windowId).tabs.length
       if (payload.ids.length > Math.max(tabCount, 1) * 2) throw invalidParams()
-      return manager.reorderTabs(payload.ids, scope.windowId)
+      return manager.reorderTabs(payload.paneId, payload.ids, scope.windowId)
     })
   )
 
@@ -469,14 +479,92 @@ export function registerBrowserIpc(
     })
   )
 
-  // setBounds：四字段必须为有限非负数（零合法——renderer 以零矩形作收起信号）；
-  // windowId 由 sender 推导（payload 不加字段，契约点 3）；空态合法，不设会话守卫
+  // setBounds：分栏载荷（2026-12-11）——container 四字段有限非负数（零合法——renderer
+  // 以零容器作收起信号），panes 为窗格矩形列表（可为缺省/空数组——零容器收起时无需
+  // 逐窗格列出；每项 paneId string + rect 同构 parseRect）；windowId 由 sender 推导
+  //（payload 不加字段，契约点 3）；空态合法，不设会话守卫
   ipcMain.handle(BROWSER_CHANNELS.setBounds, (event, payload: unknown): OkResult =>
     logFailure(BROWSER_CHANNELS.setBounds, payload, () => {
       const scope = resolveScope(event)
-      const rect: SetBoundsPayload = parseRect(payload)
-      manager.setBounds(rect, scope.windowId)
+      if (!isRecord(payload) || !isRecord(payload.container)) throw invalidParams()
+      const container = parseRect(payload.container)
+      const rawPanes = Array.isArray(payload.panes) ? payload.panes : []
+      const panes: PanesBoundsPayload['panes'] = rawPanes.map((item) => {
+        if (!isRecord(item) || typeof item.paneId !== 'string') throw invalidParams()
+        return { paneId: item.paneId, rect: parseRect(item.rect) }
+      })
+      manager.setBounds({ container, panes }, scope.windowId)
       return { ok: true }
+    })
+  )
+
+  // —— 分栏命令域（2026-12-11，契约见 shared/browser.ts 头注 2026-12-11 节）——
+  // 四条命令均 requireScope（paneId/nodeId 归属校验在 manager 内完成），
+  // handleUpdateMutation 包裹（更新准备期拦截），载荷结构垃圾按命令口径拒绝
+
+  /** 分栏预设闭集（shared/splitLayout 的 SplitPreset 五枚举，跨 IPC 边界显式校验） */
+  const SPLIT_PRESETS: readonly SplitPreset[] = [
+    'single',
+    'two-columns',
+    'two-rows',
+    'three',
+    'quad'
+  ]
+
+  // applySplitPreset：分栏预设布局切换
+  handleUpdateMutation(
+    BROWSER_CHANNELS.applySplitPreset,
+    (event, payload: unknown): BrowserSnapshot =>
+      logFailure(BROWSER_CHANNELS.applySplitPreset, payload, () => {
+        const scope = requireScope(event)
+        if (!isRecord(payload) || !SPLIT_PRESETS.includes(payload.preset as SplitPreset)) {
+          throw invalidParams()
+        }
+        const request: ApplySplitPresetPayload = { preset: payload.preset as SplitPreset }
+        return manager.applySplitPreset(scope.windowId, request.preset)
+      })
+  )
+
+  // setSplitRatio：分界线比例提交（ratio 有限数字守卫，钳制在 manager）
+  handleUpdateMutation(BROWSER_CHANNELS.setSplitRatio, (event, payload: unknown): BrowserSnapshot =>
+    logFailure(BROWSER_CHANNELS.setSplitRatio, payload, () => {
+      const scope = requireScope(event)
+      if (
+        !isRecord(payload) ||
+        typeof payload.nodeId !== 'string' ||
+        typeof payload.ratio !== 'number' ||
+        !Number.isFinite(payload.ratio)
+      ) {
+        throw invalidParams()
+      }
+      const request: SetSplitRatioPayload = { nodeId: payload.nodeId, ratio: payload.ratio }
+      return manager.setSplitRatio(scope.windowId, request.nodeId, request.ratio)
+    })
+  )
+
+  // focusPane：焦点窗格切换（渲染层先发本命令再发具体命令，同源有序）
+  handleUpdateMutation(BROWSER_CHANNELS.focusPane, (event, payload: unknown): BrowserSnapshot =>
+    logFailure(BROWSER_CHANNELS.focusPane, payload, () => {
+      const scope = requireScope(event)
+      if (!isRecord(payload) || typeof payload.paneId !== 'string') throw invalidParams()
+      const request: FocusPanePayload = { paneId: payload.paneId }
+      return manager.focusPane(scope.windowId, request.paneId)
+    })
+  )
+
+  // closePane：关闭窗格（action 闭集 close-tabs | merge；处置选择框编排属渲染层 B5）
+  handleUpdateMutation(BROWSER_CHANNELS.closePane, (event, payload: unknown): BrowserSnapshot =>
+    logFailure(BROWSER_CHANNELS.closePane, payload, () => {
+      const scope = requireScope(event)
+      if (
+        !isRecord(payload) ||
+        typeof payload.paneId !== 'string' ||
+        (payload.action !== 'close-tabs' && payload.action !== 'merge')
+      ) {
+        throw invalidParams()
+      }
+      const request: ClosePanePayload = { paneId: payload.paneId, action: payload.action }
+      return manager.closePane(scope.windowId, request.paneId, request.action)
     })
   )
 
@@ -546,7 +634,8 @@ export function registerBrowserIpc(
   )
 
   // dragInsert：目标窗插入位上报（阶段 10）。结构垃圾按命令口径拒绝（tabId string +
-  // index 有限非负整数）；通过结构守卫后按「hint 口径」处理——sender 解析出的 windowId
+  // paneId string（2026-12-11 分栏，B2 仅守卫结构——插入位按窗格细分属拖拽裁决 B8）
+  // + index 有限非负整数）；通过结构守卫后按「hint 口径」处理——sender 解析出的 windowId
   // 须等于当前活动拖拽会话的悬停窗且 tabId 匹配才存储，不符静默返回 ok（hint 是尽力
   // 而为通道，陈旧属设计内常态：悬停已切走 / 会话已收尾 / 异窗上报都不是错误）
   handleUpdateMutation(BROWSER_CHANNELS.dragInsert, (event, payload: unknown): OkResult =>
@@ -555,6 +644,7 @@ export function registerBrowserIpc(
       if (
         !isRecord(payload) ||
         typeof payload.tabId !== 'string' ||
+        typeof payload.paneId !== 'string' ||
         typeof payload.index !== 'number' ||
         !Number.isInteger(payload.index) ||
         payload.index < 0
@@ -570,8 +660,9 @@ export function registerBrowserIpc(
   )
 
   // reportTabstripRect：Tab 栏矩形上报（2026-09-25 拖出裁决阈值修订）。尽力而为
-  // 布局通道（同 dragInsert 口径）：结构垃圾按命令口径拒绝（四有限 number，零/负尺寸
-  // = TabStrip 卸载清条目），通过后按 sender 归属窗口存入控制器缓存——丢失/陈旧
+  // 布局通道（同 dragInsert 口径）：结构垃圾按命令口径拒绝（paneId string（2026-12-11
+  // 分栏，B2 仅守卫结构——Tab 栏矩形按窗格细分属拖拽裁决 B8）+ 四有限 number，零/负
+  // 尺寸 = TabStrip 卸载清条目），通过后按 sender 归属窗口存入控制器缓存——丢失/陈旧
   // 上报的后果是该窗 Tab 栏不被命中（释放走建窗），TabStrip 重挂载/resize 即自愈。
   // 作用域解析用 resolveScope（不要求激活会话）：主窗零会话空态 Tab 栏仍在，矩形
   // 须可上报
@@ -580,6 +671,7 @@ export function registerBrowserIpc(
       const scope = resolveScope(event)
       if (
         !isRecord(payload) ||
+        typeof payload.paneId !== 'string' ||
         typeof payload.x !== 'number' ||
         typeof payload.y !== 'number' ||
         typeof payload.width !== 'number' ||
@@ -828,6 +920,6 @@ export function registerBrowserIpc(
   )
 
   console.log(
-    '[browser] IPC handlers 已注册（38 条通道：浏览器域 27 + 建议子窗域 7 + 扩展面板子窗域 4，含历史补全与页内查找各 2 条）'
+    '[browser] IPC handlers 已注册（42 条通道：浏览器域 31 + 建议子窗域 7 + 扩展面板子窗域 4，含历史补全与页内查找各 2 条、分栏命令 4 条）'
   )
 }

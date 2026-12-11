@@ -32,6 +32,15 @@
 // 2026-09-25 起增 WebContentsView 页面首帧前兜底底色单源（无新通道，纯主进程消费）
 // ——契约冻结于浏览器区兜底底色随主题开发计划 2.4 节
 //（notes/plans/20260925003358-浏览器区兜底底色随主题开发计划.md）。
+// 2026-12-11 起增会话内分栏（契约修订记录 = 本节 + 分栏开发计划 Phase 2）：快照增
+// layout（窗格树，类型单源 shared/splitLayout）与 focusedPaneId；tabs 每项增 paneId；
+// set-bounds 载荷改为「容器 + 窗格矩形列表」；新增 apply-split-preset / set-split-ratio /
+// focus-pane / close-pane 四条命令；reorder-tabs / report-tabstrip-rect / tab-drag-insert /
+// tab-drag-hover / focus-address / find-request 增窗格字段；TabDragOutcome 增 'split'。
+// 单窗格（single 布局）下各载荷与旧契约兼容。activeTabId / devtoolsOpen 的语义收窄为
+// 「焦点窗格的激活标签」。
+
+import type { DropZone, SplitNode, SplitPreset } from './splitLayout'
 
 /** 主窗口浏览区的宿主窗口标识：常量跨 macOS 关窗重建稳定；独立窗口用其 BrowserWindow.id 字符串化（创建时由登记表分配） */
 export const WINDOW_ID_MAIN = 'main'
@@ -52,6 +61,14 @@ export const BROWSER_CHANNELS = {
   setBounds: 'browser:set-bounds',
   toggleDevTools: 'browser:toggle-devtools',
   closeDevTools: 'browser:close-devtools',
+  /** 分栏预设布局切换（2026-12-11）：单窗格命令面新增，见 ApplySplitPresetPayload */
+  applySplitPreset: 'browser:apply-split-preset',
+  /** 分界线比例提交（渲染层拖动收尾/节流上报） */
+  setSplitRatio: 'browser:set-split-ratio',
+  /** 焦点窗格切换（渲染层先发本命令再发具体命令，同源有序） */
+  focusPane: 'browser:focus-pane',
+  /** 关闭窗格（带处置动作），编排见分栏计划「关闭窗格」节 */
+  closePane: 'browser:close-pane',
   dragStart: 'browser:tab-drag-start',
   dragEnd: 'browser:tab-drag-end',
   dragInsert: 'browser:tab-drag-insert',
@@ -68,6 +85,8 @@ export const BROWSER_CHANNELS = {
 /** 单个 Tab 的运行时状态（主进程推送的快照字段） */
 export interface BrowserTabState {
   id: string
+  /** 该 Tab 归属的窗格 id（分栏，2026-12-11）；单窗格布局下所有 Tab 的 paneId 相同 */
+  paneId: string
   url: string
   title: string
   faviconUrl: string | null
@@ -93,9 +112,17 @@ export interface BrowserSnapshot {
   /** 激活 Tab 的 DevTools 是否开启（无激活 Tab 时恒 false）；停靠区显隐随此字段 */
   devtoolsOpen: boolean
   /**
+   * 分栏布局树（2026-12-11）：叶 = 窗格（paneId + 该窗格激活 Tab id 由 focusedPaneId/
+   * tabs 的 paneId 派生），分叉 = 左右或上下的切分。主进程单源，renderer 只镜像；
+   * 空会话（sessionId null）时为单空叶
+   */
+  layout: SplitNode
+  /** 焦点窗格 id（2026-12-11）：null = 无焦点（空会话等）；焦点规则见分栏计划 */
+  focusedPaneId: string | null
+  /**
    * 该窗口是否处于 HTML 全屏态（视频全屏按钮等 Fullscreen API 路径）：窗口级槽位
    * （Chrome 语义：全屏挂窗口，切 Tab 保持）。renderer 壳层（Tab 栏/工具栏/主窗
-   * 左栏）据此隐藏，内容锚点自然扩满窗口、bounds 沿既有上报链路跟随；退出
+   * 左栏）据此隐藏，内容锚点自然扩满窗口、bounds 上报沿既有链路跟随；退出
    * （ESC/网页按钮）后主进程恢复缓存布局，壳层随本字段回落显现
    */
   htmlFullscreen: boolean
@@ -114,12 +141,15 @@ export interface SwitchTabPayload {
 }
 
 /**
- * 同窗口作用域内 Tab 重排（栏内拖拽排序，2026-09-18）：ids 须为该窗作用域全部
- * Tab id 的**无重复全序**（纯重排，不增删）——与 sessions 域 reorder 同款整单校验
- * 口径，集合不符/含未知 id/有重复一律整单拒绝（ipc 层抛错回传，renderer 回滚本地
- * 预览序）。顺序即主进程 tabs Map 迭代序，成功返回该窗作用域新快照
+ * 同窗口作用域内 Tab 重排（栏内拖拽排序，2026-09-18；2026-12-11 增 paneId）：
+ * ids 须为该窗格全部 Tab id 的**无重复全序**（纯重排，不增删）——与 sessions 域
+ * reorder 同款整单校验口径，集合不符/含未知 id/有重复一律整单拒绝（ipc 层抛错回传，
+ * renderer 回滚本地预览序）。顺序即主进程该窗格内 tabs Map 迭代序，成功返回该窗
+ * 作用域新快照
  */
 export interface ReorderTabsPayload {
+  /** 重排目标窗格（须属于来源窗口） */
+  paneId: string
   ids: string[]
 }
 
@@ -180,6 +210,12 @@ export interface TabDragHoverPayload {
   hoverWindowId: string | null
   cursorX?: number
   cursorY?: number
+  /**
+   * 分栏落点（2026-12-11，可选）：悬停命中窗格时的窗格 id 与落区；仅
+   * hoverWindowId 非 null 时携带。dropZone center = 移入语义，四向 = 拆分语义
+   */
+  dropPaneId?: string
+  dropZone?: DropZone
 }
 
 /**
@@ -191,6 +227,8 @@ export interface TabDragHoverPayload {
  */
 export interface TabDragInsertPayload {
   tabId: string
+  /** 插入位所属窗格（2026-12-11）；须为悬停命中窗格 */
+  paneId: string
   index: number
 }
 
@@ -203,6 +241,8 @@ export interface TabDragInsertPayload {
  * 走建窗），TabStrip 重挂载/resize 即自愈，不阻断拖拽
  */
 export interface TabstripRectPayload {
+  /** 标签栏所属窗格（2026-12-11）；单窗格布局恒为该窗唯一窗格 */
+  paneId: string
   x: number
   y: number
   width: number
@@ -212,11 +252,12 @@ export interface TabstripRectPayload {
 /**
  * 拖拽释放裁决结果（dragEnd 命令返回值）：
  * - 'moved-new-window'：空白处释放，已建新独立窗口（落点附近定位）；
- * - 'moved-window'：并入同会话既有窗口（按指示位插入并激活，无指示位时末位追加）；
+ * - 'moved-window'：并入同会话既有窗口的窗格（按指示位插入并激活，无指示位时末位追加）；
+ * - 'split'：在目标窗格四向落区拆出新窗格，被拖 Tab 进新窗格（2026-12-11 增）；
  * - 'stayed'：原位不动（源窗上释放含 Escape、会话/Tab 已失效等零副作用场景）；
  * - 'rejected'：拒绝（异会话窗口或主窗激活会话不符），源 Tab 原位不丢，源窗回弹。
  */
-export type TabDragOutcome = 'moved-new-window' | 'moved-window' | 'stayed' | 'rejected'
+export type TabDragOutcome = 'moved-new-window' | 'moved-window' | 'split' | 'stayed' | 'rejected'
 
 export interface NavigatePayload {
   url: string
@@ -261,6 +302,38 @@ export interface SetBoundsPayload {
   y: number
   width: number
   height: number
+}
+
+/**
+ * 分栏布局矩形上报（2026-12-11，set-bounds 新载荷）：container 为窗格容器整体矩形，
+ * panes 为各窗格矩形。没列出的窗格按收起处理（对应窗格视图应用收起矩形）。
+ * 单窗格布局下 panes 恰一项
+ */
+export interface PanesBoundsPayload {
+  container: SetBoundsPayload
+  panes: Array<{ paneId: string; rect: SetBoundsPayload }>
+}
+
+/** 分栏预设切换（apply-split-preset） */
+export interface ApplySplitPresetPayload {
+  preset: SplitPreset
+}
+
+/** 分界线比例提交（set-split-ratio）：主进程钳制后写树 */
+export interface SetSplitRatioPayload {
+  nodeId: string
+  ratio: number
+}
+
+/** 焦点窗格切换（focus-pane） */
+export interface FocusPanePayload {
+  paneId: string
+}
+
+/** 关闭窗格（close-pane）：action 语义见分栏计划「关闭窗格」节 */
+export interface ClosePanePayload {
+  paneId: string
+  action: 'close-tabs' | 'merge'
 }
 
 export interface OkResult {

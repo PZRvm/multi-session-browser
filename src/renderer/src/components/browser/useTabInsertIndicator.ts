@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { RefObject } from 'react'
-import { useBrowserStore, windowIdentity } from '../../stores/browser'
+import { currentFocusedPaneId, useBrowserStore, windowIdentity } from '../../stores/browser'
 
 /** 跨窗口拖拽的插入指示器：直订阅悬停瞬态，避免16ms推送触发React重渲染。 */
 export function useTabInsertIndicator(
@@ -65,7 +65,11 @@ export function useTabInsertIndicator(
             : (rects[index - 1].right + rects[index].left) / 2
       indicator.hidden = false
       indicator.style.left = `${boundary - barX}px`
-      window.api.browser.dragInsert({ tabId: dragTabId, index }).catch(() => {})
+      // 分栏（2026-12-11）：载荷增 paneId——本步从 store 热读取焦点窗格上报（单窗格下
+      // 即唯一窗格）；主进程 B2 仅守卫结构，按窗格细分的插入位消费属 B8 拖拽分栏
+      window.api.browser
+        .dragInsert({ tabId: dragTabId, paneId: currentFocusedPaneId() ?? '', index })
+        .catch(() => {})
     })
     return () => {
       unsubscribe()

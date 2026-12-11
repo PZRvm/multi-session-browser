@@ -146,7 +146,10 @@ export function createSessionPersistence(deps: {
       activeTabId: anchor !== null ? anchor.id : null,
       devtoolsOpen: false,
       // 落盘视角不承载运行期全屏态（重启后无页面处于 HTML 全屏），恒 false
-      htmlFullscreen: false
+      htmlFullscreen: false,
+      // 合成快照不承载布局（分栏 2026-12-11）：单空叶占位，持久化只消费 tabs/锚点
+      layout: { type: 'pane', paneId: '' },
+      focusedPaneId: null
     }
   }
 

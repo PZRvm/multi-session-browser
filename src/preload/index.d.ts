@@ -2,15 +2,19 @@ import type { UpdatesApi } from '../shared/updates'
 import type { ToolbarTooltipPayload } from '../shared/toolbarTooltip'
 import type { NativeEditCommand } from '../shared/nativeEditing'
 import type {
+  ApplySplitPresetPayload,
+  ClosePanePayload,
   CloseTabPayload,
   FindStartPayload,
   FindStopPayload,
+  FocusPanePayload,
   FoundInPageResult,
   NavigatePayload,
   NewTabPayload,
   OkResult,
+  PanesBoundsPayload,
   ReorderTabsPayload,
-  SetBoundsPayload,
+  SetSplitRatioPayload,
   SwitchTabPayload,
   TabDragEndPayload,
   TabDragHoverPayload,
@@ -166,7 +170,13 @@ declare global {
         forward(): Promise<BrowserSnapshot>
         reload(): Promise<BrowserSnapshot>
         stop(): Promise<BrowserSnapshot>
-        setBounds(payload: SetBoundsPayload): Promise<OkResult>
+        /** 分栏布局矩形上报（2026-12-11）：container + 窗格矩形列表，未列出的窗格按收起处理 */
+        setBounds(payload: PanesBoundsPayload): Promise<OkResult>
+        /** 分栏命令四条（2026-12-11，契约见 shared/browser.ts 头注 2026-12-11 节） */
+        applySplitPreset(payload: ApplySplitPresetPayload): Promise<BrowserSnapshot>
+        setSplitRatio(payload: SetSplitRatioPayload): Promise<BrowserSnapshot>
+        focusPane(payload: FocusPanePayload): Promise<BrowserSnapshot>
+        closePane(payload: ClosePanePayload): Promise<BrowserSnapshot>
         toggleDevTools(): Promise<BrowserSnapshot>
         closeDevTools(): Promise<BrowserSnapshot>
         dragStart(payload: TabDragStartPayload): Promise<OkResult>

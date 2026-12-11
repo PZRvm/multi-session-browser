@@ -5,16 +5,20 @@ import { BROWSER_CHANNELS } from '../shared/browser'
 import { TOOLBAR_TOOLTIP_CHANNELS } from '../shared/toolbarTooltip'
 import type { ToolbarTooltipPayload } from '../shared/toolbarTooltip'
 import type {
+  ApplySplitPresetPayload,
   BrowserSnapshot,
+  ClosePanePayload,
   CloseTabPayload,
   FindStartPayload,
   FindStopPayload,
+  FocusPanePayload,
   FoundInPageResult,
   NavigatePayload,
   NewTabPayload,
   OkResult as BrowserOkResult,
+  PanesBoundsPayload,
   ReorderTabsPayload,
-  SetBoundsPayload,
+  SetSplitRatioPayload,
   SwitchTabPayload,
   TabDragEndPayload,
   TabDragHoverPayload,
@@ -269,8 +273,8 @@ const api = {
       ipcRenderer.invoke(BROWSER_CHANNELS.closeTab, payload),
     switchTab: (payload: SwitchTabPayload): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.switchTab, payload),
-    // 同窗口 Tab 重排（栏内拖拽排序）：ids 为该窗全部 Tab id 的无重复全序，整单校验
-    // 不匹配拒绝（renderer 据失败回滚本地预览序）
+    // 同窗格 Tab 重排（栏内拖拽排序，2026-12-11 载荷增 paneId）：ids 为该窗格全部
+    // Tab id 的无重复全序，整单校验不匹配拒绝（renderer 据失败回滚本地预览序）
     reorderTabs: (payload: ReorderTabsPayload): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.reorderTabs, payload),
     mergeToMain: (): Promise<BrowserOkResult> => ipcRenderer.invoke(BROWSER_CHANNELS.mergeToMain),
@@ -280,8 +284,21 @@ const api = {
     forward: (): Promise<BrowserSnapshot> => ipcRenderer.invoke(BROWSER_CHANNELS.forward),
     reload: (): Promise<BrowserSnapshot> => ipcRenderer.invoke(BROWSER_CHANNELS.reload),
     stop: (): Promise<BrowserSnapshot> => ipcRenderer.invoke(BROWSER_CHANNELS.stop),
-    setBounds: (payload: SetBoundsPayload): Promise<BrowserOkResult> =>
+    // 分栏布局矩形上报（2026-12-11）：container + 窗格矩形列表，未列出的窗格按收起处理
+    setBounds: (payload: PanesBoundsPayload): Promise<BrowserOkResult> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.setBounds, payload),
+    // 分栏命令四条（2026-12-11，契约见 shared/browser.ts 头注 2026-12-11 节）：
+    // applySplitPreset 切预设、setSplitRatio 提交分界线比例（主进程钳制）、
+    // focusPane 焦点窗格切换（先发本命令再发具体命令，同源有序）、
+    // closePane 关闭窗格（编排与选择框属 B5 渲染层）
+    applySplitPreset: (payload: ApplySplitPresetPayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.applySplitPreset, payload),
+    setSplitRatio: (payload: SetSplitRatioPayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.setSplitRatio, payload),
+    focusPane: (payload: FocusPanePayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.focusPane, payload),
+    closePane: (payload: ClosePanePayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.closePane, payload),
     toggleDevTools: (): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.toggleDevTools),
     closeDevTools: (): Promise<BrowserSnapshot> =>
