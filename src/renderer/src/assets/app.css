@@ -14,6 +14,8 @@
   --win: rgba(228, 231, 237, 0.76);
   /* 工具栏、激活标签、查找条（同一实色） */
   --bar: #f5f5f7;
+  /* 分栏非焦点窗格降噪实色（激活标签/工具栏，与 --bar 成对） */
+  --bar-dim: #ebebef;
   /* 网页画布、行内重命名框、设置详情面板；页面视图兜底暗值同值 */
   --content: #ffffff;
   /* 不透明浮层：菜单、下拉、提示气泡 */
@@ -96,6 +98,7 @@
 
     --win: rgba(36, 36, 40, 0.76);
     --bar: #36363a;
+    --bar-dim: #2c2c30;
     --content: #1e1e1e;
     --sheet: #2b2b2d;
     --sheet-field: #1b1b1d;
@@ -1822,8 +1825,10 @@ select.picker-input {
   box-shadow: none;
 }
 
-/* 首标签与面板左缘齐时，去掉左裙边并直落接入面板。 */
-.browser-frame:not(.independent-traffic):has(.chrome-tab.active:first-child) .canvas-panel {
+/* 首标签与面板左缘齐时，去掉左裙边并直落接入面板。:has 收窄到框架直接子级标签条
+   （单窗格路径）；多窗格由各窗格自己的同语义规则接管（见分栏段 2026-12-11） */
+.browser-frame:not(.independent-traffic):has(> .chrome-tabs .chrome-tab.active:first-child)
+  .canvas-panel {
   border-top-left-radius: 0;
 }
 
@@ -1847,7 +1852,9 @@ select.picker-input {
   margin-top: 0;
 }
 
-.independent-traffic .chrome-tabs {
+/* 独立窗 macOS：原生三灯占左端（trafficLightPosition {x:14,y:14}），预留整组宽度。
+   > 直子级限定：多窗格下只有左上角窗格的标签栏保留三灯避让（分栏段 .pane-top-left） */
+.independent-traffic > .chrome-tabs {
   padding-left: 94px;
 }
 
@@ -2764,6 +2771,204 @@ body[data-role='capture-feedback'] {
   font-weight: 400;
   line-height: 1.5;
   color: var(--label-2);
+}
+
+/* ============================================================
+   会话内分栏（SplitView，2026-12-11 分栏专项 B3）
+   按布局树递归：.pane-grid 容器接管原 .canvas-panel 的外边距 0 8px 8px；
+   .split-node 分叉按 --ratio 折算第一子树占比（分界线 8px 两侧各让 4px）；
+   .resizer 分界线本步仅视觉（hover 短杆照分屏交互稿，拖动 B4 接线）；
+   .pane-group 窗格 = 标签栏（顶排融壳 40px / 下排 .sub-row 34px 紧凑）+ 卡片
+   （.canvas-panel 类沿用、外边距归零）。焦点窗格卡片 1.5px 强调色描边，非焦点
+   窗格激活标签与工具栏降噪 --bar-dim（VS Code 式主次窗格区分）。
+   ============================================================ */
+
+.pane-grid {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  margin: 0 8px 8px;
+}
+
+/* 分叉节点：horizontal = 左右、vertical = 上下（与 shared/splitLayout 语义一致） */
+.split-node {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.split-node[data-direction='horizontal'] {
+  flex-direction: row;
+}
+
+.split-node[data-direction='vertical'] {
+  flex-direction: column;
+}
+
+/* 第一子树占比 = --ratio（主进程钳制 0.25–0.75）；末子树吃掉分界线外的余量 */
+.split-node > :first-child {
+  flex: 0 0 calc(var(--ratio, 0.5) * 100% - 4px);
+}
+
+.split-node > :last-child {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 窗格：顶部标签栏 + 悬浮卡片纵向排布；比例尺寸不设下限（主窗最小宽度下
+   四宫格每格约 418px，计划裁决不另设最小尺寸） */
+.pane-group {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 窗格卡片沿用 .canvas-panel 语义；四周外边距已由 .pane-grid 承担 */
+.pane-group > .canvas-panel {
+  margin: 0;
+}
+
+/* 焦点窗格：卡片强调色描边（分屏交互稿 .focused .card 同度量 1.5px） */
+.pane-grid .pane-group.focused > .canvas-panel {
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    var(--panel-shadow);
+}
+
+/* 非焦点窗格降噪：激活标签与工具栏转 --bar-dim，标题回落次墨 */
+.pane-group:not(.focused) .chrome-tab.active {
+  background: var(--bar-dim);
+}
+
+.pane-group:not(.focused) .chrome-tab.active::before {
+  background: radial-gradient(circle 10px at 0 0, transparent 9.5px, var(--bar-dim) 10px);
+}
+
+.pane-group:not(.focused) .chrome-tab.active::after {
+  background: radial-gradient(circle 10px at 100% 0, transparent 9.5px, var(--bar-dim) 10px);
+}
+
+.pane-group:not(.focused) .chrome-tab.active .chrome-tab-title {
+  color: var(--tab-text);
+}
+
+.pane-group:not(.focused) > .canvas-panel > .chrome-toolbar {
+  background: var(--bar-dim);
+}
+
+/* 首标签与窗格卡片左缘齐时直落接入（各窗格独立成立，同单窗格语义） */
+.pane-group:has(> .chrome-tabs .chrome-tab.active:first-child) > .canvas-panel {
+  border-top-left-radius: 0;
+}
+
+/* 窗格标签栏右内距收敛：只有最右上窗格保留 WCO 避让 + 更新入口留位
+   （38px = 更新钮 28 + 呼吸 10），其余窗格不再整条重复避让 WCO 带 */
+.pane-grid .chrome-tabs {
+  padding-right: 10px;
+}
+
+.pane-grid .pane-top-right > .chrome-tabs {
+  padding-right: calc(10px + 100vw - env(titlebar-area-width, 100vw) + 38px);
+}
+
+/* 独立窗 macOS 三灯避让：多窗格下由左上角窗格的标签栏承担（直子级规则只覆盖
+   单窗格路径） */
+.independent-traffic .pane-top-left > .chrome-tabs {
+  padding-left: 94px;
+}
+
+/* 下排窗格（.sub-row）：34px 紧凑标签栏（分屏交互稿同度量：栏高 34、标签 30、
+   裙边通道 4px、新建钮随通道上移） */
+.pane-group.sub-row > .chrome-tabs {
+  height: 34px;
+  padding: 4px 10px 0 6px;
+}
+
+.pane-group.sub-row .chrome-tab {
+  height: 30px;
+  padding: 0 6px 4px 8px;
+}
+
+.pane-group.sub-row .chrome-tab:not(.active)::before {
+  bottom: 4px;
+}
+
+.pane-group.sub-row .chrome-newtab {
+  margin-bottom: 3px;
+}
+
+/* 分界线（仅视觉）：8px 命中带 + 居中 3px 圆头短杆，悬停转强调色（.dragging
+   预留给 B4 拖动态） */
+.resizer {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.resizer.col {
+  width: 8px;
+  cursor: col-resize;
+}
+
+.resizer.row {
+  height: 8px;
+  cursor: row-resize;
+}
+
+.resizer::after {
+  content: '';
+  border-radius: 999px;
+  background: var(--label-3);
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    background-color 0.15s;
+}
+
+.resizer.col::after {
+  width: 3px;
+  height: 36px;
+  /* 下探过 40px 标签带，短杆落工具栏水平附近（分屏交互稿同度量） */
+  margin-top: 32px;
+}
+
+.resizer.row::after {
+  height: 3px;
+  width: 36px;
+}
+
+.resizer:hover::after,
+.resizer.dragging::after {
+  opacity: 1;
+  background: var(--accent);
+}
+
+/* 更新入口固定位（自 TabStrip 迁出）：绝对定位对齐 40px 顶栏带右端，右内距沿用
+   .chrome-tabs 的 WCO calc 口径；容器穿透指针（顶栏拖拽带不受阻），钮本体恢复交互。
+   .update-entry 自带 margin-bottom 6px + 底对齐，落点与迁出前逐像素一致 */
+.frame-update-entry {
+  position: absolute;
+  top: 0;
+  right: calc(10px + 100vw - env(titlebar-area-width, 100vw));
+  z-index: 25;
+  height: 40px;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.frame-update-entry .update-entry {
+  pointer-events: auto;
 }
 
 /* .batch-url-invalid（URL 弹层行内错误提示）已于 2026-10-23 随批量多选退役删除 */

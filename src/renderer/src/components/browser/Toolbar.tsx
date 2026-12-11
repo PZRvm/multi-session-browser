@@ -5,6 +5,7 @@ import { useCaptureStore, formatElapsed } from '../../stores/capture'
 import { useSettingsStore } from '../../stores/settings'
 import type { ExtensionsPanelControl } from './useExtensionsPanelWindow'
 import ExtensionActions from './ExtensionActions'
+import { paneActiveTabId } from './paneLayout'
 import TooltipSlot from './TooltipSlot'
 import { useT } from '../../i18n'
 import { shortcutDisplay, type SettingsAppInfo } from '../../../../shared/settings'
@@ -87,18 +88,33 @@ function omniboxScopeKey(sessionId: string | null, tabId: string | null): string
 // 检索零 IPC），下拉面板由主进程原生子窗口承载（原生子窗口化专项——面板打开期间
 // 页面保持可见，不再经 overlayDepth 收起原生层）；子窗开合/锚点/数据推送/鼠标转发
 // 消费的编排整体在 useOmniboxSuggestWindow hook，本组件只供状态机与回调。
+// 分栏（2026-12-11 B3）：传入 paneId 即按快照 layout 叶的 activeTabId 取「该窗格的
+// 激活标签」（地址栏显示自己的激活页）；不传（单窗格路径）取窗口级激活位不变。
+// 导航/后退等命令仍走 store 现有命令（主进程按焦点窗格执行，「先 focus-pane 后
+// 命令」时序 B4 再接）；扩展区与「合并回主窗」钮保持窗口级判定，后者仅渲染在最
+// 右上窗格（topRight，单窗格路径缺省即真，行为不变）。
 function Toolbar({
-  extensionsPanel
+  extensionsPanel,
+  paneId,
+  topRight = true
 }: {
   extensionsPanel?: ExtensionsPanelControl
+  paneId?: string
+  topRight?: boolean
 }): React.JSX.Element {
   const t = useT()
   const [merging, setMerging] = useState(false)
   // 按需订阅（结构共享前置下才有效）：activeTab 引用未变即不重渲染——整数组订阅
-  // 会让任何后台 Tab 的 loading/title/导航位变化重渲染整个工具栏（E 组扫描项）
-  const activeTab = useBrowserStore((s) => s.tabs.find((t) => t.id === s.activeTabId) ?? null)
+  // 会让任何后台 Tab 的 loading/title/导航位变化重渲染整个工具栏（E 组扫描项）。
+  // 激活位按窗格作用域取数（分栏 B3）：layout 叶的 activeTabId 为每窗格唯一来源
+  const scopedActiveTabId = useBrowserStore((s) =>
+    paneId !== undefined ? paneActiveTabId(s.layout, paneId) : s.activeTabId
+  )
+  const activeTab = useBrowserStore((s) =>
+    scopedActiveTabId !== null ? (s.tabs.find((tab) => tab.id === scopedActiveTabId) ?? null) : null
+  )
   const tabCount = useBrowserStore((s) => s.tabs.length)
-  const activeTabId = useBrowserStore((s) => s.activeTabId)
+  const activeTabId = activeTab?.id ?? null
   const devtoolsOpen = useBrowserStore((s) => s.devtoolsOpen)
   const focusTick = useBrowserStore((s) => s.focusTick)
   const sessionId = useBrowserStore((s) => s.sessionId)
@@ -406,14 +422,20 @@ function Toolbar({
 
   const hostRef = useRef<HTMLDivElement>(null)
 
-  // 消费主进程 focus-address（Cmd/Ctrl+L 与新建空 Tab）：按计数变化聚焦地址栏并全选
+  // 消费主进程 focus-address（Cmd/Ctrl+L 与新建空 Tab）：按计数变化聚焦地址栏并全选。
+  // 分栏（2026-12-11 B3）：多工具栏并存时只有焦点窗格的工具栏响应——focusTick 是
+  // 窗口级计数信号，不判窗格会让全部地址栏逐个抢焦点（最后渲染者赢，落点错误）
   useEffect(() => {
     if (focusTick === 0) return
+    if (paneId !== undefined) {
+      const focusedPane = useBrowserStore.getState().focusedPaneId
+      if (focusedPane !== null && focusedPane !== paneId) return
+    }
     const input = inputRef.current
     if (!input) return
     input.focus()
     input.select()
-  }, [focusTick])
+  }, [focusTick, paneId])
 
   // 卸载时清理无效提示的自动消失定时器
   useEffect(
@@ -960,7 +982,9 @@ function Toolbar({
           <Glyph paths={ICON_PATHS.code} strokeWidth={1.6} />
         </button>
       </TooltipSlot>
-      {windowIdentity.mode === 'independent' && (
+      {/* 合并回主窗（2026-12-11 B3 起）：独立窗口专属且只在最右上窗格渲染一次
+          （topRight 缺省 true，单窗格路径行为不变） */}
+      {windowIdentity.mode === 'independent' && topRight && (
         <div className="chrome-tools">
           <TooltipSlot
             label={t('browser.toolbar.mergeToMain')}

@@ -146,6 +146,9 @@ export const browser: Dictionary['browser'] = {
   divider: {
     adjustWidth: 'Adjust panel width'
   },
+  split: {
+    resizerAria: 'Adjust split ratio'
+  },
 
   extpanel: {
     aria: 'Extensions panel',

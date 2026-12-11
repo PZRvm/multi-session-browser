@@ -186,6 +186,11 @@ export const browser: Dictionary['browser'] = {
     /** role=separator 的 aria-label */
     adjustWidth: '調整面板寬度'
   },
+  /** 會話內分欄（SplitView，2026-12-11 分欄專項；B3 僅分界線可及名） */
+  split: {
+    /** 分界線（role=separator）aria-label（拖動調整比例，B4 接線） */
+    resizerAria: '調整分欄比例'
+  },
 
   extpanel: {
     aria: '擴充功能面板',

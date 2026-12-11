@@ -183,6 +183,11 @@ export const browser = {
     /** role=separator 的 aria-label */
     adjustWidth: '调整面板宽度'
   },
+  /** 会话内分栏（SplitView，2026-12-11 分栏专项；B3 仅分界线可及名） */
+  split: {
+    /** 分界线（role=separator）aria-label（拖动调整比例，B4 接线） */
+    resizerAria: '调整分栏比例'
+  },
 
   extpanel: {
     aria: '扩展程序面板',

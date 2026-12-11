@@ -25,6 +25,9 @@ export interface ThemeModeTokens {
   win: string
   /** 工具栏、激活标签、查找条（同一实色） --bar */
   bar: string
+  /** 分栏非焦点窗格的降噪实色（激活标签/工具栏，VS Code 式主次窗格区分） --bar-dim
+   *  （2026-12-11 分栏专项增，取分屏交互稿 --bar-dim 两态值） */
+  barDim: string
   /** 网页画布、行内重命名框、设置详情面板 --content；页面视图兜底暗值与它同值 */
   content: string
   /** 不透明浮层：菜单、下拉、提示气泡 --sheet */
@@ -104,6 +107,7 @@ export const THEME_TOKENS: Record<'light' | 'dark', ThemeModeTokens> = {
   light: {
     win: 'rgba(228, 231, 237, 0.76)',
     bar: '#f5f5f7',
+    barDim: '#ebebef',
     content: '#ffffff',
     sheet: '#f1f1f3',
     sheetField: '#ffffff',
@@ -149,6 +153,7 @@ export const THEME_TOKENS: Record<'light' | 'dark', ThemeModeTokens> = {
   dark: {
     win: 'rgba(36, 36, 40, 0.76)',
     bar: '#36363a',
+    barDim: '#2c2c30',
     content: '#1e1e1e',
     sheet: '#2b2b2d',
     sheetField: '#1b1b1d',
@@ -204,6 +209,7 @@ export function themeCssVariables(resolved: 'light' | 'dark'): Record<string, st
   return {
     '--win': t.win,
     '--bar': t.bar,
+    '--bar-dim': t.barDim,
     '--content': t.content,
     '--sheet': t.sheet,
     '--sheet-field': t.sheetField,
