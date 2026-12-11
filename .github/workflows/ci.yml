@@ -52,6 +52,8 @@ jobs:
       - run: npm run lint
       - name: 地址栏属性测试
         run: node --test tools/omnibox/properties.test.mjs
+      - name: 分栏布局纯函数测试
+        run: node --test tools/split-view/layout.test.mjs
       - name: 插件名称本地化回归
         run: node --test scripts/test-extension-localized-name.mjs
       - name: 会话代理单元回归
