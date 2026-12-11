@@ -158,6 +158,7 @@ export function PaneBrowsing(): React.JSX.Element {
         descTone={paneError === null ? 'default' : 'danger'}
         control={
           <Select
+            className="settings-closepane-select"
             aria-label={t('settings.closePaneRow.label')}
             value={closePaneAction}
             options={CLOSE_PANE_OPTIONS.map(({ value, labelKey }) => ({

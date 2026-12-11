@@ -1593,6 +1593,13 @@ select.picker-input {
   background: var(--hover);
 }
 
+/* 关闭窗格处置下拉（分栏 B5 设置行）：定宽 160px，与语言下拉同度量——选项文案
+   较长（并入相邻窗格/全部关闭/每次询问），自适应宽度偏窄不易读 */
+.settings-closepane-select.ant-select {
+  flex: none;
+  width: 160px;
+}
+
 /* 关于版面数据目录「打开」行动钮（阶段三点亮）：与语言展示态选择框同度量器件族
    ——26px 高、1px 控件线、4px 圆角、13px 板墨；内容区零琥珀规则下的中性描边钮，
    hover 走板面蒙版（危险区钮走 danger 蒙版，语态分流） */
@@ -3090,12 +3097,9 @@ body[data-role='capture-feedback'] {
   margin: 0;
 }
 
-/* 焦点窗格：卡片强调色描边（分屏交互稿 .focused .card 同度量 1.5px） */
-.pane-grid .pane-group.focused > .canvas-panel {
-  box-shadow:
-    0 0 0 1.5px var(--accent),
-    var(--panel-shadow);
-}
+/* 焦点窗格卡片强调色描边已移除（2026-12-12 用户裁决：选中态蓝色看着奇怪）——焦点
+   辨识交给非焦点窗格降噪（激活标签/工具栏转 --bar-dim），焦点卡片回落 .canvas-panel
+   基础描边，不再有额外选中样式 */
 
 /* 非焦点窗格降噪：激活标签与工具栏转 --bar-dim，标题回落次墨 */
 .pane-group:not(.focused) .chrome-tab.active {
@@ -3131,6 +3135,23 @@ body[data-role='capture-feedback'] {
 .pane-grid .chrome-tabs {
   padding-right: 10px;
   padding-left: 0;
+}
+
+/* 行尾按钮钉右（2026-12-12 验收反馈）：分栏窗格内分栏钮与关闭钮成组钉在标签栏
+   右缘（margin-left:auto 吸收列表侧空隙，空白拖动区留在标签列表与按钮组之间）；
+   分栏钮不渲染（深度≥2/叶满 4）时由关闭钮承担钉右（:not(:has) 分支，关闭钮为
+   .chrome-tabs 直接子级）。关闭钮基础样式的 margin-right:8px 是抄新建钮的残留
+   ——它恒为行尾末元素，右侧永无邻居，归零后真正贴住右缘内距。 */
+.pane-grid .chrome-splitpane {
+  margin-left: auto;
+}
+
+.pane-grid .chrome-tabs > .chrome-closepane {
+  margin-right: 0;
+}
+
+.pane-grid .chrome-tabs:not(:has(> .chrome-splitpane)) > .chrome-closepane {
+  margin-left: auto;
 }
 
 .pane-grid .pane-top-right > .chrome-tabs {
