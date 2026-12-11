@@ -167,6 +167,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-线性图标与扩展弹窗修复.md](changelogs/2026-12/2026-12-10-线性图标与扩展弹窗修复.md) — 合并回主窗口图标与插件入口图标改用线性风格，并修复经扩展网格面板打开插件弹窗失效与越界问题
 - [2026-12-10-网页上直角与扩展网格面板.md](changelogs/2026-12/2026-12-10-网页上直角与扩展网格面板.md) — 网页视图仅保留底两角圆角、多标签右端留白拖动，以及新扩展图标与无固定图标网格面板
 - [2026-12-11-本地Agent技能移出跟踪.md](changelogs/2026-12/2026-12-11-本地Agent技能移出跟踪.md) — 将本地 .agents 技能移出 Git 跟踪，保留磁盘文件并加入忽略规则
+- [2026-12-11-校正DevTools停靠拖动诊断.md](changelogs/2026-12/2026-12-11-校正DevTools停靠拖动诊断.md) — 确认官方 Shadow DOM 拖动条与布局同步，撤回零拖动元素诊断，保留真实用户输入待复现项
 - [2026-12-11-模态sheet高度修复.md](changelogs/2026-12/2026-12-11-模态sheet高度修复.md) — 修复通透重构后六种模态 sheet 的高度失配与英文勾选标签溢出，CI 检查补布局断言
 - [2026-12-11-空页面会话副标题.md](changelogs/2026-12/2026-12-11-空页面会话副标题.md) — 会话备注与页面标题都为空时显示三语未打开页面占位，保持数据种子与克隆语义
 - [2026-12-11-网页圆角复现与方案边界.md](changelogs/2026-12/2026-12-11-网页圆角复现与方案边界.md) — 实机确认网页底角回归，记录父 View 裁切限制，等待用户选择修复范围
@@ -278,7 +279,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (24)**
+**Open (25)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -303,6 +304,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-浏览设置开关关闭态对比.md](notes/issue/2026-12/2026-12-10-浏览设置开关关闭态对比.md) — 浏览设置开关在亮色模式关闭时，浅灰轨道在白色面板上的边界偏淡
 - [2026-12-10-空间界面分支格式警告.md](notes/issue/2026-12/2026-12-10-空间界面分支格式警告.md) — 空间界面分支的全仓 lint 通过，五个既有文件仍有 11 条 Prettier 警告
 - [2026-12-10-通透重构新增逻辑的可维护性问题.md](notes/issue/2026-12/2026-12-10-通透重构新增逻辑的可维护性问题.md) — 本分支新增逻辑里靠手工对账的常量和重复的判断——扩展面板高度的四个魔数、重复五次的显窗条件、每标签页提前创建的两个视图、只按高度限制的圆角
+- [2026-12-11-停靠DevTools拖动反馈待复现.md](notes/issue/2026-12/2026-12-11-停靠DevTools拖动反馈待复现.md) — 官方 DevTools 拖动条在 Shadow DOM 中可用，用户无法拖动的实际平台与输入条件仍待确认
 - [2026-12-11-原生网页底角仍为直角.md](notes/issue/2026-12/2026-12-11-原生网页底角仍为直角.md) — 1.1.20 的两层 View 不能裁切原生网页底角，需要选择四角同圆或另做原生裁切
 
 **Resolved (141)**
@@ -541,6 +543,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-标签列表等宽与收缩.md](notes/learn/2026-12/2026-12-10-标签列表等宽与收缩.md) — 自动宽度的弹性标签列表怎样同时实现默认等宽、拥挤时收缩和横向滚动
 - [2026-12-10-用真实源码渲染基准图来复刻现有界面.md](notes/learn/2026-12/2026-12-10-用真实源码渲染基准图来复刻现有界面.md) — 要把界面做得和项目现状完全一致时，用真实的样式表、主题变量和图标渲染一张基准图，再和复刻结果逐像素对齐比较
 - [2026-12-10-量取macOS系统原生控件的真实尺寸.md](notes/learn/2026-12/2026-12-10-量取macOS系统原生控件的真实尺寸.md) — 量取 macOS 系统原生控件真实尺寸的做法——用 JXA 弹出真实 sheet、导出视图层级坐标、不抢焦点地截图，以及四条走不通的路
+- [2026-12-11-DevTools拖动条位于ShadowDOM.md](notes/learn/2026-12/2026-12-11-DevTools拖动条位于ShadowDOM.md) — 官方 DevTools 停靠拖动条藏在 Shadow DOM，本机正确 CDP 拖动会同步布局，原生自动拖动的 buttons 为零需单独识别
 - [2026-12-11-父View圆角不会裁切原生网页子视图.md](notes/learn/2026-12/2026-12-11-父View圆角不会裁切原生网页子视图.md) — macOS 实测两层 View 的圆角不裁切原生网页子视图，必须检查底角像素而非只验证 bounds
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
@@ -838,4 +841,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 701 documents -->
+<!-- 704 documents -->
