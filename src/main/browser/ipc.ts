@@ -1,6 +1,7 @@
 import { handleUpdateMutation } from '../updatePreparation'
-// 浏览器 IPC handlers：五十条通道（浏览器域 32 条（26 命令 + 6 推送，含分栏命令
-// apply-split-preset / split-pane / set-split-ratio / focus-pane）+ 建议子窗域
+// 浏览器 IPC handlers：五十一条通道（浏览器域 33 条（27 命令 + 6 推送，含分栏命令
+// apply-split-preset / split-pane / set-split-ratio / focus-pane 与 tab 右键菜单
+// popup-tab-menu）+ 建议子窗域
 // 7 条（原生子窗口化专项：4 命令 + 3 推送）+ 扩展面板子窗域 4 条 + 分栏选择器子窗域
 // 7 条（2026-12-11 分栏 B7：3 命令 + 4 推送/承载））的装配层。
 // 命令一律先经 registry.resolveSenderScope 按来源窗口解析作用域——主窗口来源
@@ -22,7 +23,7 @@ import { handleUpdateMutation } from '../updatePreparation'
 // HISTORY_CHANNELS，禁止手写字符串。
 // 入参先过运行时守卫（shared 中的 payload 类型只是编译期约定，跨 IPC 边界不可信任）。
 
-import { BrowserWindow, dialog, ipcMain } from 'electron'
+import { BrowserWindow, dialog, ipcMain, Menu, MenuItem } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import {
   BROWSER_CHANNELS,
@@ -640,6 +641,78 @@ export function registerBrowserIpc(
 
   // closePane 关闭窗格命令已随 2026-12-14 窗格关闭钮下线退役删除（窗格生命周期由
   // 标签是否全部关闭驱动）
+
+  // popupTabMenu：tab 原生右键菜单（2026-12-14 交互调整，on 单向，照 popup-row-menu
+  // 先例）：renderer 传 tabId + 视口坐标，主进程守卫后组装 Menu.popup（OS 级绘制盖
+  // 过页面原生层，点任意位置关闭）。菜单点击直接在主进程执行 closeTab /
+  // closePaneTabs / closeTabsToRight——快照经 emitChange 广播闭环，不经 row-menu 的
+  // 回推编排（本菜单动作无渲染层编排面）。菜单项 enabled = tabMenuState 单源（呈现
+  // 态），真值守卫在原语内部（id 定位 no-op + 主窗最后留一守卫），呈现与守卫天然
+  // 一致。守卫失败 warn 后静默返回（on 单向通道惯例）
+  ipcMain.on(BROWSER_CHANNELS.popupTabMenu, (event, payload: unknown): void => {
+    const fail = (reason: string): void => {
+      console.warn(`[browser] tab 右键菜单请求被拒绝（${reason}）`)
+    }
+    let windowId: string
+    try {
+      windowId = manager.resolveSenderScope(event.sender).windowId
+    } catch (error) {
+      return fail(`来源窗口解析失败：${error instanceof Error ? error.message : String(error)}`)
+    }
+    if (!isRecord(payload)) return fail('载荷非法')
+    const tabId = typeof payload.tabId === 'string' ? payload.tabId : ''
+    const x = payload.x
+    const y = payload.y
+    if (tabId === '') return fail('tabId 非法')
+    if (
+      typeof x !== 'number' ||
+      typeof y !== 'number' ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      x < 0 ||
+      y < 0
+    ) {
+      return fail('坐标非法')
+    }
+    const state = manager.tabMenuState(windowId, tabId)
+    if (!state) return fail('标签不存在或不属来源窗口')
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win || win.isDestroyed()) return fail('发起窗口缺失')
+    // 坐标 clamp（popup-row-menu 先例）：越界锚点交给窗口内容尺寸收口，防原生菜单
+    // 定位到屏幕外不可见
+    const [contentW, contentH] = win.getContentSize()
+    const cx = Math.min(Math.max(Math.round(x), 0), Math.max(contentW - 1, 0))
+    const cy = Math.min(Math.max(Math.round(y), 0), Math.max(contentH - 1, 0))
+    const menu = new Menu()
+    menu.append(
+      new MenuItem({
+        label: t('browser.tabs.menu.close'),
+        enabled: state.closeCurrent,
+        click: () => {
+          manager.closeTab(tabId, windowId)
+        }
+      })
+    )
+    menu.append(
+      new MenuItem({
+        label: t('browser.tabs.menu.closeAll'),
+        enabled: state.closeAll,
+        click: () => {
+          manager.closePaneTabs(windowId, tabId)
+        }
+      })
+    )
+    menu.append(
+      new MenuItem({
+        label: t('browser.tabs.menu.closeRight'),
+        enabled: state.closeRight,
+        click: () => {
+          manager.closeTabsToRight(windowId, tabId)
+        }
+      })
+    )
+    menu.popup({ window: win, x: cx, y: cy })
+  })
 
   // toggleDevTools：无 payload，作用于来源窗口作用域的激活 Tab；无激活 Tab 时 manager 静默 no-op
   ipcMain.handle(BROWSER_CHANNELS.toggleDevTools, (event): BrowserSnapshot =>

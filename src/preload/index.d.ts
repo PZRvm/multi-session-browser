@@ -7,6 +7,7 @@ import type {
   FindStartPayload,
   FindStopPayload,
   FocusPanePayload,
+  PopupTabMenuPayload,
   FoundInPageResult,
   NavigatePayload,
   NewTabPayload,
@@ -183,6 +184,9 @@ declare global {
         splitPane(payload: SplitPaneCommandPayload): Promise<BrowserSnapshot>
         setSplitRatio(payload: SetSplitRatioPayload): Promise<BrowserSnapshot>
         focusPane(payload: FocusPanePayload): Promise<BrowserSnapshot>
+        /** tab 原生右键菜单弹出请求（2026-12-14 交互调整，on 单向）：菜单点击在
+         * 主进程直连执行（快照广播闭环） */
+        popupTabMenu(payload: PopupTabMenuPayload): void
         toggleDevTools(): Promise<BrowserSnapshot>
         closeDevTools(): Promise<BrowserSnapshot>
         dragStart(payload: TabDragStartPayload): Promise<OkResult>

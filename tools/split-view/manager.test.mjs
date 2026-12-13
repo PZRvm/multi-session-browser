@@ -443,7 +443,6 @@ test('closeTab 关掉窗格唯一标签：窗格移除、焦点按相邻规则�
   assert.equal(wcOf(h, t2).isDestroyed(), true)
 })
 
-
 test('applySplitPreset quad：四窗格各一页（I4 上限）；多窗格再切预设 no-op（2026-12-12 收窄）', () => {
   const h = createHarness()
   const t1 = h.manager.newTab().activeTabId
@@ -607,6 +606,144 @@ test('多窗格 HTML 全屏：只挂全屏一个视图、其余摘下保活，�
   assert.equal(artifactFor(h, t2).clip.__state.attachedTo, h.windows.get('main'))
   assert.deepEqual(artifactFor(h, t2).clip.__state.layout.rect, rect(500, 0, 300, 600))
   assertInvariants(s4, '退出全屏后')
+})
+
+// —— tab 右键菜单原语（2026-12-14 交互调整）——
+
+test('tabMenuState：多窗格三项全真；窗格末标签 closeRight=false', () => {
+  const h = createHarness()
+  h.manager.newTab()
+  h.manager.newTab()
+  h.manager.newTab()
+  const s2 = h.manager.applySplitPreset('main', 'two-columns')
+  const leaves = leavesInOrder(s2.layout)
+  const pane1 = leaves[0].paneId
+  const pane2 = leaves[1].paneId
+  const pane1Ids = s2.tabs.filter((tab) => tab.paneId === pane1).map((tab) => tab.id)
+  const t2 = s2.tabs.find((tab) => tab.paneId === pane2).id
+  const st1 = h.manager.tabMenuState('main', pane1Ids[0])
+  assert.deepEqual(st1, { closeCurrent: true, closeAll: true, closeRight: true })
+  // 窗格末标签：closeRight=false，其余照真
+  const stLast = h.manager.tabMenuState('main', pane1Ids[pane1Ids.length - 1])
+  assert.deepEqual(stLast, { closeCurrent: true, closeAll: true, closeRight: false })
+  // pane2 单标签：closeRight=false、closeAll=true（多窗格无守卫面）
+  assert.deepEqual(h.manager.tabMenuState('main', t2), {
+    closeCurrent: true,
+    closeAll: true,
+    closeRight: false
+  })
+})
+
+test('tabMenuState：主窗整窗仅一标签时 closeCurrent/closeAll 均假（最后留一守卫呈现）', () => {
+  const h = createHarness()
+  const t1 = h.manager.newTab().activeTabId
+  assert.deepEqual(h.manager.tabMenuState('main', t1), {
+    closeCurrent: false,
+    closeAll: false,
+    closeRight: false
+  })
+  // 主窗唯一窗格多标签：closeAll 真（守卫后仍可关除锚点外全部）
+  const t2 = h.manager.newTab().activeTabId
+  assert.deepEqual(h.manager.tabMenuState('main', t1), {
+    closeCurrent: true,
+    closeAll: true,
+    closeRight: true
+  })
+  assert.deepEqual(h.manager.tabMenuState('main', t2), {
+    closeCurrent: true,
+    closeAll: true,
+    closeRight: false
+  })
+  // stale id：null
+  assert.equal(h.manager.tabMenuState('main', 'tab-999'), null)
+})
+
+test('closePaneTabs：多窗格全关移除窗格、webContents 销毁、单次快照收口', () => {
+  const h = createHarness()
+  h.manager.newTab()
+  h.manager.newTab()
+  const s2 = h.manager.applySplitPreset('main', 'two-columns')
+  const pane2 = leavesInOrder(s2.layout)[1].paneId
+  const t2 = s2.tabs.find((tab) => tab.paneId === pane2).id
+  let pushes = 0
+  h.manager.onSnapshotChanged(() => {
+    pushes += 1
+  })
+  const s3 = h.manager.closePaneTabs('main', t2)
+  assertInvariants(s3, '窗格全关后')
+  assert.deepEqual(
+    leavesInOrder(s3.layout).map((leaf) => leaf.paneId),
+    leavesInOrder(s2.layout)
+      .slice(0, 1)
+      .map((leaf) => leaf.paneId)
+  )
+  assert.equal(s3.tabs.length, 2)
+  assert.equal(wcOf(h, t2).isDestroyed(), true)
+  assert.ok(pushes <= 2, `快照推送次数异常：${pushes}`)
+})
+
+test('closePaneTabs：主窗唯一窗格整窗即窗格时保留锚点（最后留一守卫）', () => {
+  const h = createHarness()
+  const t1 = h.manager.newTab().activeTabId
+  const t2 = h.manager.newTab().activeTabId
+  // 锚点 t1：关 t2 保 t1
+  const s3 = h.manager.closePaneTabs('main', t1)
+  assert.deepEqual(
+    s3.tabs.map((tab) => tab.id),
+    [t1]
+  )
+  assert.equal(s3.activeTabId, t1)
+  assert.equal(wcOf(h, t2).isDestroyed(), true)
+  assert.equal(wcOf(h, t1).isDestroyed(), false)
+  // 再发一次：无可关 → no-op
+  const s4 = h.manager.closePaneTabs('main', t1)
+  assert.equal(s4.tabs.length, 1)
+})
+
+test('closePaneTabs：独立窗单窗格全关至空（窗格保留，收口走 registry 空作用域面）', () => {
+  const h = createHarness()
+  const t1 = h.manager.newTab().activeTabId
+  addWindow(h, 'win-1', 600, 400)
+  h.manager.moveTabToWindow(t1, 'main', 'win-1')
+  const t2 = h.manager.newUserTab('win-1').activeTabId
+  const s3 = h.manager.closePaneTabs('win-1', t1)
+  assert.equal(s3.tabs.length, 0)
+  assert.equal(wcOf(h, t1).isDestroyed(), true)
+  assert.equal(wcOf(h, t2).isDestroyed(), true)
+})
+
+test('closeTabsToRight：右关销毁、锚点保留、激活槽被关时激活锚点', () => {
+  const h = createHarness()
+  const t1 = h.manager.newTab().activeTabId
+  const t2 = h.manager.newTab().activeTabId
+  const t3 = h.manager.newTab().activeTabId
+  // t3 为激活位；关 t2 右侧 → 仅 t3 被关，激活位修复为锚点 t2
+  const s3 = h.manager.closeTabsToRight('main', t2)
+  assert.deepEqual(
+    s3.tabs.map((tab) => tab.id),
+    [t1, t2]
+  )
+  assert.equal(s3.activeTabId, t2)
+  assert.equal(wcOf(h, t3).isDestroyed(), true)
+  assert.equal(wcOf(h, t2).isDestroyed(), false)
+  // t2 已是窗格末标签：no-op
+  const s4 = h.manager.closeTabsToRight('main', t2)
+  assert.equal(s4.tabs.length, 2)
+})
+
+test('closeTabsToRight / closePaneTabs：stale id no-op 快照', () => {
+  const h = createHarness()
+  const t1 = h.manager.newTab().activeTabId
+  const s2 = h.manager.closeTabsToRight('main', 'tab-999')
+  assert.deepEqual(
+    s2.tabs.map((tab) => tab.id),
+    [t1]
+  )
+  const s3 = h.manager.closePaneTabs('main', 'tab-999')
+  assert.deepEqual(
+    s3.tabs.map((tab) => tab.id),
+    [t1]
+  )
 })
 
 // —— 跨窗迁移 ——

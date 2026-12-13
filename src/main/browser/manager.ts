@@ -214,7 +214,18 @@ export interface TabManager {
   splitPaneAt: (windowId: string, paneId: string, direction: SplitDirection) => BrowserSnapshot
   /** 分界线比例（主进程钳制 0.25–0.75 后写树）；全屏期间不生效 */
   setSplitRatio: (windowId: string, nodeId: string, ratio: number) => BrowserSnapshot
-  // closePane 已随 2026-12-14 窗格关闭钮下线退役删除（窗格生命周期由标签驱动）
+  /**
+   * tab 右键菜单三项 enabled 语义（2026-12-14 交互调整，呈现单源）：锚点不存在
+   * 返回 null。语义见实现注
+   */
+  tabMenuState: (
+    windowId: string,
+    tabId: string
+  ) => { closeCurrent: boolean; closeAll: boolean; closeRight: boolean } | null
+  /** 关闭锚点标签所在窗格全部标签（右键菜单执行面）：守卫与拆除序见实现注 */
+  closePaneTabs: (windowId: string, tabId: string) => BrowserSnapshot
+  /** 关闭窗格创建序中锚点右侧全部标签（右键菜单执行面）：锚点保留 */
+  closeTabsToRight: (windowId: string, tabId: string) => BrowserSnapshot
   /**
    * 各窗格内容矩形只读快照（分栏 B8 拖拽落点命中的主进程布局事实源，registry 转发
    * 给拖拽控制器依赖注入）：返回值按窗口内容坐标系（DIP，与 renderer CSS px 同值）。
@@ -1889,8 +1900,92 @@ export function createTabManager(
     return buildSnapshot(windowId)
   }
 
-  // closePane 实现（merge / close-tabs 处置）已随 2026-12-14 窗格关闭钮下线退役删除；
-  // 批量关闭原语（tab 右键菜单执行面）见下方 closePaneTabs / closeTabsToRight
+  /**
+   * 批量拆除（tab 右键菜单批量关闭共用，与 closeTab 单关拆除同序）：删槽 → 释放
+   * 全屏槽位 → 摘 view → 关 DevTools → 销毁 webContents。调用方负责收口
+   * （removePaneIfEmpty / 激活位修复 / emitChange）
+   */
+  function teardownTabs(ids: string[]): void {
+    for (const id of ids) {
+      const tab = tabs.get(id)
+      if (!tab) continue
+      tabs.delete(id)
+      releaseFullscreenSlot(tab)
+      detachView(tab)
+      closeTabDevTools(tab)
+      if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close()
+    }
+  }
+
+  /**
+   * tab 右键菜单三项 enabled 语义（2026-12-14 交互调整，呈现单源）：closeCurrent
+   * 尊重主窗最后留一守卫（与 closeTab 内部 no-op、标签关闭钮禁用同口径）；closeAll
+   * = 守卫后仍有可关标签（多窗格恒真，主窗整窗即窗格时须 ≥2）；closeRight = 窗格
+   * 创建序中锚点右侧有标签。锚点不存在（stale）返回 null
+   */
+  function tabMenuState(
+    windowId: string,
+    tabId: string
+  ): { closeCurrent: boolean; closeAll: boolean; closeRight: boolean } | null {
+    const anchor = tabs.get(tabId)
+    if (!anchor || anchor.windowId !== windowId) return null
+    const windowOrder = scopedTabIds(windowId)
+    const paneOrder = windowOrder.filter((id) => tabs.get(id)?.paneId === anchor.paneId)
+    const isMain = windowId === WINDOW_ID_MAIN
+    const closeCurrent = !(isMain && windowOrder.length <= 1)
+    const closeAll = paneOrder.length > (isMain && windowOrder.length === paneOrder.length ? 1 : 0)
+    const closeRight = paneOrder.indexOf(tabId) < paneOrder.length - 1
+    return { closeCurrent, closeAll, closeRight }
+  }
+
+  /**
+   * 关闭锚点标签所在窗格的全部标签（2026-12-14 tab 右键菜单执行面）：主窗整窗即
+   * 窗格时尊重最后留一守卫保留锚点（「关闭所有」退化为「关闭其他」，与 closeTab
+   * 守卫同口径）；窗格因此清空即经 removePaneIfEmpty 移除并按相邻规则转移焦点
+   * （唯一窗格保留）。全屏期间不生效。只 emitChange 一次
+   */
+  function closePaneTabs(windowId: string, tabId: string): BrowserSnapshot {
+    if (htmlFullscreenByWindow.has(windowId)) return buildSnapshot(windowId)
+    const anchor = tabs.get(tabId)
+    if (!anchor || anchor.windowId !== windowId) return buildSnapshot(windowId)
+    const paneId = anchor.paneId
+    const windowOrder = scopedTabIds(windowId)
+    const paneOrder = windowOrder.filter((id) => tabs.get(id)?.paneId === paneId)
+    let ids = paneOrder
+    if (windowId === WINDOW_ID_MAIN && windowOrder.length === ids.length) {
+      ids = ids.filter((id) => id !== tabId)
+    }
+    if (ids.length === 0) return buildSnapshot(windowId)
+    teardownTabs(ids)
+    removePaneIfEmpty(paneId, windowId)
+    // 唯一窗格保留路径（守卫后锚点仍在窗格）：激活槽被关掉的激活锚点
+    if (tabs.has(tabId)) {
+      const slot = activeByPane.get(paneId) ?? null
+      if (slot === null || !tabs.has(slot)) activate(tabId, windowId)
+    }
+    emitChange()
+    return buildSnapshot(windowId)
+  }
+
+  /**
+   * 关闭窗格创建序中锚点右侧全部标签（2026-12-14 tab 右键菜单执行面）：锚点保留，
+   * 窗格不会清空，无窗格移除面；锚点在主窗整窗将空场景也不会被关闭（本原语不关
+   * 锚点）。窗格激活槽被关闭的激活锚点。只 emitChange 一次
+   */
+  function closeTabsToRight(windowId: string, tabId: string): BrowserSnapshot {
+    if (htmlFullscreenByWindow.has(windowId)) return buildSnapshot(windowId)
+    const anchor = tabs.get(tabId)
+    if (!anchor || anchor.windowId !== windowId) return buildSnapshot(windowId)
+    const paneOrder = scopedTabIds(windowId).filter((id) => tabs.get(id)?.paneId === anchor.paneId)
+    const ids = paneOrder.slice(paneOrder.indexOf(tabId) + 1)
+    if (ids.length === 0) return buildSnapshot(windowId)
+    teardownTabs(ids)
+    // 窗格激活槽被关闭的激活锚点（锚点未被关闭恒存在，窗格不清空）
+    const slot = activeByPane.get(anchor.paneId) ?? null
+    if (slot === null || !tabs.has(slot)) activate(tabId, windowId)
+    emitChange()
+    return buildSnapshot(windowId)
+  }
 
   /**
    * 各窗格内容矩形只读快照（语义见 TabManager.getPaneRects 接口注）：悬挂空集、
@@ -2079,6 +2174,9 @@ export function createTabManager(
     applySplitPreset,
     splitPaneAt,
     setSplitRatio,
+    tabMenuState,
+    closePaneTabs,
+    closeTabsToRight,
     getPaneRects,
     restoreLayout,
     toggleDevTools,

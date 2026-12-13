@@ -75,6 +75,11 @@ export const BROWSER_CHANNELS = {
   focusPane: 'browser:focus-pane',
   // close-pane 通道已随 2026-12-14 窗格关闭钮下线退役删除（窗格生命周期由标签是否
   // 全部关闭驱动）
+  /** tab 原生右键菜单（2026-12-14 交互调整）：on 单向，照 popup-row-menu 先例——
+   * renderer 传标签 id + 视口坐标，主进程组装 Menu.popup；菜单点击直接在主进程
+   * 执行（closeTab / closePaneTabs / closeTabsToRight），快照经 emitChange 广播
+   * 闭环，不经回推编排 */
+  popupTabMenu: 'browser:popup-tab-menu',
   /** 已分栏窗格按方向拆分（2026-12-12 规则收窄：窗格按钮径，方向须为 allowedSplitDirections 允许项），见 SplitPaneCommandPayload */
   splitPane: 'browser:split-pane',
   dragStart: 'browser:tab-drag-start',
@@ -348,6 +353,14 @@ export interface SetSplitRatioPayload {
 /** 焦点窗格切换（focus-pane） */
 export interface FocusPanePayload {
   paneId: string
+}
+
+/** tab 原生右键菜单弹出载荷（popup-tab-menu，on 单向）：坐标为 renderer 视口坐标，
+ * 主进程 clamp 到窗口内容尺寸；执行不回推（菜单点击在主进程直连原语） */
+export interface PopupTabMenuPayload {
+  tabId: string
+  x: number
+  y: number
 }
 
 export interface OkResult {

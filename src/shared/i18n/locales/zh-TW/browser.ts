@@ -15,7 +15,13 @@ export const browser: Dictionary['browser'] = {
     /** 新建标签页按钮 aria-label */
     newTab: '新增標籤頁',
     /** Tab 关闭钮 aria-label，{title} 为 Tab 标题（空标题兜底 common.blankTabTitle） */
-    closeWith: '關閉標籤頁：{title}'
+    closeWith: '關閉標籤頁：{title}',
+    /** tab 右键原生菜单（2026-12-14 交互调整）：主进程 Menu.popup 组装的菜单项文案 */
+    menu: {
+      close: '關閉目前標籤頁',
+      closeAll: '關閉所有標籤頁',
+      closeRight: '關閉右側標籤頁'
+    }
   },
   /** 工具栏（Toolbar）：导航四键 + 地址栏 + 截图/录屏钮 + DevTools 开关 */
   toolbar: {

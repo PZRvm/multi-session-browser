@@ -11,6 +11,7 @@ import type {
   FindStartPayload,
   FindStopPayload,
   FocusPanePayload,
+  PopupTabMenuPayload,
   FoundInPageResult,
   NavigatePayload,
   NewTabPayload,
@@ -299,6 +300,11 @@ const api = {
     // focusPane 焦点窗格切换（先发本命令再发具体命令，同源有序）、
     // splitPane 已分栏窗格按方向拆分（方向须为 allowedSplitDirections 允许项，不允许主进程 no-op）
     // closePane 关闭窗格命令已随 2026-12-14 窗格关闭钮下线退役删除
+    // popupTabMenu：tab 原生右键菜单弹出请求（2026-12-14 交互调整，on 单向，照
+    // popup-row-menu 先例）——菜单点击在主进程直连执行，快照广播闭环
+    popupTabMenu: (payload: PopupTabMenuPayload): void => {
+      ipcRenderer.send(BROWSER_CHANNELS.popupTabMenu, payload)
+    },
     applySplitPreset: (payload: ApplySplitPresetPayload): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.applySplitPreset, payload),
     splitPane: (payload: SplitPaneCommandPayload): Promise<BrowserSnapshot> =>

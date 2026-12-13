@@ -267,6 +267,14 @@ function TabItem({
           switchTab(tab.id)
         }
       }}
+      onContextMenu={(e) => {
+        // tab 原生右键菜单（2026-12-14 交互调整）：preventDefault 压制系统默认菜单，
+        // 弹出主进程 Menu.popup（照会话行原生菜单先例，OS 级绘制盖过页面原生层）。
+        // 右键 pointerdown 已先行经窗格根 capture 发 focus-pane（SplitView B4 时序），
+        // 菜单动作按 tabId 定位不依赖激活位，两者无竞态
+        e.preventDefault()
+        window.api.browser.popupTabMenu({ tabId: tab.id, x: e.clientX, y: e.clientY })
+      }}
       onPointerDown={(e) => {
         // 仅主键、且落点不在关闭钮上（关闭钮自有点击语义）；已有手势进行中忽略；
         // 新手势开启即清上一轮吞 click 残留（click 未随拖拽派发的罕见路径）

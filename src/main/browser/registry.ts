@@ -1195,7 +1195,27 @@ export function createSessionBrowserRegistry(deps: {
     return manager ? manager.setSplitRatio(windowId, nodeId, ratio) : emptySnapshot()
   }
 
-  // closePane 路由已随 2026-12-14 窗格关闭钮下线退役删除
+  /**
+   * tab 右键菜单三原语路由（2026-12-14 交互调整）：呈现态与批量关闭都路由到作用域
+   * manager（窗格从锚点标签派生，见 manager 实现注）
+   */
+  function tabMenuState(
+    windowId: string,
+    tabId: string
+  ): { closeCurrent: boolean; closeAll: boolean; closeRight: boolean } | null {
+    const manager = scopedManager(windowId)
+    return manager ? manager.tabMenuState(windowId, tabId) : null
+  }
+
+  function closePaneTabs(windowId: string, tabId: string): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.closePaneTabs(windowId, tabId) : emptySnapshot()
+  }
+
+  function closeTabsToRight(windowId: string, tabId: string): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.closeTabsToRight(windowId, tabId) : emptySnapshot()
+  }
 
   function attachToWindow(windowId: string = WINDOW_ID_MAIN): void {
     // 路由到作用域 manager（主窗口重开由 index.ts 调用、独立窗口就绪由 windows.ts 回调
@@ -1489,6 +1509,9 @@ export function createSessionBrowserRegistry(deps: {
     applySplitPreset,
     splitPaneAt,
     setSplitRatio,
+    tabMenuState,
+    closePaneTabs,
+    closeTabsToRight,
     toggleDevTools,
     closeDevTools,
     getActiveWebContents,

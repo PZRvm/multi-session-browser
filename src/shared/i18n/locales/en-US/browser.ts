@@ -11,7 +11,14 @@ export const browser: Dictionary['browser'] = {
   tabs: {
     listAria: 'Browser tabs',
     newTab: 'New Tab',
-    closeWith: 'Close tab: {title}'
+    closeWith: 'Close tab: {title}',
+    /** Tab context menu (2026-12-14 interaction adjustment): items assembled by the
+     *  main process Menu.popup */
+    menu: {
+      close: 'Close tab',
+      closeAll: 'Close all tabs',
+      closeRight: 'Close tabs to the right'
+    }
   },
   toolbar: {
     searchWith: 'Search {engine}',
