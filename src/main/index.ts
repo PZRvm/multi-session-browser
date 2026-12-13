@@ -20,6 +20,7 @@ import { registerBrowserIpc } from './browser/ipc'
 import { registerToolbarTooltipIpc } from './browser/toolbarTooltip'
 import { createTabDragController } from './browser/dragging'
 import { createDragPreview } from './browser/dragPreview'
+import { createDropHighlight, type DropHighlight } from './browser/dropHighlight'
 import {
   createSessionBrowserRegistry,
   partitionFor,
@@ -30,6 +31,7 @@ import { buildDefaultUserAgent } from './browser/userAgent'
 import { createIndependentWindows, type IndependentWindows } from './browser/windows'
 import { createOmniboxSuggestWindows, type OmniboxSuggestWindows } from './browser/omniboxSuggest'
 import { createExtensionsPanelWindows, type ExtensionsPanelWindows } from './extensions/panel'
+import { createSplitPickerWindows, type SplitPickerWindows } from './browser/splitPicker'
 import { registerExtensionShims } from './extensions/shims'
 import {
   createCaptureFeedbackWindows,
@@ -158,10 +160,17 @@ let independentWindowsForAppearance: IndependentWindows | null = null
 // 钩子与独立窗 onWindowClosed 回调经此引用（whenReady 内创建，回调触发时必已就绪）
 let suggestWindows: OmniboxSuggestWindows | null = null
 let extensionsPanelWindows: ExtensionsPanelWindows | null = null
+// 分栏布局选择器子窗池（分栏 B7）：宿主窗口 closed 级联销毁各自子窗——主窗 closed
+// 钩子与独立窗 onWindowClosed 调用（同建议子窗池）；whenReady 创建回填
+let splitPickerWindows: SplitPickerWindows | null = null
 
 // 截图反馈子窗池（快速截图专项反馈轮三）：宿主窗口 closed 级联销毁各自子窗——
 // 主窗 closed 钩子与独立窗 onWindowClosed 调用（同建议子窗池）；whenReady 创建回填
 let captureFeedbackWindows: CaptureFeedbackWindows | null = null
+// 拖拽落点高亮覆盖层（分栏 B8，透明 WebContentsView「网页盖网页」载体）：随拖拽会话
+// 挂/摘（dragging.ts 轮询驱动），宿主窗口 closed 级联 dispose（同建议子窗池接线）——
+// 主窗 closed 钩子与独立窗 onWindowClosed 调用；whenReady 创建回填
+let dragDropHighlight: DropHighlight | null = null
 // 设置窗控制器（设置专项阶段一）：单例设置子窗的创建/聚焦/主窗级联——应用菜单
 //「设置… ⌘,」直连 open()（模块级晚绑定：菜单安装先于控制器创建，click 触发必在
 // 用户交互时、控制器已就绪），板头齿轮经设置域 open IPC 通道；主窗 closed 钩子经
@@ -458,7 +467,10 @@ function createWindow(): void {
     if (mainWindow === win) mainWindow = null
     suggestWindows?.dispose(WINDOW_ID_MAIN)
     extensionsPanelWindows?.dispose(WINDOW_ID_MAIN)
+    splitPickerWindows?.dispose(WINDOW_ID_MAIN)
     captureFeedbackWindows?.dispose(WINDOW_ID_MAIN)
+    // 落点高亮覆盖层级联 dispose（分栏 B8）：关页面清条目，重开主窗后下次悬停重建
+    dragDropHighlight?.disposeWindow(WINDOW_ID_MAIN)
     settingsWindowController?.dispose()
     // 全部编辑窗一并级联关闭（controller 内自清引用，重开主窗后可再次开窗）
     captureEditorWindowController?.dispose()
@@ -534,7 +546,10 @@ app.whenReady().then(async () => {
     onWindowClosed: (sessionId: string, windowId: string): void => {
       suggestWindows?.dispose(windowId)
       extensionsPanelWindows?.dispose(windowId)
+      splitPickerWindows?.dispose(windowId)
       captureFeedbackWindows?.dispose(windowId)
+      // 落点高亮覆盖层级联 dispose（分栏 B8）：关页面清条目，防销毁窗口的覆盖页面泄漏
+      dragDropHighlight?.disposeWindow(windowId)
       registry?.onIndependentWindowClosed(sessionId, windowId)
     }
   })
@@ -551,6 +566,13 @@ app.whenReady().then(async () => {
   // move-resize 跟随/closed 级联）；分歧 focusable+blur 关闭与 preferred-size 自适应
   // 见 extensions/panel.ts 头注
   extensionsPanelWindows = createExtensionsPanelWindows({
+    getWindow: resolveHostWindow
+  })
+
+  // 分栏布局选择器子窗池（分栏 B7）：布局选择器原生子窗承载（盖在网页上方，宿主
+  // 内容区零压缩），机制同扩展面板池（focusable + blur 关闭/懒创建/隐藏复用/宿主
+  // move-resize 跟随/closed 级联）；分歧定高定位见 browser/splitPicker.ts 头注
+  splitPickerWindows = createSplitPickerWindows({
     getWindow: resolveHostWindow
   })
 
@@ -640,11 +662,18 @@ app.whenReady().then(async () => {
   })
   registry = created
 
-  // 拖拽会话控制器（阶段 9）：光标轮询/同会话窗口命中/悬停推送/四态裁决/60s 过期
+  // 拖拽会话控制器（阶段 9）：光标轮询/同会话窗口命中/悬停推送/裁决/60s 过期
   // 兜底。迁移原语经 registry 薄接口包装注入（控制器不拼分区串、不碰持久化、不直接
-  // 持有 WebContentsView）；isTabInScope 谓词取自作用域快照——manager 摘除后快照为
+  // 持有页面视图）；isTabInScope 谓词取自作用域快照——manager 摘除后快照为
   // 空态，天然覆盖「会话 manager 仍在注册表」的 dragEnd 重验判据。虚影窗（阶段 9
-  // 修订追加：透明置顶预览窗随光标跟随）随拖拽会话生命周期由控制器统一驱动
+  // 修订追加：透明置顶预览窗随光标跟随）随拖拽会话生命周期由控制器统一驱动。
+  // 分栏 B8（2026-12-11）：getPaneContentRects 转发 registry.getPaneRects（窗格内容
+  // 矩形命中与满 4 叶预判；2026-12-12 规则收窄起逐项携带 zones = allowedDropZones，
+  // 不可拆窗格的四向落区由控制器按 center 移入收口）、splitTabToPane 转发 registry
+  // 同名拆分迁移、dropHighlight 透明覆盖层承担网页区落点高亮（模块级引用供 closed
+  // 级联 dispose）
+  const dropHighlight = createDropHighlight()
+  dragDropHighlight = dropHighlight
   const tabDragController = createTabDragController({
     getMainWindow: (): BrowserWindow | null => mainWindow,
     windows: independentWindows,
@@ -655,10 +684,22 @@ app.whenReady().then(async () => {
       tabId: string,
       sourceWindowId: string,
       targetWindowId: string,
-      insertIndex?: number
+      insertIndex?: number,
+      targetPaneId?: string
     ): void => {
-      created.moveTabToWindow(tabId, sourceWindowId, targetWindowId, insertIndex)
+      created.moveTabToWindow(tabId, sourceWindowId, targetWindowId, insertIndex, targetPaneId)
     },
+    splitTabToPane: (
+      tabId: string,
+      sourceWindowId: string,
+      targetWindowId: string,
+      targetPaneId: string,
+      zone
+    ): void => {
+      created.splitTabToPane(tabId, sourceWindowId, targetWindowId, targetPaneId, zone)
+    },
+    getPaneContentRects: (windowId: string) => created.getPaneRects(windowId),
+    dropHighlight,
     tearOffAt: (tabId: string, sourceWindowId: string, at: { x: number; y: number }) =>
       created.tearOffTab(tabId, sourceWindowId, at).then(() => undefined),
     preview: createDragPreview()
@@ -675,7 +716,8 @@ app.whenReady().then(async () => {
     windows: independentWindows,
     dragController: tabDragController,
     suggestWindows,
-    extensionsPanelWindows
+    extensionsPanelWindows,
+    splitPickerWindows
   })
   registerToolbarTooltipIpc(created)
   registerAppearanceIpc(appearanceController)
@@ -855,7 +897,9 @@ app.whenReady().then(async () => {
   recordedWindowIdHolder.get = recordingHooks.getRecordedWindowId
   // 破坏性确认框（PRD 4.10）：删除会话/批量关闭/删除工作区的二次确认弹主进程原生
   // 对话框，弹框期间页面视图保持可见；本通道只确认不执行，删除仍由上方 sessions/
-  // workspaces 通道闭环（契约见 shared/dialog.ts）
+  // workspaces 通道闭环（契约见 shared/dialog.ts）。confirmClosePane 的 sender 校验
+  // 谓词装配注入已随 2026-12-14 窗格关闭钮下线退役（该通道删除，谓词保留供后续
+  // 弹框通道复用）
   registerDialogIpc()
   // 工作区选择模态框（PRD 4.11，2026-09-21）：「移动到工作区」（单条 + 批量）目标
   // 选择弹主进程模态子窗口（macOS 原生 sheet，冒烟实证窗口模态阻塞 + 页面可见），

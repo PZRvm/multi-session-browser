@@ -9,4 +9,5 @@ export const common: Dictionary['common'] = {
   cancel: '取消',
   /** 空白 Tab 标题（主进程 manager 快照与 renderer TabStrip 兜底共用） */
   blankTabTitle: '新標籤頁'
+  // closePane 键族已随 2026-12-14 窗格关闭钮下线退役删除
 }

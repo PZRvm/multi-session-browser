@@ -11,7 +11,14 @@ export const browser: Dictionary['browser'] = {
   tabs: {
     listAria: 'Browser tabs',
     newTab: 'New Tab',
-    closeWith: 'Close tab: {title}'
+    closeWith: 'Close tab: {title}',
+    /** Tab context menu (2026-12-14 interaction adjustment): items assembled by the
+     *  main process Menu.popup */
+    menu: {
+      close: 'Close tab',
+      closeAll: 'Close all tabs',
+      closeRight: 'Close tabs to the right'
+    }
   },
   toolbar: {
     searchWith: 'Search {engine}',
@@ -145,6 +152,30 @@ export const browser: Dictionary['browser'] = {
   },
   divider: {
     adjustWidth: 'Adjust panel width'
+  },
+  split: {
+    resizerAria: 'Adjust split ratio',
+    /** Split button aria-label (B7, rendered in every pane's tabstrip row — the
+     *  entry point in single-pane layouts too) */
+    splitButtonAria: 'Split layout'
+  },
+  /** Split layout picker child window (B7, native child window; options in one row
+   *  grid; 2026-12-12 rule narrowing: options follow the initiated pane's allowed
+   *  split directions, no current-preset check, three-column preset removed) */
+  splitPicker: {
+    /** Panel title (role=dialog aria-label and visible title line, same word) */
+    title: 'Split layout',
+    /** Preset option labels (the three presets available on a single pane; the
+     *  single-pane preset was removed with the rule narrowing) */
+    twoColumns: 'Columns',
+    twoRows: 'Rows',
+    quad: 'Grid',
+    /** Direction option label (split panes list a single direction; horizontal =
+     *  split left-right) */
+    splitHorizontal: 'Split left-right',
+    /** Direction option label (split panes list a single direction; vertical =
+     *  split top-bottom) */
+    splitVertical: 'Split top-bottom'
   },
 
   extpanel: {

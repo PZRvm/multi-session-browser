@@ -59,6 +59,10 @@ export const SETTINGS_CHANNELS = {
   setShowRecorder: 'settings:set-show-recorder'
 } as const
 
+// 退役记录（2026-12-14 窗格关闭钮下线）：set-close-pane-action 通道、ClosePaneAction
+// 类型与 SettingsSnapshot.closePaneAction 键已随窗格关闭钮退役删除——窗格生命周期
+// 只由其标签是否全部关闭驱动，无处置偏好面。
+
 export interface OkResult {
   ok: true
 }

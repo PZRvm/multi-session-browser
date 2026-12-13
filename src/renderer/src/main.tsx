@@ -5,7 +5,9 @@ import { Suspense, lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import OmniboxSuggestWindow from './components/browser/OmniboxSuggestWindow'
 import ExtensionsPanelWindow from './components/browser/ExtensionsPanelWindow'
+import SplitPickerWindow from './components/browser/SplitPickerWindow'
 import { EXTENSIONS_PANEL_WINDOW_ROLE } from '../../shared/extensionsPanel'
+import { SPLIT_PICKER_WINDOW_ROLE } from '../../shared/splitPicker'
 import { useAppearanceStore } from './stores/appearance'
 import { useBrowserStore, windowIdentity } from './stores/browser'
 import { bootstrapLanguage, useI18nStore } from './stores/i18n'
@@ -111,6 +113,19 @@ if (role === SETTINGS_WINDOW_ROLE) {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ExtensionsPanelWindow />
+    </StrictMode>
+  )
+} else if (role === SPLIT_PICKER_WINDOW_ROLE) {
+  document.body.dataset.role = SPLIT_PICKER_WINDOW_ROLE
+  // 分栏布局选择器子窗（分栏 B7）：同扩展面板子窗形态——仅 init i18n 镜像（懒建
+  // 复用池，语言切换经 settings:changed 推送），不初始化其他 store（当前布局由宿主
+  // shell 经 show 推送，纯展示零自治；pick 上报经主进程转发回宿主 shell 调
+  // store.applySplitPreset）。data 订阅在 SplitPickerWindow 模块求值期同步建立
+  //（组件零重依赖直接同步引入，无懒 chunk 时序窗）
+  void useI18nStore.getState().init()
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <SplitPickerWindow />
     </StrictMode>
   )
 } else if (role === WORKSPACE_PICKER_WINDOW_ROLE) {

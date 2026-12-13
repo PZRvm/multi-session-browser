@@ -10,7 +10,8 @@ import { useI18nStore } from './i18n'
 // 为准，setHomepage 成功应用返回快照、失败保持旧值不造半态（工具栏按钮显隐两键
 // 同口径：showCaptureButton / showRecorderButton 默认显示，显隐纯 renderer 消费面）。
 // 原 screenshotShortcut 镜像与 setScreenshotShortcut 命令转发已随 2026-10-29 截图
-// 快捷键退役删除
+// 快捷键退役删除；closePaneAction 镜像与 setClosePaneAction 已随 2026-12-14
+// 窗格关闭钮下线退役删除
 
 /** 取词（非组件文件，appearance.ts appearanceText 同款形态）：按 i18n 镜像当前语言
  * 构造 t——store 自产的用户可见报错在产生时刻取词（构造期语言口径，计划 §10 如实

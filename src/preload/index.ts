@@ -5,16 +5,21 @@ import { BROWSER_CHANNELS } from '../shared/browser'
 import { TOOLBAR_TOOLTIP_CHANNELS } from '../shared/toolbarTooltip'
 import type { ToolbarTooltipPayload } from '../shared/toolbarTooltip'
 import type {
+  ApplySplitPresetPayload,
   BrowserSnapshot,
   CloseTabPayload,
   FindStartPayload,
   FindStopPayload,
+  FocusPanePayload,
+  PopupTabMenuPayload,
   FoundInPageResult,
   NavigatePayload,
   NewTabPayload,
   OkResult as BrowserOkResult,
+  PanesBoundsPayload,
   ReorderTabsPayload,
-  SetBoundsPayload,
+  SetSplitRatioPayload,
+  SplitPaneCommandPayload,
   SwitchTabPayload,
   TabDragEndPayload,
   TabDragHoverPayload,
@@ -27,6 +32,13 @@ import { HISTORY_CHANNELS } from '../shared/history'
 import type { HistoryChangedPayload, HistoryEntry } from '../shared/history'
 import { OMNIBOX_SUGGEST_CHANNELS } from '../shared/omniboxSuggest'
 import { EXTENSIONS_PANEL_CHANNELS } from '../shared/extensionsPanel'
+import { SPLIT_PICKER_CHANNELS } from '../shared/splitPicker'
+import type {
+  SplitPickerDataPayload,
+  SplitPickerPickedPayload,
+  SplitPickerPickPayload,
+  SplitPickerShowPayload
+} from '../shared/splitPicker'
 import type {
   OmniboxSuggestDataPayload,
   OmniboxSuggestHoverPayload,
@@ -269,8 +281,8 @@ const api = {
       ipcRenderer.invoke(BROWSER_CHANNELS.closeTab, payload),
     switchTab: (payload: SwitchTabPayload): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.switchTab, payload),
-    // 同窗口 Tab 重排（栏内拖拽排序）：ids 为该窗全部 Tab id 的无重复全序，整单校验
-    // 不匹配拒绝（renderer 据失败回滚本地预览序）
+    // 同窗格 Tab 重排（栏内拖拽排序，2026-12-11 载荷增 paneId）：ids 为该窗格全部
+    // Tab id 的无重复全序，整单校验不匹配拒绝（renderer 据失败回滚本地预览序）
     reorderTabs: (payload: ReorderTabsPayload): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.reorderTabs, payload),
     mergeToMain: (): Promise<BrowserOkResult> => ipcRenderer.invoke(BROWSER_CHANNELS.mergeToMain),
@@ -280,8 +292,27 @@ const api = {
     forward: (): Promise<BrowserSnapshot> => ipcRenderer.invoke(BROWSER_CHANNELS.forward),
     reload: (): Promise<BrowserSnapshot> => ipcRenderer.invoke(BROWSER_CHANNELS.reload),
     stop: (): Promise<BrowserSnapshot> => ipcRenderer.invoke(BROWSER_CHANNELS.stop),
-    setBounds: (payload: SetBoundsPayload): Promise<BrowserOkResult> =>
+    // 分栏布局矩形上报（2026-12-11）：container + 窗格矩形列表，未列出的窗格按收起处理
+    setBounds: (payload: PanesBoundsPayload): Promise<BrowserOkResult> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.setBounds, payload),
+    // 分栏命令四条（2026-12-11，2026-12-12 增 split-pane；契约见 shared/browser.ts 头注）：
+    // applySplitPreset 切预设（仅单窗格可用）、setSplitRatio 提交分界线比例（主进程钳制）、
+    // focusPane 焦点窗格切换（先发本命令再发具体命令，同源有序）、
+    // splitPane 已分栏窗格按方向拆分（方向须为 allowedSplitDirections 允许项，不允许主进程 no-op）
+    // closePane 关闭窗格命令已随 2026-12-14 窗格关闭钮下线退役删除
+    // popupTabMenu：tab 原生右键菜单弹出请求（2026-12-14 交互调整，on 单向，照
+    // popup-row-menu 先例）——菜单点击在主进程直连执行，快照广播闭环
+    popupTabMenu: (payload: PopupTabMenuPayload): void => {
+      ipcRenderer.send(BROWSER_CHANNELS.popupTabMenu, payload)
+    },
+    applySplitPreset: (payload: ApplySplitPresetPayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.applySplitPreset, payload),
+    splitPane: (payload: SplitPaneCommandPayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.splitPane, payload),
+    setSplitRatio: (payload: SetSplitRatioPayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.setSplitRatio, payload),
+    focusPane: (payload: FocusPanePayload): Promise<BrowserSnapshot> =>
+      ipcRenderer.invoke(BROWSER_CHANNELS.focusPane, payload),
     toggleDevTools: (): Promise<BrowserSnapshot> =>
       ipcRenderer.invoke(BROWSER_CHANNELS.toggleDevTools),
     closeDevTools: (): Promise<BrowserSnapshot> =>
@@ -519,6 +550,7 @@ const api = {
       ipcRenderer.invoke(SETTINGS_CHANNELS.setShowCapture, payload),
     setShowRecorder: (payload: SetShowRecorderPayload): Promise<SettingsSnapshot> =>
       ipcRenderer.invoke(SETTINGS_CHANNELS.setShowRecorder, payload),
+    // setClosePaneAction 关闭窗格处置偏好已随 2026-12-14 窗格关闭钮下线退役删除
     // 恢复出厂（阶段七）：两步确认通过后调用；无 payload，sender 白名单 = 设置窗
     factoryReset: (): Promise<SettingsOkResult> =>
       ipcRenderer.invoke(SETTINGS_CHANNELS.factoryReset),
@@ -624,6 +656,46 @@ const api = {
       }
     }
   },
+  // 分栏布局选择器原生子窗口（承载机制见 shared/splitPicker.ts 头注释；扩展面板
+  // 命名空间同构）：宿主 shell 用 show/hide 编排开合 + onPicked/onClosed 消费子窗
+  // 转发与主进程关闭推送；选择器子窗用 pick 上报 + onData 接收渲染数据。同一 preload
+  // 按窗口角色各取所需
+  splitPicker: {
+    show: (payload: SplitPickerShowPayload): Promise<{ ok: boolean; canPresent: boolean }> =>
+      ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.show, payload),
+    hide: (): Promise<OkResult> => ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.hide),
+    pick: (payload: SplitPickerPickPayload): Promise<OkResult> =>
+      ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.pick, payload),
+    setMousePassthrough: (enabled: boolean): Promise<OkResult> =>
+      ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.setMousePassthrough, { enabled }),
+    onData: (callback: (payload: SplitPickerDataPayload) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, payload: SplitPickerDataPayload): void => {
+        callback(payload)
+      }
+      ipcRenderer.on(SPLIT_PICKER_CHANNELS.data, listener)
+      return () => {
+        ipcRenderer.removeListener(SPLIT_PICKER_CHANNELS.data, listener)
+      }
+    },
+    onPicked: (callback: (payload: SplitPickerPickedPayload) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, payload: SplitPickerPickedPayload): void => {
+        callback(payload)
+      }
+      ipcRenderer.on(SPLIT_PICKER_CHANNELS.picked, listener)
+      return () => {
+        ipcRenderer.removeListener(SPLIT_PICKER_CHANNELS.picked, listener)
+      }
+    },
+    onClosed: (callback: () => void): (() => void) => {
+      const listener = (): void => {
+        callback()
+      }
+      ipcRenderer.on(SPLIT_PICKER_CHANNELS.closed, listener)
+      return () => {
+        ipcRenderer.removeListener(SPLIT_PICKER_CHANNELS.closed, listener)
+      }
+    }
+  },
   dialog: {
     confirmDestructive: (payload: ConfirmDestructivePayload): Promise<boolean> =>
       ipcRenderer.invoke(DIALOG_CHANNELS.confirmDestructive, payload),
@@ -634,6 +706,7 @@ const api = {
       payload: ConfirmWorkspaceDeletePayload
     ): Promise<WorkspaceDeleteChoice> =>
       ipcRenderer.invoke(DIALOG_CHANNELS.confirmWorkspaceDelete, payload),
+    // confirmClosePane 关闭窗格处置选择框已随 2026-12-14 窗格关闭钮下线退役删除
     showWorkspacePicker: (payload: ShowWorkspacePickerPayload): Promise<WorkspacePickerResult> =>
       ipcRenderer.invoke(DIALOG_CHANNELS.showWorkspacePicker, payload),
     workspacePickerPayload: (): Promise<WorkspacePickerContext | null> =>

@@ -64,6 +64,8 @@ export const settings: Dictionary['settings'] = {
     desc: 'When off, the browser toolbar hides the screen recording button; the feature stays available',
     saveFailed: 'Failed to save setting'
   },
+
+  // closePaneRow 键族已随 2026-12-14 窗格关闭钮下线退役删除
   shortcutActions: {
     reload: 'Reload',
     newTab: 'New Tab',

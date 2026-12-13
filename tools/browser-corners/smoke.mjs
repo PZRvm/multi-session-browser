@@ -25,8 +25,41 @@ app
     assert.equal(bridge.apply(handle, 200, 84, 592, 508, 12, png, png), true)
     assert.equal(bridge.apply(handle, 200, 84, 1, 1, 12, png, png), true)
     assert.equal(bridge.apply(handle, 0, 0, 0, 0, 0), true)
+
+    // applyMulti：非法句柄
+    assert.throws(() => bridge.applyMulti('invalid', [], []), /句柄/)
+    // 合法两个不相交矩形（上下两窗格），每矩形两张底图
+    assert.equal(
+      bridge.applyMulti(
+        handle,
+        [200, 84, 592, 254, 12, 200, 346, 592, 254, 12],
+        [png, png, png, png]
+      ),
+      true
+    )
+    // 空数组：清除语义
+    assert.equal(bridge.applyMulti(handle, [], []), true)
+    // 全部半径 0：等价清除
+    assert.equal(bridge.applyMulti(handle, [200, 84, 592, 508, 0], []), true)
+    // 长度不是 5 的倍数
+    assert.throws(() => bridge.applyMulti(handle, [200, 84, 592, 508], []))
+    // NaN / 负数 / 超界
+    assert.throws(() => bridge.applyMulti(handle, [NaN, 84, 592, 508, 12], [png, png]), /无效/)
+    assert.throws(() => bridge.applyMulti(handle, [-1, 84, 592, 508, 12], [png, png]), /无效/)
+    assert.throws(() => bridge.applyMulti(handle, [0, 0, 200000, 100, 12], [png, png]), /无效/)
+    // 底图数量不符：一个半径>0 矩形需要两张，只给一张
+    assert.throws(() => bridge.applyMulti(handle, [200, 84, 592, 508, 12], [png]), /缺少|无效/)
+    // 坏图片
+    assert.throws(
+      () => bridge.applyMulti(handle, [200, 84, 592, 508, 12], [Buffer.from('invalid'), png]),
+      /解码/
+    )
+    // 单矩形与旧 apply 等价：同参数两次调用都成功
+    assert.equal(bridge.applyMulti(handle, [200, 84, 592, 508, 12], [png, png]), true)
+    assert.equal(bridge.apply(handle, 200, 84, 592, 508, 12, png, png), true)
+    assert.equal(bridge.applyMulti(handle, [], []), true)
     window.destroy()
-    console.log('原生底角桥：加载、底图解码、有效/极小矩形、清除和非法参数通过')
+    console.log('原生底角桥：加载、底图解码、有效/极小/多矩形、清除和非法参数通过')
     app.quit()
   })
   .catch((error) => {

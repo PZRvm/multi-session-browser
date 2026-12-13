@@ -58,7 +58,6 @@ export const settings: Dictionary['settings'] = {
     modeAria: '外觀模式'
   },
 
-
   /** 浏览版面：主页行 */
   homepageRow: {
     label: '首頁',
@@ -82,6 +81,8 @@ export const settings: Dictionary['settings'] = {
     /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
     saveFailed: '儲存設定失敗'
   },
+
+  // closePaneRow 键族（关闭窗格处置行）已随 2026-12-14 窗格关闭钮下线退役删除
 
   /** 快捷键版面：键位动作名（键 = BrowserShortcutId 的 camelCase 形） */
   shortcutActions: {

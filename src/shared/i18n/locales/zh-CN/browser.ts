@@ -12,7 +12,13 @@ export const browser = {
     /** 新建标签页按钮 aria-label */
     newTab: '新建标签页',
     /** Tab 关闭钮 aria-label，{title} 为 Tab 标题（空标题兜底 common.blankTabTitle） */
-    closeWith: '关闭标签页：{title}'
+    closeWith: '关闭标签页：{title}',
+    /** tab 右键原生菜单（2026-12-14 交互调整）：主进程 Menu.popup 组装的菜单项文案 */
+    menu: {
+      close: '关闭当前标签页',
+      closeAll: '关闭所有标签页',
+      closeRight: '关闭右侧标签页'
+    }
   },
   /** 工具栏（Toolbar）：导航四键 + 地址栏 + 截图/录屏钮 + DevTools 开关 */
   toolbar: {
@@ -182,6 +188,26 @@ export const browser = {
   divider: {
     /** role=separator 的 aria-label */
     adjustWidth: '调整面板宽度'
+  },
+  /** 会话内分栏（SplitView，2026-12-11 分栏专项；B3 仅分界线可及名） */
+  split: {
+    /** 分界线（role=separator）aria-label（拖动调整比例） */
+    resizerAria: '调整分栏比例',
+    /** 分栏按钮 aria-label（B7，各窗格标签栏行内新建钮右侧恒渲染——单窗格即入口） */
+    splitButtonAria: '分栏布局'
+  },
+  /** 分栏布局选择器子窗（B7 原生子窗承载；选项一行网格；2026-12-12 规则收窄：按发起窗格可拆方向列选项，无当前勾选态，三栏预设已移除） */
+  splitPicker: {
+    /** 面板标题（role=dialog 的 aria-label 与标题行可见文案，同一词） */
+    title: '分栏布局',
+    /** 预设选项文案（单窗格可拆时的三预设；单屏预设已随规则收窄移除） */
+    twoColumns: '左右',
+    twoRows: '上下',
+    quad: '四宫格',
+    /** 方向选项文案（已分栏窗格按可拆方向列单项；horizontal = 左右分栏） */
+    splitHorizontal: '左右分栏',
+    /** 方向选项文案（已分栏窗格按可拆方向列单项；vertical = 上下分栏） */
+    splitVertical: '上下分栏'
   },
 
   extpanel: {

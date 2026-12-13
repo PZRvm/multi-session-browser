@@ -1,13 +1,15 @@
-import { UpdateEntry } from '../UpdateEntry'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTabInsertIndicator } from './useTabInsertIndicator'
 import { Glyph, ICON_PATHS, Spinner } from '../icons'
 import type { BrowserTabState } from '../../../../shared/browser'
+import { allowedSplitDirections } from '../../../../shared/splitLayout'
 import { useAppearanceStore } from '../../stores/appearance'
-import { useBrowserStore, windowIdentity } from '../../stores/browser'
+import { currentFocusedPaneId, useBrowserStore, windowIdentity } from '../../stores/browser'
 import { useT } from '../../i18n'
+import { paneActiveTabId } from './paneLayout'
 import { useRectObserver } from './useRectObserver'
 import { useTabReorder, type TabReorderApi } from './useTabReorder'
+import { useSplitPickerWindow } from './useSplitPickerWindow'
 
 interface TabItemProps {
   tab: BrowserTabState
@@ -219,11 +221,19 @@ function TabItem({
     document.addEventListener('keydown', onReorderEsc, true)
   }
 
-  /** 重排拖动中：光标出栏矩形（±4px 容差防边缘抖动）升级拖出；栏内则换位判定 + 跟手 */
+  /** 重排拖动中：光标离开本窗格栏矩形（四方向都算，±4px 容差防边缘抖动）升级拖出；
+   *  栏内则换位判定 + 跟手（分栏 B8：并排窗格下横向拖向邻窗格标签栏也要升级——主进程
+   *  悬停按窗格标签栏命中，纵向-only 判定会把横向拖动困在栏内重排） */
   const handleReorderMove = (e: React.PointerEvent<HTMLDivElement>): void => {
     const bar = e.currentTarget.closest('.chrome-tabs')
     const rect = bar?.getBoundingClientRect()
-    if (rect && (e.clientY < rect.top - 4 || e.clientY > rect.bottom + 4)) {
+    if (
+      rect &&
+      (e.clientX < rect.left - 4 ||
+        e.clientX > rect.right + 4 ||
+        e.clientY < rect.top - 4 ||
+        e.clientY > rect.bottom + 4)
+    ) {
       upgradeToDragOut(e)
       return
     }
@@ -257,10 +267,29 @@ function TabItem({
           switchTab(tab.id)
         }
       }}
+      onContextMenu={(e) => {
+        // tab 原生右键菜单（2026-12-14 交互调整）：preventDefault 压制系统默认菜单，
+        // 弹出主进程 Menu.popup（照会话行原生菜单先例，OS 级绘制盖过页面原生层）。
+        // 右键 pointerdown 已先行经窗格根 capture 发 focus-pane（SplitView B4 时序），
+        // 菜单动作按 tabId 定位不依赖激活位，两者无竞态。
+        // 本 Tab 手势进行中（armed 按住未动 / reordering 栏内重排 / dragging 拖出）
+        // 不弹菜单：菜单动作可能关掉正被拖拽的 Tab 破坏拖拽会话，且菜单抢输入会打断
+        // 手势收尾（他 Tab 手势中的右键不在此守卫面内——菜单只作用于被右键的 Tab，
+        // 重排参与标签被关由 reorderTabs 整单拒绝 + 预览回滚自愈）
+        if (gestureRef.current.mode !== 'idle') {
+          e.preventDefault()
+          return
+        }
+        e.preventDefault()
+        window.api.browser.popupTabMenu({ tabId: tab.id, x: e.clientX, y: e.clientY })
+      }}
       onPointerDown={(e) => {
         // 仅主键、且落点不在关闭钮上（关闭钮自有点击语义）；已有手势进行中忽略；
-        // 新手势开启即清上一轮吞 click 残留（click 未随拖拽派发的罕见路径）
+        // 新手势开启即清上一轮吞 click 残留（click 未随拖拽派发的罕见路径）。
+        // macOS ctrl+click = 右键等效（contextmenu 语义）：不进左键手势，交由
+        // onContextMenu 弹菜单（平台标记见 main.tsx 的 body[data-os]）
         if (e.button !== 0) return
+        if (e.ctrlKey && document.body.dataset.os === 'mac') return
         if ((e.target as HTMLElement).closest('.chrome-tab-close')) return
         suppressClickRef.current = false
         const g = gestureRef.current
@@ -386,16 +415,67 @@ function TabItem({
   )
 }
 
+// 分栏按钮（分栏 B7；2026-12-12 规则收窄为按窗格可拆性显隐）：该窗格
+// allowedSplitDirections 非空才渲染——单窗格路径（paneId undefined）恒渲染（它是进入
+// 分栏的入口）；深度 ≥2（已是 1/4）或叶满 4 的窗格不再提供分栏入口。独立组件使
+// useSplitPickerWindow 的开合态只随本钮挂载；编排（开合 / mousedown-toggle 竞态 /
+// pick 消费）全在 useSplitPickerWindow（paneId 随钮传入，选项按发起窗格现算），本
+// 组件只管视觉。stopPropagation 防触发外层拖拽/焦点链（SplitView 窗格根的 focusPane
+// capture 先行不受影响——capture 阶段早于本钮的 bubble 处理）。
+function PaneSplitButton({ paneId }: { paneId?: string }): React.JSX.Element {
+  const t = useT()
+  const sessionId = useBrowserStore((s) => s.sessionId)
+  const { presented, onButtonMouseDown, onButtonClick } = useSplitPickerWindow(paneId)
+  return (
+    <button
+      type="button"
+      className={`chrome-splitpane${presented ? ' on' : ''}`}
+      aria-label={t('browser.split.splitButtonAria')}
+      aria-expanded={presented}
+      disabled={sessionId === null}
+      onPointerDown={(e) => {
+        e.stopPropagation()
+        onButtonMouseDown()
+      }}
+      onClick={(e) => {
+        e.stopPropagation()
+        onButtonClick(e)
+      }}
+    >
+      <Glyph paths={ICON_PATHS.splitPane} strokeWidth={1.65} />
+    </button>
+  )
+}
+
 // Tab 栏：渲染主进程推送的真实 tab 列表；store 初始为空（init 未 resolve 前）只显示新建按钮，
 // 零会话（快照 sessionId === null）时新建按钮禁用（主进程命令守卫同拒「未选择会话」）。
 // 0-Tab 组合（sessionId 非 null 且 tabs 空，移出唯一 Tab 后可达）：列表区天然为空、
 // 新建钮可用，不伪造占位 Tab；工具栏禁用链由 !activeTab 自然覆盖。
-function TabStrip(): React.JSX.Element {
+// 分栏（2026-12-11 B3）：传入 paneId 即只渲染该窗格的标签，激活位取快照 layout 叶的
+// activeTabId（每窗格标签栏高亮的唯一来源）；不传（单窗格路径）保持窗口级判定不变。
+function TabStrip({ paneId }: { paneId?: string }): React.JSX.Element {
   const t = useT()
-  const tabs = useBrowserStore((s) => s.tabs)
+  const allTabs = useBrowserStore((s) => s.tabs)
   const activeTabId = useBrowserStore((s) => s.activeTabId)
+  const layout = useBrowserStore((s) => s.layout)
   const sessionId = useBrowserStore((s) => s.sessionId)
   const newTab = useBrowserStore((s) => s.newTab)
+  // 窗格作用域：过滤本窗格标签；激活位从 layout 叶热取（单窗格回退窗口级 activeTabId）
+  const tabs = useMemo(
+    () => (paneId !== undefined ? allTabs.filter((tab) => tab.paneId === paneId) : allTabs),
+    [allTabs, paneId]
+  )
+  const scopedActiveTabId = paneId !== undefined ? paneActiveTabId(layout, paneId) : activeTabId
+  // 分栏钮显隐（2026-12-12 规则收窄）：该窗格 allowedSplitDirections 非空才渲染——
+  // 单窗格路径按布局根叶判定（单叶恒可拆）；找不到窗格（布局漂移竞态）按不可拆隐藏
+  const canSplit = useMemo(() => {
+    if (paneId === undefined) return layout.type === 'pane'
+    try {
+      return allowedSplitDirections(layout, paneId).length > 0
+    } catch {
+      return false
+    }
+  }, [layout, paneId])
   // 栏内重排编排（2026-09-18）：单实例挂本层，本地预览序存在时以预览序渲染
   //（拖动 Tab 实时让位）；提交即全序覆盖回快照真相。悬停指示器与重排互斥
   //（跨窗拖拽 vs 本地手势），共用容器 ref 无冲突
@@ -421,25 +501,43 @@ function TabStrip(): React.JSX.Element {
   // Tab 栏矩形上报（拖出裁决修订）：ResizeObserver + rAF 节流（useRectObserver 骨架，
   // 与内容锚点上报同款），主进程据此缓存本窗 Tab 栏视口矩形做「Tab 栏命中」裁决。
   // 卸载（HTML 全屏壳层隐藏等）上报零矩形清除——栏不在则栏上不命中，防陈旧矩形
-  // 让不可见栏参与裁决。fire-and-forget，失败静默（尽力而为布局通道）
+  // 让不可见栏参与裁决。fire-and-forget，失败静默（尽力而为布局通道）。
+  // 分栏（2026-12-11）：paneId 传窗格 id（各栏各报各的），不传时维持 store 热读取
+  // 焦点窗格的单窗格口径；矩形按窗格各量各报已随 B3 落地
   useRectObserver(tabsElRef, true, (rect) => {
     window.api.browser
-      .reportTabstripRect({ x: rect.x, y: rect.y, width: rect.width, height: rect.height })
+      .reportTabstripRect({
+        paneId: paneId ?? currentFocusedPaneId() ?? '',
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height
+      })
       .catch(() => {})
   })
   useEffect(() => {
     return () => {
       // 卸载清条目：主进程按零尺寸删除缓存（上报失败静默——窗口销毁路径主进程自会
       // 因候选集排除该窗而不查询）
-      window.api.browser.reportTabstripRect({ x: 0, y: 0, width: 0, height: 0 }).catch(() => {})
+      window.api.browser
+        .reportTabstripRect({
+          paneId: paneId ?? currentFocusedPaneId() ?? '',
+          x: 0,
+          y: 0,
+          width: 0,
+          height: 0
+        })
+        .catch(() => {})
     }
-  }, [])
+  }, [paneId])
   useTabInsertIndicator(listElRef, insertElRef)
 
   // 「最后留一」仅是主窗口作用域规则（主进程同 no-op，此处只管视觉与可点性）；
   // 独立窗口允许关闭最后一个 Tab——关掉即销毁窗口（契约：阶段 7—8 计划第 3 节点 5），
-  // tear-off 不受最后留一限制（主窗口可至 0 Tab，阶段 9 拖拽手势可达）
-  const lastOne = windowIdentity.mode === 'main' && tabs.length <= 1
+  // tear-off 不受最后留一限制（主窗口可至 0 Tab，阶段 9 拖拽手势可达）。
+  // 分栏（2026-12-11 B3）：判定用全窗标签数（store 的 tabs），与单窗格语义一致——
+  // 多窗格下某窗格只剩一个标签仍可关（关闭即移除该窗格），主窗整窗只剩一个才禁
+  const lastOne = windowIdentity.mode === 'main' && allTabs.length <= 1
 
   return (
     <div ref={tabsElRef} className={`chrome-tabs${dragTarget ? ' drag-target' : ''}`}>
@@ -462,7 +560,7 @@ function TabStrip(): React.JSX.Element {
           <TabItem
             key={tab.id}
             tab={tab}
-            active={tab.id === activeTabId}
+            active={tab.id === scopedActiveTabId}
             lastOne={lastOne}
             reorderApi={reorder}
             reordering={reorder.reorderTabId === tab.id}
@@ -481,7 +579,13 @@ function TabStrip(): React.JSX.Element {
       >
         <Glyph paths={ICON_PATHS.plus} strokeWidth={1.9} />
       </button>
-      <UpdateEntry />
+      {/* 分栏按钮（分栏 B7；2026-12-12 收窄为按窗格可拆性显隐）：新建钮右侧行内——
+          单窗格与可拆窗格渲染（进入分栏的入口）；不可拆窗格（深度 ≥2 / 叶满 4）不渲染。
+          2026-12-14 交互调整：关闭窗格钮已随整条 close-pane 链路退役，分栏钮不再
+          行尾钉右，恒在新建钮右侧 */}
+      {canSplit && <PaneSplitButton paneId={paneId} />}
+      {/* 更新入口已随分栏骨架（2026-12-11 B3）迁出到 browser-frame 右上角固定位：
+          多窗格时各窗格标签栏共享整窗右上角的一个更新入口，不再逐栏渲染 */}
     </div>
   )
 }

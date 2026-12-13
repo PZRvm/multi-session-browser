@@ -6,7 +6,8 @@
 // 参数过来）。本模块只确认不执行：不落盘、不触碰会话快照与分区，删除由
 // sessions:delete / sessions:delete-batch / workspaces:delete 既有通道闭环
 // （confirmWorkspaceDelete 的 delete-all 结论由 renderer 编排 delete-batch →
-// workspaces:delete 两通道，见该 handler 注释）。
+// workspaces:delete 两通道，见该 handler 注释）。confirmClosePane（2026-12-11 分栏
+// B5 关闭窗格处置选择框）已随 2026-12-14 窗格关闭钮下线退役删除。
 
 import { BrowserWindow, dialog, ipcMain, nativeImage } from 'electron'
 import type { MessageBoxOptions, NativeImage } from 'electron'
@@ -113,6 +114,12 @@ function composeText(payload: ConfirmDestructivePayload): {
   }
 }
 
+/**
+ * 注册弹框辅通道（index.ts 装配点装配）：仅主窗口或登记在册的独立窗口（windows
+ * 登记表绑定会话非空）可弹选择框，其余来源
+ * 拒绝并留痕。confirmClosePane 的 sender 校验谓词（deps.isShellWindow 注入）已随
+ * 2026-12-14 窗格关闭钮下线退役删除，恢复同类通道时再回注装配点
+ */
 export function registerDialogIpc(): void {
   ipcMain.handle(DIALOG_CHANNELS.confirmDestructive, (event, payload: unknown) =>
     logFailureAsync(
@@ -197,5 +204,7 @@ export function registerDialogIpc(): void {
       'dialog'
     )
   )
+  // confirmClosePane（关闭窗格处置选择框）已随 2026-12-14 窗格关闭钮下线退役删除
+
   console.log(`[dialog] IPC handler 已注册（${Object.keys(DIALOG_CHANNELS).length} 条通道）`)
 }

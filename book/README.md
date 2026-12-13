@@ -174,6 +174,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-移除左侧会话加载动画.md](changelogs/2026-12/2026-12-11-移除左侧会话加载动画.md) — 移除左侧会话加载和克隆转轮，保留浏览器标签页加载提示与原有操作
 - [2026-12-11-空页面会话副标题.md](changelogs/2026-12/2026-12-11-空页面会话副标题.md) — 会话备注与页面标题都为空时显示三语未打开页面占位，保持数据种子与克隆语义
 - [2026-12-11-网页圆角复现与方案边界.md](changelogs/2026-12/2026-12-11-网页圆角复现与方案边界.md) — 实机确认网页底角回归，记录父 View 裁切限制，等待用户选择修复范围
+- [2026-12-12-会话内分栏.md](changelogs/2026-12/2026-12-12-会话内分栏.md) — 浏览区支持 1–4 窗格分栏，随会话恢复集落盘
+- [2026-12-14-分栏交互调整.md](changelogs/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单三选项、拖拽落点高亮改四向半区矩形
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -183,6 +185,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.1.19.md](changelogs/2026-12/release-notes-v1.1.19.md) — 1.1.19 版本日志——发布工具链升级到 electron-release-kit 1.6.1，功能与界面无变化
 - [release-notes-v1.1.20.md](changelogs/2026-12/release-notes-v1.1.20.md) — 1.1.20 版本日志——macOS 界面重构为通透空间感风格并修复一批界面回归
 - [release-notes-v1.1.21.md](changelogs/2026-12/release-notes-v1.1.21.md) — 1.1.21 版本日志——审查修复轮：底角失败诊断不再静默，下线无消费方的会话状态链路
+- [release-notes-v1.2.0.md](changelogs/2026-12/release-notes-v1.2.0.md) — 1.2.0 版本的用户可见变化：会话内分栏功能上线
 
 ### docs/
 
@@ -218,6 +221,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [ADR-013-sparkle标准界面与安装许可.md](docs/decisions/ADR-013-sparkle标准界面与安装许可.md) — 用 electron-sparkle 打包标准窗口，将安装许可和普通退出取消保留在主进程
 - [ADR-014-发布链接入electron-release-kit.md](docs/decisions/ADR-014-发布链接入electron-release-kit.md) — 发布链与 Sparkle 嵌入交给 electron-release-kit，项目保留自己的原生桥与安装许可
 - [ADR-015-macos-browser-bottom-corners.md](docs/decisions/ADR-015-macos-browser-bottom-corners.md) — macOS 网页双底角改在窗口合成层裁切，保持顶部直角，不修改网页和子视图归属
+- [ADR-016-会话内分栏窗格模型.md](docs/decisions/ADR-016-会话内分栏窗格模型.md) — 会话内分栏把「一窗一激活视图」改为窗格模型——布局树按窗口存、槽位下沉窗格维度、覆盖层走透明 WebContentsView
 - [README.md](docs/decisions/README.md) — How to write an ADR here — sections, naming, numbering, and when a decision needs a record
 
 ### docs/design/
@@ -284,7 +288,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (25)**
+**Open (27)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -311,6 +315,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-通透重构新增逻辑的可维护性问题.md](notes/issue/2026-12/2026-12-10-通透重构新增逻辑的可维护性问题.md) — 本分支新增逻辑里靠手工对账的常量和重复的判断——扩展面板高度的四个魔数、重复五次的显窗条件、每标签页提前创建的两个视图、只按高度限制的圆角
 - [2026-12-11-停靠DevTools拖动反馈待复现.md](notes/issue/2026-12/2026-12-11-停靠DevTools拖动反馈待复现.md) — 官方 DevTools 拖动条在 Shadow DOM 中可用，用户无法拖动的实际平台与输入条件仍待确认
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
+- [2026-12-12-会话内分栏审查.md](notes/issue/2026-12/2026-12-12-会话内分栏审查.md) — 会话内分栏 Phase 5 代码审查记录：0 高 / 2 中 / 9 低，含 11 项清单逐项结论（只记录不修）
+- [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
 
 **Resolved (144)**
 
@@ -552,9 +558,16 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-用真实源码渲染基准图来复刻现有界面.md](notes/learn/2026-12/2026-12-10-用真实源码渲染基准图来复刻现有界面.md) — 要把界面做得和项目现状完全一致时，用真实的样式表、主题变量和图标渲染一张基准图，再和复刻结果逐像素对齐比较
 - [2026-12-10-量取macOS系统原生控件的真实尺寸.md](notes/learn/2026-12/2026-12-10-量取macOS系统原生控件的真实尺寸.md) — 量取 macOS 系统原生控件真实尺寸的做法——用 JXA 弹出真实 sheet、导出视图层级坐标、不抢焦点地截图，以及四条走不通的路
 - [2026-12-11-DevTools拖动条位于ShadowDOM.md](notes/learn/2026-12/2026-12-11-DevTools拖动条位于ShadowDOM.md) — 官方 DevTools 停靠拖动条藏在 Shadow DOM，本机正确 CDP 拖动会同步布局，原生自动拖动的 buttons 为零需单独识别
+- [2026-12-11-WebContentsView合成层级与原生层验收.md](notes/learn/2026-12/2026-12-11-WebContentsView合成层级与原生层验收.md) — 含网页视图的窗口里纯 View 永远被合成在网页之下——原生覆盖层要用网页盖网页，截屏验收须同管线对照
 - [2026-12-11-macOS网页圆角要裁窗口合成层.md](notes/learn/2026-12/2026-12-11-macOS网页圆角要裁窗口合成层.md) — macOS 原生网页像素位于窗口合成层，Cocoa 视图自身圆角无效，需用合成层双底角蒙版并正确借用句柄
 - [2026-12-11-原生圆角蒙版须恢复壳层底图.md](notes/learn/2026-12/2026-12-11-原生圆角蒙版须恢复壳层底图.md) — 全窗口圆角蒙版也会裁去半透明底色和阴影，须用壳层原图及 AppKit 管理的底图视图恢复
+- [2026-12-11-原生桥构建脚本无CLI入口.md](notes/learn/2026-12/2026-12-11-原生桥构建脚本无CLI入口.md) — build-browser-corners 脚本只导出函数无 CLI 入口，裸跑 node scripts/build-browser-corners.mjs 是无操作
 - [2026-12-11-父View圆角不会裁切原生网页子视图.md](notes/learn/2026-12/2026-12-11-父View圆角不会裁切原生网页子视图.md) — macOS 实测两层 View 的圆角不裁切原生网页子视图，必须检查底角像素而非只验证 bounds
+- [2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md](notes/learn/2026-12/2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md) — 原生层验收的两个陷阱——窗口被遮挡时系统截屏截到的是别的窗口，以及脚本改写 CSS 自定义属性后含它的 calc 不一定重算
+- [2026-12-13-原生告警统一走warnings通道过滤器.md](notes/learn/2026-12/2026-12-13-原生告警统一走warnings通道过滤器.md) — Electron 原生层刷屏告警统一在 warnings.ts 的 warning 通道过滤器加折叠规则；原生告警文本末尾带换行，逐行解析前必须滤空行
+- [2026-12-13-首涂死路注释与错误噪音.md](notes/learn/2026-12/2026-12-13-首涂死路注释与错误噪音.md) — 注释描述的降级路径如果从不成功就是死路——被 catch 吞掉的「预期瞬时错误」仍会刷成用户可见噪音
+- [2026-12-14-唯一叶早退不清激活槽.md](notes/learn/2026-12/2026-12-14-唯一叶早退不清激活槽.md) — manager 批量关闭窗格时 removePaneIfEmpty 的唯一叶早退不清激活槽，快照残留 stale id
+- [2026-12-14-手势中右键与ctrl点按.md](notes/learn/2026-12/2026-12-14-手势中右键与ctrl点按.md) — tab 指针手势进行中右键要挡原生菜单；macOS ctrl+click 是右键等效须让位 contextmenu
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
 ### notes/review-todo/
@@ -718,6 +731,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-底角色差修复.md](notes/summary/2026-12/2026-12-11-底角色差修复.md) — 保留网页双底角圆弧，恢复壳层半透明底色与阴影，消除角落块状色差并记录验收步骤
 - [2026-12-11-网页打开后的双底角圆角.md](notes/summary/2026-12/2026-12-11-网页打开后的双底角圆角.md) — 修复 macOS 网页打开后底角变直，主窗独立窗和停靠 DevTools 保持双底角圆弧，记录平台待测范围
 - [2026-12-11-通透重构回归修复与发版.md](notes/summary/2026-12/2026-12-11-通透重构回归修复与发版.md) — 合并前审查拦下两处通透重构回归——模态 sheet 高度公式整体失配与英文勾选标签溢出——修复、实测与发版记录
+- [2026-12-12-会话内分栏.md](notes/summary/2026-12/2026-12-12-会话内分栏.md) — 会话内分栏交付报告——1–4 窗格、拖拽拆分、关闭窗格选择框、落盘 v6 与验证证据清单
+- [2026-12-14-分栏交互调整.md](notes/summary/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单与拖拽高亮半区的功能报告——三项交互调整、审查修复轮与验证证据
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
@@ -788,8 +803,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-10-浏览器界面布局回归修复.md](plans/2026-12-10-浏览器界面布局回归修复.md) — 修复标签与画布接缝、工作区下拉和设置页间距，并接通侧栏扩展入口
 - [2026-12-10-空间界面审查回归修复.md](plans/2026-12-10-空间界面审查回归修复.md) — 修复空间界面分支审查确认的七项回归，并将首个标签向右移 2 像素
 - [2026-12-10-网页上直角多标签拖动与扩展网格面板.md](plans/2026-12-10-网页上直角多标签拖动与扩展网格面板.md) — 网页上直角两层裁切容器、多标签右端拖动区、设置显隐开关核验与扩展网格面板重构计划
+- [2026-12-11-会话内分栏.md](plans/2026-12-11-会话内分栏.md) — 会话内分栏的 L 级开发计划——需求与用户裁决、影响面、窗格模型设计、十一步构建顺序与测试矩阵
 - [2026-12-11-底角色差修复.md](plans/2026-12-11-底角色差修复.md) — 恢复原生底角裁切外的界面底图，消除透明材质与阴影断层，保留两个底角圆弧
 - [2026-12-11-网页底角原生裁切.md](plans/2026-12-11-网页底角原生裁切.md) — 保留网页顶部直角和底部双圆角，先验证 macOS 原生裁切再落实构建与回归
+- [2026-12-14-分栏交互调整.md](plans/2026-12-14-分栏交互调整.md) — 分栏交互调整的 L 级计划——窗格关闭钮下线与整条 close-pane 链路移除、tab 右键原生菜单、拖拽落点高亮改四向半区矩形
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -855,4 +872,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 718 documents -->
+<!-- 735 documents -->

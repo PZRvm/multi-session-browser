@@ -14,7 +14,19 @@ import { app, BrowserWindow, session, webContents, WebContentsView } from 'elect
 import type { Session, View, WebContents } from 'electron'
 import { cp, rm, stat } from 'fs/promises'
 import { basename, join } from 'path'
-import { WINDOW_ID_MAIN, type BrowserSnapshot, type SetBoundsPayload } from '../../shared/browser'
+import {
+  WINDOW_ID_MAIN,
+  type BrowserSnapshot,
+  type PanesBoundsPayload,
+  type SetBoundsPayload
+} from '../../shared/browser'
+import {
+  allowedDropZones,
+  leavesInOrder,
+  type DropZone,
+  type SplitDirection,
+  type SplitPreset
+} from '../../shared/splitLayout'
 import {
   SESSION_ID_RE,
   WORKSPACE_VIEW_ALL,
@@ -130,20 +142,49 @@ export interface SessionBrowserRegistry extends TabManager {
     at?: { x?: number; y?: number }
   ): Promise<BrowserSnapshot>
   /**
-   * 并入既有窗口（阶段 9 拖拽 'moved-window' 裁决的迁移编排）：Tab 从 source 作用域
-   * 移入 target 窗口（activate 收尾防双 view 叠加，见 manager.moveTabToWindow）。
-   * 强校验不留宽容路径：Tab 须属 source 作用域、target 须与 source 同会话——
-   * target 为 'main' 时要求当前激活会话相符，独立窗口要求其绑定会话相符，异会话抛
-   * 中文错误（拒绝判定在拖拽控制器按命中集预判，本接口兜底防竞态）。insertIndex 按
-   * 目标窗作用域 Tab 序列计（阶段 10 按位插入），透传 manager（缺省 = 末位）。
+   * 并入既有窗口（阶段 9 拖拽 'moved-window' 裁决的迁移编排；分栏 B8 增目标窗格
+   * 定向）：Tab 从 source 作用域移入 target 窗口（activate 收尾防双 view 叠加，见
+   * manager.moveTabToWindow）。强校验不留宽容路径：Tab 须属 source 作用域、target
+   * 须与 source 同会话——target 为 'main' 时要求当前激活会话相符，独立窗口要求其
+   * 绑定会话相符，异会话抛中文错误（拒绝判定在拖拽控制器按命中集预判，本接口兜底
+   * 防竞态）。targetPaneId（分栏 B8，可缺省）：给定且为 target 布局树中的叶 → 迁入
+   * 该窗格，insertIndex 按该窗格自身标签序列计（manager 侧语义）；缺省 = 现行为
+   * （焦点窗格、窗作用域序列计）。targetWindowId === sourceWindowId 仅在带
+   * targetPaneId 时放行（同窗跨窗格移入，拖拽控制器已滤源窗格 stayed，此处放行是
+   * 分栏 B8 矩阵 b 的「本窗口其他窗格」路径；无窗格定向的同窗调用维持既有拒绝）。
    * 双侧作用域快照经 emitChange 自动分发，无返回值
    */
   moveTabToWindow(
     id: string,
     sourceWindowId: string,
     targetWindowId: string,
-    insertIndex?: number
+    insertIndex?: number,
+    targetPaneId?: string
   ): void
+  /**
+   * 拆分迁移（分栏 B8 拖拽 'split' 裁决的编排）：在 target 窗口的 targetPaneId 叶位
+   * 置按 zone 拆出新窗格并迁入被拖 Tab（manager.splitTabToPane）。会话强校验同
+   * moveTabToWindow（target 须与 source 同会话；同窗拆分天然放行——targetWindowId
+   * 即 source 的场景是四向落区的主路径）。满 4 叶/center 由 manager 的 splitPane
+   * 抛错（拖拽控制器已按窗格矩形数预判退化移入），此处不重复校验
+   */
+  splitTabToPane(
+    id: string,
+    sourceWindowId: string,
+    targetWindowId: string,
+    targetPaneId: string,
+    zone: DropZone,
+    newPaneId?: string
+  ): void
+  /**
+   * 各窗格内容矩形只读快照（分栏 B8 拖拽落点命中的布局事实源）：转发该窗口作用域
+   * manager 的 getPaneRects（悬挂空集、全屏单叶整窗、零尺寸窗格不列入）并逐项补
+   * zones = allowedDropZones（2026-12-12 规则收窄：不可拆窗格为空集，拖拽裁决把四向
+   * 一律按 center 移入处理）；无作用域 manager 返回空集
+   */
+  getPaneRects(
+    windowId: string
+  ): Array<{ paneId: string; rect: SetBoundsPayload; zones: DropZone[] }>
   /** 将本独立窗全部 Tab 合回主窗；保存激活偏好后同步迁移，失败不关闭源窗。 */
   mergeWindowToMain(windowId: string): Promise<void>
   /** 当前激活会话 id（拖拽命中主窗口的判据：主窗激活会话 = 拖拽会话，PRD 3.6.2） */
@@ -290,7 +331,13 @@ export function createSessionBrowserRegistry(deps: {
     }
     return false
   }
-  /** 最近一次非零内容区矩形：新建 manager 的 initialBounds（无窗口先建 manager 时的挂入兜底） */
+  /**
+   * 最近一次非零**单窗格形态**的主窗容器矩形：新建 manager 的 initialBounds（无窗口
+   * 先建 manager 时的挂入兜底）。只缓存 panes.length === 1 的上报——多窗格容器的
+   * 坐标系以 .pane-grid 为基准（顶栏带在窗格内部，y≈0），喂给新建的单窗格 manager
+   * 会把原生视图铺到整个浏览区盖住顶栏（2026-12-12 顶栏闪失 bug 实证）；多窗格
+   * 容器的坐标系各 manager 自持（广播按形状过滤，见 setBounds），不做全局缓存
+   */
   let globalBounds: SetBoundsPayload | null = null
   /**
    * 会话浏览历史（地址栏补全数据层）：每会话独立文件 userData/history/<id>.json，
@@ -406,13 +453,15 @@ export function createSessionBrowserRegistry(deps: {
 
   function emptySnapshot(): BrowserSnapshot {
     // 零会话空态恒属主窗口：无激活会话时不存在任何窗口托管该会话的 Tab（步骤 3 定向
-    // 推送同此口径——空态快照只发主窗口）
+    // 推送同此口径——空态快照只发主窗口）；布局树为单空叶、无焦点（分栏 2026-12-11）
     return {
       windowId: WINDOW_ID_MAIN,
       sessionId: null,
       tabs: [],
       activeTabId: null,
       devtoolsOpen: false,
+      layout: { type: 'pane', paneId: '' },
+      focusedPaneId: null,
       htmlFullscreen: false
     }
   }
@@ -1057,9 +1106,13 @@ export function createSessionBrowserRegistry(deps: {
     return snapshot
   }
 
-  function reorderTabs(ids: string[], windowId: string = WINDOW_ID_MAIN): BrowserSnapshot {
+  function reorderTabs(
+    paneId: string,
+    ids: string[],
+    windowId: string = WINDOW_ID_MAIN
+  ): BrowserSnapshot {
     const manager = scopedManager(windowId)
-    return manager ? manager.reorderTabs(ids, windowId) : emptySnapshot()
+    return manager ? manager.reorderTabs(paneId, ids, windowId) : emptySnapshot()
   }
 
   function toggleDevTools(windowId: string = WINDOW_ID_MAIN): BrowserSnapshot {
@@ -1076,18 +1129,92 @@ export function createSessionBrowserRegistry(deps: {
     return scopedManager(windowId)?.getActiveWebContents(windowId) ?? null
   }
 
-  function setBounds(rect: SetBoundsPayload, windowId: string = WINDOW_ID_MAIN): void {
+  function setBounds(payload: PanesBoundsPayload, windowId: string = WINDOW_ID_MAIN): void {
     if (windowId === WINDOW_ID_MAIN) {
-      // 全局缓存最近一次非零主窗口矩形：新建 manager 的 initialBounds（切换瞬间新
-      // manager 无自身缓存时的挂入矩形兜底）；零矩形是收起信号（弹层悬挂），不进缓存。
-      // 广播全部 manager：各自缓存 'main' 槽位布局、各自仅对激活 view 生效，悬挂态
-      // 语义随 manager 既有实现
-      if (rect.width > 0 && rect.height > 0) globalBounds = rect
-      for (const manager of managers.values()) manager.setBounds(rect, WINDOW_ID_MAIN)
+      const container = payload.container
+      // 全局缓存最近一次非零**单窗格形态**的主窗容器矩形：新建 manager 的 initialBounds
+      // （managers 恒以单叶布局创建，见 ensureManager）。多窗格容器的 y≈0 坐标系与单
+      // 窗格不同（顶栏带在窗格内部），喂给单窗格 manager 会盖住顶栏（2026-12-12
+      // 顶栏闪失 bug 实证）；零容器是收起信号（弹层悬挂），不进缓存
+      if (container.width > 0 && container.height > 0 && payload.panes.length === 1) {
+        globalBounds = container
+      }
+      const active = activeManager()
+      const reportLeafCount = payload.panes.length
+      for (const manager of managers.values()) {
+        if (manager === active) {
+          manager.setBounds(payload, WINDOW_ID_MAIN)
+          continue
+        }
+        // 形状过滤（2026-12-12 顶栏闪失 bug）：非激活 manager 只接受与自己布局叶数
+        // 一致的容器透传——单/多窗格容器的坐标系不同（多窗格含顶栏带），跨形状透传
+        // 会让切回重挂的折算把窗格矩形算错。形状不符时保持自身缓存（陈旧尺寸但形状
+        // 正确），切回由渲染层会话切换重报（SplitView/useBrowserBounds 的 sessionId
+        // 依赖）即时纠正
+        const inactiveLeafCount = leavesInOrder(manager.getSnapshot(WINDOW_ID_MAIN).layout).length
+        if (reportLeafCount > 0 && reportLeafCount === inactiveLeafCount) {
+          manager.setContainerOnly(container, WINDOW_ID_MAIN)
+        }
+      }
       return
     }
     // 独立窗口矩形只写该窗口绑定会话的 manager 槽位（其他会话无该窗口作用域，广播无意义）
-    scopedManager(windowId)?.setBounds(rect, windowId)
+    scopedManager(windowId)?.setBounds(payload, windowId)
+  }
+
+  /** 容器矩形透传（分栏）：'main' 广播对非激活 manager 只更新容器缓存，见 setBounds */
+  function setContainerOnly(rect: SetBoundsPayload, windowId: string = WINDOW_ID_MAIN): void {
+    scopedManager(windowId)?.setContainerOnly(rect, windowId)
+  }
+
+  /** 切换该窗口焦点窗格（分栏，2026-12-11）：路由到作用域 manager。 */
+  function focusPane(windowId: string, paneId: string): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.focusPane(windowId, paneId) : emptySnapshot()
+  }
+
+  /** 应用分栏预设布局（分栏，2026-12-11；2026-12-12 收窄为仅单窗格可用）：路由到作用域 manager。 */
+  function applySplitPreset(windowId: string, preset: SplitPreset): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.applySplitPreset(windowId, preset) : emptySnapshot()
+  }
+
+  /** 已分栏窗格按方向拆分（2026-12-12 规则收窄）：路由到作用域 manager。 */
+  function splitPaneAt(
+    windowId: string,
+    paneId: string,
+    direction: SplitDirection
+  ): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.splitPaneAt(windowId, paneId, direction) : emptySnapshot()
+  }
+
+  /** 分界线比例提交（分栏，2026-12-11）：路由到作用域 manager。 */
+  function setSplitRatio(windowId: string, nodeId: string, ratio: number): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.setSplitRatio(windowId, nodeId, ratio) : emptySnapshot()
+  }
+
+  /**
+   * tab 右键菜单三原语路由（2026-12-14 交互调整）：呈现态与批量关闭都路由到作用域
+   * manager（窗格从锚点标签派生，见 manager 实现注）
+   */
+  function tabMenuState(
+    windowId: string,
+    tabId: string
+  ): { closeCurrent: boolean; closeAll: boolean; closeRight: boolean } | null {
+    const manager = scopedManager(windowId)
+    return manager ? manager.tabMenuState(windowId, tabId) : null
+  }
+
+  function closePaneTabs(windowId: string, tabId: string): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.closePaneTabs(windowId, tabId) : emptySnapshot()
+  }
+
+  function closeTabsToRight(windowId: string, tabId: string): BrowserSnapshot {
+    const manager = scopedManager(windowId)
+    return manager ? manager.closeTabsToRight(windowId, tabId) : emptySnapshot()
   }
 
   function attachToWindow(windowId: string = WINDOW_ID_MAIN): void {
@@ -1156,17 +1283,64 @@ export function createSessionBrowserRegistry(deps: {
     id: string,
     sourceWindowId: string,
     targetWindowId: string,
-    insertIndex?: number
+    insertIndex?: number,
+    targetPaneId?: string
   ): void {
     const { sessionId, manager } = requireScopeForTab(id, sourceWindowId)
     // 目标窗同会话强校验（拒绝判定已在拖拽控制器按命中集预判，此处兜底拦截竞态与
-    // 内部误用——异会话一律拒绝，无任何宽容路径，计划 2.2 定案）
-    if (targetWindowId === sourceWindowId) throw new Error(t('errors.moveTargetSameWindow'))
+    // 内部误用——异会话一律拒绝，无任何宽容路径，计划 2.2 定案）。同窗调用仅在带
+    // 目标窗格定向时放行（分栏 B8「本窗口其他窗格」移入路径；无窗格定向的同窗调用
+    // 维持既有拒绝——旧语义下同窗并入即无操作，不是合法迁移）
+    if (targetWindowId === sourceWindowId && targetPaneId === undefined) {
+      throw new Error(t('errors.moveTargetSameWindow'))
+    }
     const targetSessionId =
       targetWindowId === WINDOW_ID_MAIN ? activeSessionId : windows.getSessionId(targetWindowId)
     if (targetSessionId !== sessionId) throw new Error(t('errors.moveTargetSessionMismatch'))
-    manager.moveTabToWindow(id, sourceWindowId, targetWindowId, insertIndex)
+    manager.moveTabToWindow(id, sourceWindowId, targetWindowId, insertIndex, targetPaneId)
     emitLifecycle('tab-moved', sessionId, id, sourceWindowId)
+  }
+
+  function splitTabToPane(
+    id: string,
+    sourceWindowId: string,
+    targetWindowId: string,
+    targetPaneId: string,
+    zone: DropZone,
+    newPaneId?: string
+  ): void {
+    const { sessionId, manager } = requireScopeForTab(id, sourceWindowId)
+    // 目标窗同会话强校验（同 moveTabToWindow 口径；同窗拆分 = targetWindowId 即
+    // source，天然放行——四向落区的主路径）
+    const targetSessionId =
+      targetWindowId === WINDOW_ID_MAIN ? activeSessionId : windows.getSessionId(targetWindowId)
+    if (targetSessionId !== sessionId) throw new Error(t('errors.moveTargetSessionMismatch'))
+    manager.splitTabToPane(id, sourceWindowId, targetWindowId, targetPaneId, zone, newPaneId)
+    emitLifecycle('tab-moved', sessionId, id, sourceWindowId)
+  }
+
+  /**
+   * 各窗格内容矩形只读快照（manager 矩形 + zones 逐项补齐，2026-12-12 规则收窄）：
+   * zones = allowedDropZones(该 manager 该窗口布局, paneId)——布局快照现取，窗格
+   * 已从布局移除（矩形查询与快照间的极端竞态）等取值失败时按不可拆（空集）收口，
+   * 拖拽裁决退化为移入，不抛错
+   */
+  function getPaneRects(
+    windowId: string
+  ): Array<{ paneId: string; rect: SetBoundsPayload; zones: DropZone[] }> {
+    const manager = scopedManager(windowId)
+    const items = manager?.getPaneRects(windowId) ?? []
+    if (items.length === 0) return []
+    const layout = manager!.getSnapshot(windowId).layout
+    return items.map((item) => {
+      let zones: DropZone[] = []
+      try {
+        zones = allowedDropZones(layout, item.paneId)
+      } catch {
+        zones = []
+      }
+      return { ...item, zones }
+    })
   }
 
   async function mergeWindowToMain(windowId: string): Promise<void> {
@@ -1319,6 +1493,8 @@ export function createSessionBrowserRegistry(deps: {
     closeTab,
     tearOffTab,
     moveTabToWindow,
+    splitTabToPane,
+    getPaneRects,
     mergeWindowToMain,
     getActiveSessionId,
     getRestoreSet,
@@ -1328,6 +1504,14 @@ export function createSessionBrowserRegistry(deps: {
     switchTab,
     reorderTabs,
     setBounds,
+    setContainerOnly,
+    focusPane,
+    applySplitPreset,
+    splitPaneAt,
+    setSplitRatio,
+    tabMenuState,
+    closePaneTabs,
+    closeTabsToRight,
     toggleDevTools,
     closeDevTools,
     getActiveWebContents,

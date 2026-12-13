@@ -56,7 +56,6 @@ export const settings = {
     modeAria: '外观模式'
   },
 
-
   /** 浏览版面：主页行（主进程守卫拒绝消息归 errors 命名空间随拒绝上浮，此处只放
    * renderer 侧自产文案） */
   homepageRow: {
@@ -81,6 +80,7 @@ export const settings = {
     /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
     saveFailed: '保存设置失败'
   },
+  // closePaneRow 键族（关闭窗格处置行）已随 2026-12-14 窗格关闭钮下线退役删除
 
   /** 快捷键版面：键位动作名（与簇 B 的 browser 命名空间同词独立定义，键路径互不影响；
    * 键 = BrowserShortcutId 的 camelCase 形，与 shared/browserShortcuts 单源对位） */

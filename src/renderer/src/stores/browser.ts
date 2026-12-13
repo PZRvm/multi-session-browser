@@ -8,6 +8,8 @@ import type {
   TabDragPreviewPayload
 } from '../../../shared/browser'
 import { WINDOW_ID_MAIN } from '../../../shared/browser'
+import type { SplitDirection, SplitNode, SplitPreset } from '../../../shared/splitLayout'
+import { leavesInOrder } from '../../../shared/splitLayout'
 import {
   CAPTURE_FEEDBACK_RING,
   CAPTURE_FEEDBACK_TOP_GAP,
@@ -29,6 +31,10 @@ interface BrowserState {
   devtoolsOpen: boolean
   /** 该窗口 HTML 全屏态镜像（视频全屏等，窗口级）：壳层组件据此隐藏/显现 */
   htmlFullscreen: boolean
+  /** 分栏布局树镜像（2026-12-11）：主进程单源只镜像；空会话为单空叶 */
+  layout: SplitNode
+  /** 焦点窗格 id 镜像（2026-12-11）：null = 无焦点（空会话等） */
+  focusedPaneId: string | null
   focusTick: number
   // 拖拽瞬态（阶段 9）：纯本地 UI 态，不进快照守卫链（守卫只裁 sessionId/windowId）、
   // 不落盘、不参与 BrowserSnapshot 契约——主进程持久化对此零感知
@@ -71,8 +77,24 @@ interface BrowserState {
   newTab: (url?: string) => Promise<void>
   closeTab: (id: string) => Promise<void>
   switchTab: (id: string) => Promise<void>
-  /** 同窗口 Tab 重排（栏内拖拽排序）：全序提交，成功以返回快照更新，失败保持原状 */
-  reorderTabs: (ids: string[]) => Promise<void>
+  /**
+   * 同窗格 Tab 重排（栏内拖拽排序）：全序提交，成功以返回快照更新，失败保持原状。
+   * paneId 显式传入时透传（B4：手势层自被拖标签 tab.paneId 取，非焦点窗格的栏内
+   * 重排按其自身窗格整单校验）；缺省回退焦点窗格 ?? 布局首叶（单窗格路径，热读取）
+   */
+  reorderTabs: (ids: string[], paneId?: string) => Promise<void>
+  /** 应用分栏预设布局（2026-12-11；2026-12-12 收窄为仅单窗格可用）：快照返回值走 applySnapshot。 */
+  applySplitPreset: (preset: SplitPreset) => Promise<void>
+  /**
+   * 已分栏窗格按方向拆分（2026-12-12 规则收窄，窗格分栏按钮径）：direction 须为该
+   * 窗格 allowedSplitDirections 的允许项，不允许主进程 no-op 返回快照。快照返回值
+   * 走 applySnapshot。
+   */
+  splitPane: (paneId: string, direction: SplitDirection) => Promise<void>
+  /** 分界线比例提交（主进程钳制）：快照返回值走 applySnapshot。 */
+  setSplitRatio: (nodeId: string, ratio: number) => Promise<void>
+  /** 焦点窗格切换：快照返回值走 applySnapshot。 */
+  focusPane: (paneId: string) => Promise<void>
   navigate: (url: string) => Promise<boolean>
   goBack: () => Promise<void>
   goForward: () => Promise<void>
@@ -418,13 +440,16 @@ const applySnapshot = (
   // 历史镜像随会话漂移清空（含切到零会话）：旧会话数据即刻不可见，非空新会话
   // 随后经 refreshHistory 重拉（快速连续切换时晚到的回复按过期 token 丢弃）
   const sessionDrifted = get().sessionId !== snapshot.sessionId
-  const { sessionId, tabs, activeTabId, devtoolsOpen, htmlFullscreen } = snapshot
+  const { sessionId, tabs, activeTabId, devtoolsOpen, htmlFullscreen, layout, focusedPaneId } =
+    snapshot
   set((state) => ({
     sessionId,
     tabs,
     activeTabId,
     devtoolsOpen,
     htmlFullscreen,
+    layout,
+    focusedPaneId,
     history: sessionDrifted ? [] : state.history,
     // 拖拽瞬态自愈（阶段 9）：快照已不含被拖 Tab（主进程在裁决/级联中先行移除、
     // 或会话切换重排）时清掉本地拖拽源态——dragend 可能因此在已卸载组件上不可达
@@ -484,12 +509,23 @@ const applyDragHover = (
   set({ hoverWindowId: null, dragCursorX: null, dragCursorY: null, dragHoverTabId: null })
 }
 
+// 现读当前焦点窗格 id（渲染回调热读取用，B2 分栏接线）：焦点缺省回退布局首叶；
+// 空会话（单空叶占位）返回 null——调用方据此省略窗格标识或按无窗格上报
+export function currentFocusedPaneId(): string | null {
+  const { focusedPaneId, layout } = useBrowserStore.getState()
+  if (focusedPaneId) return focusedPaneId
+  const first = leavesInOrder(layout)[0]
+  return first && first.paneId !== '' ? first.paneId : null
+}
+
 export const useBrowserStore = create<BrowserState>((set, get) => ({
   sessionId: null,
   tabs: [],
   activeTabId: null,
   devtoolsOpen: false,
   htmlFullscreen: false,
+  layout: { type: 'pane', paneId: '' },
+  focusedPaneId: null,
   focusTick: 0,
   draggingTabId: null,
   hoverWindowId: null,
@@ -640,12 +676,50 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
   },
 
   // 重排与其他命令同规：不乐观更新（本地预览序由 useTabReorder 持有），IPC 成功以
-  // 返回快照更新（全序覆盖），失败保持原状——预览序已由手势层清空即自然回滚
-  reorderTabs: async (ids) => {
+  // 返回快照更新（全序覆盖），失败保持原状——预览序已由手势层清空即自然回滚。
+  // paneId 显式传入时透传（B4：被拖标签的 tab.paneId，非焦点窗格栏内重排按其自身
+  // 窗格校验不再被整单拒绝）；缺省注入焦点窗格（?? 布局首叶，热读取）
+  reorderTabs: async (ids, paneId) => {
     try {
-      applySnapshot(set, get, await window.api.browser.reorderTabs({ ids }))
+      const scopedPaneId = paneId ?? currentFocusedPaneId()
+      if (scopedPaneId === null) return
+      applySnapshot(set, get, await window.api.browser.reorderTabs({ paneId: scopedPaneId, ids }))
     } catch (error) {
       console.error('标签页排序失败', error)
+    }
+  },
+
+  // 分栏命令（2026-12-11）：与其他命令同规，快照返回值走 applySnapshot
+  applySplitPreset: async (preset) => {
+    try {
+      applySnapshot(set, get, await window.api.browser.applySplitPreset({ preset }))
+    } catch (error) {
+      console.error('分栏布局切换失败', error)
+    }
+  },
+
+  // 已分栏窗格按方向拆分（2026-12-12 规则收窄）：与分栏命令同规，快照返回值走 applySnapshot
+  splitPane: async (paneId, direction) => {
+    try {
+      applySnapshot(set, get, await window.api.browser.splitPane({ paneId, direction }))
+    } catch (error) {
+      console.error('窗格拆分失败', error)
+    }
+  },
+
+  setSplitRatio: async (nodeId, ratio) => {
+    try {
+      applySnapshot(set, get, await window.api.browser.setSplitRatio({ nodeId, ratio }))
+    } catch (error) {
+      console.error('分界线比例提交失败', error)
+    }
+  },
+
+  focusPane: async (paneId) => {
+    try {
+      applySnapshot(set, get, await window.api.browser.focusPane({ paneId }))
+    } catch (error) {
+      console.error('焦点窗格切换失败', error)
     }
   },
 

@@ -17,6 +17,8 @@ import type { DictKey } from '../../../../shared/i18n'
 // store 键参数化单命令写主进程并等待快照回填——失败镜像保持旧值（开关随镜像回弹）
 // + 行内红显兜底文案；显隐只改工具栏渲染，截图/录屏功能链路不受影响（PRD 口径：
 // 插件形态与内置按钮重复，按需隐藏、功能保留）
+// 关闭窗格处置行已随 2026-12-14 窗格关闭钮下线退役删除（closePaneAction 偏好键、
+// 镜像与设置行一并退役）
 
 export function PaneBrowsing(): React.JSX.Element {
   const homepageUrl = useSettingsStore((s) => s.homepageUrl)

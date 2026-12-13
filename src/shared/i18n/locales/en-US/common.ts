@@ -7,4 +7,5 @@ export const common: Dictionary['common'] = {
   confirm: 'OK',
   cancel: 'Cancel',
   blankTabTitle: 'New Tab'
+  // closePane 键族已随 2026-12-14 窗格关闭钮下线退役删除
 }

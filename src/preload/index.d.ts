@@ -2,15 +2,20 @@ import type { UpdatesApi } from '../shared/updates'
 import type { ToolbarTooltipPayload } from '../shared/toolbarTooltip'
 import type { NativeEditCommand } from '../shared/nativeEditing'
 import type {
+  ApplySplitPresetPayload,
   CloseTabPayload,
   FindStartPayload,
   FindStopPayload,
+  FocusPanePayload,
+  PopupTabMenuPayload,
   FoundInPageResult,
   NavigatePayload,
   NewTabPayload,
   OkResult,
+  PanesBoundsPayload,
   ReorderTabsPayload,
-  SetBoundsPayload,
+  SetSplitRatioPayload,
+  SplitPaneCommandPayload,
   SwitchTabPayload,
   TabDragEndPayload,
   TabDragHoverPayload,
@@ -59,6 +64,12 @@ import type {
   ExtensionsPanelPickPayload,
   ExtensionsPanelShowPayload
 } from '../shared/extensionsPanel'
+import type {
+  SplitPickerDataPayload,
+  SplitPickerPickedPayload,
+  SplitPickerPickPayload,
+  SplitPickerShowPayload
+} from '../shared/splitPicker'
 import type { AppearanceSnapshot, SetAppearanceModePayload } from '../shared/appearance'
 import type {
   OkResult as SettingsOkResult,
@@ -166,7 +177,16 @@ declare global {
         forward(): Promise<BrowserSnapshot>
         reload(): Promise<BrowserSnapshot>
         stop(): Promise<BrowserSnapshot>
-        setBounds(payload: SetBoundsPayload): Promise<OkResult>
+        /** 分栏布局矩形上报（2026-12-11）：container + 窗格矩形列表，未列出的窗格按收起处理 */
+        setBounds(payload: PanesBoundsPayload): Promise<OkResult>
+        /** 分栏命令五条（2026-12-11，2026-12-12 增 split-pane；契约见 shared/browser.ts 头注） */
+        applySplitPreset(payload: ApplySplitPresetPayload): Promise<BrowserSnapshot>
+        splitPane(payload: SplitPaneCommandPayload): Promise<BrowserSnapshot>
+        setSplitRatio(payload: SetSplitRatioPayload): Promise<BrowserSnapshot>
+        focusPane(payload: FocusPanePayload): Promise<BrowserSnapshot>
+        /** tab 原生右键菜单弹出请求（2026-12-14 交互调整，on 单向）：菜单点击在
+         * 主进程直连执行（快照广播闭环） */
+        popupTabMenu(payload: PopupTabMenuPayload): void
         toggleDevTools(): Promise<BrowserSnapshot>
         closeDevTools(): Promise<BrowserSnapshot>
         dragStart(payload: TabDragStartPayload): Promise<OkResult>
@@ -270,6 +290,18 @@ declare global {
         setMousePassthrough(enabled: boolean): Promise<OkResult>
         onData(callback: (payload: ExtensionsPanelDataPayload) => void): () => void
         onPicked(callback: (payload: ExtensionsPanelPickedPayload) => void): () => void
+        onClosed(callback: () => void): () => void
+      }
+      /** 分栏布局选择器原生子窗口（契约 shared/splitPicker.ts）：宿主 shell 用
+       *  show/hide 编排开合 + onPicked/onClosed 消费转发与关闭推送；选择器子窗用
+       *  pick 上报 + onData 接收渲染数据。同一 preload 按窗口角色各取所需 */
+      splitPicker: {
+        show(payload: SplitPickerShowPayload): Promise<{ ok: boolean; canPresent: boolean }>
+        hide(): Promise<OkResult>
+        pick(payload: SplitPickerPickPayload): Promise<OkResult>
+        setMousePassthrough(enabled: boolean): Promise<OkResult>
+        onData(callback: (payload: SplitPickerDataPayload) => void): () => void
+        onPicked(callback: (payload: SplitPickerPickedPayload) => void): () => void
         onClosed(callback: () => void): () => void
       }
       dialog: {

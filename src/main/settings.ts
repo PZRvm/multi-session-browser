@@ -1,8 +1,9 @@
 // 设置域偏好存储与值域 IPC（设置专项）：userData/settings.json 的读写与
 // get / changed / set-homepage / set-language / set-show-capture / set-show-recorder
-// 六通道（阶段四入住首个真实键 homepageUrl，阶段六入住第二键 language，插件专项
-// 收尾入住第三/四键 showCaptureButton / showRecorderButton——v1 内增键属兼容扩展，
-// 不升 version）。
+// 六通道（阶段四入住首个真实键 homepageUrl，阶段六入住第二键
+// language，插件专项收尾入住第三/四键 showCaptureButton / showRecorderButton——
+// v1 内增键属兼容扩展，不升 version；第五键 closePaneAction 已随 2026-12-14
+// 窗格关闭钮下线退役删除）。
 // 容错/原子写/串行队列逐条对齐外观域 preferences.json（src/main/appearance.ts）的
 // 实现模式，告警一律 [settings] 前缀与外观域区分；与 preferences.json 分域并行存储
 //（PRD 4.9：设置与 sessions.json、分区数据分别独立读写），两域各自的写队列互不耦合。
@@ -42,6 +43,8 @@ export interface StoredSettings {
   showCaptureButton: boolean
   /** 浏览器工具栏录屏按钮显隐（同上）；默认 true */
   showRecorderButton: boolean
+  /** 关闭窗格处置偏好（2026-12-11 分栏 B5，v1 内兼容扩展）：默认 ask——每次点
+   * 「关闭窗格」按钮先弹原生选择框；close-tabs = 全部关闭、merge = 并入相邻窗格 */
 }
 
 function settingsPath(): string {
@@ -183,6 +186,9 @@ function readToolbarButtonFlag(data: Record<string, unknown>, key: string): bool
   return value
 }
 
+// closePaneAction 读取（readClosePaneAction + CLOSE_PANE_ACTIONS 闭集）已随
+// 2026-12-14 窗格关闭钮下线退役删除——存量 settings.json 的该键读侧忽略、写侧消失
+
 async function writeSettingsFile(settings: StoredSettings): Promise<void> {
   // 原子写走 fs-utils.atomicWriteJson 单源（store.ts / history.ts 共用，tmp+rename
   // 失败清理的完整契约见其头注释），本模块不再持有副本
@@ -241,7 +247,7 @@ function normalizeHomepageInput(raw: string): string {
   return normalized
 }
 
-/** 存储形状 → renderer 快照的统一出口（四键齐全，防各构造点漏键漂移） */
+/** 存储形状 → renderer 快照的统一出口（五键齐全，防各构造点漏键漂移） */
 function toSnapshot(settings: StoredSettings): SettingsSnapshot {
   return {
     homepageUrl: settings.homepageUrl,
@@ -295,6 +301,8 @@ async function setToolbarButtonFlag(
   })
   return toSnapshot(next)
 }
+
+// setClosePaneAction 落盘已随 2026-12-14 窗格关闭钮下线退役删除
 
 /**
  * 显隐 IPC handler 工厂（同上同构抽象）：布尔守卫（键名取参）→ 键参数化落盘 →
@@ -385,4 +393,6 @@ export function registerSettingsValueIpc(): void {
   //（审查清单 20261113124504 低项同构抽象），守卫/落盘/推送语义不变
   ipcMain.handle(SETTINGS_CHANNELS.setShowCapture, handleToolbarButtonFlag('showCaptureButton'))
   ipcMain.handle(SETTINGS_CHANNELS.setShowRecorder, handleToolbarButtonFlag('showRecorderButton'))
+
+  // set-close-pane-action 通道已随 2026-12-14 窗格关闭钮下线退役删除
 }

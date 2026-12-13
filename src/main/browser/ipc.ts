@@ -1,6 +1,9 @@
 import { handleUpdateMutation } from '../updatePreparation'
-// 浏览器 IPC handlers：三十四条通道（浏览器域 27 条（21 命令 + 6 推送）+ 建议子窗域
-// 7 条（原生子窗口化专项：4 命令 + 3 推送））的装配层。
+// 浏览器 IPC handlers：五十条通道（浏览器域 32 条（26 命令 + 6 推送，含分栏命令
+// apply-split-preset / split-pane / set-split-ratio / focus-pane 与 tab 右键菜单
+// popup-tab-menu——本通道为 close-pane 退役后的 1:1 置换，总数不变）+ 建议子窗域
+// 7 条（原生子窗口化专项：4 命令 + 3 推送）+ 扩展面板子窗域 4 条 + 分栏选择器子窗域
+// 7 条（2026-12-11 分栏 B7：3 命令 + 4 推送/承载））的装配层。
 // 命令一律先经 registry.resolveSenderScope 按来源窗口解析作用域——主窗口来源
 //（sender 属主窗口 webContents）→ 激活会话的 'main' 作用域（现行为）；独立窗口来源
 // → windows.ts 登记的绑定会话的该窗口作用域；未知窗口/已销毁/绑定会话失效一律抛
@@ -20,18 +23,23 @@ import { handleUpdateMutation } from '../updatePreparation'
 // HISTORY_CHANNELS，禁止手写字符串。
 // 入参先过运行时守卫（shared 中的 payload 类型只是编译期约定，跨 IPC 边界不可信任）。
 
-import { BrowserWindow, dialog, ipcMain } from 'electron'
+import { BrowserWindow, dialog, ipcMain, Menu, MenuItem } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import {
   BROWSER_CHANNELS,
   FIND_TEXT_MAX,
   WINDOW_ID_MAIN,
+  type ApplySplitPresetPayload,
   type BrowserSnapshot,
+  type FocusPanePayload,
   type OkResult,
-  type SetBoundsPayload,
+  type PanesBoundsPayload,
+  type SetSplitRatioPayload,
+  type SplitPaneCommandPayload,
   type TabDragOutcome,
   type TabDragPreviewPayload
 } from '../../shared/browser'
+import type { SplitDirection, SplitPreset } from '../../shared/splitLayout'
 import { HISTORY_CHANNELS, SUGGEST_MAX_RESULTS } from '../../shared/history'
 import type { HistoryEntry } from '../../shared/history'
 import { OMNIBOX_SUGGEST_CHANNELS, SUGGEST_TEXT_MAX } from '../../shared/omniboxSuggest'
@@ -46,6 +54,13 @@ import type {
   ExtensionsPanelShowPayload
 } from '../../shared/extensionsPanel'
 import type { ExtensionsPanelWindows } from '../extensions/panel'
+import { SPLIT_PICKER_CHANNELS } from '../../shared/splitPicker'
+import type {
+  SplitPickerPickPayload,
+  SplitPickerPickedPayload,
+  SplitPickerShowPayload
+} from '../../shared/splitPicker'
+import type { SplitPickerWindows } from './splitPicker'
 import { createIpcGuards, logFailure, logFailureAsync } from '../ipc-utils'
 import { t } from '../i18n'
 import { dialogIconForDarwin } from '../dialogs'
@@ -222,9 +237,18 @@ export function registerBrowserIpc(
     suggestWindows: OmniboxSuggestWindows
     /** 扩展面板子窗池（原生子窗口化，白屏根除专项）：同建议子窗池形态 */
     extensionsPanelWindows: ExtensionsPanelWindows
+    /** 分栏布局选择器子窗池（分栏 B7）：同扩展面板子窗池形态 */
+    splitPickerWindows: SplitPickerWindows
   }
 ): void {
-  const { getMainWindow, windows, dragController, suggestWindows, extensionsPanelWindows } = deps
+  const {
+    getMainWindow,
+    windows,
+    dragController,
+    suggestWindows,
+    extensionsPanelWindows,
+    splitPickerWindows
+  } = deps
 
   /** 推送目标窗口：'main' → 主窗口显式引用；独立窗口 → 登记表现取（销毁即跳过；主窗口 macOS 关窗期间为 null，均静默跳过） */
   function windowForId(windowId: string): BrowserWindow | null {
@@ -252,7 +276,8 @@ export function registerBrowserIpc(
   })
 
   // focus-address 桥接：manager 的页面侧请求点（Cmd/Ctrl+L、页面侧快捷键新建空 Tab）
-  // 经此按来源窗口定向转发（焦点归还语义见 focusShellAndSend）
+  // 经此按来源窗口定向转发（焦点归还语义见 focusShellAndSend）。分栏 2026-12-11：
+  // 推送载荷增 paneId（焦点窗格标识）推迟到 B3 渲染层接线时同步落，本步只发窗口定向
   manager.onFocusAddressRequest((windowId) => {
     focusShellAndSend(windowId, BROWSER_CHANNELS.focusAddress)
   })
@@ -283,7 +308,8 @@ export function registerBrowserIpc(
   })
 
   // find-request 桥接：页面聚焦态 Cmd/Ctrl+F 请求唤起来源窗口 shell 查找栏
-  //（registry 接线已含会话归属守卫，此处定向 + 焦点归还见 focusShellAndSend）
+  //（registry 接线已含会话归属守卫，此处定向 + 焦点归还见 focusShellAndSend）。
+  // 分栏 2026-12-11：推送载荷增 paneId 推迟到 B3 渲染层接线时同步落，本步只发窗口定向
   manager.onFindRequest((windowId) => {
     focusShellAndSend(windowId, BROWSER_CHANNELS.findRequest)
   })
@@ -362,14 +388,16 @@ export function registerBrowserIpc(
     })
   )
 
-  // reorderTabs：同窗口 Tab 重排（栏内拖拽排序）。结构守卫（ids 非空数组、每项
-  // string、量级按该窗快照防御封顶）后委托 manager 全序整单校验（不匹配抛中文
-  // 错误，对齐 sessions reorder 整单拒绝口径），成功返回该窗作用域新快照
+  // reorderTabs：同窗格 Tab 重排（栏内拖拽排序，2026-12-11 收窄到窗格）。结构守卫
+  //（paneId string + ids 非空数组、每项 string、量级按该窗快照防御封顶）后委托
+  // manager 全序整单校验（不匹配抛中文错误，对齐 sessions reorder 整单拒绝口径），
+  // 成功返回该窗作用域新快照
   handleUpdateMutation(BROWSER_CHANNELS.reorderTabs, (event, payload: unknown): BrowserSnapshot =>
     logFailure(BROWSER_CHANNELS.reorderTabs, payload, () => {
       const scope = requireScope(event)
       if (
         !isRecord(payload) ||
+        typeof payload.paneId !== 'string' ||
         !Array.isArray(payload.ids) ||
         payload.ids.length === 0 ||
         payload.ids.some((id) => typeof id !== 'string')
@@ -378,7 +406,7 @@ export function registerBrowserIpc(
       }
       const tabCount = manager.getSnapshot(scope.windowId).tabs.length
       if (payload.ids.length > Math.max(tabCount, 1) * 2) throw invalidParams()
-      return manager.reorderTabs(payload.ids, scope.windowId)
+      return manager.reorderTabs(payload.paneId, payload.ids, scope.windowId)
     })
   )
 
@@ -469,16 +497,222 @@ export function registerBrowserIpc(
     })
   )
 
-  // setBounds：四字段必须为有限非负数（零合法——renderer 以零矩形作收起信号）；
-  // windowId 由 sender 推导（payload 不加字段，契约点 3）；空态合法，不设会话守卫
+  // setBounds：分栏载荷（2026-12-11）——container 四字段有限非负数（零合法——renderer
+  // 以零容器作收起信号），panes 为窗格矩形列表（可为缺省/空数组——零容器收起时无需
+  // 逐窗格列出；每项 paneId string + rect 同构 parseRect）；windowId 由 sender 推导
+  //（payload 不加字段，契约点 3）；空态合法，不设会话守卫
   ipcMain.handle(BROWSER_CHANNELS.setBounds, (event, payload: unknown): OkResult =>
     logFailure(BROWSER_CHANNELS.setBounds, payload, () => {
       const scope = resolveScope(event)
-      const rect: SetBoundsPayload = parseRect(payload)
-      manager.setBounds(rect, scope.windowId)
+      if (!isRecord(payload) || !isRecord(payload.container)) throw invalidParams()
+      const container = parseRect(payload.container)
+      const rawPanes = Array.isArray(payload.panes) ? payload.panes : []
+      const panes: PanesBoundsPayload['panes'] = rawPanes.map((item) => {
+        if (!isRecord(item) || typeof item.paneId !== 'string') throw invalidParams()
+        return { paneId: item.paneId, rect: parseRect(item.rect) }
+      })
+      manager.setBounds({ container, panes }, scope.windowId)
       return { ok: true }
     })
   )
+
+  // —— 分栏命令域（2026-12-11；2026-12-12 规则收窄，契约见 shared/browser.ts 头注）——
+  // 五条命令均 requireScope（paneId/nodeId 归属校验在 manager 内完成），
+  // handleUpdateMutation 包裹（更新准备期拦截），载荷结构垃圾按命令口径拒绝
+
+  /** 分栏预设闭集（shared/splitLayout 的 SplitPreset 三枚举，2026-12-12 收窄：single 与 three 已移除，跨 IPC 边界显式校验） */
+  const SPLIT_PRESETS: readonly SplitPreset[] = ['two-columns', 'two-rows', 'quad']
+
+  /** 拆分方向闭集（split-pane 命令载荷守卫用） */
+  const SPLIT_DIRECTIONS: readonly SplitDirection[] = ['horizontal', 'vertical']
+
+  /**
+   * 分栏布局选择器子窗 show 载荷运行时守卫（parseExtensionsPanelShow 同口径）：anchor
+   * 四有限数（x/y 非负——内容坐标系不会为负，负值属垃圾入参整单拒绝；宽高须为正）、
+   * options 非空且 ≤3（2026-12-12 规则收窄：单叶三预设 / 深度 1 单方向选项），条目
+   * key/label 非空字符串（label 截断防超长）、preset ∈ SPLIT_PRESETS、direction ∈
+   * 闭集（与 apply-split-preset / split-pane 命令同闭集单源）
+   */
+  function parseSplitPickerShow(value: unknown): SplitPickerShowPayload {
+    if (!isRecord(value) || !isRecord(value.anchor)) throw invalidParams()
+    const anchor = {
+      x: requiredNumber(value.anchor.x),
+      y: requiredNumber(value.anchor.y),
+      width: requiredNumber(value.anchor.width),
+      height: requiredNumber(value.anchor.height)
+    }
+    if (anchor.x < 0 || anchor.y < 0) throw invalidParams()
+    if (anchor.width <= 0 || anchor.height <= 0) throw invalidParams()
+    if (!Array.isArray(value.options) || value.options.length === 0 || value.options.length > 3) {
+      throw invalidParams()
+    }
+    const options: SplitPickerShowPayload['options'] = value.options.map((item) => {
+      if (!isRecord(item) || typeof item.key !== 'string' || item.key.length === 0) {
+        throw invalidParams()
+      }
+      const option: SplitPickerShowPayload['options'][number] = {
+        key: item.key,
+        label: typeof item.label === 'string' ? item.label.slice(0, 64) : item.key
+      }
+      if (item.preset !== undefined) {
+        if (!SPLIT_PRESETS.includes(item.preset as SplitPreset)) throw invalidParams()
+        option.preset = item.preset as SplitPreset
+      }
+      if (item.direction !== undefined) {
+        if (!SPLIT_DIRECTIONS.includes(item.direction as SplitDirection)) throw invalidParams()
+        option.direction = item.direction as SplitDirection
+      }
+      return option
+    })
+    return { anchor, options }
+  }
+
+  /** 分栏布局选择器子窗 pick 载荷运行时守卫（parseExtensionsPanelPick 同口径双语义）：pick 时 key 为非空字符串（语义对账在宿主侧），dismiss 无附加字段 */
+  function parseSplitPickerPick(value: unknown): SplitPickerPickPayload {
+    if (!isRecord(value)) throw invalidParams()
+    if (value.kind === 'dismiss') return { kind: 'dismiss' }
+    if (value.kind === 'pick' && typeof value.key === 'string' && value.key.length > 0) {
+      return { kind: 'pick', key: value.key }
+    }
+    throw invalidParams()
+  }
+
+  // applySplitPreset：分栏预设布局切换
+  handleUpdateMutation(
+    BROWSER_CHANNELS.applySplitPreset,
+    (event, payload: unknown): BrowserSnapshot =>
+      logFailure(BROWSER_CHANNELS.applySplitPreset, payload, () => {
+        const scope = requireScope(event)
+        if (!isRecord(payload) || !SPLIT_PRESETS.includes(payload.preset as SplitPreset)) {
+          throw invalidParams()
+        }
+        const request: ApplySplitPresetPayload = { preset: payload.preset as SplitPreset }
+        return manager.applySplitPreset(scope.windowId, request.preset)
+      })
+  )
+
+  // splitPane：已分栏窗格按方向拆分（2026-12-12 规则收窄）。direction 闭集守卫；
+  // paneId 归属与可拆性（叶满 4 / 深度 ≥2 / 方向须垂直于父分叉）由 manager 按
+  // allowedSplitDirections 裁决，不允许 no-op 返回快照
+  handleUpdateMutation(BROWSER_CHANNELS.splitPane, (event, payload: unknown): BrowserSnapshot =>
+    logFailure(BROWSER_CHANNELS.splitPane, payload, () => {
+      const scope = requireScope(event)
+      if (
+        !isRecord(payload) ||
+        typeof payload.paneId !== 'string' ||
+        !SPLIT_DIRECTIONS.includes(payload.direction as SplitDirection)
+      ) {
+        throw invalidParams()
+      }
+      const request: SplitPaneCommandPayload = {
+        paneId: payload.paneId,
+        direction: payload.direction as SplitDirection
+      }
+      return manager.splitPaneAt(scope.windowId, request.paneId, request.direction)
+    })
+  )
+
+  // setSplitRatio：分界线比例提交（ratio 有限数字守卫，钳制在 manager）
+  handleUpdateMutation(BROWSER_CHANNELS.setSplitRatio, (event, payload: unknown): BrowserSnapshot =>
+    logFailure(BROWSER_CHANNELS.setSplitRatio, payload, () => {
+      const scope = requireScope(event)
+      if (
+        !isRecord(payload) ||
+        typeof payload.nodeId !== 'string' ||
+        typeof payload.ratio !== 'number' ||
+        !Number.isFinite(payload.ratio)
+      ) {
+        throw invalidParams()
+      }
+      const request: SetSplitRatioPayload = { nodeId: payload.nodeId, ratio: payload.ratio }
+      return manager.setSplitRatio(scope.windowId, request.nodeId, request.ratio)
+    })
+  )
+
+  // focusPane：焦点窗格切换（渲染层先发本命令再发具体命令，同源有序）
+  handleUpdateMutation(BROWSER_CHANNELS.focusPane, (event, payload: unknown): BrowserSnapshot =>
+    logFailure(BROWSER_CHANNELS.focusPane, payload, () => {
+      const scope = requireScope(event)
+      if (!isRecord(payload) || typeof payload.paneId !== 'string') throw invalidParams()
+      const request: FocusPanePayload = { paneId: payload.paneId }
+      return manager.focusPane(scope.windowId, request.paneId)
+    })
+  )
+
+  // closePane 关闭窗格命令已随 2026-12-14 窗格关闭钮下线退役删除（窗格生命周期由
+  // 标签是否全部关闭驱动）
+
+  // popupTabMenu：tab 原生右键菜单（2026-12-14 交互调整，on 单向，照 popup-row-menu
+  // 先例）：renderer 传 tabId + 视口坐标，主进程守卫后组装 Menu.popup（OS 级绘制盖
+  // 过页面原生层，点任意位置关闭）。菜单点击直接在主进程执行 closeTab /
+  // closePaneTabs / closeTabsToRight——快照经 emitChange 广播闭环，不经 row-menu 的
+  // 回推编排（本菜单动作无渲染层编排面）。菜单项 enabled = tabMenuState 单源（呈现
+  // 态），真值守卫在原语内部（id 定位 no-op + 主窗最后留一守卫），呈现与守卫天然
+  // 一致。守卫失败 warn 后静默返回（on 单向通道惯例）
+  ipcMain.on(BROWSER_CHANNELS.popupTabMenu, (event, payload: unknown): void => {
+    const fail = (reason: string): void => {
+      console.warn(`[browser] tab 右键菜单请求被拒绝（${reason}）`)
+    }
+    let windowId: string
+    try {
+      windowId = manager.resolveSenderScope(event.sender).windowId
+    } catch (error) {
+      return fail(`来源窗口解析失败：${error instanceof Error ? error.message : String(error)}`)
+    }
+    if (!isRecord(payload)) return fail('载荷非法')
+    const tabId = typeof payload.tabId === 'string' ? payload.tabId : ''
+    const x = payload.x
+    const y = payload.y
+    if (tabId === '') return fail('tabId 非法')
+    if (
+      typeof x !== 'number' ||
+      typeof y !== 'number' ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      x < 0 ||
+      y < 0
+    ) {
+      return fail('坐标非法')
+    }
+    const state = manager.tabMenuState(windowId, tabId)
+    if (!state) return fail('标签不存在或不属来源窗口')
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win || win.isDestroyed()) return fail('发起窗口缺失')
+    // 坐标 clamp（popup-row-menu 先例）：越界锚点交给窗口内容尺寸收口，防原生菜单
+    // 定位到屏幕外不可见
+    const [contentW, contentH] = win.getContentSize()
+    const cx = Math.min(Math.max(Math.round(x), 0), Math.max(contentW - 1, 0))
+    const cy = Math.min(Math.max(Math.round(y), 0), Math.max(contentH - 1, 0))
+    const menu = new Menu()
+    menu.append(
+      new MenuItem({
+        label: t('browser.tabs.menu.close'),
+        enabled: state.closeCurrent,
+        click: () => {
+          manager.closeTab(tabId, windowId)
+        }
+      })
+    )
+    menu.append(
+      new MenuItem({
+        label: t('browser.tabs.menu.closeAll'),
+        enabled: state.closeAll,
+        click: () => {
+          manager.closePaneTabs(windowId, tabId)
+        }
+      })
+    )
+    menu.append(
+      new MenuItem({
+        label: t('browser.tabs.menu.closeRight'),
+        enabled: state.closeRight,
+        click: () => {
+          manager.closeTabsToRight(windowId, tabId)
+        }
+      })
+    )
+    menu.popup({ window: win, x: cx, y: cy })
+  })
 
   // toggleDevTools：无 payload，作用于来源窗口作用域的激活 Tab；无激活 Tab 时 manager 静默 no-op
   ipcMain.handle(BROWSER_CHANNELS.toggleDevTools, (event): BrowserSnapshot =>
@@ -498,18 +732,24 @@ export function registerBrowserIpc(
   )
 
   // dragStart：拖拽开始。命令语义守卫（来源作用域 + Tab 存在性 + payload 结构），
-  // 通过后交控制器开启拖拽会话与光标轮询；返回 OkResult——裁决结果在 dragEnd 取回
+  // 通过后交控制器开启拖拽会话与光标轮询；返回 OkResult——裁决结果在 dragEnd 取回。
+  // 分栏 B8：随行解析被拖 Tab 的源窗格 id（快照现查；requireTabId 已保证存在）——
+  // 源窗格标签栏/源窗格网页区 center 的 stayed 判定依据
   handleUpdateMutation(BROWSER_CHANNELS.dragStart, (event, payload: unknown): OkResult =>
     logFailure(BROWSER_CHANNELS.dragStart, payload, () => {
       const scope = requireScope(event)
       if (!isRecord(payload) || typeof payload.id !== 'string') throw invalidParams()
       requireTabId(scope.windowId, payload.id)
+      const sourcePaneId =
+        manager.getSnapshot(scope.windowId).tabs.find((tab) => tab.id === payload.id)?.paneId ??
+        null
       // 虚影描述可选携带（缺省 = 无虚影拖拽，功能不受影响）
       const preview = payload.preview === undefined ? undefined : parseDragPreview(payload.preview)
       dragController.dragStart({
         sessionId: scope.sessionId,
         tabId: payload.id,
         sourceWindowId: scope.windowId,
+        sourcePaneId,
         preview
       })
       return { ok: true }
@@ -546,15 +786,18 @@ export function registerBrowserIpc(
   )
 
   // dragInsert：目标窗插入位上报（阶段 10）。结构垃圾按命令口径拒绝（tabId string +
-  // index 有限非负整数）；通过结构守卫后按「hint 口径」处理——sender 解析出的 windowId
-  // 须等于当前活动拖拽会话的悬停窗且 tabId 匹配才存储，不符静默返回 ok（hint 是尽力
-  // 而为通道，陈旧属设计内常态：悬停已切走 / 会话已收尾 / 异窗上报都不是错误）
+  // paneId string + index 有限非负整数）；通过结构守卫后按「hint 口径」处理——sender
+  // 解析出的 windowId 须等于当前活动拖拽会话的悬停窗且 tabId 匹配才存储，不符静默
+  // 返回 ok（hint 是尽力而为通道，陈旧属设计内常态：悬停已切走 / 会话已收尾 / 异窗
+  // 上报都不是错误）。分栏 B8：paneId 透传 hint（dragEnd 标签栏裁决按窗格双匹配消费，
+  // 渲染层指示器已按窗格自守卫上报本窗格 paneId）
   handleUpdateMutation(BROWSER_CHANNELS.dragInsert, (event, payload: unknown): OkResult =>
     logFailure(BROWSER_CHANNELS.dragInsert, payload, () => {
       const scope = resolveScope(event)
       if (
         !isRecord(payload) ||
         typeof payload.tabId !== 'string' ||
+        typeof payload.paneId !== 'string' ||
         typeof payload.index !== 'number' ||
         !Number.isInteger(payload.index) ||
         payload.index < 0
@@ -563,16 +806,21 @@ export function registerBrowserIpc(
       }
       const hover = dragController.getDragHoverState()
       if (hover && hover.hoverWindowId === scope.windowId && hover.tabId === payload.tabId) {
-        dragController.setInsertHint({ windowId: scope.windowId, index: payload.index })
+        dragController.setInsertHint({
+          windowId: scope.windowId,
+          paneId: payload.paneId,
+          index: payload.index
+        })
       }
       return { ok: true }
     })
   )
 
   // reportTabstripRect：Tab 栏矩形上报（2026-09-25 拖出裁决阈值修订）。尽力而为
-  // 布局通道（同 dragInsert 口径）：结构垃圾按命令口径拒绝（四有限 number，零/负尺寸
-  // = TabStrip 卸载清条目），通过后按 sender 归属窗口存入控制器缓存——丢失/陈旧
-  // 上报的后果是该窗 Tab 栏不被命中（释放走建窗），TabStrip 重挂载/resize 即自愈。
+  // 布局通道（同 dragInsert 口径）：结构垃圾按命令口径拒绝（paneId string + 四有限
+  // number，零/负尺寸 = TabStrip 卸载清条目），通过后按 sender 归属窗口、按 paneId
+  // 分条存入控制器缓存（分栏 B8：每窗每窗格一条，裁决按窗格命中）——丢失/陈旧上报
+  // 的后果是该窗格 Tab 栏不被命中（释放走建窗），TabStrip 重挂载/resize 即自愈。
   // 作用域解析用 resolveScope（不要求激活会话）：主窗零会话空态 Tab 栏仍在，矩形
   // 须可上报
   ipcMain.handle(BROWSER_CHANNELS.reportTabstripRect, (event, payload: unknown): OkResult =>
@@ -580,6 +828,7 @@ export function registerBrowserIpc(
       const scope = resolveScope(event)
       if (
         !isRecord(payload) ||
+        typeof payload.paneId !== 'string' ||
         typeof payload.x !== 'number' ||
         typeof payload.y !== 'number' ||
         typeof payload.width !== 'number' ||
@@ -591,12 +840,18 @@ export function registerBrowserIpc(
       ) {
         throw invalidParams()
       }
-      dragController.setTabstripRect(scope.windowId, {
-        x: payload.x,
-        y: payload.y,
-        width: payload.width,
-        height: payload.height
-      })
+      dragController.setTabstripRect(
+        scope.windowId,
+        payload.paneId,
+        payload.width <= 0 || payload.height <= 0
+          ? null
+          : {
+              x: payload.x,
+              y: payload.y,
+              width: payload.width,
+              height: payload.height
+            }
+      )
       return { ok: true }
     })
   )
@@ -827,7 +1082,67 @@ export function registerBrowserIpc(
       })
   )
 
+  // —— 分栏布局选择器子窗域（2026-12-11 分栏 B7，契约见 shared/splitPicker.ts）——
+  // 身份解析：show/hide 复用建议子窗域的 requireOwnerWindow（宿主 shell 专属）；
+  // pick/passthrough 用 requireSplitPickerChildOwner（本池专属——建议/扩展面板/本池
+  // 三个子窗池各自独立，learn 反馈轮教训：身份白名单混查邻近池即全拒，且
+  // typecheck/lint/build 查不出）
+
+  /** 分栏选择器子窗身份解析：sender 须属分栏选择器子窗池，返回宿主 windowId 供定向转发 */
+  function requireSplitPickerChildOwner(event: IpcMainInvokeEvent): string {
+    const windowId = splitPickerWindows.resolveOwnerOf(event.sender)
+    if (windowId === null) throw new Error(t('errors.unknownCommandSource'))
+    return windowId
+  }
+
+  // split-picker-show：开/更新面板（幂等全量）。返回 canPresent：工作区下方空间放不下
+  // 整面板高度时主进程拒绝展示（不建不显），shell 据此不翻转开合态
+  ipcMain.handle(
+    SPLIT_PICKER_CHANNELS.show,
+    (event, payload: unknown): { ok: boolean; canPresent: boolean } =>
+      logFailure(SPLIT_PICKER_CHANNELS.show, payload, () => {
+        const windowId = requireOwnerWindow(event)
+        const canPresent = splitPickerWindows.show(windowId, parseSplitPickerShow(payload))
+        return { ok: true, canPresent }
+      })
+  )
+
+  // split-picker-hide：收起面板（无 payload，隐藏复用不销毁；blur 关闭由主进程推送 closed）
+  ipcMain.handle(SPLIT_PICKER_CHANNELS.hide, (event): OkResult =>
+    logFailure(SPLIT_PICKER_CHANNELS.hide, undefined, () => {
+      splitPickerWindows.hide(requireOwnerWindow(event))
+      return { ok: true }
+    })
+  )
+
+  // split-picker-pick：子窗点选布局项 / Esc 关闭上报 → 转发宿主 shell（双语义状态机
+  // 唯一在宿主 shell：pick → store.applySplitPreset，dismiss → 仅收面板。转发前同步
+  // 隐藏面板子窗，避免 macOS 上子窗延迟 hide 抢回宿主焦点——panel-pick 同款先例）
+  ipcMain.handle(SPLIT_PICKER_CHANNELS.pick, (event, payload: unknown): OkResult =>
+    logFailure(SPLIT_PICKER_CHANNELS.pick, payload, () => {
+      const windowId = requireSplitPickerChildOwner(event)
+      const pick = parseSplitPickerPick(payload)
+      splitPickerWindows.hide(windowId)
+      const owner = windowForId(windowId)
+      if (!owner) return { ok: true }
+      const forward: SplitPickerPickedPayload = pick
+      owner.webContents.send(SPLIT_PICKER_CHANNELS.picked, forward)
+      return { ok: true }
+    })
+  )
+
+  // split-picker-set-mouse-passthrough：子窗渲染端按光标位置切换阴影环带点击穿透——
+  // sender 必须是池内选择器子窗本人（requireSplitPickerChildOwner 白名单）
+  ipcMain.handle(SPLIT_PICKER_CHANNELS.setMousePassthrough, (event, payload: unknown): OkResult =>
+    logFailure(SPLIT_PICKER_CHANNELS.setMousePassthrough, payload, () => {
+      const windowId = requireSplitPickerChildOwner(event)
+      if (!isRecord(payload) || typeof payload.enabled !== 'boolean') throw invalidParams()
+      splitPickerWindows.setMousePassthrough(windowId, payload.enabled)
+      return { ok: true }
+    })
+  )
+
   console.log(
-    '[browser] IPC handlers 已注册（38 条通道：浏览器域 27 + 建议子窗域 7 + 扩展面板子窗域 4，含历史补全与页内查找各 2 条）'
+    '[browser] IPC handlers 已注册（50 条通道：浏览器域 32 + 建议子窗域 7 + 扩展面板子窗域 4 + 分栏选择器子窗域 7，含历史补全与页内查找各 2 条、分栏命令 5 条）'
   )
 }

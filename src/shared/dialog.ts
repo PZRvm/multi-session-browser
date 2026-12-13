@@ -83,6 +83,8 @@ import type { SessionProxyConfig } from './sessions'
 export const DIALOG_CHANNELS = {
   confirmDestructive: 'dialog:confirm-destructive',
   confirmWorkspaceDelete: 'dialog:confirm-workspace-delete',
+  // confirm-close-pane 通道（2026-12-11 分栏 B5 关闭窗格处置选择框）已随 2026-12-14
+  // 窗格关闭钮下线退役删除
   showWorkspacePicker: 'dialog:show-workspace-picker',
   workspacePickerPayload: 'dialog:workspace-picker-payload',
   workspacePickerPick: 'dialog:workspace-picker-pick',
@@ -125,6 +127,9 @@ export interface ConfirmWorkspaceDeletePayload {
  * 入参守卫失败/invoke 异常（renderer 薄封装吞错）等全部未确认路径
  */
 export type WorkspaceDeleteChoice = 'delete-all' | 'keep-sessions' | 'cancel'
+
+// confirm-close-pane 载荷/结论类型（ConfirmClosePanePayload / ClosePaneChoice /
+// ConfirmClosePaneResult）已随 2026-12-14 窗格关闭钮下线退役删除
 
 /** 建窗 query role 值与 main.tsx 角色分流单源（SETTINGS_WINDOW_ROLE 同款先例） */
 export const WORKSPACE_PICKER_WINDOW_ROLE = 'workspace-picker'

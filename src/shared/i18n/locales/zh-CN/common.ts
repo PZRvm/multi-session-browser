@@ -9,4 +9,5 @@ export const common = {
   /** 空白 Tab 标题（阶段六步骤 2 显式放行的键集扩展：主进程 manager 快照与 renderer
    * TabStrip 兜底共用，主进程侧经 t() 取词） */
   blankTabTitle: '新标签页'
+  // closePane 键族已随 2026-12-14 窗格关闭钮下线退役删除
 }
