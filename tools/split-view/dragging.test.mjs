@@ -31,7 +31,7 @@ const stubPlugin = {
 const { outputFiles } = await build({
   stdin: {
     contents: `
-      export { createTabDragController, dropZoneFor } from '${join(here, '../../src/main/browser/dragging.ts')}'
+      export { createTabDragController, dropZoneFor, dropZoneRect } from '${join(here, '../../src/main/browser/dragging.ts')}'
       export { createDropHighlight } from '${join(here, '../../src/main/browser/dropHighlight.ts')}'
       export { screen, WebContentsView } from '${stub('electron-drag.mjs')}'
     `,
@@ -44,8 +44,16 @@ const { outputFiles } = await build({
   plugins: [stubPlugin]
 })
 
-const { createTabDragController, dropZoneFor, createDropHighlight, screen, WebContentsView } =
-  await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`)
+const {
+  createTabDragController,
+  dropZoneFor,
+  dropZoneRect,
+  createDropHighlight,
+  screen,
+  WebContentsView
+} = await import(
+  `data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`
+)
 
 // —— 桩面工具 ——
 
@@ -216,6 +224,22 @@ test('dropZoneFor：四向 25% 边带与 center，边带边界含等号，平距
   assert.equal(dropZoneFor(5, 5, 30, 30), 'left')
   assert.equal(dropZoneFor(25, 5, 30, 30), 'right')
   assert.equal(dropZoneFor(5, 25, 30, 30), 'left')
+})
+
+test('dropZoneRect：四向落区各盖对应对半，center 保持整区（2026-12-14 高亮辨识度）', () => {
+  const rect = { x: 100, y: 50, width: 400, height: 200 }
+  assert.deepEqual(dropZoneRect(rect, 'left'), { x: 100, y: 50, width: 200, height: 200 })
+  assert.deepEqual(dropZoneRect(rect, 'right'), { x: 300, y: 50, width: 200, height: 200 })
+  assert.deepEqual(dropZoneRect(rect, 'top'), { x: 100, y: 50, width: 400, height: 100 })
+  assert.deepEqual(dropZoneRect(rect, 'bottom'), { x: 100, y: 150, width: 400, height: 100 })
+  assert.deepEqual(dropZoneRect(rect, 'center'), { x: 100, y: 50, width: 400, height: 200 })
+  // 带小数/奇数尺寸：精确对半（0.5 px 级别由高亮层 setBounds 取整收敛）
+  assert.deepEqual(dropZoneRect({ x: 0, y: 0, width: 5, height: 5 }, 'right'), {
+    x: 2.5,
+    y: 0,
+    width: 2.5,
+    height: 5
+  })
 })
 
 // —— 拖拽裁决矩阵（dragEnd 按上报坐标重算落点） ——
@@ -518,12 +542,17 @@ test('dropHighlight 挂/摘随落点切换：网页区命中挂载末位、标�
     sourceWindowId: 'main',
     sourcePaneId: PANE_A
   })
-  // 网页区命中 → 覆盖层挂 w2（透明底）并定位窗格矩形
+  // 网页区命中 → 覆盖层挂 w2（透明底）并定位「落区半区矩形」（2026-12-14 交互调整：
+  // 光标局部 x=10 在左侧 25% 边带 → left 半区，不再整窗格）
   assert.equal(w2.contentView.children.length, 1)
   const overlay = WebContentsView.instances[h.viewBase]
   assert.ok(w2.contentView.children.includes(overlay))
-  assert.deepEqual(overlay.bounds, { x: 0, y: 40, width: 400, height: 560 })
+  assert.deepEqual(overlay.bounds, { x: 0, y: 40, width: 200, height: 560 })
   assert.equal(overlay.backgroundColor, '#00000000')
+  // 同窗格内切到右侧边带 → 幂等重定位为 right 半区
+  screen.__cursor = { x: 1290, y: 300 }
+  await sleep(40)
+  assert.deepEqual(overlay.bounds, { x: 200, y: 40, width: 200, height: 560 })
   // 切到标签栏命中 → 摘（高亮层只服务网页区落点）
   screen.__cursor = { x: 1000, y: 20 }
   await sleep(40)
@@ -534,12 +563,12 @@ test('dropHighlight 挂/摘随落点切换：网页区命中挂载末位、标�
   assert.equal(w2.contentView.children.length, 1)
   assert.ok(w2.contentView.children.includes(overlay))
   assert.equal(WebContentsView.instances.length, h.viewBase + 1)
-  // 同窗切换窗格 → 幂等重定位（不换实例）
+  // 同窗切换窗格 → 幂等重定位（不换实例；pane2 光标局部 x=50 → left 半区）
   screen.__cursor = { x: 1350, y: 300 }
   await sleep(40)
   assert.equal(w2.contentView.children.length, 1)
   assert.ok(w2.contentView.children.includes(overlay))
-  assert.deepEqual(overlay.bounds, { x: 400, y: 40, width: 400, height: 560 })
+  assert.deepEqual(overlay.bounds, { x: 400, y: 40, width: 200, height: 560 })
   // Esc 收尾 → 清场
   await endDrag(h, 1350, 300, { canceled: true })
   assert.equal(w2.contentView.children.length, 0)

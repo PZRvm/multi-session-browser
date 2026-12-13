@@ -93,6 +93,32 @@ export function dropZoneFor(
   return best.zone
 }
 
+/**
+ * 落点高亮矩形纯函数（2026-12-14 交互调整）：窗格内容矩形 × 落区 → 高亮层绘制矩形
+ * ——四向落区只盖对应半区（left/right/top/bottom 各取一半），center（移入）保持
+ * 整矩形。与实际拆分结果同构（splitPane 对半切），高亮即拆分预览。导出供 node:test
+ * 直接断言矩阵
+ */
+export function dropZoneRect(
+  rect: { x: number; y: number; width: number; height: number },
+  zone: DropZone
+): { x: number; y: number; width: number; height: number } {
+  const halfW = rect.width / 2
+  const halfH = rect.height / 2
+  switch (zone) {
+    case 'left':
+      return { x: rect.x, y: rect.y, width: halfW, height: rect.height }
+    case 'right':
+      return { x: rect.x + halfW, y: rect.y, width: halfW, height: rect.height }
+    case 'top':
+      return { x: rect.x, y: rect.y, width: rect.width, height: halfH }
+    case 'bottom':
+      return { x: rect.x, y: rect.y + halfH, width: rect.width, height: halfH }
+    case 'center':
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+  }
+}
+
 /** 命中候选窗口：sessionId 为该窗对拖拽会话而言的归属（主窗口随当前激活会话，可 null） */
 interface HitCandidate {
   windowId: string
@@ -527,19 +553,21 @@ export function createTabDragController(deps: {
     return `${target.hoverWindowId}|${target.hoverPaneId}|${target.hoverZone ?? ''}`
   }
 
-  /** 高亮层随落点切换（仅 content 命中挂载；同窗内窗格切换 show 幂等重定位） */
+  /** 高亮层随落点切换（仅 content 命中挂载；同窗内窗格切换 show 幂等重定位）。
+   *  2026-12-14 交互调整：传 dropZoneRect(hit.rect, hit.zone) —— 四向落区只亮对应
+   *  半区矩形，center（移入）保持整区；zone 仅 content 命中非空，窄化后传入 */
   function applyHighlightTransition(active: DragSession, hit: PaneHit | null): void {
     const nextWindowId = hit !== null && hit.kind === 'content' ? hit.windowId : null
     if (active.highlightWindowId === nextWindowId) {
-      if (nextWindowId !== null && hit !== null && hit.rect !== null) {
-        dropHighlight.show(nextWindowId, hit.win, hit.rect)
+      if (nextWindowId !== null && hit !== null && hit.rect !== null && hit.zone !== null) {
+        dropHighlight.show(nextWindowId, hit.win, dropZoneRect(hit.rect, hit.zone))
       }
       return
     }
     if (active.highlightWindowId !== null) dropHighlight.hide(active.highlightWindowId)
     active.highlightWindowId = nextWindowId
-    if (nextWindowId !== null && hit !== null && hit.rect !== null) {
-      dropHighlight.show(nextWindowId, hit.win, hit.rect)
+    if (nextWindowId !== null && hit !== null && hit.rect !== null && hit.zone !== null) {
+      dropHighlight.show(nextWindowId, hit.win, dropZoneRect(hit.rect, hit.zone))
     }
   }
 
