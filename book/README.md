@@ -175,6 +175,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-空页面会话副标题.md](changelogs/2026-12/2026-12-11-空页面会话副标题.md) — 会话备注与页面标题都为空时显示三语未打开页面占位，保持数据种子与克隆语义
 - [2026-12-11-网页圆角复现与方案边界.md](changelogs/2026-12/2026-12-11-网页圆角复现与方案边界.md) — 实机确认网页底角回归，记录父 View 裁切限制，等待用户选择修复范围
 - [2026-12-12-会话内分栏.md](changelogs/2026-12/2026-12-12-会话内分栏.md) — 浏览区支持 1–4 窗格分栏，随会话恢复集落盘
+- [2026-12-14-分栏交互调整.md](changelogs/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单三选项、拖拽落点高亮改四向半区矩形
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -286,7 +287,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (26)**
+**Open (27)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -314,6 +315,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-停靠DevTools拖动反馈待复现.md](notes/issue/2026-12/2026-12-11-停靠DevTools拖动反馈待复现.md) — 官方 DevTools 拖动条在 Shadow DOM 中可用，用户无法拖动的实际平台与输入条件仍待确认
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
 - [2026-12-12-会话内分栏审查.md](notes/issue/2026-12/2026-12-12-会话内分栏审查.md) — 会话内分栏 Phase 5 代码审查记录：0 高 / 2 中 / 9 低，含 11 项清单逐项结论（只记录不修）
+- [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整 Phase 5 代码审查记录：0 高 / 0 中 / 3 低，含 11 项清单逐项结论（只记录不修）
 
 **Resolved (144)**
 
@@ -866,4 +868,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 729 documents -->
+<!-- 731 documents -->
