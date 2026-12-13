@@ -800,6 +800,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-会话内分栏.md](plans/2026-12-11-会话内分栏.md) — 会话内分栏的 L 级开发计划——需求与用户裁决、影响面、窗格模型设计、十一步构建顺序与测试矩阵
 - [2026-12-11-底角色差修复.md](plans/2026-12-11-底角色差修复.md) — 恢复原生底角裁切外的界面底图，消除透明材质与阴影断层，保留两个底角圆弧
 - [2026-12-11-网页底角原生裁切.md](plans/2026-12-11-网页底角原生裁切.md) — 保留网页顶部直角和底部双圆角，先验证 macOS 原生裁切再落实构建与回归
+- [2026-12-14-分栏交互调整.md](plans/2026-12-14-分栏交互调整.md) — 分栏交互调整的 L 级计划——窗格关闭钮下线与整条 close-pane 链路移除、tab 右键原生菜单、拖拽落点高亮改四向半区矩形
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -865,4 +866,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 728 documents -->
+<!-- 729 documents -->
