@@ -271,14 +271,25 @@ function TabItem({
         // tab 原生右键菜单（2026-12-14 交互调整）：preventDefault 压制系统默认菜单，
         // 弹出主进程 Menu.popup（照会话行原生菜单先例，OS 级绘制盖过页面原生层）。
         // 右键 pointerdown 已先行经窗格根 capture 发 focus-pane（SplitView B4 时序），
-        // 菜单动作按 tabId 定位不依赖激活位，两者无竞态
+        // 菜单动作按 tabId 定位不依赖激活位，两者无竞态。
+        // 本 Tab 手势进行中（armed 按住未动 / reordering 栏内重排 / dragging 拖出）
+        // 不弹菜单：菜单动作可能关掉正被拖拽的 Tab 破坏拖拽会话，且菜单抢输入会打断
+        // 手势收尾（他 Tab 手势中的右键不在此守卫面内——菜单只作用于被右键的 Tab，
+        // 重排参与标签被关由 reorderTabs 整单拒绝 + 预览回滚自愈）
+        if (gestureRef.current.mode !== 'idle') {
+          e.preventDefault()
+          return
+        }
         e.preventDefault()
         window.api.browser.popupTabMenu({ tabId: tab.id, x: e.clientX, y: e.clientY })
       }}
       onPointerDown={(e) => {
         // 仅主键、且落点不在关闭钮上（关闭钮自有点击语义）；已有手势进行中忽略；
-        // 新手势开启即清上一轮吞 click 残留（click 未随拖拽派发的罕见路径）
+        // 新手势开启即清上一轮吞 click 残留（click 未随拖拽派发的罕见路径）。
+        // macOS ctrl+click = 右键等效（contextmenu 语义）：不进左键手势，交由
+        // onContextMenu 弹菜单（平台标记见 main.tsx 的 body[data-os]）
         if (e.button !== 0) return
+        if (e.ctrlKey && document.body.dataset.os === 'mac') return
         if ((e.target as HTMLElement).closest('.chrome-tab-close')) return
         suppressClickRef.current = false
         const g = gestureRef.current

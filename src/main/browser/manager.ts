@@ -1900,6 +1900,11 @@ export function createTabManager(
     return buildSnapshot(windowId)
   }
 
+  /** 锚点所在窗格的标签创建序（tab 右键菜单三原语共用的窗格序单源） */
+  function paneOrderOf(windowId: string, paneId: string): string[] {
+    return scopedTabIds(windowId).filter((id) => tabs.get(id)?.paneId === paneId)
+  }
+
   /**
    * 批量拆除（tab 右键菜单批量关闭共用，与 closeTab 单关拆除同序）：删槽 → 释放
    * 全屏槽位 → 摘 view → 关 DevTools → 销毁 webContents。调用方负责收口
@@ -1930,7 +1935,7 @@ export function createTabManager(
     const anchor = tabs.get(tabId)
     if (!anchor || anchor.windowId !== windowId) return null
     const windowOrder = scopedTabIds(windowId)
-    const paneOrder = windowOrder.filter((id) => tabs.get(id)?.paneId === anchor.paneId)
+    const paneOrder = paneOrderOf(windowId, anchor.paneId)
     const isMain = windowId === WINDOW_ID_MAIN
     const closeCurrent = !(isMain && windowOrder.length <= 1)
     const closeAll = paneOrder.length > (isMain && windowOrder.length === paneOrder.length ? 1 : 0)
@@ -1950,7 +1955,7 @@ export function createTabManager(
     if (!anchor || anchor.windowId !== windowId) return buildSnapshot(windowId)
     const paneId = anchor.paneId
     const windowOrder = scopedTabIds(windowId)
-    const paneOrder = windowOrder.filter((id) => tabs.get(id)?.paneId === paneId)
+    const paneOrder = paneOrderOf(windowId, paneId)
     let ids = paneOrder
     if (windowId === WINDOW_ID_MAIN && windowOrder.length === ids.length) {
       ids = ids.filter((id) => id !== tabId)
@@ -1958,10 +1963,17 @@ export function createTabManager(
     if (ids.length === 0) return buildSnapshot(windowId)
     teardownTabs(ids)
     removePaneIfEmpty(paneId, windowId)
-    // 唯一窗格保留路径（守卫后锚点仍在窗格）：激活槽被关掉的激活锚点
     if (tabs.has(tabId)) {
+      // 唯一窗格保留路径（守卫后锚点仍在窗格）：激活槽被关掉的激活锚点
       const slot = activeByPane.get(paneId) ?? null
       if (slot === null || !tabs.has(slot)) activate(tabId, windowId)
+    } else {
+      // 锚点已随窗格关闭：唯一窗格保留（独立窗单窗格）时 removePaneIfEmpty 因唯一叶
+      // 早退不清槽——照 closeTab 口径清激活槽，防快照 activeTabId 指向已销毁 Tab（I3）
+      const layout = layoutByWindow.get(windowId)
+      if (layout && leavesInOrder(layout).some((leaf) => leaf.paneId === paneId)) {
+        activeByPane.set(paneId, null)
+      }
     }
     emitChange()
     return buildSnapshot(windowId)
@@ -1976,7 +1988,7 @@ export function createTabManager(
     if (htmlFullscreenByWindow.has(windowId)) return buildSnapshot(windowId)
     const anchor = tabs.get(tabId)
     if (!anchor || anchor.windowId !== windowId) return buildSnapshot(windowId)
-    const paneOrder = scopedTabIds(windowId).filter((id) => tabs.get(id)?.paneId === anchor.paneId)
+    const paneOrder = paneOrderOf(windowId, anchor.paneId)
     const ids = paneOrder.slice(paneOrder.indexOf(tabId) + 1)
     if (ids.length === 0) return buildSnapshot(windowId)
     teardownTabs(ids)

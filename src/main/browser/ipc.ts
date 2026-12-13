@@ -1,7 +1,7 @@
 import { handleUpdateMutation } from '../updatePreparation'
-// 浏览器 IPC handlers：五十一条通道（浏览器域 33 条（27 命令 + 6 推送，含分栏命令
+// 浏览器 IPC handlers：五十条通道（浏览器域 32 条（26 命令 + 6 推送，含分栏命令
 // apply-split-preset / split-pane / set-split-ratio / focus-pane 与 tab 右键菜单
-// popup-tab-menu）+ 建议子窗域
+// popup-tab-menu——本通道为 close-pane 退役后的 1:1 置换，总数不变）+ 建议子窗域
 // 7 条（原生子窗口化专项：4 命令 + 3 推送）+ 扩展面板子窗域 4 条 + 分栏选择器子窗域
 // 7 条（2026-12-11 分栏 B7：3 命令 + 4 推送/承载））的装配层。
 // 命令一律先经 registry.resolveSenderScope 按来源窗口解析作用域——主窗口来源

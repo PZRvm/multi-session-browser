@@ -679,7 +679,8 @@ test('closePaneTabs：多窗格全关移除窗格、webContents 销毁、单次�
   )
   assert.equal(s3.tabs.length, 2)
   assert.equal(wcOf(h, t2).isDestroyed(), true)
-  assert.ok(pushes <= 2, `快照推送次数异常：${pushes}`)
+  // 单次 emitChange 收口（严格 1 次；拆除路径内部无 emit）
+  assert.equal(pushes, 1, `快照推送次数异常：${pushes}`)
 })
 
 test('closePaneTabs：主窗唯一窗格整窗即窗格时保留锚点（最后留一守卫）', () => {
@@ -708,6 +709,8 @@ test('closePaneTabs：独立窗单窗格全关至空（窗格保留，收口走 
   const t2 = h.manager.newUserTab('win-1').activeTabId
   const s3 = h.manager.closePaneTabs('win-1', t1)
   assert.equal(s3.tabs.length, 0)
+  // 唯一窗格保留路径：激活槽须清空（快照 activeTabId 不得指向已销毁 Tab，I3）
+  assert.equal(s3.activeTabId, null)
   assert.equal(wcOf(h, t1).isDestroyed(), true)
   assert.equal(wcOf(h, t2).isDestroyed(), true)
 })

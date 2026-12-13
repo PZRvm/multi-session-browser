@@ -45,6 +45,10 @@
 // allowedDropZones 单源）；窗格分栏按钮与拖拽落区按可拆性退化；新增 split-pane 命令
 //（窗格按钮径的方向拆分，见 SplitPaneCommandPayload）。旧数据里的 three 形态天然满足
 // 逐层交替，仍可渲染。
+// 2026-12-14 分栏交互调整（修订记录 = book/plans/2026-12-14-分栏交互调整.md）：
+// close-pane 命令、dialog:confirm-close-pane 与 settings:set-close-pane-action 三通道
+// 整链路退役（窗格生命周期由标签是否全部关闭驱动）；新增 popup-tab-menu on 单向通道
+//（tab 原生右键菜单，菜单点击在主进程直连执行，快照广播闭环，见 PopupTabMenuPayload）。
 
 import type { DropZone, SplitNode, SplitPreset } from './splitLayout'
 
