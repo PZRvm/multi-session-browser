@@ -1287,41 +1287,47 @@ test('restore 后 newTab：paneId 命中落指定窗格、不在树中回退焦�
 // 缺陷：分栏后同窗口多个 BottomRoundedContainer 各自调单矩形桥，蒙版状态按窗口
 // 存一份，后到者清掉先到者——四宫格下只有「最后调用」的那个窗格有圆弧。修复后
 // 由 manager 聚合全部挂入容器的矩形，一次写入多矩形入口。
+// 平台门控：原生桥仅 darwin 生效（nativeBottomCorners 对非 darwin 直接 return），
+// 非 macOS runner 断言桥调用必败——与 browser-corners smoke 的「仅 macOS」口径一致。
 
-test('原生底角：四窗格一次聚合写入 4 个矩形，而非逐容器互相覆盖', () => {
-  const h = createHarness()
-  h.manager.newTab('https://a.example')
-  h.manager.applySplitPreset('main', 'quad')
-  const snap = h.manager.getSnapshot('main')
-  const leaves = leavesInOrder(snap.layout)
-  assert.equal(leaves.length, 4)
-  takeCornerCalls()
-  // 触发一次全窗布局应用（setBounds 载荷 → applyWindowLayout → 聚合）
-  h.manager.setBounds(
-    {
-      container: { x: 0, y: 0, width: 800, height: 600 },
-      panes: leaves.map((leaf, index) => ({
-        paneId: leaf.paneId,
-        rect: { x: (index % 2) * 400, y: Math.floor(index / 2) * 300, width: 400, height: 300 }
-      }))
-    },
-    'main'
-  )
-  // 聚合语义：本次只应有 1 次写入、且该次携带全部 4 个窗格矩形
-  const writes = takeCornerCalls()
-  const windowWrites = writes.filter((call) => call.window === h.windows.get('main'))
-  assert.equal(windowWrites.length, 1, '应为一次聚合写入')
-  assert.equal(windowWrites[0].rects.length, 4, '应一次携带 4 个窗格矩形')
-  assert.deepEqual(
-    windowWrites[0].rects.map((rect) => rect.x).sort((a, b) => a - b),
-    [0, 0, 400, 400],
-    '四个窗格的矩形坐标都进入蒙版'
-  )
-  assert.ok(
-    windowWrites[0].rects.every((rect) => rect.radius > 0),
-    '非全屏下每个窗格都带正半径（两底角圆弧）'
-  )
-})
+test(
+  '原生底角：四窗格一次聚合写入 4 个矩形，而非逐容器互相覆盖',
+  { skip: process.platform !== 'darwin' && '原生桥仅 macOS 生效' },
+  () => {
+    const h = createHarness()
+    h.manager.newTab('https://a.example')
+    h.manager.applySplitPreset('main', 'quad')
+    const snap = h.manager.getSnapshot('main')
+    const leaves = leavesInOrder(snap.layout)
+    assert.equal(leaves.length, 4)
+    takeCornerCalls()
+    // 触发一次全窗布局应用（setBounds 载荷 → applyWindowLayout → 聚合）
+    h.manager.setBounds(
+      {
+        container: { x: 0, y: 0, width: 800, height: 600 },
+        panes: leaves.map((leaf, index) => ({
+          paneId: leaf.paneId,
+          rect: { x: (index % 2) * 400, y: Math.floor(index / 2) * 300, width: 400, height: 300 }
+        }))
+      },
+      'main'
+    )
+    // 聚合语义：本次只应有 1 次写入、且该次携带全部 4 个窗格矩形
+    const writes = takeCornerCalls()
+    const windowWrites = writes.filter((call) => call.window === h.windows.get('main'))
+    assert.equal(windowWrites.length, 1, '应为一次聚合写入')
+    assert.equal(windowWrites[0].rects.length, 4, '应一次携带 4 个窗格矩形')
+    assert.deepEqual(
+      windowWrites[0].rects.map((rect) => rect.x).sort((a, b) => a - b),
+      [0, 0, 400, 400],
+      '四个窗格的矩形坐标都进入蒙版'
+    )
+    assert.ok(
+      windowWrites[0].rects.every((rect) => rect.radius > 0),
+      '非全屏下每个窗格都带正半径（两底角圆弧）'
+    )
+  }
+)
 
 /** 上报一套完整窗格矩形（渲染层 setBounds 载荷的最小等价物） */
 function reportPanes(harness, rects) {
@@ -1334,37 +1340,45 @@ function reportPanes(harness, rects) {
   )
 }
 
-test('原生底角：切走会话全部摘下后清除蒙版（空集），切回重挂恢复逐窗格裁切', () => {
-  const h = createHarness()
-  h.manager.newTab('https://a.example')
-  const snap = h.manager.applySplitPreset('main', 'two-columns')
-  const [left, right] = leavesInOrder(snap.layout)
-  // 先上报有效窗格矩形：裁切只作用于有尺寸的窗格（零尺寸窗格不参与，符合预期）
-  reportPanes(h, [
-    { paneId: left.paneId, rect: { x: 0, y: 0, width: 400, height: 600 } },
-    { paneId: right.paneId, rect: { x: 408, y: 0, width: 392, height: 600 } }
-  ])
-  h.manager.attachToWindow('main')
-  const mainWin = h.windows.get('main')
-  takeCornerCalls()
-  h.manager.detachFromWindow('main')
-  const afterDetach = takeCornerCalls().filter((call) => call.window === mainWin)
-  assert.equal(afterDetach.length, 1)
-  assert.equal(afterDetach[0].rects.length, 0, '全部摘下后应清除蒙版')
-  h.manager.attachToWindow('main')
-  const afterAttach = takeCornerCalls().filter((call) => call.window === mainWin)
-  assert.equal(afterAttach.length, 1)
-  assert.equal(afterAttach[0].rects.length, 2, '切回重挂恢复两窗格裁切')
-})
+test(
+  '原生底角：切走会话全部摘下后清除蒙版（空集），切回重挂恢复逐窗格裁切',
+  { skip: process.platform !== 'darwin' && '原生桥仅 macOS 生效' },
+  () => {
+    const h = createHarness()
+    h.manager.newTab('https://a.example')
+    const snap = h.manager.applySplitPreset('main', 'two-columns')
+    const [left, right] = leavesInOrder(snap.layout)
+    // 先上报有效窗格矩形：裁切只作用于有尺寸的窗格（零尺寸窗格不参与，符合预期）
+    reportPanes(h, [
+      { paneId: left.paneId, rect: { x: 0, y: 0, width: 400, height: 600 } },
+      { paneId: right.paneId, rect: { x: 408, y: 0, width: 392, height: 600 } }
+    ])
+    h.manager.attachToWindow('main')
+    const mainWin = h.windows.get('main')
+    takeCornerCalls()
+    h.manager.detachFromWindow('main')
+    const afterDetach = takeCornerCalls().filter((call) => call.window === mainWin)
+    assert.equal(afterDetach.length, 1)
+    assert.equal(afterDetach[0].rects.length, 0, '全部摘下后应清除蒙版')
+    h.manager.attachToWindow('main')
+    const afterAttach = takeCornerCalls().filter((call) => call.window === mainWin)
+    assert.equal(afterAttach.length, 1)
+    assert.equal(afterAttach[0].rects.length, 2, '切回重挂恢复两窗格裁切')
+  }
+)
 
-test('原生底角：HTML 全屏期间半径归零（画布扩满整窗）', () => {
-  const h = createHarness()
-  const first = h.manager.newTab('https://a.example')
-  h.manager.attachToWindow('main')
-  takeCornerCalls()
-  wcOf(h, first.activeTabId).__emit('enter-html-full-screen')
-  const during = takeCornerCalls().filter((call) => call.window === h.windows.get('main'))
-  assert.equal(during.length, 1)
-  assert.equal(during[0].rects.length, 1)
-  assert.equal(during[0].rects[0].radius, 0, '全屏时不应裁切底角')
-})
+test(
+  '原生底角：HTML 全屏期间半径归零（画布扩满整窗）',
+  { skip: process.platform !== 'darwin' && '原生桥仅 macOS 生效' },
+  () => {
+    const h = createHarness()
+    const first = h.manager.newTab('https://a.example')
+    h.manager.attachToWindow('main')
+    takeCornerCalls()
+    wcOf(h, first.activeTabId).__emit('enter-html-full-screen')
+    const during = takeCornerCalls().filter((call) => call.window === h.windows.get('main'))
+    assert.equal(during.length, 1)
+    assert.equal(during[0].rects.length, 1)
+    assert.equal(during[0].rects[0].radius, 0, '全屏时不应裁切底角')
+  }
+)
