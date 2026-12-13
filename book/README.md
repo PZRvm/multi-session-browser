@@ -561,6 +561,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-原生桥构建脚本无CLI入口.md](notes/learn/2026-12/2026-12-11-原生桥构建脚本无CLI入口.md) — build-browser-corners 脚本只导出函数无 CLI 入口，裸跑 node scripts/build-browser-corners.mjs 是无操作
 - [2026-12-11-父View圆角不会裁切原生网页子视图.md](notes/learn/2026-12/2026-12-11-父View圆角不会裁切原生网页子视图.md) — macOS 实测两层 View 的圆角不裁切原生网页子视图，必须检查底角像素而非只验证 bounds
 - [2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md](notes/learn/2026-12/2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md) — 原生层验收的两个陷阱——窗口被遮挡时系统截屏截到的是别的窗口，以及脚本改写 CSS 自定义属性后含它的 calc 不一定重算
+- [2026-12-13-原生告警统一走warnings通道过滤器.md](notes/learn/2026-12/2026-12-13-原生告警统一走warnings通道过滤器.md) — Electron 原生层刷屏告警统一在 warnings.ts 的 warning 通道过滤器加折叠规则；原生告警文本末尾带换行，逐行解析前必须滤空行
 - [2026-12-13-首涂死路注释与错误噪音.md](notes/learn/2026-12/2026-12-13-首涂死路注释与错误噪音.md) — 注释描述的降级路径如果从不成功就是死路——被 catch 吞掉的「预期瞬时错误」仍会刷成用户可见噪音
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
@@ -864,4 +865,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 727 documents -->
+<!-- 728 documents -->
