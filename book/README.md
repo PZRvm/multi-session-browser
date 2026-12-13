@@ -565,6 +565,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md](notes/learn/2026-12/2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md) — 原生层验收的两个陷阱——窗口被遮挡时系统截屏截到的是别的窗口，以及脚本改写 CSS 自定义属性后含它的 calc 不一定重算
 - [2026-12-13-原生告警统一走warnings通道过滤器.md](notes/learn/2026-12/2026-12-13-原生告警统一走warnings通道过滤器.md) — Electron 原生层刷屏告警统一在 warnings.ts 的 warning 通道过滤器加折叠规则；原生告警文本末尾带换行，逐行解析前必须滤空行
 - [2026-12-13-首涂死路注释与错误噪音.md](notes/learn/2026-12/2026-12-13-首涂死路注释与错误噪音.md) — 注释描述的降级路径如果从不成功就是死路——被 catch 吞掉的「预期瞬时错误」仍会刷成用户可见噪音
+- [2026-12-14-唯一叶早退不清激活槽.md](notes/learn/2026-12/2026-12-14-唯一叶早退不清激活槽.md) — manager 批量关闭窗格时 removePaneIfEmpty 的唯一叶早退不清激活槽，快照残留 stale id
+- [2026-12-14-手势中右键与ctrl点按.md](notes/learn/2026-12/2026-12-14-手势中右键与ctrl点按.md) — tab 指针手势进行中右键要挡原生菜单；macOS ctrl+click 是右键等效须让位 contextmenu
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
 ### notes/review-todo/
@@ -729,6 +731,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-网页打开后的双底角圆角.md](notes/summary/2026-12/2026-12-11-网页打开后的双底角圆角.md) — 修复 macOS 网页打开后底角变直，主窗独立窗和停靠 DevTools 保持双底角圆弧，记录平台待测范围
 - [2026-12-11-通透重构回归修复与发版.md](notes/summary/2026-12/2026-12-11-通透重构回归修复与发版.md) — 合并前审查拦下两处通透重构回归——模态 sheet 高度公式整体失配与英文勾选标签溢出——修复、实测与发版记录
 - [2026-12-12-会话内分栏.md](notes/summary/2026-12/2026-12-12-会话内分栏.md) — 会话内分栏交付报告——1–4 窗格、拖拽拆分、关闭窗格选择框、落盘 v6 与验证证据清单
+- [2026-12-14-分栏交互调整.md](notes/summary/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单与拖拽高亮半区的功能报告——三项交互调整、审查修复轮与验证证据
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
@@ -868,4 +871,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 731 documents -->
+<!-- 734 documents -->
