@@ -50,7 +50,9 @@ function paint(window: BrowserWindow, state: CornerState): void {
     rectsFlat.push(rect.x, rect.y, rect.width, rect.height, rect.radius)
     if (rect.radius > 0) roundedCount++
   }
-  // 布局刚变化、缓存底图数量对不上时先不带图应用蒙版，等 refresh 采样后补齐
+  // 底图数不符时传空数组：仅全 0 半径（无圆角）布局合法（0 === 0×2 过桥校验，兼作旧
+  // 蒙版清理）；圆角>0 时桥必抛「缺少界面底图」——调用方须保证底图就绪或交给 refresh
+  // 采样补画，不要带空图直涂（2026-12-13 用户报告的启动刷错根因）。
   const images = state.images && state.images.length === roundedCount * 2 ? state.images : []
   if (!bridge.applyMulti(window.getNativeWindowHandle(), rectsFlat, images))
     throw new Error('未找到可裁切的窗口合成层，或已有其他蒙版')
@@ -147,11 +149,16 @@ export function applyNativeBottomCornersList(window: BrowserWindow, rects: Corne
   const state = ensureState(window)
   state.rects = rects.map((rect) => ({ ...rect }))
   state.revision++
-  if (!hasRoundedRect(state)) state.images = null
-  try {
-    paint(window, state)
-  } catch (error) {
-    warnPaint(error)
+  const roundedCount = state.rects.filter((rect) => rect.radius > 0).length
+  // 底图未就绪（首次绘制/圆角数变化后）时跳过直涂——桥硬性校验底图数 = 圆角矩形×2，
+  // 带空图调桥必抛「缺少界面底图」（从不成功的死路），实际生效的补画一直在 refresh。
+  // 仅全 0 半径（无圆角）布局例外：空图合法，涂一层无裁切蒙版兼作旧蒙版清理。
+  if (roundedCount === 0 || (state.images !== null && state.images.length === roundedCount * 2)) {
+    try {
+      paint(window, state)
+    } catch (error) {
+      warnPaint(error)
+    }
   }
   void refresh(window, state)
 }
