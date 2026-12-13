@@ -1195,15 +1195,7 @@ export function createSessionBrowserRegistry(deps: {
     return manager ? manager.setSplitRatio(windowId, nodeId, ratio) : emptySnapshot()
   }
 
-  /** 关闭窗格（分栏，2026-12-11）：路由到作用域 manager。 */
-  function closePane(
-    windowId: string,
-    paneId: string,
-    action: 'close-tabs' | 'merge'
-  ): BrowserSnapshot {
-    const manager = scopedManager(windowId)
-    return manager ? manager.closePane(windowId, paneId, action) : emptySnapshot()
-  }
+  // closePane 路由已随 2026-12-14 窗格关闭钮下线退役删除
 
   function attachToWindow(windowId: string = WINDOW_ID_MAIN): void {
     // 路由到作用域 manager（主窗口重开由 index.ts 调用、独立窗口就绪由 windows.ts 回调
@@ -1497,7 +1489,6 @@ export function createSessionBrowserRegistry(deps: {
     applySplitPreset,
     splitPaneAt,
     setSplitRatio,
-    closePane,
     toggleDevTools,
     closeDevTools,
     getActiveWebContents,

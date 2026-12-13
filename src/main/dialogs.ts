@@ -6,17 +6,14 @@
 // 参数过来）。本模块只确认不执行：不落盘、不触碰会话快照与分区，删除由
 // sessions:delete / sessions:delete-batch / workspaces:delete 既有通道闭环
 // （confirmWorkspaceDelete 的 delete-all 结论由 renderer 编排 delete-batch →
-// workspaces:delete 两通道，见该 handler 注释）。2026-12-11 分栏 B5 增
-// confirmClosePane（关闭窗格处置三选 + 记住选择复选框），同「只确认不执行」口径。
+// workspaces:delete 两通道，见该 handler 注释）。confirmClosePane（2026-12-11 分栏
+// B5 关闭窗格处置选择框）已随 2026-12-14 窗格关闭钮下线退役删除。
 
 import { BrowserWindow, dialog, ipcMain, nativeImage } from 'electron'
 import type { MessageBoxOptions, NativeImage } from 'electron'
 import dialogIcon from '../../resources/icon.png?asset'
 import {
   DIALOG_CHANNELS,
-  type ClosePaneChoice,
-  type ConfirmClosePanePayload,
-  type ConfirmClosePaneResult,
   type ConfirmDestructivePayload,
   type ConfirmKind,
   type ConfirmWorkspaceDeletePayload,
@@ -90,15 +87,6 @@ function parseWorkspaceDeletePayload(payload: unknown): ConfirmWorkspaceDeletePa
   return { name: clampDisplayName(name), count: clampDisplayCount(count) }
 }
 
-/** confirmClosePane 入参守卫：count 有限数 ≥0（显示面 clamp 兜底，口径同
- * parseWorkspaceDeletePayload；非法不抛错、返回 null 由调用方按 cancel 结算） */
-function parseClosePanePayload(payload: unknown): ConfirmClosePanePayload | null {
-  if (!isRecord(payload)) return null
-  const count = payload.count
-  if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) return null
-  return { count: clampDisplayCount(count) }
-}
-
 /** 按 kind 组装标题、正文与确认钮文案键（键复用各场景命名空间原位文案，i18n 零新增；
  * workspace-delete 分支已随 2026-09-24 三态通道退役、sessions-batch-close 分支已随
  * 2026-10-23 批量退役删除；factory-reset 分支 2026-10-31 增量——后果三条为全局
@@ -127,11 +115,12 @@ function composeText(payload: ConfirmDestructivePayload): {
 }
 
 /**
- * 注册弹框辅通道（index.ts 装配点注入）：deps.isShellWindow 为 sender 校验谓词——
- * 仅主窗口或登记在册的独立窗口（windows 登记表绑定会话非空）可弹选择框，其余来源
- * 按取消结算并留痕（confirmClosePane 增量引入，拆分通道暴露面收紧）
+ * 注册弹框辅通道（index.ts 装配点装配）：仅主窗口或登记在册的独立窗口（windows
+ * 登记表绑定会话非空）可弹选择框，其余来源
+ * 拒绝并留痕。confirmClosePane 的 sender 校验谓词（deps.isShellWindow 注入）已随
+ * 2026-12-14 窗格关闭钮下线退役删除，恢复同类通道时再回注装配点
  */
-export function registerDialogIpc(deps: { isShellWindow: (win: BrowserWindow) => boolean }): void {
+export function registerDialogIpc(): void {
   ipcMain.handle(DIALOG_CHANNELS.confirmDestructive, (event, payload: unknown) =>
     logFailureAsync(
       DIALOG_CHANNELS.confirmDestructive,
@@ -215,61 +204,7 @@ export function registerDialogIpc(deps: { isShellWindow: (win: BrowserWindow) =>
       'dialog'
     )
   )
-  // confirmClosePane（2026-12-11 分栏 B5）：关闭窗格处置选择框——「取消 / 并入相邻
-  // 窗格 / 全部关闭」三键 + 「记住选择」复选框。只确认不执行：merge/close-tabs 由
-  // renderer 依结论编排 browser:close-pane 闭环，remember=true 时再发
-  // settings:set-close-pane-action 写偏好；勾选后选取消不记（cancel 时 remember 恒
-  // false，复选框事实不上浮）。取消为安全默认按钮（用户裁决 2026-09-18 同口径：
-  // Enter/Esc 均等同取消）
-  ipcMain.handle(DIALOG_CHANNELS.confirmClosePane, (event, payload: unknown) =>
-    logFailureAsync(
-      DIALOG_CHANNELS.confirmClosePane,
-      payload,
-      async (): Promise<ConfirmClosePaneResult> => {
-        // 入参守卫拒绝（count 非有限数或 <0）→ 按取消结算，零副作用（不抛错——
-        // 拒绝语义即「不做任何处置」）
-        const parsed = parseClosePanePayload(payload)
-        if (!parsed) {
-          console.warn('[dialog] confirmClosePane 入参非法，按取消结算')
-          return { choice: 'cancel', remember: false }
-        }
-        // 宿主窗缺失 / sender 非壳层窗（主窗或登记在册独立窗口之外，设置窗、建议
-        // 子窗等一律拒）→ 按取消结算
-        const win = BrowserWindow.fromWebContents(event.sender)
-        if (!win || !deps.isShellWindow(win)) {
-          console.warn('[dialog] confirmClosePane sender 非壳层窗口，按取消结算')
-          return { choice: 'cancel', remember: false }
-        }
-        const icon = dialogIconForDarwin()
-        // 「取消」为安全默认按钮；buttons[0]=取消（defaultId/cancelId 同指）、
-        // [1]=并入相邻窗格、[2]=全部关闭；checkbox 默认不勾；弹框挂在发起窗口上
-        // （模态期间网页区保持可见）。按钮的屏幕视觉次序存在平台差异，语义以
-        // response 值为准绳
-        const { response, checkboxChecked } = await dialog.showMessageBox(win, {
-          type: 'warning',
-          message: t('common.closePane.title'),
-          detail: t('common.closePane.detail', { n: parsed.count }),
-          icon,
-          buttons: [
-            t('common.cancel'),
-            t('common.closePane.merge'),
-            t('common.closePane.closeAll')
-          ],
-          defaultId: 0,
-          cancelId: 0,
-          noLink: true,
-          checkboxLabel: t('common.closePane.remember'),
-          checkboxChecked: false
-        })
-        // response 1 → merge、2 → close-tabs、其余（0/Esc/关框）→ cancel；cancel
-        // 时 remember 恒 false（勾选后选取消不记），非 cancel 时复选框事实原样返回
-        let choice: ClosePaneChoice = 'cancel'
-        if (response === 1) choice = 'merge'
-        else if (response === 2) choice = 'close-tabs'
-        return { choice, remember: choice === 'cancel' ? false : checkboxChecked }
-      },
-      'dialog'
-    )
-  )
+  // confirmClosePane（关闭窗格处置选择框）已随 2026-12-14 窗格关闭钮下线退役删除
+
   console.log(`[dialog] IPC handler 已注册（${Object.keys(DIALOG_CHANNELS).length} 条通道）`)
 }

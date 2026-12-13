@@ -188,9 +188,7 @@ export const browser = {
     /** 分界线（role=separator）aria-label（拖动调整比例） */
     resizerAria: '调整分栏比例',
     /** 分栏按钮 aria-label（B7，各窗格标签栏行内新建钮右侧恒渲染——单窗格即入口） */
-    splitButtonAria: '分栏布局',
-    /** 关闭窗格按钮 aria-label（B5b，多窗格时渲染于标签栏行内分栏钮右侧） */
-    closePaneAria: '关闭此窗格'
+    splitButtonAria: '分栏布局'
   },
   /** 分栏布局选择器子窗（B7 原生子窗承载；选项一行网格；2026-12-12 规则收窄：按发起窗格可拆方向列选项，无当前勾选态，三栏预设已移除） */
   splitPicker: {

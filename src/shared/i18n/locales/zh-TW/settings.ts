@@ -82,17 +82,7 @@ export const settings: Dictionary['settings'] = {
     saveFailed: '儲存設定失敗'
   },
 
-  /** 浏览版面：关闭窗格处置行（2026-12-11 分栏 B5）：选项词与弹框处置键同词，
-   * 选项 ask = 恢复每次弹框询问 */
-  closePaneRow: {
-    label: '關閉窗格時',
-    desc: '點「關閉窗格」按鈕時的處置方式',
-    optionAsk: '每次詢問',
-    optionCloseTabs: '全部關閉',
-    optionMerge: '併入相鄰窗格',
-    /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
-    saveFailed: '儲存設定失敗'
-  },
+  // closePaneRow 键族（关闭窗格处置行）已随 2026-12-14 窗格关闭钮下线退役删除
 
   /** 快捷键版面：键位动作名（键 = BrowserShortcutId 的 camelCase 形） */
   shortcutActions: {

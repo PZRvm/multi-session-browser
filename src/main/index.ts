@@ -897,13 +897,10 @@ app.whenReady().then(async () => {
   recordedWindowIdHolder.get = recordingHooks.getRecordedWindowId
   // 破坏性确认框（PRD 4.10）：删除会话/批量关闭/删除工作区的二次确认弹主进程原生
   // 对话框，弹框期间页面视图保持可见；本通道只确认不执行，删除仍由上方 sessions/
-  // workspaces 通道闭环（契约见 shared/dialog.ts）。2026-12-11 分栏 B5 增
-  // confirmClosePane：sender 校验谓词装配注入——主窗口或登记在册的独立窗口
-  //（windows 登记表绑定会话非空）方可弹框，mainWindow 经闭包现取当前值
-  registerDialogIpc({
-    isShellWindow: (win) =>
-      win === mainWindow || independentWindows.getSessionId(String(win.id)) !== null
-  })
+  // workspaces 通道闭环（契约见 shared/dialog.ts）。confirmClosePane 的 sender 校验
+  // 谓词装配注入已随 2026-12-14 窗格关闭钮下线退役（该通道删除，谓词保留供后续
+  // 弹框通道复用）
+  registerDialogIpc()
   // 工作区选择模态框（PRD 4.11，2026-09-21）：「移动到工作区」（单条 + 批量）目标
   // 选择弹主进程模态子窗口（macOS 原生 sheet，冒烟实证窗口模态阻塞 + 页面可见），
   // 展示上下文由权威快照现取；只返回选择结果，移动仍由 workspaces 既有通道闭环。

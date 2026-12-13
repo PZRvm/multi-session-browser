@@ -214,11 +214,7 @@ export interface TabManager {
   splitPaneAt: (windowId: string, paneId: string, direction: SplitDirection) => BrowserSnapshot
   /** 分界线比例（主进程钳制 0.25–0.75 后写树）；全屏期间不生效 */
   setSplitRatio: (windowId: string, nodeId: string, ratio: number) => BrowserSnapshot
-  /**
-   * 关闭窗格（2026-12-11）：merge = 标签按序并入相邻窗格（页面保活）；close-tabs =
-   * 逐个走关闭标签拆除步骤后移除窗格。唯一窗格 no-op；全屏期间不生效
-   */
-  closePane: (windowId: string, paneId: string, action: 'close-tabs' | 'merge') => BrowserSnapshot
+  // closePane 已随 2026-12-14 窗格关闭钮下线退役删除（窗格生命周期由标签驱动）
   /**
    * 各窗格内容矩形只读快照（分栏 B8 拖拽落点命中的主进程布局事实源，registry 转发
    * 给拖拽控制器依赖注入）：返回值按窗口内容坐标系（DIP，与 renderer CSS px 同值）。
@@ -1893,76 +1889,8 @@ export function createTabManager(
     return buildSnapshot(windowId)
   }
 
-  /**
-   * 关闭窗格：merge = 标签按序并入相邻窗格（页面保活，已挂入激活视图摘下不重挂）；
-   * close-tabs = 逐个标签走关闭标签的完整拆除步骤（激活槽先行清空防 closeTabDevTools
-   * 重挂）。唯一窗格或树中无此叶 no-op；焦点叶被移除时转移给相邻窗格。只 emitChange
-   * 一次。主窗不会因此没有标签——close-pane 要求 ≥2 窗格，另一窗格的标签仍在
-   */
-  function closePane(
-    windowId: string,
-    paneId: string,
-    action: 'close-tabs' | 'merge'
-  ): BrowserSnapshot {
-    if (htmlFullscreenByWindow.has(windowId)) return buildSnapshot(windowId)
-    const layout = layoutByWindow.get(windowId)
-    if (!layout) return buildSnapshot(windowId)
-    const leaves = leavesInOrder(layout)
-    if (leaves.length <= 1 || !leaves.some((leaf) => leaf.paneId === paneId)) {
-      return buildSnapshot(windowId)
-    }
-    // 相邻窗格与该窗格全部标签（阅读序 = Map 迭代序过滤）在树改写前取定
-    const adjacentPaneId = adjacentPane(layout, paneId)
-    if (adjacentPaneId === null) return buildSnapshot(windowId)
-    const paneTabs = [...tabs.values()].filter(
-      (tab) => tab.windowId === windowId && tab.paneId === paneId
-    )
-    if (action === 'merge') {
-      // 该窗格激活视图仍挂入的先摘下，并入后不重挂（相邻窗格已有激活视图挂入）
-      const absorbedActiveId = activeByPane.get(paneId) ?? null
-      const absorbedActive = absorbedActiveId !== null ? tabs.get(absorbedActiveId) : undefined
-      const win = getWindow(windowId)
-      if (
-        absorbedActive &&
-        win &&
-        (absorbedActive.devtoolsHost || absorbedActive.clipHost.isAttachedTo(win))
-      ) {
-        detachView(absorbedActive)
-      }
-      // 相邻窗格现序在改 paneId 前取定；被并标签按原阅读序接到相邻窗格末尾
-      //（计划「关闭窗格」节），Map 迭代序应用走 applyTabOrder 单源
-      const adjacentExisting = scopedTabIds(windowId).filter(
-        (tid) => tabs.get(tid)?.paneId === adjacentPaneId
-      )
-      for (const tab of paneTabs) tab.paneId = adjacentPaneId
-      applyTabOrder([...adjacentExisting, ...paneTabs.map((tab) => tab.id)])
-    } else {
-      // close-tabs：逐个走关闭标签的完整拆除（tabs.delete 先行防 closeTabDevTools
-      // 对激活位重挂 view；顺序与 closeTab 一致：删槽 → 释放全屏 → 摘 view → 关
-      // DevTools → 销毁 webContents）
-      for (const tab of paneTabs) {
-        tabs.delete(tab.id)
-        releaseFullscreenSlot(tab)
-        detachView(tab)
-        closeTabDevTools(tab)
-        if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close()
-      }
-    }
-    // 树移除窗格 + 焦点转移 + 槽位清理，收口一次快照
-    const nextTree = removePaneFromTree(layout, paneId).tree
-    layoutByWindow.set(windowId, nextTree)
-    if (focusedPaneByWindow.get(windowId) === paneId) {
-      focusedPaneByWindow.set(
-        windowId,
-        adjacentPaneId ?? leavesInOrder(nextTree)[0]?.paneId ?? null
-      )
-    }
-    activeByPane.delete(paneId)
-    boundsByPane.delete(paneId)
-    prunePaneSlots()
-    emitChange()
-    return buildSnapshot(windowId)
-  }
+  // closePane 实现（merge / close-tabs 处置）已随 2026-12-14 窗格关闭钮下线退役删除；
+  // 批量关闭原语（tab 右键菜单执行面）见下方 closePaneTabs / closeTabsToRight
 
   /**
    * 各窗格内容矩形只读快照（语义见 TabManager.getPaneRects 接口注）：悬挂空集、
@@ -2151,7 +2079,6 @@ export function createTabManager(
     applySplitPreset,
     splitPaneAt,
     setSplitRatio,
-    closePane,
     getPaneRects,
     restoreLayout,
     toggleDevTools,

@@ -150,10 +150,7 @@ export const browser: Dictionary['browser'] = {
     resizerAria: 'Adjust split ratio',
     /** Split button aria-label (B7, rendered in every pane's tabstrip row — the
      *  entry point in single-pane layouts too) */
-    splitButtonAria: 'Split layout',
-    /** Close-pane button aria-label (B5b, rendered next to the split button in
-     *  multi-pane layouts) */
-    closePaneAria: 'Close this pane'
+    splitButtonAria: 'Split layout'
   },
   /** Split layout picker child window (B7, native child window; options in one row
    *  grid; 2026-12-12 rule narrowing: options follow the initiated pane's allowed

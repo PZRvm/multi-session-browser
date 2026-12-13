@@ -191,9 +191,7 @@ export const browser: Dictionary['browser'] = {
     /** 分界線（role=separator）aria-label（拖動調整比例） */
     resizerAria: '調整分欄比例',
     /** 分欄按鈕 aria-label（B7，各窗格標籤欄行內新建鈕右側恆渲染——單窗格即入口） */
-    splitButtonAria: '分欄版面',
-    /** 關閉窗格按鈕 aria-label（B5b，多窗格時渲染於標籤欄行內分欄鈕右側） */
-    closePaneAria: '關閉此窗格'
+    splitButtonAria: '分欄版面'
   },
   /** 分欄版面選擇器子窗（B7 原生子窗承載；選項一行網格；2026-12-12 規則收窄：按發起窗格可拆方向列選項，無當前勾選態，三欄預設已移除） */
   splitPicker: {

@@ -80,17 +80,7 @@ export const settings = {
     /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
     saveFailed: '保存设置失败'
   },
-  /** 浏览版面：关闭窗格处置行（2026-12-11 分栏 B5）：选项词与弹框处置键同词
-   * （common.closePane.merge / closeAll），选项 ask = 恢复每次弹框询问 */
-  closePaneRow: {
-    label: '关闭窗格时',
-    desc: '点「关闭窗格」按钮时的处置方式',
-    optionAsk: '每次询问',
-    optionCloseTabs: '全部关闭',
-    optionMerge: '并入相邻窗格',
-    /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
-    saveFailed: '保存设置失败'
-  },
+  // closePaneRow 键族（关闭窗格处置行）已随 2026-12-14 窗格关闭钮下线退役删除
 
   /** 快捷键版面：键位动作名（与簇 B 的 browser 命名空间同词独立定义，键路径互不影响；
    * 键 = BrowserShortcutId 的 camelCase 形，与 shared/browserShortcuts 单源对位） */

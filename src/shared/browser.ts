@@ -35,7 +35,7 @@
 // 2026-12-11 起增会话内分栏（契约修订记录 = 本节 + 分栏开发计划 Phase 2）：快照增
 // layout（窗格树，类型单源 shared/splitLayout）与 focusedPaneId；tabs 每项增 paneId；
 // set-bounds 载荷改为「容器 + 窗格矩形列表」；新增 apply-split-preset / set-split-ratio /
-// focus-pane / close-pane 四条命令；reorder-tabs / report-tabstrip-rect / tab-drag-insert /
+// focus-pane 三条命令（close-pane 已随 2026-12-14 窗格关闭钮下线退役删除）；reorder-tabs / report-tabstrip-rect / tab-drag-insert /
 // tab-drag-hover / focus-address / find-request 增窗格字段；TabDragOutcome 增 'split'。
 // 单窗格（single 布局）下各载荷与旧契约兼容。activeTabId / devtoolsOpen 的语义收窄为
 // 「焦点窗格的激活标签」。
@@ -73,8 +73,8 @@ export const BROWSER_CHANNELS = {
   setSplitRatio: 'browser:set-split-ratio',
   /** 焦点窗格切换（渲染层先发本命令再发具体命令，同源有序） */
   focusPane: 'browser:focus-pane',
-  /** 关闭窗格（带处置动作），编排见分栏计划「关闭窗格」节 */
-  closePane: 'browser:close-pane',
+  // close-pane 通道已随 2026-12-14 窗格关闭钮下线退役删除（窗格生命周期由标签是否
+  // 全部关闭驱动）
   /** 已分栏窗格按方向拆分（2026-12-12 规则收窄：窗格按钮径，方向须为 allowedSplitDirections 允许项），见 SplitPaneCommandPayload */
   splitPane: 'browser:split-pane',
   dragStart: 'browser:tab-drag-start',
@@ -348,12 +348,6 @@ export interface SetSplitRatioPayload {
 /** 焦点窗格切换（focus-pane） */
 export interface FocusPanePayload {
   paneId: string
-}
-
-/** 关闭窗格（close-pane）：action 语义见分栏计划「关闭窗格」节 */
-export interface ClosePanePayload {
-  paneId: string
-  action: 'close-tabs' | 'merge'
 }
 
 export interface OkResult {

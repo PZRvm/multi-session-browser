@@ -6,10 +6,9 @@ import { allowedSplitDirections } from '../../../../shared/splitLayout'
 import { useAppearanceStore } from '../../stores/appearance'
 import { currentFocusedPaneId, useBrowserStore, windowIdentity } from '../../stores/browser'
 import { useT } from '../../i18n'
-import { paneActiveTabId, paneIdsInReadingOrder } from './paneLayout'
+import { paneActiveTabId } from './paneLayout'
 import { useRectObserver } from './useRectObserver'
 import { useTabReorder, type TabReorderApi } from './useTabReorder'
-import { useClosePane } from './useClosePane'
 import { useSplitPickerWindow } from './useSplitPickerWindow'
 
 interface TabItemProps {
@@ -429,31 +428,6 @@ function PaneSplitButton({ paneId }: { paneId?: string }): React.JSX.Element {
   )
 }
 
-// 关闭窗格钮（分栏 B5b）：只在多窗格布局的窗格作用域下渲染（独立组件使 useClosePane
-// 的 busy 态只随本钮挂载；单窗格路径与独立窗口单窗格不渲染——单窗格无「窗格处置」
-// 语义）。编排（读偏好 / ask 选择框 / close-pane / remember 写偏好）全在 useClosePane，
-// 本组件只管视觉与防连点。stopPropagation 防触发外层拖拽/焦点链。
-function PaneCloseButton({ paneId }: { paneId: string }): React.JSX.Element {
-  const t = useT()
-  const { close, busy } = useClosePane(paneId)
-  return (
-    <button
-      type="button"
-      className="chrome-closepane"
-      aria-label={t('browser.split.closePaneAria')}
-      aria-busy={busy}
-      disabled={busy}
-      onPointerDown={(e) => e.stopPropagation()}
-      onClick={(e) => {
-        e.stopPropagation()
-        close()
-      }}
-    >
-      <Glyph paths={ICON_PATHS.x} strokeWidth={1.9} />
-    </button>
-  )
-}
-
 // Tab 栏：渲染主进程推送的真实 tab 列表；store 初始为空（init 未 resolve 前）只显示新建按钮，
 // 零会话（快照 sessionId === null）时新建按钮禁用（主进程命令守卫同拒「未选择会话」）。
 // 0-Tab 组合（sessionId 非 null 且 tabs 空，移出唯一 Tab 后可达）：列表区天然为空、
@@ -473,8 +447,6 @@ function TabStrip({ paneId }: { paneId?: string }): React.JSX.Element {
     [allTabs, paneId]
   )
   const scopedActiveTabId = paneId !== undefined ? paneActiveTabId(layout, paneId) : activeTabId
-  // 窗格总数（分栏 B5b）：关闭窗格钮的渲染条件——仅多窗格布局（>1）才有窗格处置语义
-  const paneCount = useMemo(() => paneIdsInReadingOrder(layout).length, [layout])
   // 分栏钮显隐（2026-12-12 规则收窄）：该窗格 allowedSplitDirections 非空才渲染——
   // 单窗格路径按布局根叶判定（单叶恒可拆）；找不到窗格（布局漂移竞态）按不可拆隐藏
   const canSplit = useMemo(() => {
@@ -588,13 +560,11 @@ function TabStrip({ paneId }: { paneId?: string }): React.JSX.Element {
       >
         <Glyph paths={ICON_PATHS.plus} strokeWidth={1.9} />
       </button>
-      {/* 分栏按钮（分栏 B7；2026-12-12 收窄为按窗格可拆性显隐）：新建钮右侧——单窗格
-          与可拆窗格渲染（进入分栏的入口；原型稿 .group-acts「分屏钮在左、关闭钮在右」
-          并排序）；不可拆窗格（深度 ≥2 / 叶满 4）不渲染 */}
+      {/* 分栏按钮（分栏 B7；2026-12-12 收窄为按窗格可拆性显隐）：新建钮右侧行内——
+          单窗格与可拆窗格渲染（进入分栏的入口）；不可拆窗格（深度 ≥2 / 叶满 4）不渲染。
+          2026-12-14 交互调整：关闭窗格钮已随整条 close-pane 链路退役，分栏钮不再
+          行尾钉右，恒在新建钮右侧 */}
       {canSplit && <PaneSplitButton paneId={paneId} />}
-      {/* 关闭窗格钮（分栏 B5b）：分栏钮右侧，仅多窗格布局渲染（paneCount > 1；
-          单窗格与独立窗口单窗格无窗格处置语义不渲染） */}
-      {paneId !== undefined && paneCount > 1 && <PaneCloseButton paneId={paneId} />}
       {/* 更新入口已随分栏骨架（2026-12-11 B3）迁出到 browser-frame 右上角固定位：
           多窗格时各窗格标签栏共享整窗右上角的一个更新入口，不再逐栏渲染 */}
     </div>

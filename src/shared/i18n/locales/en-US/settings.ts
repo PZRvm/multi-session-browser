@@ -65,16 +65,7 @@ export const settings: Dictionary['settings'] = {
     saveFailed: 'Failed to save setting'
   },
 
-  /** Browsing pane: close-pane disposal row (split-view B5, 2026-12-11). Option words
-   * match the dialog disposal buttons; ask = ask every time (restore the dialog) */
-  closePaneRow: {
-    label: 'When closing a pane',
-    desc: 'What happens when you click the close-pane button',
-    optionAsk: 'Ask every time',
-    optionCloseTabs: 'Close all tabs',
-    optionMerge: 'Merge into adjacent pane',
-    saveFailed: 'Failed to save setting'
-  },
+  // closePaneRow 键族已随 2026-12-14 窗格关闭钮下线退役删除
   shortcutActions: {
     reload: 'Reload',
     newTab: 'New Tab',

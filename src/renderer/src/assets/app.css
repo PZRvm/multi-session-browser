@@ -1593,12 +1593,7 @@ select.picker-input {
   background: var(--hover);
 }
 
-/* 关闭窗格处置下拉（分栏 B5 设置行）：定宽 160px，与语言下拉同度量——选项文案
-   较长（并入相邻窗格/全部关闭/每次询问），自适应宽度偏窄不易读 */
-.settings-closepane-select.ant-select {
-  flex: none;
-  width: 160px;
-}
+/* settings-closepane-select（关闭窗格处置下拉）已随 2026-12-14 窗格关闭钮下线退役删除 */
 
 /* 关于版面数据目录「打开」行动钮（阶段三点亮）：与语言展示态选择框同度量器件族
    ——26px 高、1px 控件线、4px 圆角、13px 板墨；内容区零琥珀规则下的中性描边钮，
@@ -2098,58 +2093,12 @@ img.chrome-tab-favicon {
   cursor: default;
 }
 
-/* 关闭窗格钮（分栏 2026-12-11 B5b）：.chrome-tabs 行内 28×28 圆形幽灵钮，配方
-   同 .chrome-newtab（原型稿 .gbtn.danger 视觉落位）；仅多窗格布局渲染。危险态 =
-   悬停/按下图标转 --danger（底色沿用 hover/pressed 灰阶，点按目标稳定） */
-.chrome-closepane {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin: 0 8px 6px 1px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--tab-text);
-  cursor: pointer;
-  -webkit-app-region: no-drag;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
-}
-
-.chrome-closepane .glyph {
-  width: 15px;
-  height: 15px;
-}
-
-.chrome-closepane:not(:disabled):hover {
-  background: var(--hover);
-  color: var(--danger);
-}
-
-.chrome-closepane:not(:disabled):active {
-  background: var(--pressed);
-  color: var(--danger);
-}
-
-.chrome-closepane:focus-visible {
-  outline: none;
-  background: var(--pressed);
-  color: var(--label);
-}
-
-.chrome-closepane:disabled {
-  color: var(--label-4);
-  cursor: default;
-}
+/* 关闭窗格钮 .chrome-closepane 已随 2026-12-14 窗格关闭钮下线退役删除 */
 
 /* 分栏按钮（分栏 2026-12-11 B7）：.chrome-tabs 行内 28×28 圆形幽灵钮，配方同
-   .chrome-closepane（原型稿 .gbtn「分屏钮在左、关闭钮在右」并排序）；每窗格恒渲染
-   （单窗格即入口）。选中态（选择器子窗呈现中）转强调色（原型稿 .gbtn.on） */
+   .chrome-newtab；每窗格恒渲染（单窗格即入口）。2026-12-14 交互调整：关闭窗格钮
+   退役后分栏钮不再行尾钉右，恒在新建钮右侧行内。选中态（选择器子窗呈现中）转
+   强调色（原型稿 .gbtn.on） */
 .chrome-splitpane {
   flex: none;
   display: inline-flex;
@@ -2201,15 +2150,15 @@ img.chrome-tab-favicon {
   cursor: default;
 }
 
-/* 分栏钮为行尾时（单窗格路径：其后无关闭钮）承担 32px 窗口拖动留白（原型稿
-   .browser.single .tabs padding-right: 32px 同职责——留白自新建钮转移到本钮；
-   多窗格下分栏钮后恒随关闭钮，右缘留白由关闭钮与 .chrome-tabs 右内距承担） */
+/* 分栏钮为行尾时承担 32px 窗口拖动留白（原型稿 .browser.single .tabs
+   padding-right: 32px 同职责——留白自新建钮转移到本钮；2026-12-14 关闭窗格钮退役
+   后多窗格与单窗格同形，分栏钮恒为行尾） */
 .chrome-splitpane:last-child {
   margin-right: 32px;
 }
 
-/* 分栏/关闭窗格钮与新建钮相邻时收敛新建钮右侧 32px 拖动留白（留白让位给行尾钮；
-   多窗格下各窗格 .chrome-tabs 的右内距已承担窗口拖动区职责） */
+/* 分栏钮与新建钮相邻时收敛新建钮右侧 32px 拖动留白（留白让位给行尾钮；
+   各窗格 .chrome-tabs 的右内距已承担窗口拖动区职责） */
 .chrome-tabs:has(> .chrome-splitpane) .chrome-newtab {
   margin-right: 2px;
 }
@@ -3137,22 +3086,8 @@ body[data-role='capture-feedback'] {
   padding-left: 0;
 }
 
-/* 行尾按钮钉右（2026-12-12 验收反馈）：分栏窗格内分栏钮与关闭钮成组钉在标签栏
-   右缘（margin-left:auto 吸收列表侧空隙，空白拖动区留在标签列表与按钮组之间）；
-   分栏钮不渲染（深度≥2/叶满 4）时由关闭钮承担钉右（:not(:has) 分支，关闭钮为
-   .chrome-tabs 直接子级）。关闭钮基础样式的 margin-right:8px 是抄新建钮的残留
-   ——它恒为行尾末元素，右侧永无邻居，归零后真正贴住右缘内距。 */
-.pane-grid .chrome-splitpane {
-  margin-left: auto;
-}
-
-.pane-grid .chrome-tabs > .chrome-closepane {
-  margin-right: 0;
-}
-
-.pane-grid .chrome-tabs:not(:has(> .chrome-splitpane)) > .chrome-closepane {
-  margin-left: auto;
-}
+/* 行尾按钮钉右三规则已随 2026-12-14 窗格关闭钮下线退役删除：分栏钮回到新建钮
+   右侧行内位置，与单窗格路径同形 */
 
 .pane-grid .pane-top-right > .chrome-tabs {
   padding-right: calc(10px + 100vw - env(titlebar-area-width, 100vw) + 38px);
@@ -3184,9 +3119,7 @@ body[data-role='capture-feedback'] {
   margin-bottom: 3px;
 }
 
-.pane-group.sub-row .chrome-closepane {
-  margin-bottom: 3px;
-}
+/* .pane-group.sub-row .chrome-closepane 已随 2026-12-14 窗格关闭钮下线退役删除 */
 
 .pane-group.sub-row .chrome-splitpane {
   margin-bottom: 3px;

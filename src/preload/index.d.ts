@@ -3,7 +3,6 @@ import type { ToolbarTooltipPayload } from '../shared/toolbarTooltip'
 import type { NativeEditCommand } from '../shared/nativeEditing'
 import type {
   ApplySplitPresetPayload,
-  ClosePanePayload,
   CloseTabPayload,
   FindStartPayload,
   FindStopPayload,
@@ -73,7 +72,6 @@ import type {
 import type { AppearanceSnapshot, SetAppearanceModePayload } from '../shared/appearance'
 import type {
   OkResult as SettingsOkResult,
-  SetClosePaneActionPayload,
   SetHomepagePayload,
   SetLanguagePayload,
   SetShowCapturePayload,
@@ -82,8 +80,6 @@ import type {
   SettingsSnapshot
 } from '../shared/settings'
 import type {
-  ConfirmClosePanePayload,
-  ConfirmClosePaneResult,
   ConfirmDestructivePayload,
   ConfirmWorkspaceDeletePayload,
   ShowWorkspacePickerPayload,
@@ -187,7 +183,6 @@ declare global {
         splitPane(payload: SplitPaneCommandPayload): Promise<BrowserSnapshot>
         setSplitRatio(payload: SetSplitRatioPayload): Promise<BrowserSnapshot>
         focusPane(payload: FocusPanePayload): Promise<BrowserSnapshot>
-        closePane(payload: ClosePanePayload): Promise<BrowserSnapshot>
         toggleDevTools(): Promise<BrowserSnapshot>
         closeDevTools(): Promise<BrowserSnapshot>
         dragStart(payload: TabDragStartPayload): Promise<OkResult>
@@ -249,8 +244,6 @@ declare global {
         setLanguage(payload: SetLanguagePayload): Promise<SettingsSnapshot>
         setShowCapture(payload: SetShowCapturePayload): Promise<SettingsSnapshot>
         setShowRecorder(payload: SetShowRecorderPayload): Promise<SettingsSnapshot>
-        /** 关闭窗格处置偏好（2026-12-11 分栏 B5）：守卫在主进程，返回快照权威回填 */
-        setClosePaneAction(payload: SetClosePaneActionPayload): Promise<SettingsSnapshot>
         factoryReset(): Promise<SettingsOkResult>
         onChanged(callback: (snapshot: SettingsSnapshot) => void): () => void
       }
@@ -312,9 +305,6 @@ declare global {
         confirmWorkspaceDelete(
           payload: ConfirmWorkspaceDeletePayload
         ): Promise<WorkspaceDeleteChoice>
-        /** 关闭窗格处置三选（2026-12-11 分栏 B5）：cancel 覆盖全部未处置路径且
-         * remember 恒 false（勾选后选取消不记）；执行由 renderer 编排 close-pane */
-        confirmClosePane(payload: ConfirmClosePanePayload): Promise<ConfirmClosePaneResult>
         showWorkspacePicker(payload: ShowWorkspacePickerPayload): Promise<WorkspacePickerResult>
         workspacePickerPayload(): Promise<WorkspacePickerContext | null>
         workspacePickerPick(payload: WorkspacePickerPickPayload): Promise<OkResult>

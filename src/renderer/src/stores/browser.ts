@@ -95,8 +95,6 @@ interface BrowserState {
   setSplitRatio: (nodeId: string, ratio: number) => Promise<void>
   /** 焦点窗格切换：快照返回值走 applySnapshot。 */
   focusPane: (paneId: string) => Promise<void>
-  /** 关闭窗格（merge / close-tabs）：快照返回值走 applySnapshot。B5 的选择框编排消费。 */
-  closePane: (paneId: string, action: 'close-tabs' | 'merge') => Promise<void>
   navigate: (url: string) => Promise<boolean>
   goBack: () => Promise<void>
   goForward: () => Promise<void>
@@ -722,15 +720,6 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
       applySnapshot(set, get, await window.api.browser.focusPane({ paneId }))
     } catch (error) {
       console.error('焦点窗格切换失败', error)
-    }
-  },
-
-  // 关闭窗格（B5 接线消费）：与分栏命令同规，快照返回值走 applySnapshot
-  closePane: async (paneId, action) => {
-    try {
-      applySnapshot(set, get, await window.api.browser.closePane({ paneId, action }))
-    } catch (error) {
-      console.error('关闭窗格失败', error)
     }
   },
 

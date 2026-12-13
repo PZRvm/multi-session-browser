@@ -31,7 +31,6 @@ export const errors: Dictionary['errors'] = {
   invalidHomepageParams: 'Invalid homepage settings parameters',
   invalidLanguageParams: 'Invalid language settings parameters',
   invalidToolbarButtonParams: 'Invalid toolbar button visibility settings parameters',
-  invalidClosePaneActionParams: 'Invalid close-pane action settings parameters',
   // invalidShortcut / invalidShortcutParams / shortcutConflict were removed with the
   // 2026-10-29 screenshot-shortcut retirement (settings set-screenshot-shortcut handler)
 

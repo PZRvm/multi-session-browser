@@ -1,6 +1,6 @@
 import { handleUpdateMutation } from '../updatePreparation'
 // 浏览器 IPC handlers：五十条通道（浏览器域 32 条（26 命令 + 6 推送，含分栏命令
-// apply-split-preset / split-pane / set-split-ratio / focus-pane / close-pane）+ 建议子窗域
+// apply-split-preset / split-pane / set-split-ratio / focus-pane）+ 建议子窗域
 // 7 条（原生子窗口化专项：4 命令 + 3 推送）+ 扩展面板子窗域 4 条 + 分栏选择器子窗域
 // 7 条（2026-12-11 分栏 B7：3 命令 + 4 推送/承载））的装配层。
 // 命令一律先经 registry.resolveSenderScope 按来源窗口解析作用域——主窗口来源
@@ -30,7 +30,6 @@ import {
   WINDOW_ID_MAIN,
   type ApplySplitPresetPayload,
   type BrowserSnapshot,
-  type ClosePanePayload,
   type FocusPanePayload,
   type OkResult,
   type PanesBoundsPayload,
@@ -639,21 +638,8 @@ export function registerBrowserIpc(
     })
   )
 
-  // closePane：关闭窗格（action 闭集 close-tabs | merge；处置选择框编排属渲染层 B5）
-  handleUpdateMutation(BROWSER_CHANNELS.closePane, (event, payload: unknown): BrowserSnapshot =>
-    logFailure(BROWSER_CHANNELS.closePane, payload, () => {
-      const scope = requireScope(event)
-      if (
-        !isRecord(payload) ||
-        typeof payload.paneId !== 'string' ||
-        (payload.action !== 'close-tabs' && payload.action !== 'merge')
-      ) {
-        throw invalidParams()
-      }
-      const request: ClosePanePayload = { paneId: payload.paneId, action: payload.action }
-      return manager.closePane(scope.windowId, request.paneId, request.action)
-    })
-  )
+  // closePane 关闭窗格命令已随 2026-12-14 窗格关闭钮下线退役删除（窗格生命周期由
+  // 标签是否全部关闭驱动）
 
   // toggleDevTools：无 payload，作用于来源窗口作用域的激活 Tab；无激活 Tab 时 manager 静默 no-op
   ipcMain.handle(BROWSER_CHANNELS.toggleDevTools, (event): BrowserSnapshot =>
