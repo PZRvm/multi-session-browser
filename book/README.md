@@ -579,6 +579,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-手势中右键与ctrl点按.md](notes/learn/2026-12/2026-12-14-手势中右键与ctrl点按.md) — tab 指针手势进行中右键要挡原生菜单；macOS ctrl+click 是右键等效须让位 contextmenu
 - [2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md](notes/learn/2026-12/2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md) — 透明小窗里让内容撑满窗口再 rotate，会溢出冒出滚动条并切掉旋转角；窗口要留白、内容用显式尺寸、根元素锁 overflow
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
+- [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
 ### notes/review-todo/
 
@@ -817,6 +818,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-底角色差修复.md](plans/2026-12-11-底角色差修复.md) — 恢复原生底角裁切外的界面底图，消除透明材质与阴影断层，保留两个底角圆弧
 - [2026-12-11-网页底角原生裁切.md](plans/2026-12-11-网页底角原生裁切.md) — 保留网页顶部直角和底部双圆角，先验证 macOS 原生裁切再落实构建与回归
 - [2026-12-14-分栏交互调整.md](plans/2026-12-14-分栏交互调整.md) — 分栏交互调整的 L 级计划——窗格关闭钮下线与整条 close-pane 链路移除、tab 右键原生菜单、拖拽落点高亮改四向半区矩形
+- [2026-12-14-多语言更新日志.md](plans/2026-12-14-多语言更新日志.md) — 先让发布工具生成三语说明，再让浏览器按应用设置读取日志
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -882,4 +884,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 745 documents -->
+<!-- 747 documents -->
