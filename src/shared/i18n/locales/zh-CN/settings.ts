@@ -124,22 +124,6 @@ export const settings = {
     resetFailed: '恢复出厂失败：{message}'
   },
 
-  /** 确认偏好开关行（2026-12-14「下次不再提示」）：通用页「删除会话前确认」、
-   * 插件页「卸载前确认」；勾选确认框的「下次不再提示」即关闭对应开关 */
-  confirmRows: {
-    sessionDelete: {
-      label: '删除会话前确认',
-      desc: '删除会话前弹出确认框；关闭后删除立即执行',
-      /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
-      saveFailed: '保存设置失败'
-    },
-    extensionUninstall: {
-      label: '卸载前确认',
-      desc: '卸载插件前弹出确认框；关闭后卸载立即执行',
-      saveFailed: '保存设置失败'
-    }
-  },
-
   /** 插件版面（2026-11-11 增量）：已装列表 / 商店 ID 安装 / 本地 CRX 导入 / 卸载 */
   extensions: {
     paneTitle: '插件',

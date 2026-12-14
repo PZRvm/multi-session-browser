@@ -4,8 +4,7 @@ import { ApiOutlined, ExportOutlined, GlobalOutlined, InboxOutlined } from '@ant
 import { useT } from '../../i18n'
 import type { DictKey } from '../../../../shared/i18n'
 import type { ExtensionListItem, InstallResult } from '../../../../shared/extensions/management'
-import { SettingsPane, SettingsSwitchRow } from './SettingsParts'
-import { useSettingsStore } from '../../stores/settings'
+import { SettingsPane } from './SettingsParts'
 
 // 插件版面（2026-11-11 增量）：已装列表（名称/版本/来源/加载状态/卸载）+ 商店 ID
 // 安装 + 本地 CRX 导入。安装确认走主进程原生框；错误与状态以行内副行如实呈现
@@ -22,21 +21,6 @@ interface LoadState {
 
 export function PaneExtensions(): React.JSX.Element {
   const t = useT()
-  // 「卸载前确认」开关镜像（2026-12-14「下次不再提示」）：勾选确认框即经 changed
-  // 广播同步关闭；行内错误与「删除会话前确认」行同款 commitButton 语义
-  const confirmExtensionUninstall = useSettingsStore((s) => s.confirmExtensionUninstall)
-  const setFlag = useSettingsStore((s) => s.setFlag)
-  const [confirmError, setConfirmError] = useState<string | null>(null)
-  const commitConfirmRow = (value: boolean): void => {
-    setConfirmError(null)
-    void setFlag(
-      'confirmExtensionUninstall',
-      value,
-      'settings.confirmRows.extensionUninstall.saveFailed'
-    ).then((result) => {
-      if (result.error) setConfirmError(result.error)
-    })
-  }
   const [state, setState] = useState<LoadState>({
     items: [],
     loading: true,
@@ -221,14 +205,7 @@ export function PaneExtensions(): React.JSX.Element {
             {t('settings.extensions.importCrx')}
           </Button>
         </div>
-        {/* 卸载前确认开关行（2026-12-14「下次不再提示」）：勾选原生确认框即关闭 */}
-        <SettingsSwitchRow
-          label={t('settings.confirmRows.extensionUninstall.label')}
-          desc={confirmError ?? t('settings.confirmRows.extensionUninstall.desc')}
-          descTone={confirmError === null ? 'default' : 'danger'}
-          checked={confirmExtensionUninstall}
-          onChange={commitConfirmRow}
-        />
+        {/* 卸载前确认开关行已随 2026-12-14 二次裁决退役（简约） */}
         {/* 行内反馈 */}
         {state.notice ? (
           <p

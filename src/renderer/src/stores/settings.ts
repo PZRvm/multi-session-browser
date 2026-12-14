@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { BooleanSettingKey, SettingsSnapshot } from '../../../shared/settings'
+import type { SettingsSnapshot } from '../../../shared/settings'
 import { createT, DICTIONARIES, type DictKey, type TParams } from '../../../shared/i18n'
 import { useI18nStore } from './i18n'
 
@@ -8,8 +8,9 @@ import { useI18nStore } from './i18n'
 // 重入共享同一次初始化、HMR dispose 精确移除当前有效 listener——模式逐条对齐
 // stores/appearance.ts。本 store 为纯镜像 + 命令转发：homepageUrl 恒以主进程快照
 // 为准，setHomepage 成功应用返回快照、失败保持旧值不造半态（布尔键四枚同口径：
-// showCaptureButton / showRecorderButton 默认显示，confirmSessionDelete /
-// confirmExtensionUninstall 默认确认——2026-12-14「下次不再提示」入住）。
+// showCaptureButton / showRecorderButton 默认显示；confirmSessionDelete /
+// confirmExtensionUninstall 默认确认——2026-12-14「下次不再提示」入住，同日二次
+// 裁决不在设置面暴露开关行，镜像仍随 changed 收敛供编排门读取）。
 // 原 screenshotShortcut 镜像与 setScreenshotShortcut 命令转发已随 2026-10-29 截图
 // 快捷键退役删除；closePaneAction 镜像与 setClosePaneAction 已随 2026-12-14
 // 窗格关闭钮下线退役删除
@@ -46,9 +47,15 @@ interface SettingsState {
   setting: boolean
   init: () => Promise<void>
   setHomepage: (raw: string) => Promise<SetHomepageResult>
-  /** 键参数化布尔切换（显隐两键 + 确认偏好两键共用，原 setToolbarButton 泛化，
-   * 2026-12-14）：errorKey 由调用方按行提供 */
-  setFlag: (key: BooleanSettingKey, value: boolean, errorKey: DictKey) => Promise<SetHomepageResult>
+  /** 键参数化显隐切换（审查清单 20261113124504 低项同构抽象）：errorKey 由调用方
+   * 按行提供。确认偏好两键不经本方法——它们的写入口在确认框勾选编排
+   *（renderer/dialogs.ts）与主进程卸载 handler，2026-12-14 二次裁决开关行退役后
+   * 渲染层无设置行暴露 */
+  setFlag: (
+    key: 'showCaptureButton' | 'showRecorderButton',
+    value: boolean,
+    errorKey: DictKey
+  ) => Promise<SetHomepageResult>
   /** 恢复出厂（阶段七）：成功返回 null，失败返回可呈现的中文错误；镜像不改——
    * 成功后各镜像（settings/appearance/i18n）经主进程 changed 广播自动回默认 */
   factoryReset: () => Promise<string | null>
@@ -122,25 +129,15 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     }
   },
 
-  // 布尔键切换（键参数化单方法，显隐两键 + 确认偏好两键共用）：失败保持旧值
-  //（开关随镜像回弹），错误文案键由调用方按行提供；无 in-flight 互斥——开关幂等
-  // 且主进程写队列保序，快速连点按序收敛后写胜出。payload 经键名计算字面量——
-  // 四通道载荷键各不相同，对象键必须等于 key 本身
+  // 显隐两键切换（键参数化单方法）：失败保持旧值（开关随镜像回弹），错误文案键
+  // 由调用方按行提供；无 in-flight 互斥——开关幂等且主进程写队列保序，快速连点
+  // 按序收敛后写胜出
   setFlag: async (key, value, errorKey) => {
     try {
-      const payload = { [key]: value } as Record<string, boolean>
       const snapshot =
         key === 'showCaptureButton'
-          ? await window.api.settings.setShowCapture(payload as { showCaptureButton: boolean })
-          : key === 'showRecorderButton'
-            ? await window.api.settings.setShowRecorder(payload as { showRecorderButton: boolean })
-            : key === 'confirmSessionDelete'
-              ? await window.api.settings.setConfirmSessionDelete(
-                  payload as { confirmSessionDelete: boolean }
-                )
-              : await window.api.settings.setConfirmExtensionUninstall(
-                  payload as { confirmExtensionUninstall: boolean }
-                )
+          ? await window.api.settings.setShowCapture({ showCaptureButton: value })
+          : await window.api.settings.setShowRecorder({ showRecorderButton: value })
       applySnapshot(set, snapshot)
       return { snapshot }
     } catch (error) {

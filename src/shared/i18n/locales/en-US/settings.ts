@@ -62,21 +62,6 @@ export const settings: Dictionary['settings'] = {
 
   // closePaneRow 键族已随 2026-12-14 窗格关闭钮下线退役删除
 
-  /** Confirmation preference rows (2026-12-14 "Don't ask again"): ticking the checkbox in the native dialog turns the matching switch off */
-  confirmRows: {
-    /** General pane */
-    sessionDelete: {
-      label: 'Confirm before deleting a session',
-      desc: 'Show a confirmation dialog before deleting a session',
-      saveFailed: 'Failed to save setting'
-    },
-    /** Extensions pane */
-    extensionUninstall: {
-      label: 'Confirm before removing',
-      desc: 'Show a confirmation dialog before removing an extension',
-      saveFailed: 'Failed to save setting'
-    }
-  },
   shortcutActions: {
     reload: 'Reload',
     newTab: 'New Tab',

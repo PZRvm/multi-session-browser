@@ -79,22 +79,6 @@ export const settings: Dictionary['settings'] = {
 
   // closePaneRow 键族（关闭窗格处置行）已随 2026-12-14 窗格关闭钮下线退役删除
 
-  /** 確認偏好兩行（2026-12-14「下次不再提示」）：在原生確認框勾選即自動關閉對應開關 */
-  confirmRows: {
-    /** 一般版面 */
-    sessionDelete: {
-      label: '刪除會話前確認',
-      desc: '刪除會話前彈出確認框',
-      saveFailed: '儲存設定失敗'
-    },
-    /** 擴充功能版面 */
-    extensionUninstall: {
-      label: '解除安裝前確認',
-      desc: '解除安裝擴充功能前彈出確認框',
-      saveFailed: '儲存設定失敗'
-    }
-  },
-
   /** 快捷键版面：键位动作名（键 = BrowserShortcutId 的 camelCase 形） */
   shortcutActions: {
     reload: '重新整理',
