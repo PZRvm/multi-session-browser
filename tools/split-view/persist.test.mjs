@@ -4,7 +4,7 @@ import { test, mock } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { build } from 'esbuild'
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -35,7 +35,7 @@ const stubPlugin = {
 const { outputFiles } = await build({
   stdin: {
     contents: `
-      export { loadSnapshot, saveSnapshot } from '${join(here, '../../src/main/store.ts')}'
+      export { loadSnapshot, saveSnapshot, mutateSnapshot, getForeignSnapshotVersion } from '${join(here, '../../src/main/store.ts')}'
       export * from '${join(here, '../../src/shared/splitLayout.ts')}'
       export { app } from '${stub('electron-store-path.mjs')}'
     `,
@@ -48,7 +48,14 @@ const { outputFiles } = await build({
   plugins: [stubPlugin]
 })
 
-const { loadSnapshot, saveSnapshot, isValidSplitTreeShape, app } = await import(
+const {
+  loadSnapshot,
+  saveSnapshot,
+  mutateSnapshot,
+  getForeignSnapshotVersion,
+  isValidSplitTreeShape,
+  app
+} = await import(
   `data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`
 )
 
@@ -387,6 +394,121 @@ test('v6 坏 tab paneId：剔除并告警，标签本体保留', async () => {
   }
 })
 
+// —— 未来版本快照只读降级（2026-12-14 降级保护修复）——
+
+test('未来版本快照（v7）：照常解析、不隔离、置外版本标志', async () => {
+  const dir = await makeStoreDir()
+  const raw = JSON.stringify({
+    version: 7,
+    sessions: [baseSession()],
+    activeId: 'sess-1',
+    workspaces: [],
+    activeWorkspaceId: 'all'
+  })
+  const warn = spyWarn()
+  const snap = await loadFrom(dir, raw)
+  warn.mock.restore()
+  // 会话照常解析展示（容错读取按 version >= N 门控，未知未来字段被契约重建剔除）
+  assert.equal(snap.sessions.length, 1)
+  assert.equal(snap.sessions[0].id, 'sess-1')
+  assert.equal(getForeignSnapshotVersion(), 7)
+  // 落盘文件字节不动：无 .corrupt- 隔离文件产生；解析告警口径为只读降级
+  const entries = await readdir(dir)
+  assert.deepEqual(
+    entries.filter((n) => n.includes('corrupt')),
+    []
+  )
+  assert.ok(
+    warnTexts(warn).some((t) => t.includes('只读降级')),
+    '应告警只读降级'
+  )
+})
+
+test('未来版本快照：mutateSnapshot 拒绝写盘、原文件字节不变', async () => {
+  const dir = await makeStoreDir()
+  const raw = JSON.stringify({
+    version: 9,
+    sessions: [baseSession()],
+    activeId: 'sess-1',
+    workspaces: [],
+    activeWorkspaceId: 'all'
+  })
+  await writeFile(join(dir, 'sessions.json'), raw, 'utf-8')
+  app.__userData = dir
+  await loadSnapshot()
+  assert.equal(getForeignSnapshotVersion(), 9)
+  await assert.rejects(
+    mutateSnapshot((snapshot) => {
+      snapshot.sessions = []
+    }),
+    /只读保护/
+  )
+  // 原文件字节不变（未被改写也未生成替代文件）
+  const after = await readFile(join(dir, 'sessions.json'), 'utf-8')
+  assert.equal(after, raw)
+  const entries = await readdir(dir)
+  assert.deepEqual(
+    entries.filter((n) => n.includes('corrupt')),
+    []
+  )
+})
+
+test('未来版本快照结构损坏：降级返回空快照、不隔离、文件不动', async () => {
+  const dir = await makeStoreDir()
+  const raw = JSON.stringify({ version: 8, sessions: 'not-an-array', activeId: null })
+  const warn = spyWarn()
+  const snap = await loadFrom(dir, raw)
+  warn.mock.restore()
+  assert.deepEqual(snap.sessions, [])
+  assert.equal(getForeignSnapshotVersion(), 8)
+  const entries = await readdir(dir)
+  assert.deepEqual(
+    entries.filter((n) => n.includes('corrupt')),
+    []
+  )
+  assert.ok(
+    warnTexts(warn).some((t) => t.includes('落盘文件未动')),
+    '应告警文件未动'
+  )
+})
+
+test('应用升级追上盘面版本后只读保护自动解除', async () => {
+  const dir = await makeStoreDir()
+  await writeFile(
+    join(dir, 'sessions.json'),
+    JSON.stringify({
+      version: 7,
+      sessions: [],
+      activeId: null,
+      workspaces: [],
+      activeWorkspaceId: 'all'
+    }),
+    'utf-8'
+  )
+  app.__userData = dir
+  await loadSnapshot()
+  assert.equal(getForeignSnapshotVersion(), 7)
+  // 模拟升级：盘面版本回到当前支持范围（v6）
+  await writeFile(
+    join(dir, 'sessions.json'),
+    JSON.stringify({
+      version: 6,
+      sessions: [baseSession()],
+      activeId: 'sess-1',
+      workspaces: [],
+      activeWorkspaceId: 'all'
+    }),
+    'utf-8'
+  )
+  await loadSnapshot()
+  assert.equal(getForeignSnapshotVersion(), null)
+  await mutateSnapshot((snapshot) => {
+    snapshot.activeId = 'sess-1'
+  })
+  const after = JSON.parse(await readFile(join(dir, 'sessions.json'), 'utf-8'))
+  assert.equal(after.version, 6)
+})
+
 test('v6 往返：split/tab paneId 落盘-读盘保持一致，叶 activeTabId 读侧剥离', async () => {
   const dir = await makeStoreDir()
   const splitIn = {
@@ -436,7 +558,7 @@ test('v6 往返：split/tab paneId 落盘-读盘保持一致，叶 activeTabId �
   assert.equal(reloaded.sessions[0].activeTabIndex, 1)
 })
 
-test('version 7：gate 不认识按坏数据回退空快照（v6 扩列不放进未知版本）', async () => {
+test('version 7：只读降级解析展示（2026-12-14 起不再按坏数据隔离重置）', async () => {
   const dir = await makeStoreDir()
   const raw = JSON.stringify({
     version: 7,
@@ -448,9 +570,19 @@ test('version 7：gate 不认识按坏数据回退空快照（v6 扩列不放进
   const warn = spyWarn()
   try {
     const snap = await loadFrom(dir, raw)
+    // 会话照常解析展示（v7 按容错读取门控等效 v6 读）；盘面文件不动、外版本标志置位
     assert.equal(snap.version, 6)
-    assert.deepEqual(snap.sessions, [])
-    assert.ok(warnTexts(warn).some((t) => t.includes('version 不认识')))
+    assert.deepEqual(
+      snap.sessions.map((session) => session.id),
+      ['sess-1']
+    )
+    assert.equal(getForeignSnapshotVersion(), 7)
+    assert.ok(warnTexts(warn).some((t) => t.includes('只读降级')))
+    const entries = await readdir(dir)
+    assert.deepEqual(
+      entries.filter((n) => n.includes('corrupt')),
+      []
+    )
   } finally {
     warn.mock.restore()
   }

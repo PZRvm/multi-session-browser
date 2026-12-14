@@ -3125,8 +3125,9 @@ body[data-role='capture-feedback'] {
   margin-bottom: 3px;
 }
 
-/* 分界线（仅视觉）：8px 命中带 + 居中 3px 圆头短杆，悬停转强调色（.dragging
-   预留给 B4 拖动态） */
+/* 分界线（视觉 2026-12-14 用户裁决：与左栏分隔条 .panel-divider 同一语言）——
+   8px 命中带 + 贯穿整条的 2px 中性墨线，安静态透明，悬停/拖拽时显示。原「居中
+   3px 强调色短杆」已退役：拖动比例时看到的是一条整长细线，而不是一枚蓝色短杆 */
 .resizer {
   position: relative;
   flex: none;
@@ -3149,29 +3150,24 @@ body[data-role='capture-feedback'] {
 .resizer::after {
   content: '';
   border-radius: 999px;
-  background: var(--label-3);
+  background: var(--label-2);
   opacity: 0;
-  transition:
-    opacity 0.15s,
-    background-color 0.15s;
+  transition: opacity 0.15s;
 }
 
 .resizer.col::after {
-  width: 3px;
-  height: 36px;
-  /* 下探过 40px 标签带，短杆落工具栏水平附近（分屏交互稿同度量） */
-  margin-top: 32px;
+  width: 2px;
+  height: 100%;
 }
 
 .resizer.row::after {
-  height: 3px;
-  width: 36px;
+  height: 2px;
+  width: 100%;
 }
 
 .resizer:hover::after,
 .resizer.dragging::after {
   opacity: 1;
-  background: var(--accent);
 }
 
 /* 更新入口固定位（自 TabStrip 迁出）：绝对定位对齐 40px 顶栏带右端，右内距沿用
@@ -3810,6 +3806,10 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   display: none;
 }
 
+/* 插件瓦片（2026-12-14 用户裁决：去掉图标外层底框）：安静态透明，网格里只看到
+   插件图标本身；悬停/按下才浮出控件底（--ctrl / --ctrl-active），与工具栏图标钮的
+   反馈同一语言。末格「+」是管理入口而非插件图标，保留瓦片底——在一排裸图标里
+   它要继续读作一个动作 */
 .chrome-ext-panel-tile {
   display: inline-flex;
   align-items: center;
@@ -3818,7 +3818,7 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   padding: 0;
   border: 0;
   border-radius: 10px;
-  background: var(--ctrl);
+  background: transparent;
   color: var(--label);
   cursor: pointer;
   transition:
@@ -3827,7 +3827,7 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
 }
 
 .chrome-ext-panel-tile:not(:disabled):hover {
-  background: var(--ctrl-hover);
+  background: var(--ctrl);
 }
 
 .chrome-ext-panel-tile:not(:disabled):active {
@@ -3839,16 +3839,23 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
   cursor: default;
 }
 
-.chrome-ext-panel-tile img {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  border-radius: 4px;
+.chrome-ext-panel-add {
+  background: var(--ctrl);
 }
 
+/* 图标 28px（去底框后放大：裸图标在 54.5×44 的网格单元里 22px 偏小飘，28px 时
+   图标与间距约 3:4，网格节奏成立；图标源取 manifest ≤48 的最大张，属缩小采样） */
+.chrome-ext-panel-tile img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 5px;
+}
+
+/* 无图标的占位拼图：线性描边比彩色位图轻，取 22px 与 28px 图标视觉等重 */
 .chrome-ext-panel-tile .glyph {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
 }
 
 .chrome-ext-panel-add .glyph {

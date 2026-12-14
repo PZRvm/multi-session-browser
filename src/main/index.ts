@@ -10,7 +10,7 @@ import { join } from 'path'
 import { electronApp, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerSessionIpc } from './sessions'
-import { registerDialogIpc } from './dialogs'
+import { dialogIconForDarwin, registerDialogIpc } from './dialogs'
 import {
   holdChromeImportPicker,
   registerWorkspacePickerIpc,
@@ -43,7 +43,7 @@ import {
 } from './browser/captureEditorWindow'
 import { installShellInputGuard } from './inputGuard'
 import { installWarningChannelFilter } from './warnings'
-import { loadSnapshot } from './store'
+import { getForeignSnapshotVersion, loadSnapshot, SNAPSHOT_VERSION } from './store'
 import {
   createAppearanceController,
   getAppearanceBackgroundColor,
@@ -1035,6 +1035,22 @@ app.whenReady().then(async () => {
     .then((snapshot) => {
       knownSessionIds = snapshot.sessions.map((item) => item.id)
       registry?.init(snapshot.activeId)
+      // 未来版本快照只读保护提示（2026-12-14 降级保护修复）：盘面版本高于当前支持
+      // 时弹原生提示框告知只读保护与升级建议——数据不被隔离重置，改动不落盘
+      //（事故立案 notes/issue/2026-12/2026-12-14-旧版读到未来快照隔离重置.md）
+      const foreign = getForeignSnapshotVersion()
+      if (foreign !== null && mainWindow && !mainWindow.isDestroyed()) {
+        void dialog
+          .showMessageBox(mainWindow, {
+            type: 'warning',
+            icon: dialogIconForDarwin(),
+            message: t('common.snapshotForeign.title'),
+            detail: t('common.snapshotForeign.detail', { n: foreign, v: SNAPSHOT_VERSION }),
+            buttons: [t('common.confirm')],
+            noLink: true
+          })
+          .catch(() => {})
+      }
     })
     .catch(() => undefined)
 

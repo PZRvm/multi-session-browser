@@ -176,6 +176,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-网页圆角复现与方案边界.md](changelogs/2026-12/2026-12-11-网页圆角复现与方案边界.md) — 实机确认网页底角回归，记录父 View 裁切限制，等待用户选择修复范围
 - [2026-12-12-会话内分栏.md](changelogs/2026-12/2026-12-12-会话内分栏.md) — 浏览区支持 1–4 窗格分栏，随会话恢复集落盘
 - [2026-12-14-分栏交互调整.md](changelogs/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单三选项、拖拽落点高亮改四向半区矩形
+- [2026-12-14-分界线改整长细线.md](changelogs/2026-12/2026-12-14-分界线改整长细线.md) — 分栏分界线从居中的强调色短杆改为贯穿整条的 2px 中性细线，与左栏分隔条同一做法
+- [2026-12-14-扩展程序图标去外框.md](changelogs/2026-12/2026-12-14-扩展程序图标去外框.md) — 扩展程序图标去掉外面的圆角方框，只留两条带实心旋钮的滑杆
+- [2026-12-14-拖拽虚影滚动条破版修复.md](changelogs/2026-12/2026-12-14-拖拽虚影滚动条破版修复.md) — 修复拖出标签页时跟随虚影被滚动条滑块压住、卡片被挤窄露底的破版
+- [2026-12-14-插件面板瓦片去底框.md](changelogs/2026-12/2026-12-14-插件面板瓦片去底框.md) — 扩展程序面板的插件图标去掉外层底框，放大到 28px，悬停时才浮出控件底
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -186,6 +190,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.1.20.md](changelogs/2026-12/release-notes-v1.1.20.md) — 1.1.20 版本日志——macOS 界面重构为通透空间感风格并修复一批界面回归
 - [release-notes-v1.1.21.md](changelogs/2026-12/release-notes-v1.1.21.md) — 1.1.21 版本日志——审查修复轮：底角失败诊断不再静默，下线无消费方的会话状态链路
 - [release-notes-v1.2.0.md](changelogs/2026-12/release-notes-v1.2.0.md) — 1.2.0 版本的用户可见变化：会话内分栏功能上线
+- [release-notes-v1.2.1.md](changelogs/2026-12/release-notes-v1.2.1.md) — 1.2.1 版本的用户可见变化：拖拽虚影破版修复、降级数据保护与分栏样式调整
 
 ### docs/
 
@@ -288,7 +293,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (27)**
+**Open (28)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -307,7 +312,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
 - [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
 - [2026-12-10-主窗口刷新与停止按钮缺失.md](notes/issue/2026-12/2026-12-10-主窗口刷新与停止按钮缺失.md) — 主窗口把导航三键整组隐藏后，刷新与停止加载按钮不再显示；定稿稿的刷新钮在地址栏内，PRD 的「刷新钮转停止加载」信号随之丢失
-- [2026-12-10-主进程主题色值副本与无边框窗口底色.md](notes/issue/2026-12/2026-12-10-主进程主题色值副本与无边框窗口底色.md) — 主进程里有四处主题色值是手工抄写的副本；外观同步循环会把带透明度的窗底色写到没有材质的无边框窗口上，扩展弹窗的实际底色需要在真机上确认
+- [2026-12-10-主进程主题色值副本与无边框窗口底色.md](notes/issue/2026-12/2026-12-10-主进程主题色值副本与无边框窗口底色.md) — 主进程里有三处主题色值是手工抄写的副本（dragPreview 一处已于 2026-12-14 消除）；外观同步循环会把带透明度的窗底色写到没有材质的无边框窗口上，扩展弹窗的实际底色需要在真机上确认
 - [2026-12-10-侧栏收起钮与剩余antd图标.md](notes/issue/2026-12/2026-12-10-侧栏收起钮与剩余antd图标.md) — 通透重构遗留两处待办——定稿稿的侧栏收起钮未恢复（收起逻辑已退役，恢复属功能回归待用户裁决）、截图编辑器与外观三态图标仍是 antd 字体图标
 - [2026-12-10-插件固定旧通道与残留文案.md](notes/issue/2026-12/2026-12-10-插件固定旧通道与残留文案.md) — 取消顶部固定扩展后，主进程与 i18n 中仍保留未消费的固定通道、存储字段及本地化键
 - [2026-12-10-浏览设置开关关闭态对比.md](notes/issue/2026-12/2026-12-10-浏览设置开关关闭态对比.md) — 浏览设置开关在亮色模式关闭时，浅灰轨道在白色面板上的边界偏淡
@@ -317,6 +322,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
 - [2026-12-12-会话内分栏审查.md](notes/issue/2026-12/2026-12-12-会话内分栏审查.md) — 会话内分栏 Phase 5 代码审查记录：0 高 / 2 中 / 9 低，含 11 项清单逐项结论（只记录不修）
 - [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
+- [2026-12-14-旧版读到未来快照隔离重置.md](notes/issue/2026-12/2026-12-14-旧版读到未来快照隔离重置.md) — 旧版应用读到未来版本快照时按损坏隔离并重置，跨版本共用数据目录造成真实数据丢失（本机 34 会话事故）
 
 **Resolved (144)**
 
@@ -566,8 +572,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md](notes/learn/2026-12/2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md) — 原生层验收的两个陷阱——窗口被遮挡时系统截屏截到的是别的窗口，以及脚本改写 CSS 自定义属性后含它的 calc 不一定重算
 - [2026-12-13-原生告警统一走warnings通道过滤器.md](notes/learn/2026-12/2026-12-13-原生告警统一走warnings通道过滤器.md) — Electron 原生层刷屏告警统一在 warnings.ts 的 warning 通道过滤器加折叠规则；原生告警文本末尾带换行，逐行解析前必须滤空行
 - [2026-12-13-首涂死路注释与错误噪音.md](notes/learn/2026-12/2026-12-13-首涂死路注释与错误噪音.md) — 注释描述的降级路径如果从不成功就是死路——被 catch 吞掉的「预期瞬时错误」仍会刷成用户可见噪音
+- [2026-12-14-dev模式主进程改动不自动重建.md](notes/learn/2026-12/2026-12-14-dev模式主进程改动不自动重建.md) — dev 与 dev:agent 都没带 electron-vite 的 --watch，改主进程或 preload 后必须手动重启实例，否则验证的是旧产物
 - [2026-12-14-唯一叶早退不清激活槽.md](notes/learn/2026-12/2026-12-14-唯一叶早退不清激活槽.md) — manager 批量关闭窗格时 removePaneIfEmpty 的唯一叶早退不清激活槽，快照残留 stale id
 - [2026-12-14-手势中右键与ctrl点按.md](notes/learn/2026-12/2026-12-14-手势中右键与ctrl点按.md) — tab 指针手势进行中右键要挡原生菜单；macOS ctrl+click 是右键等效须让位 contextmenu
+- [2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md](notes/learn/2026-12/2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md) — 透明小窗里让内容撑满窗口再 rotate，会溢出冒出滚动条并切掉旋转角；窗口要留白、内容用显式尺寸、根元素锁 overflow
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
 ### notes/review-todo/
@@ -872,4 +880,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 735 documents -->
+<!-- 743 documents -->
