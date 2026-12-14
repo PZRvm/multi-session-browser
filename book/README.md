@@ -288,7 +288,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (27)**
+**Open (28)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -317,6 +317,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
 - [2026-12-12-会话内分栏审查.md](notes/issue/2026-12/2026-12-12-会话内分栏审查.md) — 会话内分栏 Phase 5 代码审查记录：0 高 / 2 中 / 9 低，含 11 项清单逐项结论（只记录不修）
 - [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
+- [2026-12-14-旧版读到未来快照隔离重置.md](notes/issue/2026-12/2026-12-14-旧版读到未来快照隔离重置.md) — 旧版应用读到未来版本快照时按损坏隔离并重置，跨版本共用数据目录造成真实数据丢失（本机 34 会话事故）
 
 **Resolved (144)**
 
@@ -872,4 +873,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 735 documents -->
+<!-- 736 documents -->
