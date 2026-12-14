@@ -3125,8 +3125,9 @@ body[data-role='capture-feedback'] {
   margin-bottom: 3px;
 }
 
-/* 分界线（仅视觉）：8px 命中带 + 居中 3px 圆头短杆，悬停转强调色（.dragging
-   预留给 B4 拖动态） */
+/* 分界线（视觉 2026-12-14 用户裁决：与左栏分隔条 .panel-divider 同一语言）——
+   8px 命中带 + 贯穿整条的 2px 中性墨线，安静态透明，悬停/拖拽时显示。原「居中
+   3px 强调色短杆」已退役：拖动比例时看到的是一条整长细线，而不是一枚蓝色短杆 */
 .resizer {
   position: relative;
   flex: none;
@@ -3149,29 +3150,24 @@ body[data-role='capture-feedback'] {
 .resizer::after {
   content: '';
   border-radius: 999px;
-  background: var(--label-3);
+  background: var(--label-2);
   opacity: 0;
-  transition:
-    opacity 0.15s,
-    background-color 0.15s;
+  transition: opacity 0.15s;
 }
 
 .resizer.col::after {
-  width: 3px;
-  height: 36px;
-  /* 下探过 40px 标签带，短杆落工具栏水平附近（分屏交互稿同度量） */
-  margin-top: 32px;
+  width: 2px;
+  height: 100%;
 }
 
 .resizer.row::after {
-  height: 3px;
-  width: 36px;
+  height: 2px;
+  width: 100%;
 }
 
 .resizer:hover::after,
 .resizer.dragging::after {
   opacity: 1;
-  background: var(--accent);
 }
 
 /* 更新入口固定位（自 TabStrip 迁出）：绝对定位对齐 40px 顶栏带右端，右内距沿用
