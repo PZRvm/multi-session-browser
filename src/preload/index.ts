@@ -33,6 +33,13 @@ import type { HistoryChangedPayload, HistoryEntry } from '../shared/history'
 import { OMNIBOX_SUGGEST_CHANNELS } from '../shared/omniboxSuggest'
 import { EXTENSIONS_PANEL_CHANNELS } from '../shared/extensionsPanel'
 import { SPLIT_PICKER_CHANNELS } from '../shared/splitPicker'
+import { FIND_BAR_CHANNELS } from '../shared/findBarWindow'
+import type {
+  FindBarActionPayload,
+  FindBarDataPayload,
+  FindBarInputPayload,
+  FindBarShowPayload
+} from '../shared/findBarWindow'
 import type {
   SplitPickerDataPayload,
   SplitPickerPickedPayload,
@@ -660,6 +667,48 @@ const api = {
   // 命名空间同构）：宿主 shell 用 show/hide 编排开合 + onPicked/onClosed 消费子窗
   // 转发与主进程关闭推送；选择器子窗用 pick 上报 + onData 接收渲染数据。同一 preload
   // 按窗口角色各取所需
+  // 页内查找悬浮卡原生子窗口（承载机制见 shared/findBarWindow.ts 头注释）：宿主 shell
+  // 用 show/hide 编排开合 + pushData 推查找瞬态 + onInput/onAction 消费子窗上报；
+  // 查找卡子窗用 onData 接收渲染数据 + reportInput/reportAction 上报。同一 preload
+  // 按窗口角色各取所需
+  findBar: {
+    show: (payload: FindBarShowPayload): Promise<{ ok: boolean; canPresent: boolean }> =>
+      ipcRenderer.invoke(FIND_BAR_CHANNELS.show, payload),
+    hide: (): Promise<OkResult> => ipcRenderer.invoke(FIND_BAR_CHANNELS.hide),
+    pushData: (payload: FindBarDataPayload): Promise<OkResult> =>
+      ipcRenderer.invoke(FIND_BAR_CHANNELS.data, payload),
+    onData: (callback: (payload: FindBarDataPayload) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, payload: FindBarDataPayload): void => {
+        callback(payload)
+      }
+      ipcRenderer.on(FIND_BAR_CHANNELS.data, listener)
+      return () => {
+        ipcRenderer.removeListener(FIND_BAR_CHANNELS.data, listener)
+      }
+    },
+    reportInput: (payload: FindBarInputPayload): Promise<OkResult> =>
+      ipcRenderer.invoke(FIND_BAR_CHANNELS.input, payload),
+    reportAction: (payload: FindBarActionPayload): Promise<OkResult> =>
+      ipcRenderer.invoke(FIND_BAR_CHANNELS.action, payload),
+    onInput: (callback: (payload: FindBarInputPayload) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, payload: FindBarInputPayload): void => {
+        callback(payload)
+      }
+      ipcRenderer.on(FIND_BAR_CHANNELS.input, listener)
+      return () => {
+        ipcRenderer.removeListener(FIND_BAR_CHANNELS.input, listener)
+      }
+    },
+    onAction: (callback: (payload: FindBarActionPayload) => void): (() => void) => {
+      const listener = (_event: IpcRendererEvent, payload: FindBarActionPayload): void => {
+        callback(payload)
+      }
+      ipcRenderer.on(FIND_BAR_CHANNELS.action, listener)
+      return () => {
+        ipcRenderer.removeListener(FIND_BAR_CHANNELS.action, listener)
+      }
+    }
+  },
   splitPicker: {
     show: (payload: SplitPickerShowPayload): Promise<{ ok: boolean; canPresent: boolean }> =>
       ipcRenderer.invoke(SPLIT_PICKER_CHANNELS.show, payload),

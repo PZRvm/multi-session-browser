@@ -65,6 +65,12 @@ import type {
   ExtensionsPanelShowPayload
 } from '../shared/extensionsPanel'
 import type {
+  FindBarActionPayload,
+  FindBarDataPayload,
+  FindBarInputPayload,
+  FindBarShowPayload
+} from '../shared/findBarWindow'
+import type {
   SplitPickerDataPayload,
   SplitPickerPickedPayload,
   SplitPickerPickPayload,
@@ -303,6 +309,19 @@ declare global {
         onData(callback: (payload: SplitPickerDataPayload) => void): () => void
         onPicked(callback: (payload: SplitPickerPickedPayload) => void): () => void
         onClosed(callback: () => void): () => void
+      }
+      /** 页内查找悬浮卡原生子窗口（契约 shared/findBarWindow.ts）：宿主 shell 用
+       *  show/hide 编排开合 + pushData 推查找瞬态 + onInput/onAction 消费子窗上报；
+       *  查找卡子窗用 onData 接收渲染数据 + reportInput/reportAction 上报 */
+      findBar: {
+        show(payload: FindBarShowPayload): Promise<{ ok: boolean; canPresent: boolean }>
+        hide(): Promise<OkResult>
+        pushData(payload: FindBarDataPayload): Promise<OkResult>
+        onData(callback: (payload: FindBarDataPayload) => void): () => void
+        reportInput(payload: FindBarInputPayload): Promise<OkResult>
+        reportAction(payload: FindBarActionPayload): Promise<OkResult>
+        onInput(callback: (payload: FindBarInputPayload) => void): () => void
+        onAction(callback: (payload: FindBarActionPayload) => void): () => void
       }
       dialog: {
         confirmDestructive(payload: ConfirmDestructivePayload): Promise<boolean>

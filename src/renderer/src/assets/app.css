@@ -2737,7 +2737,112 @@ svg.split-picker-check {
   height: 10px;
 }
 
-/* 页内查找栏：面板内停靠条 36px、--bar 底、下缘 --bar-line；右对齐的查找框 */
+/* —— 页内查找悬浮卡子窗（真悬浮专项 2026-12-14）——
+   透明子窗承载 Chrome find-in-page 形态：全圆角胶囊卡（--sheet 面 + --pop-shadow，
+   高 40 与 shared FIND_BAR_CARD_HEIGHT 同源对账），浮于焦点窗格网页右上角。
+   窗口矩形 = 卡片 + 24px 阴影环带（FIND_BAR_SHADOW_MARGIN 同源），
+   卡片 fixed 定位在环带内（inset 24） */
+body[data-role='find-bar'] {
+  background: transparent;
+}
+
+.findbar-card {
+  position: fixed;
+  inset: 24px 24px auto;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 14px;
+  box-sizing: border-box;
+  border-radius: 20px; /* 全圆角胶囊（2026-12-14 用户裁决） */
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 0.5px var(--panel-edge),
+    0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+/* 输入框：Chrome 圆弧观感，--content 面嵌在胶囊内 */
+.findbar-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  background: var(--content);
+  border: 1px solid var(--bar-line);
+  border-radius: 14px;
+  transition: border-color 0.12s;
+}
+
+.findbar-box:focus-within {
+  border-color: var(--label-2);
+}
+
+.findbar-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--label);
+  user-select: text;
+}
+
+.findbar-input::placeholder {
+  color: var(--label-3);
+}
+
+.findbar-count {
+  flex: none;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+  padding-right: 2px;
+}
+
+.findbar-count.is-missing {
+  color: var(--danger);
+}
+
+.findbar-close {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--label-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+
+.findbar-close:hover {
+  background: var(--hover);
+  color: var(--label);
+}
+
+.findbar-close:active {
+  background: var(--pressed);
+}
+
+/* 右侧控件 focus-visible 灰阶化（强调色不进右侧）：选中蒙版加深代替强调色外框 */
+.findbar-close:focus-visible {
+  outline: none;
+  background: var(--om-active);
+}
+
+/* 页内查找栏（旧停靠条形态，真悬浮专项后退役保留样式兜底）：面板内停靠条 36px、
+   --bar 底、下缘 --bar-line；右对齐的查找框 */
 .chrome-findbar {
   flex: none;
   height: 36px;

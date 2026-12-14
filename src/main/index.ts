@@ -32,6 +32,7 @@ import { createIndependentWindows, type IndependentWindows } from './browser/win
 import { createOmniboxSuggestWindows, type OmniboxSuggestWindows } from './browser/omniboxSuggest'
 import { createExtensionsPanelWindows, type ExtensionsPanelWindows } from './extensions/panel'
 import { createSplitPickerWindows, type SplitPickerWindows } from './browser/splitPicker'
+import { createFindBarWindows, type FindBarWindows } from './browser/findBarWindow'
 import { registerExtensionShims } from './extensions/shims'
 import {
   createCaptureFeedbackWindows,
@@ -160,6 +161,9 @@ let independentWindowsForAppearance: IndependentWindows | null = null
 // 钩子与独立窗 onWindowClosed 回调经此引用（whenReady 内创建，回调触发时必已就绪）
 let suggestWindows: OmniboxSuggestWindows | null = null
 let extensionsPanelWindows: ExtensionsPanelWindows | null = null
+// 页内查找悬浮卡子窗池（2026-12-14 真悬浮专项）：宿主窗口 closed 级联销毁各自子窗
+//（同建议子窗池）；whenReady 创建回填
+let findBarWindows: FindBarWindows | null = null
 // 分栏布局选择器子窗池（分栏 B7）：宿主窗口 closed 级联销毁各自子窗——主窗 closed
 // 钩子与独立窗 onWindowClosed 调用（同建议子窗池）；whenReady 创建回填
 let splitPickerWindows: SplitPickerWindows | null = null
@@ -468,6 +472,7 @@ function createWindow(): void {
     suggestWindows?.dispose(WINDOW_ID_MAIN)
     extensionsPanelWindows?.dispose(WINDOW_ID_MAIN)
     splitPickerWindows?.dispose(WINDOW_ID_MAIN)
+    findBarWindows?.dispose(WINDOW_ID_MAIN)
     captureFeedbackWindows?.dispose(WINDOW_ID_MAIN)
     // 落点高亮覆盖层级联 dispose（分栏 B8）：关页面清条目，重开主窗后下次悬停重建
     dragDropHighlight?.disposeWindow(WINDOW_ID_MAIN)
@@ -547,6 +552,7 @@ app.whenReady().then(async () => {
       suggestWindows?.dispose(windowId)
       extensionsPanelWindows?.dispose(windowId)
       splitPickerWindows?.dispose(windowId)
+      findBarWindows?.dispose(windowId)
       captureFeedbackWindows?.dispose(windowId)
       // 落点高亮覆盖层级联 dispose（分栏 B8）：关页面清条目，防销毁窗口的覆盖页面泄漏
       dragDropHighlight?.disposeWindow(windowId)
@@ -573,6 +579,14 @@ app.whenReady().then(async () => {
   // 内容区零压缩），机制同扩展面板池（focusable + blur 关闭/懒创建/隐藏复用/宿主
   // move-resize 跟随/closed 级联）；分歧定高定位见 browser/splitPicker.ts 头注
   splitPickerWindows = createSplitPickerWindows({
+    getWindow: resolveHostWindow
+  })
+
+  // 页内查找悬浮卡子窗池（2026-12-14 真悬浮专项）：Chrome find-in-page 悬浮卡原生子窗
+  // 承载（盖在焦点窗格网页右上角，宿主内容区零压缩），机制同扩展面板池（懒创建/
+  // 隐藏复用/宿主 move-resize 跟随/closed 级联）；分歧无 blur 关闭与固定尺寸见
+  // browser/findBarWindow.ts 头注
+  findBarWindows = createFindBarWindows({
     getWindow: resolveHostWindow
   })
 
@@ -717,7 +731,8 @@ app.whenReady().then(async () => {
     dragController: tabDragController,
     suggestWindows,
     extensionsPanelWindows,
-    splitPickerWindows
+    splitPickerWindows,
+    findBarWindows
   })
   registerToolbarTooltipIpc(created)
   registerAppearanceIpc(appearanceController)
