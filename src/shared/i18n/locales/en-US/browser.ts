@@ -122,7 +122,9 @@ export const browser: Dictionary['browser'] = {
   find: {
     placeholder: 'Find in page',
     close: 'Close find bar',
-    closeTitle: 'Close find bar (Esc)'
+    closeTitle: 'Close find bar (Esc)',
+    prevTitle: 'Previous (Shift+Enter)',
+    nextTitle: 'Next (Enter)'
   },
   omniboxSuggest: {
     listAria: 'History suggestions'

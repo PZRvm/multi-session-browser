@@ -151,7 +151,11 @@ export const browser = {
     /** 关闭钮 aria-label */
     close: '关闭查找栏',
     /** 关闭钮 title（带快捷键提示） */
-    closeTitle: '关闭查找栏（Esc）'
+    closeTitle: '关闭查找栏（Esc）',
+    /** 上一处钮 title（带快捷键提示） */
+    prevTitle: '上一处（Shift+Enter）',
+    /** 下一处钮 title（带快捷键提示） */
+    nextTitle: '下一处（Enter）'
   },
   /** 地址栏历史建议面板（OmniboxSuggestPanel：主窗内嵌与建议子窗两渲染端共用） */
   omniboxSuggest: {

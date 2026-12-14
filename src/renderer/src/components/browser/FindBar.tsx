@@ -1,88 +1,98 @@
-import { CloseOutlined } from '@ant-design/icons'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FIND_TEXT_MAX } from '../../../../shared/browser'
 import { useBrowserStore } from '../../stores/browser'
-import { useT } from '../../i18n'
 
-// 页内查找栏（Chrome find-in-page 对齐，会话网页内查找开发计划步骤 4）：chrome-body
-// 顶部停靠条——WebContentsView 原生层覆盖内容区，DOM 无法浮于页面之上，停靠让位是
-// 批复形态（锚点被压缩后 ResizeObserver 自动重报 bounds，原生 view 自行下移）。
-// 纯受控组件：开合/关键词/计数全部来自 browser store 查找瞬态，findOpen 为 false 渲染
-// null（不占布局，锚点恢复满格）。视觉走 Chrome 灰阶语系（impeccable 定稿）：toolbar
-// 底 + 发丝线分层无阴影、查找框 28px（地址栏同度量）、计数 12px tabular-nums——
-// 不用翻牌砖：高频变化 + Chrome 原生形态的次要元数据，非「航班信息」级信号。
-function FindBar(): React.JSX.Element | null {
+// 页内查找悬浮卡编排器（真悬浮专项 2026-12-14）：Chrome find-in-page 形态——原生子窗
+// 承载全圆角胶囊卡浮于焦点窗格网页右上角（契约 shared/findBarWindow.ts，子窗渲染端
+// FindBarWindow.tsx）。本组件是宿主 shell 侧编排器（窗格内零可见 DOM，仅渲染零尺寸
+// 锚点标记）：findOpen 驱动 show/hide，锚点=本窗格真网页区（.chrome-content）实测 rect
+//（ResizeObserver 跟随分界线拖动与窗口缩放），查询词/计数瞬态随 show 幂等全量推送；
+// onInput/onAction 上报回调进 store。查找状态机唯一在 store。
+function FindBar(): React.JSX.Element {
   const findOpen = useBrowserStore((s) => s.findOpen)
   const findQuery = useBrowserStore((s) => s.findQuery)
   const findOrdinal = useBrowserStore((s) => s.findOrdinal)
   const findMatches = useBrowserStore((s) => s.findMatches)
   const findResolved = useBrowserStore((s) => s.findResolved)
-  const findRequestTick = useBrowserStore((s) => s.findRequestTick)
   const searchFind = useBrowserStore((s) => s.searchFind)
   const closeFind = useBrowserStore((s) => s.closeFind)
   const findNextStep = useBrowserStore((s) => s.findNextStep)
-  const t = useT()
-  const inputRef = useRef<HTMLInputElement>(null)
+  const anchorRef = useRef<HTMLSpanElement>(null)
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null)
+  // 收栏时渲染期同步拍空锚点（useExtensionsPanelWindow prevOpen 先例：无 effect 二段帧；
+  // 也有意规避 react-hooks「effect 内同步 setState」级联渲染规则）
+  const [prevOpen, setPrevOpen] = useState(findOpen)
+  if (prevOpen !== findOpen) {
+    setPrevOpen(findOpen)
+    if (!findOpen) setAnchorRect(null)
+  }
 
-  // 开栏（含页面聚焦态 find-request 推送与 shell 重复触发的 tick）即聚焦并全选：
-  // Chrome 同款——重开恢复上次关键词并全选，直接输入即替换重搜
+  // 锚点观测：开栏时现测本窗格真网页区（.chrome-content）rect，ResizeObserver 跟随尺寸/位置变化
+  //（分界线拖动、窗口缩放）；窗格 canvas 不可达（异常）时收回开合态兜底
   useEffect(() => {
-    if (!findOpen) return
-    const input = inputRef.current
-    if (!input) return
-    input.focus()
-    input.select()
-  }, [findOpen, findRequestTick])
+    if (!findOpen) {
+      void window.api.findBar.hide().catch(() => {})
+      return
+    }
+    // 锚点取真网页区（.chrome-content = WebContentsView 矩形，工具栏之下）——
+    // .canvas-panel 含工具栏行，取它会叠在 URL 框上（2026-12-14 用户反馈修复）
+    const canvas = anchorRef.current
+      ?.closest('.pane-group')
+      ?.querySelector('.canvas-panel .chrome-content')
+    if (!canvas) {
+      closeFind()
+      return
+    }
+    const update = (): void => setAnchorRect(canvas.getBoundingClientRect())
+    // observe() 规范即触发一次初始回调（异步），首测由 RO 完成不手动 setState
+    const ro = new ResizeObserver(update)
+    ro.observe(canvas)
+    return () => ro.disconnect()
+  }, [findOpen, closeFind])
 
-  if (!findOpen) return null
+  // 开/更新查找卡（幂等全量：锚点+数据整包；canPresent=false 收回开合态——窗格太窄）
+  useEffect(() => {
+    if (!findOpen || !anchorRect) return
+    void window.api.findBar
+      .show({
+        anchor: {
+          x: Math.round(anchorRect.left),
+          y: Math.round(anchorRect.top),
+          width: Math.round(anchorRect.width),
+          height: Math.round(anchorRect.height)
+        },
+        data: {
+          query: findQuery,
+          ordinal: findOrdinal,
+          matches: findMatches,
+          resolved: findResolved
+        }
+      })
+      .then((r) => {
+        if (!r.ok || !r.canPresent) closeFind()
+      })
+      .catch(() => {})
+  }, [findOpen, anchorRect, findQuery, findOrdinal, findMatches, findResolved, closeFind])
 
-  // 首个回执前不计红（输入期留白，结果确认后才显 n/m 与 0/0 红显）——审查 L6
-  const noMatch = findResolved && findQuery.length > 0 && findMatches === 0
+  // 子窗上报消费（订阅随首挂常驻；焦点窗格切换=组件重挂=重订阅，语义不变）
+  useEffect(() => {
+    const offInput = window.api.findBar.onInput((p) => searchFind(p.text.slice(0, FIND_TEXT_MAX)))
+    const offAction = window.api.findBar.onAction((p) => {
+      if (p.kind === 'close') closeFind()
+      else findNextStep(p.kind === 'next')
+    })
+    return () => {
+      offInput()
+      offAction()
+    }
+  }, [searchFind, closeFind, findNextStep])
 
   return (
-    <div className="chrome-findbar">
-      <div className="chrome-findbox">
-        <input
-          ref={inputRef}
-          className="chrome-find-input"
-          type="text"
-          placeholder={t('browser.find.placeholder')}
-          aria-label={t('browser.find.placeholder')}
-          autoComplete="off"
-          spellCheck={false}
-          value={findQuery}
-          onChange={(e) => searchFind(e.target.value.slice(0, FIND_TEXT_MAX))}
-          onKeyDown={(e) => {
-            // 输入法组合态的按键属于候选操作（Toolbar 同款守卫）
-            if (e.nativeEvent.isComposing) return
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              findNextStep(!e.shiftKey)
-            } else if (e.key === 'Escape') {
-              // 吞掉冒泡：不让位 close-devtools 快捷键（shell 侧豁免是第二道防线）
-              e.preventDefault()
-              e.stopPropagation()
-              closeFind()
-            }
-          }}
-        />
-        <span
-          className={noMatch ? 'chrome-find-count is-missing' : 'chrome-find-count'}
-          aria-live="polite"
-        >
-          {findQuery.length > 0 && findResolved ? `${findOrdinal}/${findMatches}` : ''}
-        </span>
-        <button
-          type="button"
-          className="chrome-find-close"
-          title={t('browser.find.closeTitle')}
-          aria-label={t('browser.find.close')}
-          onClick={() => closeFind()}
-        >
-          <CloseOutlined />
-        </button>
-      </div>
-    </div>
+    <span
+      ref={anchorRef}
+      style={{ position: 'absolute', width: 0, height: 0 }}
+      aria-hidden="true"
+    />
   )
 }
 

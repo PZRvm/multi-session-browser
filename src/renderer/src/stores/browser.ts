@@ -394,13 +394,15 @@ const applyHistoryChanged = (
 
 /**
  * 页内查找瞬态的快照失效补丁（审查 L3 抽出为纯函数）：栏开才有意义——切会话/切激活
- * Tab → 关栏复位计数（findQuery 保留，重开重搜）；同 Tab 导航（激活 Tab url 变化）→
- * 栏保持开、仅复位计数与结果到达标志。均不发 IPC——高亮清理由主进程摘 view 源头
- * 保证与 Chromium 导航语义承担
+ * Tab/切焦点窗格 → 关栏复位计数（findQuery 保留，重开重搜）；同 Tab 导航（激活 Tab
+ * url 变化）→ 栏保持开、仅复位计数与结果到达标志。均不发 IPC——高亮清理由主进程
+ * 摘 view 源头保证与 Chromium 导航语义承担；焦点窗格切换（2026-12-14 用户裁决：
+ * 分栏下切到另一窗格即收查找卡）的旧窗格停查同样在主进程（ipc.ts 按 findStart
+ * 记录的作用页执行），这里只收态
  */
 function findPatchFor(
   state: BrowserState,
-  snapshot: Pick<BrowserSnapshot, 'sessionId' | 'tabs' | 'activeTabId'>,
+  snapshot: Pick<BrowserSnapshot, 'sessionId' | 'tabs' | 'activeTabId' | 'focusedPaneId'>,
   sessionDrifted: boolean
 ): Partial<BrowserState> {
   if (!state.findOpen) return {}
@@ -410,7 +412,11 @@ function findPatchFor(
     snapshot.activeTabId !== null
       ? snapshot.tabs.find((t) => t.id === snapshot.activeTabId)
       : undefined
-  if (sessionDrifted || state.activeTabId !== snapshot.activeTabId) {
+  if (
+    sessionDrifted ||
+    state.activeTabId !== snapshot.activeTabId ||
+    state.focusedPaneId !== snapshot.focusedPaneId
+  ) {
     return { findOpen: false, findOrdinal: 0, findMatches: 0, findResolved: false }
   }
   if (prevActive && nextActive && prevActive.url !== nextActive.url) {
@@ -715,6 +721,9 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
     }
   },
 
+  // 分栏切焦点即收查找卡（2026-12-14 用户裁决）由快照统一收口（findPatchFor：
+  // focusedPaneId 变化即关栏）——点壳层（本命令）与点网页（主进程 focus 监听）两条
+  // 路径同源，旧窗格页面的停查清高亮在主进程按 findStart 记录执行，此处不重复处理
   focusPane: async (paneId) => {
     try {
       applySnapshot(set, get, await window.api.browser.focusPane({ paneId }))
@@ -863,8 +872,9 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
     if (query) {
       window.api.browser.findStart({ text: query, forward: true, findNext: true }).catch(() => {})
     } else {
-      // 关键词清空：停引擎清高亮，栏保持开（下一步输入即新会话初搜）
-      window.api.browser.findStop().catch(() => {})
+      // 关键词清空：停引擎清高亮，栏保持开（下一步输入即新会话初搜）；refocus=false
+      // 焦点留查找卡继续输入（悬浮卡 2026-12-14 用户反馈：清空不丢焦点）
+      window.api.browser.findStop({ refocus: false }).catch(() => {})
     }
   },
 

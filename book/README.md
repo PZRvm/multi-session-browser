@@ -198,17 +198,17 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.2.0.md](changelogs/2026-12/release-notes-v1.2.0.md) — 1.2.0 版本的用户可见变化：会话内分栏功能上线
 - [release-notes-v1.2.1.md](changelogs/2026-12/release-notes-v1.2.1.md) — 1.2.1 版本的用户可见变化：拖拽虚影破版修复、降级数据保护与分栏样式调整
 - [release-notes-v1.3.0.md](changelogs/2026-12/release-notes-v1.3.0.md) — Multi Session Browser 1.3.0 shows release notes in the language selected in the app
-- [release-notes-v1.3.1.md](changelogs/2026-12/release-notes-v1.3.1.md) — Multi Session Browser 1.3.1 refines the extensions icon with smaller hollow knobs
+- [release-notes-v1.3.1.md](changelogs/2026-12/release-notes-v1.3.1.md) — Multi Session Browser 1.3.1 refines split-pane focus and makes the find bar float like Chrome
 
 ### changelogs/2026-12/zh-CN/
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-CN/release-notes-v1.3.0.md) — 1.3.0 版更新窗口按应用语言显示更新日志
-- [release-notes-v1.3.1.md](changelogs/2026-12/zh-CN/release-notes-v1.3.1.md) — 1.3.1 版扩展程序图标旋钮改为更小的空心圆
+- [release-notes-v1.3.1.md](changelogs/2026-12/zh-CN/release-notes-v1.3.1.md) — 1.3.1 版优化分栏焦点辨识，查找条改为 Chrome 式悬浮
 
 ### changelogs/2026-12/zh-TW/
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-TW/release-notes-v1.3.0.md) — 1.3.0 版更新視窗依應用程式語言顯示更新日誌
-- [release-notes-v1.3.1.md](changelogs/2026-12/zh-TW/release-notes-v1.3.1.md) — 1.3.1 版擴充功能圖示旋鈕改為更小的空心圓
+- [release-notes-v1.3.1.md](changelogs/2026-12/zh-TW/release-notes-v1.3.1.md) — 1.3.1 版優化分欄焦點辨識，尋找列改為 Chrome 式浮動
 
 ### docs/
 

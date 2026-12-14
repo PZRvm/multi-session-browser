@@ -7,6 +7,7 @@ import OmniboxSuggestWindow from './components/browser/OmniboxSuggestWindow'
 import ExtensionsPanelWindow from './components/browser/ExtensionsPanelWindow'
 import SplitPickerWindow from './components/browser/SplitPickerWindow'
 import { EXTENSIONS_PANEL_WINDOW_ROLE } from '../../shared/extensionsPanel'
+import { FIND_BAR_WINDOW_ROLE } from '../../shared/findBarWindow'
 import { SPLIT_PICKER_WINDOW_ROLE } from '../../shared/splitPicker'
 import { useAppearanceStore } from './stores/appearance'
 import { useBrowserStore, windowIdentity } from './stores/browser'
@@ -113,6 +114,20 @@ if (role === SETTINGS_WINDOW_ROLE) {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ExtensionsPanelWindow />
+    </StrictMode>
+  )
+} else if (role === FIND_BAR_WINDOW_ROLE) {
+  document.body.dataset.role = FIND_BAR_WINDOW_ROLE
+  // 页内查找悬浮卡子窗（真悬浮专项）：同扩展面板子窗形态——仅 init i18n 镜像
+  //（懒建复用池，语言切换经 settings:changed 推送），不初始化其他 store（查找
+  // 状态机唯一在宿主 shell，子窗受控渲染 data 推送，输入/动作上报回 shell）
+  void useI18nStore.getState().init()
+  const FindBarWindow = lazy(() => import('./components/browser/FindBarWindow'))
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <Suspense fallback={null}>
+        <FindBarWindow />
+      </Suspense>
     </StrictMode>
   )
 } else if (role === SPLIT_PICKER_WINDOW_ROLE) {

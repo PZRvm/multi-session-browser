@@ -14,8 +14,8 @@
   --win: rgba(228, 231, 237, 0.76);
   /* 工具栏、激活标签、查找条（同一实色） */
   --bar: #f5f5f7;
-  /* 分栏非焦点窗格降噪实色（激活标签/工具栏，与 --bar 成对） */
-  --bar-dim: #ebebef;
+  /* 分栏非焦点窗格降噪原 --bar-dim 实色已退役（2026-12-14 用户裁决：弃灰 token
+     改透明度淡出，规则见分栏段 --bar-dim 引用已全部移除） */
   /* 网页画布、行内重命名框、设置详情面板；页面视图兜底暗值同值 */
   --content: #ffffff;
   /* 不透明浮层：菜单、下拉、提示气泡 */
@@ -98,7 +98,7 @@
 
     --win: rgba(36, 36, 40, 0.76);
     --bar: #36363a;
-    --bar-dim: #2c2c30;
+    /* 暗色侧 --bar-dim 同步退役（透明度方案取代） */
     --content: #1e1e1e;
     --sheet: #2b2b2d;
     --sheet-field: #1b1b1d;
@@ -2736,7 +2736,123 @@ svg.split-picker-check {
   height: 10px;
 }
 
-/* 页内查找栏：面板内停靠条 36px、--bar 底、下缘 --bar-line；右对齐的查找框 */
+/* —— 页内查找悬浮卡子窗（真悬浮专项 2026-12-14）——
+   透明子窗承载 Chrome find-in-page 形态：全圆角胶囊卡（--sheet 面 + --pop-shadow，
+   高 40 与 shared FIND_BAR_CARD_HEIGHT 同源对账），浮于焦点窗格网页右上角。
+   窗口矩形 = 卡片 + 24px 阴影环带（FIND_BAR_SHADOW_MARGIN 同源），
+   卡片 fixed 定位在环带内（inset 24） */
+body[data-role='find-bar'] {
+  background: transparent;
+}
+
+/* 卡片：Chrome find-in-page 直出——圆角矩形 --content 面、发丝描边 + 双层深投影
+   （悬浮感 2026-12-14 用户裁决加强），浮于焦点窗格网页右上角 */
+.findbar-card {
+  position: fixed;
+  inset: 24px 24px auto;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 16px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--content);
+  box-shadow:
+    0 0 0 0.5px var(--panel-edge),
+    0 2px 6px rgba(0, 0, 0, 0.1),
+    0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* 输入框：Chrome 直出——卡内无边框平铺（无线框无底色） */
+.findbar-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--label);
+  user-select: text;
+}
+
+.findbar-input::placeholder {
+  color: var(--label-3);
+}
+
+/* 计数 n/m：tabular-nums 次墨（0/0 红显同前） */
+.findbar-count {
+  flex: none;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+  padding-right: 4px;
+}
+
+.findbar-count.is-missing {
+  color: var(--danger);
+}
+
+/* 分隔线：计数与按钮组之间的发丝竖线（Chrome 同构） */
+.findbar-divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--bar-line);
+  margin: 0 2px;
+}
+
+/* 图标钮：上/下一处（线性 fwd 箭头 CSS 旋转 ±90°）与关闭（X），悬停圆形蒙版底 */
+.findbar-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--label-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+
+.findbar-btn:hover {
+  background: var(--hover);
+  color: var(--label);
+}
+
+.findbar-btn:active {
+  background: var(--pressed);
+}
+
+/* 右侧控件 focus-visible 灰阶化（强调色不进右侧）：选中蒙版加深代替强调色外框 */
+.findbar-btn:focus-visible {
+  outline: none;
+  background: var(--om-active);
+}
+
+.findbar-btn .glyph {
+  width: 14px;
+  height: 14px;
+}
+
+/* fwd 箭头指向右，旋转 ±90° 得上/下（线性集无独立上下箭头） */
+.findbar-chev-up {
+  transform: rotate(-90deg);
+}
+
+.findbar-chev-down {
+  transform: rotate(90deg);
+}
+
+/* 页内查找栏（旧停靠条形态，真悬浮专项后退役保留样式兜底）：面板内停靠条 36px、
+   --bar 底、下缘 --bar-line；右对齐的查找框 */
 .chrome-findbar {
   flex: none;
   height: 36px;
@@ -2866,7 +2982,8 @@ body[data-role='capture-feedback'] {
   padding: 0 4px 0 10px;
   background: var(--content);
   border: 1px solid var(--bar-line);
-  border-radius: 4px;
+  /* 输入框圆弧对齐 Chrome（2026-12-14 用户裁决）：地址栏/浮层同度量圆角 8 */
+  border-radius: 8px;
   transition: border-color 0.12s;
 }
 
@@ -2989,7 +3106,7 @@ body[data-role='capture-feedback'] {
    由组件 ref 直写）；
    .pane-group 窗格 = 标签栏（顶排融壳 40px / 下排 .sub-row 34px 紧凑）+ 卡片
    （.canvas-panel 类沿用、外边距归零）。焦点窗格卡片 1.5px 强调色描边，非焦点
-   窗格激活标签与工具栏降噪 --bar-dim（VS Code 式主次窗格区分）。
+   窗格激活标签与工具栏透明度淡出（2026-12-14 用户裁决，VS Code 式主次窗格区分）。
    ============================================================ */
 
 .pane-grid {
@@ -3047,28 +3164,19 @@ body[data-role='capture-feedback'] {
 }
 
 /* 焦点窗格卡片强调色描边已移除（2026-12-12 用户裁决：选中态蓝色看着奇怪）——焦点
-   辨识交给非焦点窗格降噪（激活标签/工具栏转 --bar-dim），焦点卡片回落 .canvas-panel
+   辨识交给非焦点窗格降噪（激活标签/工具栏 opacity .82 淡出），焦点卡片回落 .canvas-panel
    基础描边，不再有额外选中样式 */
 
-/* 非焦点窗格降噪：激活标签与工具栏转 --bar-dim，标题回落次墨 */
-.pane-group:not(.focused) .chrome-tab.active {
-  background: var(--bar-dim);
-}
-
-.pane-group:not(.focused) .chrome-tab.active::before {
-  background: radial-gradient(circle 10px at 0 0, transparent 9.5px, var(--bar-dim) 10px);
-}
-
-.pane-group:not(.focused) .chrome-tab.active::after {
-  background: radial-gradient(circle 10px at 100% 0, transparent 9.5px, var(--bar-dim) 10px);
-}
-
-.pane-group:not(.focused) .chrome-tab.active .chrome-tab-title {
-  color: var(--tab-text);
-}
-
-.pane-group:not(.focused) > .canvas-panel > .chrome-toolbar {
-  background: var(--bar-dim);
+/* 非焦点窗格降噪（2026-12-14 用户裁决：弃灰 token 改透明度）：淡的是内容不是面——
+   工具栏 --bar 面叠在不透明的 --content 面板上、激活标签 --bar 面叠在窗体材质上，
+   给面降透明度一个只往白偏、一个只往材质偏，既看不出变化又会把「激活标签 = 工具栏
+   同一实色」的接缝拉开。故只让标签内容（favicon/标题/关闭钮）与工具栏内容（地址栏、
+   图标钮）整体变透明，面保持原色接缝不裂；新建钮/分栏钮/更新入口留满强度（动作
+   恒可点，VS Code 非活动标签同理）。窗格焦点切换含网页区点击（manager
+   trackPageFocus） */
+.pane-group:not(.focused) .chrome-tab > *,
+.pane-group:not(.focused) > .canvas-panel > .chrome-toolbar > * {
+  opacity: 0.55;
 }
 
 /* 首标签与窗格卡片左缘齐时直落接入（各窗格独立成立，同单窗格语义） */
