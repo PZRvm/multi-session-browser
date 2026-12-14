@@ -198,14 +198,17 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.2.0.md](changelogs/2026-12/release-notes-v1.2.0.md) — 1.2.0 版本的用户可见变化：会话内分栏功能上线
 - [release-notes-v1.2.1.md](changelogs/2026-12/release-notes-v1.2.1.md) — 1.2.1 版本的用户可见变化：拖拽虚影破版修复、降级数据保护与分栏样式调整
 - [release-notes-v1.3.0.md](changelogs/2026-12/release-notes-v1.3.0.md) — Multi Session Browser 1.3.0 shows release notes in the language selected in the app
+- [release-notes-v1.3.1.md](changelogs/2026-12/release-notes-v1.3.1.md) — Multi Session Browser 1.3.1 refines the extensions icon with smaller hollow knobs
 
 ### changelogs/2026-12/zh-CN/
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-CN/release-notes-v1.3.0.md) — 1.3.0 版更新窗口按应用语言显示更新日志
+- [release-notes-v1.3.1.md](changelogs/2026-12/zh-CN/release-notes-v1.3.1.md) — 1.3.1 版扩展程序图标旋钮改为更小的空心圆
 
 ### changelogs/2026-12/zh-TW/
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-TW/release-notes-v1.3.0.md) — 1.3.0 版更新視窗依應用程式語言顯示更新日誌
+- [release-notes-v1.3.1.md](changelogs/2026-12/zh-TW/release-notes-v1.3.1.md) — 1.3.1 版擴充功能圖示旋鈕改為更小的空心圓
 
 ### docs/
 
@@ -337,7 +340,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-停靠DevTools拖动反馈待复现.md](notes/issue/2026-12/2026-12-11-停靠DevTools拖动反馈待复现.md) — 官方 DevTools 拖动条在 Shadow DOM 中可用，用户无法拖动的实际平台与输入条件仍待确认
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
 - [2026-12-12-会话内分栏审查.md](notes/issue/2026-12/2026-12-12-会话内分栏审查.md) — 会话内分栏 Phase 5 代码审查记录：0 高 / 2 中 / 9 低，含 11 项清单逐项结论（只记录不修）
-- [2026-12-14-三语发版接入与验收.md](notes/issue/2026-12/2026-12-14-三语发版接入与验收.md) — 正式依赖已接入 1.7.0，剩余 CI 真实发布与 Windows、双架构 Mac 真机验收项
+- [2026-12-14-三语发版接入与验收.md](notes/issue/2026-12/2026-12-14-三语发版接入与验收.md) — 1.3.0 已真实发布并验证 CI 链路，剩余 Windows 与双架构 Mac 实机升级验收
 - [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
 
 **Resolved (145)**
@@ -902,4 +905,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 757 documents -->
+<!-- 760 documents -->

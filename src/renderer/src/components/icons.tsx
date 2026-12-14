@@ -72,18 +72,18 @@ export const ICON_PATHS = {
   pause: ['<path d="M8.5 5v14"/><path d="M15.5 5v14"/>'],
   check: ['<path d="M4.5 12.5l5 5 10-11"/>'],
   arrowUpRight: ['<path d="M7 17L17 7"/>', '<path d="M8.5 7H17v8.5"/>'],
-  /** 扩展程序图标（2026-12-14 用户裁决）：双横滑杆，无外框——两条细线各带一枚实心
-   *  旋钮（上排旋钮偏右、下排偏左）。旋钮是本线性集里唯一的实心形状（参考稿即实心
-   *  圆点），元素级 fill/stroke 覆盖 Glyph 根上的 fill:none */
+  /** 扩展程序图标（2026-12-14 用户裁决：空心旋钮、旋钮 r=2.2）：双横滑杆，无外框——
+   *  两条细线各带一枚空心旋钮（上排旋钮偏右、下排偏左）。线端收在与旋钮外沿相切处
+   *  （端点坐标 = 外沿半径 − 半描边，圆头帽补足到外沿），线头不探入圆孔 */
   extensions: [
-    '<path d="M4 8h7.3M15.6 8H20"/>',
-    '<circle cx="13.5" cy="8" r="2.1" fill="currentColor" stroke="none"/>',
-    '<path d="M4 16h3M11.7 16H20"/>',
-    '<circle cx="9.6" cy="16" r="2.1" fill="currentColor" stroke="none"/>'
+    '<path d="M4 8h5.55M17.45 8H20"/>',
+    '<circle cx="13.5" cy="8" r="2.2"/>',
+    '<path d="M4 16h1.65M13.55 16H20"/>',
+    '<circle cx="9.6" cy="16" r="2.2"/>'
   ]
 } as const
 
-/** 扩展程序按钮线性图标（双横滑杆、实心旋钮，与全站 24 栅格线性风格一致）。去掉外框后
+/** 扩展程序按钮线性图标（双横滑杆、空心旋钮，与全站 24 栅格线性风格一致）。去掉外框后
  *  描边回到线性集默认 1.75——与同排的后退/前进钮等重（原带框版用 1.6 是为了框内不挤） */
 export function ExtensionsIcon({ className }: { className?: string }): React.JSX.Element {
   return <Glyph paths={ICON_PATHS.extensions} className={className} />
