@@ -177,6 +177,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-12-会话内分栏.md](changelogs/2026-12/2026-12-12-会话内分栏.md) — 浏览区支持 1–4 窗格分栏，随会话恢复集落盘
 - [2026-12-14-分栏交互调整.md](changelogs/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单三选项、拖拽落点高亮改四向半区矩形
 - [2026-12-14-分界线改整长细线.md](changelogs/2026-12/2026-12-14-分界线改整长细线.md) — 分栏分界线从居中的强调色短杆改为贯穿整条的 2px 中性细线，与左栏分隔条同一做法
+- [2026-12-14-扩展程序图标去外框.md](changelogs/2026-12/2026-12-14-扩展程序图标去外框.md) — 扩展程序图标去掉外面的圆角方框，只留两条带实心旋钮的滑杆
 - [2026-12-14-拖拽虚影滚动条破版修复.md](changelogs/2026-12/2026-12-14-拖拽虚影滚动条破版修复.md) — 修复拖出标签页时跟随虚影被滚动条滑块压住、卡片被挤窄露底的破版
 - [2026-12-14-插件面板瓦片去底框.md](changelogs/2026-12/2026-12-14-插件面板瓦片去底框.md) — 扩展程序面板的插件图标去掉外层底框，放大到 28px，悬停时才浮出控件底
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
@@ -878,4 +879,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 741 documents -->
+<!-- 742 documents -->
