@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
 import { createRequire } from 'node:module'
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { runMacTests } from './mac.mjs'
 const require = createRequire(import.meta.url)
 const temp = mkdtempSync(join(tmpdir(), 'msb-update-tests-'))
@@ -697,21 +697,34 @@ try {
     delete env.SPARKLE_PUBLIC_ED_KEY
     delete env.SPARKLE_PRIVATE_KEY
     if (process.platform === 'darwin') {
-      // erk build 在调用 electron-builder 之前就校验密钥，这里不会真的打包。
-      const r = spawnSync(
-        process.execPath,
-        [
-          'node_modules/electron-release-kit/cli.mjs',
-          'build',
-          '--mac',
-          '--arm64',
-          '--publish',
-          'never'
-        ],
-        { env, encoding: 'utf8' }
+      // 正式配置对当前版本也要求三语日志：历史单语版本先补临时译文，
+      // 让版本门禁放行，这里测的才是公钥门禁本身。
+      const version = JSON.parse(readFileSync('package.json', 'utf8')).version
+      const stubs = ['zh-CN', 'zh-TW'].map((locale) =>
+        join('book', 'changelogs', '2026-12', locale, `release-notes-v${version}.md`)
       )
-      assert.notEqual(r.status, 0)
-      assert.match(r.stderr, /SPARKLE_PUBLIC_ED_KEY/)
+      const missing = stubs.filter((stub) => !existsSync(stub))
+      for (const stub of missing)
+        writeFileSync(stub, `# 临时译文（update-test 公钥门禁测试用）\n\n- v${version} 测试占位。\n`)
+      try {
+        // erk build 在调用 electron-builder 之前就校验密钥，这里不会真的打包。
+        const r = spawnSync(
+          process.execPath,
+          [
+            'node_modules/electron-release-kit/cli.mjs',
+            'build',
+            '--mac',
+            '--arm64',
+            '--publish',
+            'never'
+          ],
+          { env, encoding: 'utf8' }
+        )
+        assert.notEqual(r.status, 0)
+        assert.match(r.stderr, /SPARKLE_PUBLIC_ED_KEY/)
+      } finally {
+        for (const stub of missing) rmSync(stub)
+      }
     }
     const { validateConfiguration } = require('app-builder-lib/out/util/config/config')
     const config = require('js-yaml').load(readFileSync('electron-builder.yml', 'utf8'))
