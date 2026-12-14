@@ -10,6 +10,10 @@ export interface DevToolsHost {
   open: () => void
   attach: (window: BrowserWindow, bounds: Rectangle, clipHost: BottomRoundedContainer) => void
   detach: () => void
+  /** 挂起浮动窗（issue 2026-11-16 R3：绑定目标切走时隐藏浮动窗，避免旧调试页被
+   * 误当成当前页；停靠模式无需挂起——view 已随 detach 从宿主摘除）。状态与浮动窗
+   * 生命周期保留，切回原目标经 attach → layout 自动恢复显示 */
+  suspend: () => void
   setBounds: (bounds: Rectangle) => void
   /** 停靠面圆角同步（面板底圆角/HTML 全屏归零，同 manager.applyRect） */
   setRadius: (radius: number) => void
@@ -305,6 +309,11 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
       clipHost?.detach()
       owner = null
       clipHost = null
+    },
+    suspend() {
+      if (!docked && floating && !floating.isDestroyed() && floating.isVisible()) {
+        floating.hide()
+      }
     },
     setBounds(rect) {
       bounds = rect

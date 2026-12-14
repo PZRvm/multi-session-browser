@@ -83,10 +83,12 @@ export function createBottomRoundedContainer(): BottomRoundedContainer {
 
     outer.setBounds({ x, y, width, height })
 
-    // 高度不足或隐藏态（width/height <= 0）时退化直角，避免负偏移裁切异常
+    // 高度不足或隐藏态（width/height <= 0）时退化直角，避免负偏移裁切异常；
+    // 半径同时按宽/高一半钳制（issue 2026-12-10 可维护性项 4 的对称防御：窗口
+    // minWidth=1080 使该路径日常不可达，但两层 View 负偏移在窄矩形同样需要钳制）
     const requestedRadius =
       width > 0 && height > 0 && radius > 0
-        ? Math.min(Math.round(radius), Math.floor(height / 2))
+        ? Math.min(Math.round(radius), Math.floor(height / 2), Math.floor(width / 2))
         : 0
 
     let appliedRadius = 0

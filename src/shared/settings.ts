@@ -23,6 +23,10 @@
 // 无 payload（两步确认的执行门在 renderer UI 层，主进程不复验确认词），invoke，
 // sender 白名单 = 设置窗 webContents（对齐 open-data-dir 先例——破坏性动作收紧
 // 暴露面），见 notes/plans/20260918010928-设置阶段七恢复出厂设置开发计划.md 2.4 第 1 条。
+// 契约修订（2026-12-14「下次不再提示」，计划 plans/2026-12-14-确认框下次不再提示.md）：
+// 值域增第五/六键 confirmSessionDelete / confirmExtensionUninstall 与两条 set 通道
+// （set-confirm-session-delete / set-confirm-extension-uninstall）——删除会话、卸载插件
+// 的原生确认框是否弹出，默认 true；四个布尔键共用 BooleanSettingKey 与同一套守卫。
 // 语言域引用：SupportedLanguage 来自 shared/i18n（注册表单源），本文件不复制闭集。
 // 退役记录（2026-10-29 用户裁决）：截图快捷键自定义全链退役——本域原 set-screenshot-shortcut
 // 通道、SettingsSnapshot.screenshotShortcut 键、validateShortcut 校验族（SHORTCUT_KEY_RE/
@@ -56,7 +60,11 @@ export const SETTINGS_CHANNELS = {
    * 与内置按钮功能重复，按需隐藏、功能保留） */
   setShowCapture: 'settings:set-show-capture',
   /** 设置窗 → 主进程：显示/隐藏浏览器工具栏录屏按钮（同上） */
-  setShowRecorder: 'settings:set-show-recorder'
+  setShowRecorder: 'settings:set-show-recorder',
+  /** 任意壳层 → 主进程：删除会话前是否弹原生确认框（2026-12-14；默认确认） */
+  setConfirmSessionDelete: 'settings:set-confirm-session-delete',
+  /** 任意壳层 → 主进程：卸载插件前是否弹原生确认框（同上） */
+  setConfirmExtensionUninstall: 'settings:set-confirm-extension-uninstall'
 } as const
 
 // 退役记录（2026-12-14 窗格关闭钮下线）：set-close-pane-action 通道、ClosePaneAction
@@ -92,7 +100,16 @@ export interface SettingsSnapshot {
   showCaptureButton: boolean
   /** 浏览器工具栏录屏按钮显隐（同上）；缺省语义 = 显示 */
   showRecorderButton: boolean
+  /** 删除会话前是否弹原生确认框（2026-12-14）：false = 行菜单「删除」直接执行；
+   * 缺省语义 = 确认。设置「通用」页「删除会话前确认」开关的镜像 */
+  confirmSessionDelete: boolean
+  /** 卸载插件前是否弹原生确认框（同上）；设置「插件」页「卸载前确认」开关的镜像 */
+  confirmExtensionUninstall: boolean
 }
+
+/** settings.json 四个布尔键（主进程落盘入口 setBooleanSetting 与渲染层 setFlag 按键参数化共用） */
+export type BooleanSettingKey =
+  'showCaptureButton' | 'showRecorderButton' | 'confirmSessionDelete' | 'confirmExtensionUninstall'
 
 export interface SetHomepagePayload {
   homepageUrl: string
@@ -108,6 +125,14 @@ export interface SetShowCapturePayload {
 
 export interface SetShowRecorderPayload {
   showRecorderButton: boolean
+}
+
+export interface SetConfirmSessionDeletePayload {
+  confirmSessionDelete: boolean
+}
+
+export interface SetConfirmExtensionUninstallPayload {
+  confirmExtensionUninstall: boolean
 }
 
 // —— 键帽显示派生（保留面）——

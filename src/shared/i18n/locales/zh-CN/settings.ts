@@ -20,8 +20,7 @@ export const settings = {
     extensions: '插件',
     browsing: '浏览',
     shortcuts: '快捷键',
-    about: '关于',
-    danger: '恢复出厂'
+    about: '关于'
   },
 
   /** 各版面壳（SettingsPane 的标题与说明；说明可被失败文案临时替换的归各版面行组） */
@@ -41,10 +40,6 @@ export const settings = {
     },
     about: {
       title: '关于'
-    },
-    danger: {
-      title: '恢复出厂设置',
-      desc: '高危操作：删除全部数据并重置设置'
     }
   },
 
@@ -110,10 +105,10 @@ export const settings = {
     }
   },
 
-  /** 恢复出厂版面：危险区按钮与后果说明 */
+  /** 恢复出厂动作钮文案（2026-12-14 去页面化：版面退役，只剩侧栏左下角动作钮；
+   * 省略号=点击后还有确认对话框，Chrome 惯例） */
   dangerZone: {
-    action: '恢复出厂设置…',
-    note: '删除全部会话、工作区与浏览数据，恢复默认设置，不可撤销'
+    action: '恢复出厂设置…'
   },
 
   /** 恢复出厂确认（2026-10-31 原生化：主进程原生警告框消费——step1Title 标题、

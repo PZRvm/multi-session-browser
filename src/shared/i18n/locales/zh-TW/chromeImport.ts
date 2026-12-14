@@ -28,7 +28,7 @@ export const chromeImport: Dictionary['chromeImport'] = {
     rollingBackStorage: '還原網站 {done}/{total}',
     writingCookies: '正在匯入 Cookie',
     writingIndexedDb: '正在匯入 IndexedDB',
-    restoringSession: '正在恢復工作階段'
+    restoringSession: '正在恢復會話'
   },
   conflict: {
     title: '發現匯入衝突',
@@ -41,7 +41,7 @@ export const chromeImport: Dictionary['chromeImport'] = {
     confirmBtn: '確認匯入'
   },
   result: {
-    sessionRestoreFailed: '工作階段視窗恢復失敗，匯入結果如下',
+    sessionRestoreFailed: '會話視窗恢復失敗，匯入結果如下',
     historyDone: '記錄匯入完成：新增 {added}，合併 {merged}，略過 {skipped}',
     localStorageDone:
       'localStorage 匯入完成：新增 {added}，合併 {merged}，衝突按裁決處置 {conflicts}，不支援 {unsupported}',

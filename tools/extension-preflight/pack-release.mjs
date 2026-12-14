@@ -18,7 +18,9 @@ import { makeCrx2, inspectCrx, extensionId } from './crx.mjs'
 
 const [srcDir, pemPath, outPath, chromeZipPath] = process.argv.slice(2)
 if (!srcDir || !pemPath || !outPath) {
-  throw new Error('用法：node tools/extension-preflight/pack-release.mjs <源目录> <pem> <输出.crx> [解包.zip]')
+  throw new Error(
+    '用法：node tools/extension-preflight/pack-release.mjs <源目录> <pem> <输出.crx> [解包.zip]'
+  )
 }
 
 /** 递归收集相对路径（跳过 dotfiles，保留页面引用的 bundle） */

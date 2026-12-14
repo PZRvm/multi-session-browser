@@ -36,6 +36,9 @@ export function PaneGeneral(): React.JSX.Element {
   const language = useI18nStore((s) => s.language)
   const t = useT()
 
+  // 「删除会话前确认」开关行已随 2026-12-14 二次裁决退役（设置面简约）：确认框的
+  // 「下次不再提示」勾选保留，勾选即落盘关偏好，仅恢复出厂可复位
+
   // 外观三段选项（原模块级常量迁入组件体）：模式名经 appearanceText 按当前语言取词，
   // 语言切换时本组件经 useT/language 订阅重渲染，选项随重建即得新词
   const appearanceOptions: SegmentedProps['options'] = APPEARANCE_MODES.map((mode) => ({
@@ -76,6 +79,7 @@ export function PaneGeneral(): React.JSX.Element {
           />
         }
       />
+      {/* 删除会话前确认开关行已随 2026-12-14 二次裁决退役（简约） */}
       <SettingsRow
         label={t('settings.languageRow.label')}
         desc={t('settings.languageRow.desc')}

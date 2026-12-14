@@ -6,13 +6,25 @@ import { createLock, createKeyedLock } from './install/mutex'
  * list/install-store/import-crx/uninstall 四通道；商店安装经允许列表('*'=开放)
  * 与原生确认框；安装后对全部已挂载分区重挂载（loader 幂等去重，新插件即装即用）。
  * 确认框父窗取焦点窗口回退主窗。模块单例注册。
+ * 卸载确认（2026-12-14「下次不再提示」）：弹不弹由 settings.confirmExtensionUninstall
+ * 决定；框底带勾选，确认且勾选先落盘关偏好再继续卸载；取消一律 CANCELED（renderer
+ * 不作失败提示），文案经 main/i18n 字典键组装。
  */
-import { BrowserWindow, dialog, ipcMain, screen, type Session, type WebContents } from 'electron'
+import {
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  screen,
+  type MessageBoxOptions,
+  type Session,
+  type WebContents
+} from 'electron'
 import { readFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createManifestStore, type InstallRecord } from './install/manifest-store'
 import { dialogIconForDarwin } from '../dialogs'
+import { loadSettings, setBooleanSetting } from '../settings'
 import { createInstallService } from './install/service'
 import { createStoreInstall } from './install/store'
 import { extensionsPaths, getExtensionsHandle, mountDevExtensions } from './dev-entry'
@@ -23,12 +35,8 @@ import {
   EXTENSIONS_CHANNELS,
   type ExtensionListResult,
   type InstallResult,
-  type OrderPinnedPayload,
-  type PinResult,
-  type SetPinnedPayload,
   type UninstallResult
 } from '../../shared/extensions/management'
-import { isValidExtensionId } from './install/manifest-store'
 import { getCurrentLanguage, onMainLanguageChanged, t } from '../i18n'
 import { isUsableExtensionName, resolveLocalizedName } from './localizedName'
 import { authorizeScreenshotAction } from './shims'
@@ -283,8 +291,6 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
     const language = getCurrentLanguage()
     await refreshManifestCache()
     const m = await manifest.read()
-    const pins = m.pins ?? []
-    const pinSet = new Set(pins)
     return {
       items: await Promise.all(
         m.installs.map(async (r) => {
@@ -297,13 +303,11 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
             source: r.source.kind,
             icon: extra.icon,
             hasAction: extra.hasAction,
-            pinned: pinSet.has(r.id),
             loadedPartitions: r.partitions.filter((p) => p.ok).length,
             totalPartitions: r.partitions.length
           }
         })
-      ),
-      pins
+      )
     }
   })
   /** 插件 action popup 窗口（自研，参数与定位算法照 electron-chrome-extensions
@@ -600,62 +604,6 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
     }
   }
   onMainLanguageChanged(broadcastExtensionsChanged)
-  /** 固定/取消固定单个插件（显式目标态）：清单幂等集合语义，落库后广播 */
-  ipcMain.handle(
-    EXTENSIONS_CHANNELS.setPinned,
-    async (event, payload: unknown): Promise<PinResult> => {
-      try {
-        if (event.senderFrame !== event.sender.mainFrame)
-          return { ok: false, error: 'UNAUTHORIZED' }
-        const p = payload as Partial<SetPinnedPayload> | undefined
-        if (!p || !isValidExtensionId(p.id) || typeof p.pinned !== 'boolean')
-          return { ok: false, error: 'INVALID_PAYLOAD' }
-        const m = await manifest.read()
-        // 未安装 ID 不入 pins（审查三轮 2.6：与 orderPinned 的 installed 过滤对齐，
-        // 防 pins 积累非安装 ID 垃圾项）
-        const installed = new Set(m.installs.map((r) => r.id))
-        if (!installed.has(p.id)) return { ok: false, error: 'NOT_INSTALLED' }
-        const current = m.pins ?? []
-        const next = p.pinned
-          ? current.includes(p.id)
-            ? current
-            : [...current, p.id]
-          : current.filter((v) => v !== p.id)
-        await manifest.setPins(next)
-        broadcastExtensionsChanged()
-        return { ok: true }
-      } catch (error) {
-        return { ok: false, error: String((error as Error).message ?? error).slice(0, 160) }
-      }
-    }
-  )
-  /** 固定图标拖拽重排提交：ids 全序覆盖（逐项 ID 校验 + 去重 + 过滤未安装 + 上限 64），落库后广播 */
-  ipcMain.handle(
-    EXTENSIONS_CHANNELS.orderPinned,
-    async (event, payload: unknown): Promise<PinResult> => {
-      try {
-        if (event.senderFrame !== event.sender.mainFrame)
-          return { ok: false, error: 'UNAUTHORIZED' }
-        const p = payload as Partial<OrderPinnedPayload> | undefined
-        if (
-          !p ||
-          !Array.isArray(p.ids) ||
-          p.ids.length === 0 ||
-          p.ids.length > 64 ||
-          !p.ids.every((id) => isValidExtensionId(id))
-        )
-          return { ok: false, error: 'INVALID_PAYLOAD' }
-        const m = await manifest.read()
-        const installed = new Set(m.installs.map((r) => r.id))
-        const ids = [...new Set(p.ids)].filter((id) => installed.has(id))
-        await manifest.setPins(ids)
-        broadcastExtensionsChanged()
-        return { ok: true }
-      } catch (error) {
-        return { ok: false, error: String((error as Error).message ?? error).slice(0, 160) }
-      }
-    }
-  )
   ipcMain.handle(
     EXTENSIONS_CHANNELS.installStore,
     async (_e, id: unknown): Promise<InstallOutcome> => {
@@ -699,23 +647,32 @@ export function registerExtensionsManagement(deps: ManagementDeps): void {
     async (_e, id: unknown): Promise<UninstallResult> => {
       try {
         if (typeof id !== 'string') return { ok: false, error: 'INVALID_ID' }
-        // 原生确认框（PRD 4.10 破坏性确认语义）：卸载不可逆，须用户显式确认
-        const record = manifestCache.get(id)
-        const name = record?.name ?? id
-        const win = BrowserWindow.fromWebContents(_e.sender) ?? deps.getMainWindow()
-        const dialogOpts = {
-          type: 'warning' as const,
-          // 项目 logo 替换 warning 三角（dialogIconForDarwin 用户裁决先例，darwin 生效）
-          icon: dialogIconForDarwin(),
-          message: `卸载插件「${name}」？`,
-          detail: '将移除插件及其数据，操作不可恢复。',
-          buttons: ['取消', '卸载'],
-          defaultId: 0,
-          cancelId: 0,
-          ...(win ? { window: win } : {})
+        // 原生确认框（PRD 4.10 破坏性确认语义）：卸载不可逆，须用户显式确认。
+        // 「卸载前确认」偏好关闭时跳过（2026-12-14「下次不再提示」，计划
+        // plans/2026-12-14-确认框下次不再提示.md）：现读盘面，读失败 loadSettings
+        // 内部已回默认骨架（仍确认）。确认且勾选「下次不再提示」→ 落偏好并全窗推送
+        //（设置「插件」页开关随之关闭）；落盘失败在此抛出中止，插件未被触碰
+        if ((await loadSettings()).confirmExtensionUninstall) {
+          const record = manifestCache.get(id)
+          const name = record?.name ?? id
+          const win = BrowserWindow.fromWebContents(_e.sender) ?? deps.getMainWindow()
+          const dialogOpts: MessageBoxOptions = {
+            type: 'warning',
+            // 项目 logo 替换 warning 三角（dialogIconForDarwin 用户裁决先例，darwin 生效）
+            icon: dialogIconForDarwin(),
+            message: t('dialogs.extensions.uninstallMessage', { name }),
+            detail: t('dialogs.extensions.uninstallDetail'),
+            buttons: [t('common.cancel'), t('dialogs.extensions.uninstallConfirm')],
+            defaultId: 0,
+            cancelId: 0,
+            checkboxLabel: t('dialogs.destructive.dontRemind'),
+            checkboxChecked: false,
+            ...(win ? { window: win } : {})
+          }
+          const { response, checkboxChecked } = await dialog.showMessageBox(dialogOpts)
+          if (response !== 1) return { ok: false, error: 'CANCELED' }
+          if (checkboxChecked) await setBooleanSetting('confirmExtensionUninstall', false)
         }
-        const { response } = await dialog.showMessageBox(dialogOpts)
-        if (response !== 1) return { ok: false, error: 'CANCELED' }
         const ok = await mutationLock(() => install.uninstall(id))
         if (ok) broadcastExtensionsChanged()
         return ok ? { ok: true } : { ok: false, error: 'NOT_FOUND' }

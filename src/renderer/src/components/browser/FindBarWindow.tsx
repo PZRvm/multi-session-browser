@@ -2,6 +2,7 @@ import { CloseOutlined } from '@ant-design/icons'
 import { useEffect, useRef, useState } from 'react'
 import { Glyph, ICON_PATHS } from '../icons'
 import type { FindBarDataPayload } from '../../../../shared/findBarWindow'
+import { FIND_BAR_SHADOW_MARGIN } from '../../../../shared/findBarWindow'
 import { useT } from '../../i18n'
 
 // 页内查找悬浮卡子窗渲染端（真悬浮专项 2026-12-14；同日 Chrome 直出改版）：
@@ -23,6 +24,33 @@ function FindBarWindow(): React.JSX.Element {
   const [data, setData] = useState<FindBarDataPayload>(latest)
   const inputRef = useRef<HTMLInputElement>(null)
   const t = useT()
+
+  // 阴影环带鼠标穿通（issue 2026-12-14 环带吞点击修复，扩展面板同款）：子窗矩形 =
+  // 卡片外扩 24px 阴影环带，环带透明但会吞网页点击——指针落在环带内即切换穿通态，
+  // 回到卡片实域切回接收（forward:true 让穿通态下 mousemove 仍达本页）
+  const passthroughRef = useRef(false)
+  useEffect(() => {
+    const M = FIND_BAR_SHADOW_MARGIN
+    const onMouseMove = (e: MouseEvent): void => {
+      const inMargin =
+        e.clientX < M ||
+        e.clientX > window.innerWidth - M ||
+        e.clientY < M ||
+        e.clientY > window.innerHeight - M
+      if (inMargin !== passthroughRef.current) {
+        passthroughRef.current = inMargin
+        void window.api.findBar.setMousePassthrough(inMargin).catch(() => {})
+      }
+    }
+    window.addEventListener('mousemove', onMouseMove)
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove)
+      if (passthroughRef.current) {
+        passthroughRef.current = false
+        void window.api.findBar.setMousePassthrough(false).catch(() => {})
+      }
+    }
+  }, [])
 
   useEffect(() => {
     const l = (d: FindBarDataPayload): void => setData(d)

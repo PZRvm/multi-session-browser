@@ -216,21 +216,13 @@ function parseExtensionsPanelShow(value: unknown): ExtensionsPanelShowPayload {
   return { anchor, items }
 }
 
-/** 扩展面板子窗 pick 载荷运行时守卫：四语义枚举；open/togglePin 时 id 必为 32 位扩展 ID，togglePin 另核 pinned 目标态 */
+/** 扩展面板子窗 pick 载荷运行时守卫：三语义枚举；open 时 id 必为 32 位扩展 ID
+ *（togglePin 已随 2026-12-10 固定功能退役删除，2026-12-14 通道清理） */
 function parseExtensionsPanelPick(value: unknown): ExtensionsPanelPickPayload {
   if (!isRecord(value)) throw invalidParams()
   if (value.kind === 'manage' || value.kind === 'close') return { kind: value.kind }
   if (value.kind === 'open' && typeof value.id === 'string' && /^[a-p]{32}$/.test(value.id)) {
     return { kind: 'open', id: value.id }
-  }
-  // togglePin（2026-11-13 插件固定增量）：id 校验同 open + pinned 目标态 boolean 必填
-  if (
-    value.kind === 'togglePin' &&
-    typeof value.id === 'string' &&
-    /^[a-p]{32}$/.test(value.id) &&
-    typeof value.pinned === 'boolean'
-  ) {
-    return { kind: 'togglePin', id: value.id, pinned: value.pinned }
   }
   throw invalidParams()
 }
@@ -1096,10 +1088,10 @@ export function registerBrowserIpc(
     })
   )
 
-  // panel-pick：子窗行点击/钉子开关/管理入口/Esc/关闭钮上报 → 转发宿主 shell（open/
-  // manage/close/togglePin 四语义状态机唯一在宿主 shell：open → extensions.openPopup、
-  // manage → extensions.manage、togglePin → extensions.setPinned、close → hide；
-  // open/togglePin 时 id 须为 32 位扩展 ID，togglePin 另核 pinned 目标态）
+  // panel-pick：子窗行点击/管理入口/Esc/关闭钮上报 → 转发宿主 shell（open/manage/
+  // close 三语义状态机唯一在宿主 shell：open → extensions.openPopup、
+  // manage → extensions.manage、close → hide；togglePin 分支已随 2026-12-10 固定
+  // 功能退役删除，2026-12-14 通道清理）
   ipcMain.handle(EXTENSIONS_PANEL_CHANNELS.pick, (event, payload: unknown): OkResult =>
     logFailure(EXTENSIONS_PANEL_CHANNELS.pick, payload, () => {
       const windowId = requirePanelChildOwner(event)
@@ -1107,11 +1099,7 @@ export function registerBrowserIpc(
       const owner = windowForId(windowId)
       if (!owner) return { ok: true }
       const forward: ExtensionsPanelPickedPayload =
-        pick.kind === 'togglePin'
-          ? { kind: 'togglePin', id: pick.id, pinned: pick.pinned }
-          : pick.kind === 'open'
-            ? { kind: 'open', id: pick.id }
-            : { kind: pick.kind }
+        pick.kind === 'open' ? { kind: 'open', id: pick.id } : { kind: pick.kind }
       // open/manage/close 均须在转发前同步隐藏面板子窗，避免 macOS 上子窗延迟 hide 抢回宿主焦点
       // 导致随后弹出的扩展 action popup 立刻触发 blur 自毁
       if (pick.kind === 'open' || pick.kind === 'manage' || pick.kind === 'close') {
@@ -1257,6 +1245,17 @@ export function registerBrowserIpc(
       const action = parseFindBarAction(payload)
       if (action.kind === 'close') findBarWindows.hide(windowId)
       windowForId(windowId)?.webContents.send(FIND_BAR_CHANNELS.action, action)
+      return { ok: true }
+    })
+  )
+
+  // findbar-set-mouse-passthrough：子窗渲染端按光标位置切换阴影环带点击穿透（issue
+  // 2026-12-14 环带吞点击修复）——sender 必须是池内查找卡子窗本人（requireFindBarChildOwner）
+  ipcMain.handle(FIND_BAR_CHANNELS.setMousePassthrough, (event, payload: unknown): OkResult =>
+    logFailure(FIND_BAR_CHANNELS.setMousePassthrough, payload, () => {
+      const windowId = requireFindBarChildOwner(event)
+      if (!isRecord(payload) || typeof payload.enabled !== 'boolean') throw invalidParams()
+      findBarWindows.setMousePassthrough(windowId, payload.enabled)
       return { ok: true }
     })
   )

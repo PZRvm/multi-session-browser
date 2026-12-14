@@ -84,10 +84,13 @@ import type {
   SetShowCapturePayload,
   SetShowRecorderPayload,
   SettingsAppInfo,
-  SettingsSnapshot
+  SettingsSnapshot,
+  SetConfirmSessionDeletePayload,
+  SetConfirmExtensionUninstallPayload
 } from '../shared/settings'
 import type {
   ConfirmDestructivePayload,
+  ConfirmDestructiveResult,
   ConfirmWorkspaceDeletePayload,
   ShowWorkspacePickerPayload,
   WorkspaceDeleteChoice,
@@ -254,6 +257,12 @@ declare global {
         setLanguage(payload: SetLanguagePayload): Promise<SettingsSnapshot>
         setShowCapture(payload: SetShowCapturePayload): Promise<SettingsSnapshot>
         setShowRecorder(payload: SetShowRecorderPayload): Promise<SettingsSnapshot>
+        /** 删除会话前是否弹原生确认框（2026-12-14） */
+        setConfirmSessionDelete(payload: SetConfirmSessionDeletePayload): Promise<SettingsSnapshot>
+        /** 卸载插件前是否弹原生确认框（同上） */
+        setConfirmExtensionUninstall(
+          payload: SetConfirmExtensionUninstallPayload
+        ): Promise<SettingsSnapshot>
         factoryReset(): Promise<SettingsOkResult>
         onChanged(callback: (snapshot: SettingsSnapshot) => void): () => void
       }
@@ -276,14 +285,7 @@ declare global {
           anchor: { x: number; y: number }
         ): Promise<{ ok: boolean; error?: string }>
         manage(): Promise<{ ok: boolean }>
-        /** 固定/取消固定单个插件（显式目标态），落库后主进程广播 changed */
-        setPinned(payload: {
-          id: string
-          pinned: boolean
-        }): Promise<import('../shared/extensions/management').PinResult>
-        /** 固定全序覆盖（拖拽重排提交），落库后主进程广播 changed */
-        orderPinned(ids: string[]): Promise<import('../shared/extensions/management').PinResult>
-        /** pins/安装集变更广播订阅：消费者重取 list（list 恒唯一数据源） */
+        /** 安装集变更广播订阅：消费者重取 list（list 恒唯一数据源） */
         onChanged(callback: () => void): () => void
       }
       /** 扩展面板原生子窗口（契约 shared/extensionsPanel.ts）：宿主 shell 用
@@ -320,11 +322,13 @@ declare global {
         onData(callback: (payload: FindBarDataPayload) => void): () => void
         reportInput(payload: FindBarInputPayload): Promise<OkResult>
         reportAction(payload: FindBarActionPayload): Promise<OkResult>
+        /** 阴影环带鼠标穿通切换（issue 2026-12-14 环带吞点击修复）：按光标位置调用 */
+        setMousePassthrough(enabled: boolean): Promise<OkResult>
         onInput(callback: (payload: FindBarInputPayload) => void): () => void
         onAction(callback: (payload: FindBarActionPayload) => void): () => void
       }
       dialog: {
-        confirmDestructive(payload: ConfirmDestructivePayload): Promise<boolean>
+        confirmDestructive(payload: ConfirmDestructivePayload): Promise<ConfirmDestructiveResult>
         confirmWorkspaceDelete(
           payload: ConfirmWorkspaceDeletePayload
         ): Promise<WorkspaceDeleteChoice>

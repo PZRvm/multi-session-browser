@@ -1341,7 +1341,9 @@ select.picker-input {
   padding-top: 48px;
 }
 
-/* 分类栏：168px、直接落在窗体材质上（无底色无描边）、内距 10px 8px；自身不滚动 */
+/* 分类栏：168px、直接落在窗体材质上（无底色无描边）、内距 10px 8px；自身不滚动。
+   内部结构（2026-12-14 去页面化）：nav（五分类列表）+ 底部恢复出厂动作钮——nav 是
+   无装饰容器，display: contents 让分类行直接参与侧栏 flex 排布 */
 .settings-sidebar {
   flex: none;
   display: flex;
@@ -1350,6 +1352,10 @@ select.picker-input {
   width: 168px;
   padding: 10px 8px;
   background: transparent;
+}
+
+.settings-sidebar nav {
+  display: contents;
 }
 
 /* 分类行：28px、圆角 7、15px 图标 + 13px 文字；hover 走蒙版，选中 = 色调填充 --sel
@@ -1393,10 +1399,10 @@ select.picker-input {
   color: var(--label);
 }
 
-/* 恢复出厂分类：沉底恒 danger 色（字与图标），hover 走危险蒙版；选中 = danger 实底
-   白字（危险变体），规则须排在色调填充之后覆盖之 */
+/* 恢复出厂动作钮配色（原 danger 分类行危险变体，2026-12-14 去页面化后只存配色语义）：
+   恒 danger 色（字与图标），hover 走危险蒙版；沉底由 .settings-side-action 承担，
+   选中实底变体随导航语义退役删除（动作钮无 aria-current） */
 .settings-side-cat-danger {
-  margin-top: auto;
   color: var(--danger);
 }
 
@@ -1408,13 +1414,10 @@ select.picker-input {
   background: var(--danger-veil);
 }
 
-.settings-side-cat-danger[aria-current='page'] {
-  background: var(--danger);
-  color: #ffffff;
-}
-
-.settings-side-cat-danger[aria-current='page'] .settings-side-cat-icon {
-  color: #ffffff;
+/* 恢复出厂动作钮沉底（2026-12-14 入口去页面化）：danger 分类行退役后，沉底职责
+   由动作钮承担；非导航动作不入 nav 语义 */
+.settings-side-action {
+  margin-top: auto;
 }
 
 /* 详情面板紧邻左栏，另外三边留 8px；滚动由详情面板独占。 */
@@ -1735,6 +1738,12 @@ select.picker-input {
   width: 220px;
 }
 
+/* 设置窗开关关闭态描边（issue 2026-12-10 对比度）：--line 中性细描边一圈，
+   亮色模式浅灰轨道在白面板上边界可辨，暗色同理加强；焦点外框走全局规则 */
+.settings-detail .ant-switch:not(.ant-switch-checked) {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
 /* 主页行错误态（阶段四）：danger 描边且 hover/focus 不回落控件线（行内红显
    不落盘，DESIGN 主页行交互口径） */
 .settings-input.ant-input.settings-input-invalid,
@@ -1742,53 +1751,6 @@ select.picker-input {
 .settings-input.ant-input.settings-input-invalid:focus,
 .settings-input.ant-input.settings-input-invalid.settings-input-focused {
   border-color: var(--danger);
-}
-
-/* 危险区（恢复出厂版面，双栏契约）：版面标题与说明之下——独立版面后不再需要
-   单列时代的顶部发丝线收边；danger 描边钮 + 11px 次墨后果说明；
-   :focus-visible 沿用全局强调色外框规则 */
-.settings-danger-zone {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.settings-danger-note {
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--label-2);
-}
-
-/* danger 描边钮（恢复出厂设置…）：1px --danger 描边 + --danger 字 + 6px 圆角，
-   hover 走危险蒙版（亮 0.08 档，DESIGN 定稿值）；确认走主进程原生警告框
-  （2026-10-31 原生化，原弹层两步钮族随之退役） */
-.settings-danger-btn {
-  height: 26px;
-  padding: 0 14px;
-  border: 1px solid var(--danger);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--danger);
-  font-family: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  transition: background-color 0.12s ease;
-}
-
-.settings-danger-btn:not(:disabled):hover {
-  background: var(--danger-veil);
-}
-
-/* 失败错误行（恢复出厂执行失败如实呈现，2026-10-31 原生化随弹层退役迁入板面）：
-   按钮下方 11px danger，主页行 danger 描述副行同语言；间距 8px 标准档，随文案换行
-  （line-height 1.5），零新色值；随下一次触发清零 */
-.settings-danger-error {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--danger);
 }
 
 /* ---------- 右侧：顶栏融壳（标签条归毛玻璃窗体，「工具栏 + 网页」为悬浮圆角面板） ---------- */
@@ -2382,6 +2344,43 @@ img.chrome-tab-favicon {
   border-radius: 8px;
   background: var(--field);
   align-items: center;
+}
+
+/* 地址栏右端刷新/停止钮（issue 2026-12-10 主窗刷新停止缺失修复）：图标钮沿用
+   .chrome-nav 按钮语言（28×24 圆角透明、悬停蒙版、禁用 --label-4），尺寸收到
+   26×22 适配 30px 地址栏内距 */
+.chrome-omnibox-action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--label-2);
+  cursor: default;
+}
+
+.chrome-omnibox-action .glyph,
+.chrome-omnibox-action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chrome-omnibox-action:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--label);
+}
+
+.chrome-omnibox-action:not(:disabled):active {
+  background: var(--pressed);
+}
+
+.chrome-omnibox-action:disabled {
+  color: var(--label-4);
 }
 
 .chrome-omnibox-host:hover {

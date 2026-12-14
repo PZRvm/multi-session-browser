@@ -34,7 +34,12 @@ test('codecs 含逗号的 MIME 不再混入主体（历史缺陷场景）', () =
 
 test('生成输入：主体恒等于标记之后的全段', () => {
   const rnd = random(0xba5e)
-  const mimeParams = ['video/mp4;codecs=avc1,mp4a.40.2', 'image/png', 'text/plain;charset=utf-8,extra', 'video/webm;codecs="vp8,vorbis"']
+  const mimeParams = [
+    'video/mp4;codecs=avc1,mp4a.40.2',
+    'image/png',
+    'text/plain;charset=utf-8,extra',
+    'video/webm;codecs="vp8,vorbis"'
+  ]
   for (let i = 0; i < 300; i++) {
     const mime = mimeParams[rnd(mimeParams.length)]
     const len = rnd(64)

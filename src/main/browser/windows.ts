@@ -15,6 +15,7 @@ import { getCurrentLanguage } from '../i18n'
 import { clampRectIntoWorkArea } from './screen'
 import { chromeOverlaySymbol, themeSolidShell } from '../../shared/themeSystems'
 import type { ResolvedTheme } from '../../shared/appearance'
+import { registerMaterialWindow } from '../appearance'
 
 /** 默认/最小窗口尺寸（DIP）：Chrome 新窗口量级，可自由调整 */
 const DEFAULT_WIDTH = 1024
@@ -170,6 +171,7 @@ export function createIndependentWindows(deps: {
     const windowId = String(win.id)
     windowsById.set(windowId, { windowId, win, sessionId })
     installShellInputGuard(win.webContents)
+    registerMaterialWindow(win)
 
     // 拖拽 tiebreak 的最近聚焦序（语义见 focusSeqByWindowId 声明处注释）
     win.on('focus', () => {

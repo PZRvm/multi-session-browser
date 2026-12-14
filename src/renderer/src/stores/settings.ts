@@ -7,8 +7,10 @@ import { useI18nStore } from './i18n'
 // 拉取防初始化窗口漏掉主进程推送）、模块级 in-flight Promise 让 StrictMode/HMR
 // 重入共享同一次初始化、HMR dispose 精确移除当前有效 listener——模式逐条对齐
 // stores/appearance.ts。本 store 为纯镜像 + 命令转发：homepageUrl 恒以主进程快照
-// 为准，setHomepage 成功应用返回快照、失败保持旧值不造半态（工具栏按钮显隐两键
-// 同口径：showCaptureButton / showRecorderButton 默认显示，显隐纯 renderer 消费面）。
+// 为准，setHomepage 成功应用返回快照、失败保持旧值不造半态（布尔键四枚同口径：
+// showCaptureButton / showRecorderButton 默认显示；confirmSessionDelete /
+// confirmExtensionUninstall 默认确认——2026-12-14「下次不再提示」入住，同日二次
+// 裁决不在设置面暴露开关行，镜像仍随 changed 收敛供编排门读取）。
 // 原 screenshotShortcut 镜像与 setScreenshotShortcut 命令转发已随 2026-10-29 截图
 // 快捷键退役删除；closePaneAction 镜像与 setClosePaneAction 已随 2026-12-14
 // 窗格关闭钮下线退役删除
@@ -37,11 +39,19 @@ interface SettingsState {
   showCaptureButton: boolean
   /** 工具栏录屏按钮显隐镜像（同上） */
   showRecorderButton: boolean
+  /** 删除会话前是否弹确认框镜像（2026-12-14）：默认确认；原生框勾「下次不再提示」
+   * 即 false（confirmSessionDelete 编排关偏好 → changed 收敛镜像与开关行） */
+  confirmSessionDelete: boolean
+  /** 卸载插件前是否弹确认框镜像（同上） */
+  confirmExtensionUninstall: boolean
   setting: boolean
   init: () => Promise<void>
   setHomepage: (raw: string) => Promise<SetHomepageResult>
-  /** 键参数化显隐切换（审查清单 20261113124504 低项同构抽象）：errorKey 由调用方按行提供 */
-  setToolbarButton: (
+  /** 键参数化显隐切换（审查清单 20261113124504 低项同构抽象）：errorKey 由调用方
+   * 按行提供。确认偏好两键不经本方法——它们的写入口在确认框勾选编排
+   *（renderer/dialogs.ts）与主进程卸载 handler，2026-12-14 二次裁决开关行退役后
+   * 渲染层无设置行暴露 */
+  setFlag: (
     key: 'showCaptureButton' | 'showRecorderButton',
     value: boolean,
     errorKey: DictKey
@@ -62,7 +72,9 @@ const applySnapshot = (
   set({
     homepageUrl: snapshot.homepageUrl,
     showCaptureButton: snapshot.showCaptureButton,
-    showRecorderButton: snapshot.showRecorderButton
+    showRecorderButton: snapshot.showRecorderButton,
+    confirmSessionDelete: snapshot.confirmSessionDelete,
+    confirmExtensionUninstall: snapshot.confirmExtensionUninstall
   })
 }
 
@@ -70,6 +82,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   homepageUrl: '',
   showCaptureButton: true,
   showRecorderButton: true,
+  confirmSessionDelete: true,
+  confirmExtensionUninstall: true,
 
   setting: false,
 
@@ -115,10 +129,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     }
   },
 
-  // 工具栏按钮显隐（插件专项收尾；键参数化单方法——审查清单 20261113124504 低项
-  // 同构抽象）：失败保持旧值（开关随镜像回弹），错误文案键由调用方按行提供；无
-  // in-flight 互斥——开关幂等且主进程写队列保序，快速连点按序收敛后写胜出
-  setToolbarButton: async (key, value, errorKey) => {
+  // 显隐两键切换（键参数化单方法）：失败保持旧值（开关随镜像回弹），错误文案键
+  // 由调用方按行提供；无 in-flight 互斥——开关幂等且主进程写队列保序，快速连点
+  // 按序收敛后写胜出
+  setFlag: async (key, value, errorKey) => {
     try {
       const snapshot =
         key === 'showCaptureButton'
@@ -131,7 +145,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     }
   },
 
-  // 恢复出厂（阶段七，两步确认弹层确认钮的唯一消费动作）：主进程编排全量清理并
+  // 恢复出厂（阶段七；2026-12-14 起入口是设置侧栏「恢复出厂」动作钮，本方法仍是
+  // 确认后的执行口）：主进程编排全量清理并
   // 中止制失败。兜底文案把原始错误串填入 {message}（readableIpcError 剥不出主进程
   // 中文前缀时的如实降级，不静默）
   factoryReset: async () => {

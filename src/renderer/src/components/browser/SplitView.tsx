@@ -307,13 +307,19 @@ function SplitForkView({
       applyRatio(drag.snapshotRatio)
       return
     }
-    // 提交：瞬时值已是终值（不闪）。失败时快照未动，按 store 现值校平回滚
+    // 提交：瞬时值已是终值（不闪）。失败时快照未动，按 store 快照现值校平回滚
     void useBrowserStore
       .getState()
       .setSplitRatio(drag.nodeId, commitRatio)
       .then(() => {
         const ratio = forkRatioInLayout(useBrowserStore.getState().layout, drag.nodeId)
         if (ratio !== null && Math.abs(ratio - commitRatio) > Number.EPSILON) applyRatio(ratio)
+      })
+      .catch(() => {
+        // 分栏审查低-1：提交失败（守卫拒绝/写树失败）按 store 快照现值校平回滚，
+        // 不留拖出钳制值悬在布局上
+        const ratio = forkRatioInLayout(useBrowserStore.getState().layout, drag.nodeId)
+        if (ratio !== null) applyRatio(ratio)
       })
   }
 

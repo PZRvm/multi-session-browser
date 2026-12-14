@@ -1,3 +1,5 @@
+import { Switch } from 'antd'
+
 // 设置窗版面共用原语（侧栏双栏契约的行/版面度量载体）：只导出组件。
 // 版面壳：标题 15/600 + 版面说明 11px 次墨（标题下 8px）；行：min-height 44px、
 // 发丝线分隔（末行无）、label 13/500 + 描述副行 11px 次墨、控件右对齐——结构与
@@ -22,6 +24,37 @@ export function SettingsPane({
       {desc ? <p className="settings-pane-desc">{desc}</p> : null}
       {children}
     </section>
+  )
+}
+
+export function SettingsSwitchRow({
+  label,
+  desc,
+  descTone = 'default',
+  checked,
+  onChange,
+  ariaLabel
+}: {
+  label: string
+  desc?: React.ReactNode
+  descTone?: 'default' | 'danger'
+  checked: boolean
+  onChange: (checked: boolean) => void
+  ariaLabel?: string
+}): React.JSX.Element {
+  return (
+    <SettingsRow
+      label={label}
+      desc={desc}
+      descTone={descTone}
+      control={
+        <Switch
+          checked={checked}
+          onChange={(value) => onChange(value)}
+          aria-label={ariaLabel ?? label}
+        />
+      }
+    />
   )
 }
 

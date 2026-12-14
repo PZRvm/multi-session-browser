@@ -51,6 +51,7 @@
 //（tab 原生右键菜单，菜单点击在主进程直连执行，快照广播闭环，见 PopupTabMenuPayload）。
 
 import type { DropZone, SplitNode, SplitPreset } from './splitLayout'
+import { THEME_TOKENS } from './themeSystems'
 
 /** 主窗口浏览区的宿主窗口标识：常量跨 macOS 关窗重建稳定；独立窗口用其 BrowserWindow.id 字符串化（创建时由登记表分配） */
 export const WINDOW_ID_MAIN = 'main'
@@ -376,12 +377,12 @@ export interface OkResult {
 
 /**
  * WebContentsView 页面首帧前兜底底色（亮暗成对）：主进程建视图时现取防透明闪烁，
- * 主题翻转经 appearance 广播链同步存量视图。恒中性画布色 = 新 token --content
- * （亮 #FFFFFF / 暗 #1E1E1E，与 app.css 画布、themeSystems.ts 单源三处对账）。
+ * 主题翻转经 appearance 广播链同步存量视图。恒中性画布色读 THEME_TOKENS 单源
+ *（issue 2026-12-10 副本消除：原字面量副本退役，token 键 --content）。
  */
 export const BROWSER_VIEW_FALLBACK_BACKGROUND = {
-  light: '#ffffff',
-  dark: '#1e1e1e'
+  light: THEME_TOKENS.light.content,
+  dark: THEME_TOKENS.dark.content
 } as const
 
 /**
@@ -401,8 +402,9 @@ export function browserViewFallbackBackground(resolved: 'light' | 'dark'): strin
  * 页面加载失败错误卡配色（2026-10-20 交互修复专项）：主 frame 加载失败后 manager 向
  * 该 Tab view 注入自绘错误卡——Electron 无 Chromium 内建错误页资源，失败落
  * chrome-error 空白页（2026-10-20 探针实测），不自绘即与加载中不可区分的白屏。
- * bg 复用兜底底色单源；墨色/线色/蒙版与 app.css 新 token（--label 族/--line/--hover
- * 族）与 themeSystems.ts 三处字面量对账，改一处须同步其余两处。只随亮暗两态。
+ * bg 复用兜底底色单源；墨色/线色/蒙版读 THEME_TOKENS 单源（issue 2026-12-10 副本
+ * 消除：ink=label、inkDim=label2、line=line、hoverVeil=hover、activeVeil=pressed、
+ * selectVeil=omActive，逐键映射）。只随亮暗两态。
  */
 export interface BrowserErrorCardPalette {
   bg: string
@@ -415,25 +417,15 @@ export interface BrowserErrorCardPalette {
 }
 
 export function browserErrorCardPalette(resolved: 'light' | 'dark'): BrowserErrorCardPalette {
-  if (resolved === 'dark') {
-    return {
-      bg: BROWSER_VIEW_FALLBACK_BACKGROUND.dark,
-      ink: 'rgba(255, 255, 255, 0.86)',
-      inkDim: 'rgba(255, 255, 255, 0.55)',
-      line: 'rgba(255, 255, 255, 0.09)',
-      hoverVeil: 'rgba(255, 255, 255, 0.07)',
-      activeVeil: 'rgba(255, 255, 255, 0.12)',
-      selectVeil: 'rgba(255, 255, 255, 0.2)'
-    }
-  }
+  const tokens = THEME_TOKENS[resolved]
   return {
-    bg: BROWSER_VIEW_FALLBACK_BACKGROUND.light,
-    ink: 'rgba(0, 0, 0, 0.85)',
-    inkDim: 'rgba(0, 0, 0, 0.5)',
-    line: 'rgba(0, 0, 0, 0.08)',
-    hoverVeil: 'rgba(0, 0, 0, 0.055)',
-    activeVeil: 'rgba(0, 0, 0, 0.1)',
-    selectVeil: 'rgba(0, 0, 0, 0.14)'
+    bg: BROWSER_VIEW_FALLBACK_BACKGROUND[resolved],
+    ink: tokens.label,
+    inkDim: tokens.label2,
+    line: tokens.line,
+    hoverVeil: tokens.hover,
+    activeVeil: tokens.pressed,
+    selectVeil: tokens.omActive
   }
 }
 

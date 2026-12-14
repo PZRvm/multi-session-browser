@@ -67,6 +67,8 @@ export interface FindBarChannels {
   data: 'find-bar:data'
   input: 'find-bar:input'
   action: 'find-bar:action'
+  /** 阴影环带鼠标穿通切换（issue 2026-12-14 环带吞点击修复，扩展面板同款通道） */
+  setMousePassthrough: 'find-bar:set-mouse-passthrough'
 }
 
 export const FIND_BAR_CHANNELS: FindBarChannels = {
@@ -74,5 +76,6 @@ export const FIND_BAR_CHANNELS: FindBarChannels = {
   hide: 'find-bar:hide',
   data: 'find-bar:data',
   input: 'find-bar:input',
-  action: 'find-bar:action'
+  action: 'find-bar:action',
+  setMousePassthrough: 'find-bar:set-mouse-passthrough'
 } as const

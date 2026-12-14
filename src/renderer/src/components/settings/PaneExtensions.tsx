@@ -139,6 +139,10 @@ export function PaneExtensions(): React.JSX.Element {
       if (r.ok) {
         await refresh()
         setNotice('default', t('settings.extensions.uninstalled'))
+      } else if (r.error === 'CANCELED') {
+        // 取消不算失败（2026-12-14）：用户在确认框点「取消」/Esc/关框 = 放弃操作，
+        // 零反馈（仅收敛按钮 loading）；勾了「下次不再提示」再点取消同样静默
+        setState((s) => ({ ...s, installing: false }))
       } else {
         setNotice(
           'danger',
@@ -188,8 +192,7 @@ export function PaneExtensions(): React.JSX.Element {
           >
             {t('settings.extensions.installStore')}
           </Button>
-          {/* 打开 Chrome 商店（当前会话标签导航）；TODO(商店伴随插件)：给商店页每个
-            插件加「添加到多会话浏览器」入口，替代手动复制 ID——单独任务排期 */}
+          {/* 打开 Chrome 商店：当前会话标签导航（商店页安装走受限 preload 自有按钮方案） */}
           <Button icon={<GlobalOutlined />} onClick={() => void window.api.extensions.openStore()}>
             {t('settings.extensions.openStore')}
           </Button>
@@ -201,6 +204,7 @@ export function PaneExtensions(): React.JSX.Element {
             {t('settings.extensions.importCrx')}
           </Button>
         </div>
+        {/* 卸载前确认开关行已随 2026-12-14 二次裁决退役（简约） */}
         {/* 行内反馈 */}
         {state.notice ? (
           <p

@@ -88,4 +88,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx --no-install electron-vite build
+      - name: 底角与原生层冒烟（分栏审查中-2，仅 macOS——原生底角桥无 Windows 实现）
+        if: runner.os == 'macOS'
+        run: npx electron tools/browser-corners/smoke.mjs
       - run: node tools/chrome-import/check.mjs

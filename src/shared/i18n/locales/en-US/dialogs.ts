@@ -4,6 +4,10 @@
 import type { Dictionary } from '../../index'
 
 export const dialogs: Dictionary['dialogs'] = {
+  /** "Don't ask again" checkbox of destructive confirm dialogs (delete session / uninstall) */
+  destructive: {
+    dontRemind: "Don't ask again"
+  },
   camera: {
     blockedTitle: 'Camera Permission Blocked by the System',
     blockedMessage: 'The system has not allowed {name} to use the camera',
@@ -29,6 +33,9 @@ export const dialogs: Dictionary['dialogs'] = {
     restartRequiredTitle: 'Extension initialization failed',
     restartRequiredMessage: 'Extensions in this session require an app restart',
     restartRequiredDetail:
-      'Finish your current work, then quit and reopen the app. Web browsing can continue.'
+      'Finish your current work, then quit and reopen the app. Web browsing can continue.',
+    uninstallMessage: 'Remove extension "{name}"?',
+    uninstallDetail: 'The extension and its data will be removed. This cannot be undone.',
+    uninstallConfirm: 'Remove'
   }
 }

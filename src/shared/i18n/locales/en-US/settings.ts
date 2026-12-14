@@ -16,8 +16,7 @@ export const settings: Dictionary['settings'] = {
     extensions: 'Extensions',
     browsing: 'Browsing',
     shortcuts: 'Shortcuts',
-    about: 'About',
-    danger: 'Factory Reset'
+    about: 'About'
   },
   panes: {
     general: {
@@ -34,10 +33,6 @@ export const settings: Dictionary['settings'] = {
     },
     about: {
       title: 'About'
-    },
-    danger: {
-      title: 'Factory Reset',
-      desc: 'High-risk operation: deletes all data and resets settings'
     }
   },
   appearanceRow: {
@@ -66,6 +61,7 @@ export const settings: Dictionary['settings'] = {
   },
 
   // closePaneRow 键族已随 2026-12-14 窗格关闭钮下线退役删除
+
   shortcutActions: {
     reload: 'Reload',
     newTab: 'New Tab',
@@ -88,9 +84,9 @@ export const settings: Dictionary['settings'] = {
       action: 'Open'
     }
   },
+  /** Factory-reset action button (2026-12-14 pane retirement): ellipsis = opens a confirmation dialog */
   dangerZone: {
-    action: 'Factory Reset…',
-    note: 'Deletes all sessions, workspaces and browsing data, and restores default settings. This cannot be undone'
+    action: 'Factory Reset…'
   },
 
   // Factory reset confirmation (nativized 2026-10-31: consumed by the main-process

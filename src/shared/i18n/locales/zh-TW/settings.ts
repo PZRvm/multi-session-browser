@@ -22,8 +22,7 @@ export const settings: Dictionary['settings'] = {
     extensions: '擴充功能',
     browsing: '瀏覽',
     shortcuts: '快捷鍵',
-    about: '關於',
-    danger: '恢復出廠'
+    about: '關於'
   },
 
   /** 各版面壳（SettingsPane 的标题与说明；说明可被失败文案临时替换的归各版面行组） */
@@ -43,10 +42,6 @@ export const settings: Dictionary['settings'] = {
     },
     about: {
       title: '關於'
-    },
-    danger: {
-      title: '恢復出廠設定',
-      desc: '高風險操作：刪除全部資料並重置設定'
     }
   },
 
@@ -110,10 +105,9 @@ export const settings: Dictionary['settings'] = {
     }
   },
 
-  /** 恢复出厂版面：危险区按钮与后果说明 */
+  /** 恢复出厂动作钮文案（2026-12-14 去页面化） */
   dangerZone: {
-    action: '恢復出廠設定…',
-    note: '刪除全部會話、工作區與瀏覽資料，恢復預設設定，不可撤銷'
+    action: '恢復出廠設定…'
   },
 
   /** 恢復出廠確認（2026-10-31 原生化：主進程原生警告框消費；兩步彈層鍵組隨渲染層退役刪除） */
@@ -129,12 +123,12 @@ export const settings: Dictionary['settings'] = {
   /** 外掛版面（2026-11-11 增量）：已裝清單 / 商店 ID 安裝 / 本地 CRX 匯入 / 解除安裝 */
   extensions: {
     paneTitle: '擴充功能',
-    paneDesc: '安裝 Chrome 擴充功能，安裝後對全部工作階段生效',
+    paneDesc: '安裝 Chrome 擴充功能，安裝後對全部會話生效',
     storePlaceholder: '輸入 Chrome 線上應用程式商店外掛 ID（32 位小寫字母）',
     installStore: '從商店安裝',
     importCrx: '匯入 CRX 檔案',
     badId: '外掛 ID 格式不正確：應為 32 位小寫字母',
-    installed: '外掛已安裝，全部工作階段已生效',
+    installed: '外掛已安裝，全部會話已生效',
     duplicate: '該版本外掛已存在，未重複安裝',
     installFailed: '安裝失敗',
     uninstalled: '外掛已解除安裝',
@@ -142,8 +136,8 @@ export const settings: Dictionary['settings'] = {
     uninstall: '解除安裝',
     uninstallAria: '解除安裝外掛 {name}',
     empty: '還沒有安裝任何外掛',
-    loadedStat: '已載入 {n}/{m} 個工作階段',
-    hint: '支援商店 ID 安裝與本地 CRX2/CRX3 匯入；安裝需確認，全部工作階段即時生效。',
+    loadedStat: '已載入 {n}/{m} 個會話',
+    hint: '支援商店 ID 安裝與本地 CRX2/CRX3 匯入；安裝需確認，全部會話即時生效。',
     dropHint: '支援拖曳 .crx 安裝包到本頁直接匯入',
     dropActiveHint: '放開匯入該 .crx 外掛',
     dropInvalid: '僅支援 .crx 安裝包檔案',

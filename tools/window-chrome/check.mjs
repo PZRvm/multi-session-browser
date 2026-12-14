@@ -122,6 +122,7 @@ for (const platform of ['darwin', 'win32', 'linux']) {
         },
         '../i18n': { getCurrentLanguage: () => 'zh-CN' },
         './screen': {},
+        '../appearance': { registerMaterialWindow: () => undefined },
         '../../shared/themeSystems': themes
       }
       const module = { exports: {} }
