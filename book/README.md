@@ -178,6 +178,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-网页圆角复现与方案边界.md](changelogs/2026-12/2026-12-11-网页圆角复现与方案边界.md) — 实机确认网页底角回归，记录父 View 裁切限制，等待用户选择修复范围
 - [2026-12-12-会话内分栏.md](changelogs/2026-12/2026-12-12-会话内分栏.md) — 浏览区支持 1–4 窗格分栏，随会话恢复集落盘
 - [2026-12-14-GitHub仓库介绍.md](changelogs/2026-12/2026-12-14-GitHub仓库介绍.md) — 三份 README 统一英文名称，GitHub 仓库简介改用英文并补齐主题标签
+- [2026-12-14-kit正式版接入.md](changelogs/2026-12/2026-12-14-kit正式版接入.md) — 浏览器正式接入 electron-release-kit 1.7.0，三语发布配置并入正式配置
 - [2026-12-14-分栏交互调整.md](changelogs/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单三选项、拖拽落点高亮改四向半区矩形
 - [2026-12-14-分界线改整长细线.md](changelogs/2026-12/2026-12-14-分界线改整长细线.md) — 分栏分界线从居中的强调色短杆改为贯穿整条的 2px 中性细线，与左栏分隔条同一做法
 - [2026-12-14-多语言更新日志.md](changelogs/2026-12/2026-12-14-多语言更新日志.md) — 浏览器支持按应用语言取更新日志，新增下一版英文及简繁中文草稿
@@ -336,7 +337,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-停靠DevTools拖动反馈待复现.md](notes/issue/2026-12/2026-12-11-停靠DevTools拖动反馈待复现.md) — 官方 DevTools 拖动条在 Shadow DOM 中可用，用户无法拖动的实际平台与输入条件仍待确认
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
 - [2026-12-12-会话内分栏审查.md](notes/issue/2026-12/2026-12-12-会话内分栏审查.md) — 会话内分栏 Phase 5 代码审查记录：0 高 / 2 中 / 9 低，含 11 项清单逐项结论（只记录不修）
-- [2026-12-14-三语发版接入与验收.md](notes/issue/2026-12/2026-12-14-三语发版接入与验收.md) — 旧 kit 仍按单语发布，需等新版本接入并确认真实升级时的清单回退
+- [2026-12-14-三语发版接入与验收.md](notes/issue/2026-12/2026-12-14-三语发版接入与验收.md) — 正式依赖已接入 1.7.0，剩余 CI 真实发布与 Windows、双架构 Mac 真机验收项
 - [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
 
 **Resolved (145)**
@@ -592,6 +593,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-dev模式主进程改动不自动重建.md](notes/learn/2026-12/2026-12-14-dev模式主进程改动不自动重建.md) — dev 与 dev:agent 都没带 electron-vite 的 --watch，改主进程或 preload 后必须手动重启实例，否则验证的是旧产物
 - [2026-12-14-唯一叶早退不清激活槽.md](notes/learn/2026-12/2026-12-14-唯一叶早退不清激活槽.md) — manager 批量关闭窗格时 removePaneIfEmpty 的唯一叶早退不清激活槽，快照残留 stale id
 - [2026-12-14-手势中右键与ctrl点按.md](notes/learn/2026-12/2026-12-14-手势中右键与ctrl点按.md) — tab 指针手势进行中右键要挡原生菜单；macOS ctrl+click 是右键等效须让位 contextmenu
+- [2026-12-14-本地模拟三语发布的四个坑.md](notes/learn/2026-12/2026-12-14-本地模拟三语发布的四个坑.md) — 本地模拟三语发布链的四个坑——门禁顺序、单钥链、产物布局与文件卫生
 - [2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md](notes/learn/2026-12/2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md) — 透明小窗里让内容撑满窗口再 rotate，会溢出冒出滚动条并切掉旋转角；窗口要留白、内容用显式尺寸、根元素锁 overflow
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
@@ -900,4 +902,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 755 documents -->
+<!-- 757 documents -->

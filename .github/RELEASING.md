@@ -23,7 +23,7 @@ CI 会将来源不是本仓库 `dev` 的 `main` PR 标为失败。若需要 GitH
    npx erk prepare-release
    ```
 
-   向导列出 patch / minor / major 候选（不兼容变更或新功能选 `major` / `minor`），按 `release-kit.config.json` 的模板建议说明文件路径并逐行录入改动，确认后同步更新 `package.json` 与 `package-lock.json`、写出说明文件，不创建标签。新增说明文件后运行 `npm run book:index`，与版本文件一起提交。
+   向导列出 patch / minor / major 候选（不兼容变更或新功能选 `major` / `minor`），按 `release-kit.config.json` 的模板建议说明文件路径并逐行录入改动，确认后同步更新 `package.json` 与 `package-lock.json`、写出说明文件，不创建标签。向导只生成默认语言（英文）日志；简体和繁体译文需按同样路径规则单独准备（`book/changelogs/YYYY-MM/zh-CN/` 与 `zh-TW/`），三份一起提交。新增说明文件后运行 `npm run book:index`，与版本文件一起提交。
 
    也可以沿用 `npm version patch --no-git-tag-version`（或 `minor` / `major`），再手工准备同版说明文件。
 
@@ -35,7 +35,7 @@ CI 会将来源不是本仓库 `dev` 的 `main` PR 标为失败。若需要 GitH
    - macOS Intel：`macos-15-intel`，x64 DMG + 更新 ZIP。
    - Windows x64：`windows-2025`，NSIS EXE。
 5. 三个构建均成功后，发布任务生成 `SHA256SUMS.txt`，创建指向该合并提交的 `v<版本号>` 标签与 Release 草稿。上传并逐个核对完整附件集的文件名、大小和远程 SHA-256，全部一致后才公开发布。
-6. 发布成功后，`english-title` 只把标签指向本次合并提交的正式版标题改为 `Multi Session Browser v<版本号>`。演练和跳过发布时不改标题。若这一步失败，先核对已发布版本，再重跑失败的任务，无需重新上传附件。
+6. 发布成功后，Release 标题由 `release-kit.config.json` 的 `release.displayName`（Multi Session Browser）加版本号直接生成，无需单独的标题任务。演练和跳过发布时不涉及标题。若发布任务失败，先核对已发布版本，再重跑失败的任务，无需重新上传附件。
 
 在 Actions 页面手动运行 Release 工作流会走演练模式：真实打包并校验，但不创建标签和 Release，可用来在合并前验证整条发布链。
 
@@ -67,7 +67,7 @@ EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时�
 ## 配置位置与依据
 
 - `.github/workflows/ci.yml`：分支与 PR 的检查、main PR 来源限制、发布版本校验。
-- `.github/workflows/release.yml`：只负责调用 `electron-release-kit` 的可复用工作流；版本门禁、三个构建任务、产物汇总与发布权限都在该工作流里。引用钉在不可变版本标签（如 `@v1.6.1`），升级 devDependencies 里的 `electron-release-kit` 时同步修改 `uses:`；两边版本相差过大时，构建任务的能力检查会在打包前报错。
+- `.github/workflows/release.yml`：只负责调用 `electron-release-kit` 的可复用工作流；版本门禁、三个构建任务、产物汇总与发布权限都在该工作流里。引用钉在不可变版本标签（当前 `@v1.7.0`），升级 devDependencies 里的 `electron-release-kit` 时同步修改 `uses:`；两边版本相差过大时，构建任务的能力检查会在打包前报错。
 - `release-kit.config.json`：发布说明路径、打包输入范围、Release 页脚、项目自己的原生桥源码与本地化显示名。
 - `electron-builder.yml`：平台打包与安装包命名，复用本地打包配置。
 
@@ -95,9 +95,7 @@ artifact 按平台/架构分目录，kit 在汇总时重新验证 EdDSA、大小
 
 ### 三语更新日志
 
-**首次启用前**，先等 [kit PR 54](https://github.com/PZRvm/electron-release-kit/pull/54) 合并并发布正式 npm 包和不可变版本标签。当前 1.6.2 不支持这些配置。升级依赖、锁文件及 release.yml 的 uses 到相同正式版本，把 `release-kit.localized.mjs` 导出的完整对象写回 `release-kit.config.json`，移除过渡文件及已由 displayName 取代的 english-title 任务。升级前不要使用旧发布链发布三语版本。联调时指定 `ERK_KIT_CONFIG="$PWD/release-kit.localized.mjs"` 并运行本地新 kit。不要把本机路径写进依赖。
-
-每次升版先写英文，再补齐同月简繁译文。prepare-release 只生成默认文件。若已有草稿，在执行向导前先准备好全部译文。版本以最终 package.json 为准，暂拟 1.3.0 的草稿随最终版本调整。三份文件同步提交并运行 `npm run book:index`。
+正式依赖是 electron-release-kit 1.7.0，三语配置在 `release-kit.config.json`（`releaseNotes.translations` 与 `release.displayName`）。每次升版先写英文，再补齐同月简繁译文。`npx erk prepare-release` 只生成默认文件，译文需单独准备。若已有草稿，在执行向导前先准备好全部译文。版本以最终 package.json 为准，暂拟 1.3.0 的草稿随最终版本调整。三份文件同步提交并运行 `npm run book:index`。
 
 - `book/changelogs/YYYY-MM/release-notes-v<version>.md` 为默认英文。
 - `book/changelogs/YYYY-MM/zh-CN/release-notes-v<version>.md` 为简体中文。
