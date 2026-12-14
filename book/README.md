@@ -198,14 +198,17 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.2.0.md](changelogs/2026-12/release-notes-v1.2.0.md) — 1.2.0 版本的用户可见变化：会话内分栏功能上线
 - [release-notes-v1.2.1.md](changelogs/2026-12/release-notes-v1.2.1.md) — 1.2.1 版本的用户可见变化：拖拽虚影破版修复、降级数据保护与分栏样式调整
 - [release-notes-v1.3.0.md](changelogs/2026-12/release-notes-v1.3.0.md) — Multi Session Browser 1.3.0 shows release notes in the language selected in the app
+- [release-notes-v1.3.1.md](changelogs/2026-12/release-notes-v1.3.1.md) — Multi Session Browser 1.3.1 refines the extensions icon with smaller hollow knobs
 
 ### changelogs/2026-12/zh-CN/
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-CN/release-notes-v1.3.0.md) — 1.3.0 版更新窗口按应用语言显示更新日志
+- [release-notes-v1.3.1.md](changelogs/2026-12/zh-CN/release-notes-v1.3.1.md) — 1.3.1 版扩展程序图标旋钮改为更小的空心圆
 
 ### changelogs/2026-12/zh-TW/
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-TW/release-notes-v1.3.0.md) — 1.3.0 版更新視窗依應用程式語言顯示更新日誌
+- [release-notes-v1.3.1.md](changelogs/2026-12/zh-TW/release-notes-v1.3.1.md) — 1.3.1 版擴充功能圖示旋鈕改為更小的空心圓
 
 ### docs/
 
@@ -902,4 +905,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 757 documents -->
+<!-- 760 documents -->
