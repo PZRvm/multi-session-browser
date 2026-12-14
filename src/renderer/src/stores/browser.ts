@@ -716,6 +716,9 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
   },
 
   focusPane: async (paneId) => {
+    // 分栏切焦点先关查找（2026-12-14 用户裁决）：查找卡归属旧焦点窗格（findStart
+    // 作用域=焦点窗格激活 tab），切走不关会状态错乱——卡跑新窗格、引擎打旧页面
+    if (get().findOpen) get().closeFind()
     try {
       applySnapshot(set, get, await window.api.browser.focusPane({ paneId }))
     } catch (error) {
