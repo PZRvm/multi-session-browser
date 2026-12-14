@@ -175,6 +175,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-空页面会话副标题.md](changelogs/2026-12/2026-12-11-空页面会话副标题.md) — 会话备注与页面标题都为空时显示三语未打开页面占位，保持数据种子与克隆语义
 - [2026-12-11-网页圆角复现与方案边界.md](changelogs/2026-12/2026-12-11-网页圆角复现与方案边界.md) — 实机确认网页底角回归，记录父 View 裁切限制，等待用户选择修复范围
 - [2026-12-12-会话内分栏.md](changelogs/2026-12/2026-12-12-会话内分栏.md) — 浏览区支持 1–4 窗格分栏，随会话恢复集落盘
+- [2026-12-14-GitHub仓库介绍.md](changelogs/2026-12/2026-12-14-GitHub仓库介绍.md) — 三份 README 统一英文名称，GitHub 仓库简介改用英文并补齐主题标签
 - [2026-12-14-分栏交互调整.md](changelogs/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单三选项、拖拽落点高亮改四向半区矩形
 - [2026-12-14-分界线改整长细线.md](changelogs/2026-12/2026-12-14-分界线改整长细线.md) — 分栏分界线从居中的强调色短杆改为贯穿整条的 2px 中性细线，与左栏分隔条同一做法
 - [2026-12-14-扩展程序图标去外框.md](changelogs/2026-12/2026-12-14-扩展程序图标去外框.md) — 扩展程序图标去掉外面的圆角方框，只留两条带实心旋钮的滑杆
@@ -880,4 +881,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 743 documents -->
+<!-- 744 documents -->

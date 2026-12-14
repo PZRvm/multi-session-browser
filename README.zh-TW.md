@@ -4,11 +4,11 @@
 
 <img src="resources/logo-readme.png" width="200" alt="多會話測試瀏覽器 logo" />
 
-# 多會話測試瀏覽器
+# Multi Session Browser｜多會話測試瀏覽器
 
 **每個帳號一個獨立世界 · Chrome 級瀏覽體驗 · <kbd>F12</kbd> 直達會話專屬 DevTools**
 
-面向軟體測試人員的桌面端多帳號隔離瀏覽器——多帳號並行測試，不再 Cookie 串號、登入態互踢。
+專為軟體測試人員設計的桌面多會話瀏覽器。你可以在同一網站同時登入多個帳號，各會話的 Cookie 和本機儲存空間互不影響。
 
 ![platform](.github/assets/badges/platform.svg)
 ![Electron](.github/assets/badges/electron.svg)

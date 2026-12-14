@@ -2,13 +2,13 @@
 
 <div align="center">
 
-<img src="resources/logo-readme.png" width="200" alt="Multi-Session Test Browser logo" />
+<img src="resources/logo-readme.png" width="200" alt="Multi Session Browser logo" />
 
-# Multi-Session Test Browser
+# Multi Session Browser
 
 **Every account in its own world · Chrome-grade browsing · <kbd>F12</kbd> straight to session-bound DevTools**
 
-_多会话测试浏览器_ — a desktop multi-account browser built for QA engineers. Run parallel test accounts with zero cookie bleed and no login kick-outs.
+A desktop multi-account browser for QA engineers. Test the same site as an admin and a reviewer at the same time. Each session keeps its cookies and local storage separate.
 
 ![platform](.github/assets/badges/platform.svg)
 ![Electron](.github/assets/badges/electron.svg)
@@ -34,14 +34,14 @@ Sign in as Admin and Reviewer on the same test site. Switch sessions in the side
 
 A typical day of multi-role testing: sign in to account A, and account B gets kicked out. Every window shares the same cookies and localStorage, data bleeds across accounts, and the only workaround is clearing caches, stacking incognito windows, or installing several browsers.
 
-**Multi-Session Test Browser gives every session its own fully isolated persistent partition** — accounts stay online side by side without interference, <kbd>F12</kbd> opens the DevTools of the exact session you are looking at, and everything is restored after a restart.
+**Multi Session Browser gives every session its own fully isolated persistent partition** — accounts stay online side by side without interference, <kbd>F12</kbd> opens the DevTools of the exact session you are looking at, and everything is restored after a restart.
 
 | Approach                       | Parallel accounts                | Isolation             | Debugging                                             |
 | :----------------------------- | :------------------------------: | :-------------------- | :---------------------------------------------------- |
 | Plain browser windows          | Accounts can sign each other out | Shared                | No session concept                                    |
 | Incognito windows              | Temporary                        | Window only           | No session concept                                    |
 | Multiple browsers/profiles     | Supported                        | Separate environments | Open DevTools manually in each environment            |
-| **Multi-Session Test Browser** | Supported                        | Per-session partition | <kbd>F12</kbd> opens DevTools for the current session |
+| **Multi Session Browser** | Supported                        | Per-session partition | <kbd>F12</kbd> opens DevTools for the current session |
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
@@ -142,7 +142,7 @@ Merge development changes into `dev` for verification, then release through a co
 
 <div align="center">
 
-**Did Multi-Session Test Browser save you from logging in all over again? A star means a lot!**
+**Did Multi Session Browser save you from logging in all over again? A star means a lot!**
 
 [Back to top](#readme-top)
 
