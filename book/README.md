@@ -200,16 +200,19 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.2.1.md](changelogs/2026-12/release-notes-v1.2.1.md) — 1.2.1 版本的用户可见变化：拖拽虚影破版修复、降级数据保护与分栏样式调整
 - [release-notes-v1.3.0.md](changelogs/2026-12/release-notes-v1.3.0.md) — Multi Session Browser 1.3.0 shows release notes in the language selected in the app
 - [release-notes-v1.3.1.md](changelogs/2026-12/release-notes-v1.3.1.md) — Multi Session Browser 1.3.1 refines split-pane focus and makes the find bar float like Chrome
+- [release-notes-v1.4.0.md](changelogs/2026-12/release-notes-v1.4.0.md) — Multi Session Browser 1.4.0 adds "don't ask again" confirmations, streamlines factory reset, and restores reload/stop controls
 
 ### changelogs/2026-12/zh-CN/
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-CN/release-notes-v1.3.0.md) — 1.3.0 版更新窗口按应用语言显示更新日志
 - [release-notes-v1.3.1.md](changelogs/2026-12/zh-CN/release-notes-v1.3.1.md) — 1.3.1 版优化分栏焦点辨识，查找条改为 Chrome 式悬浮
+- [release-notes-v1.4.0.md](changelogs/2026-12/zh-CN/release-notes-v1.4.0.md) — 1.4.0 版确认框支持「下次不再提示」，恢复出厂入口精简，主窗找回刷新与停止按钮
 
 ### changelogs/2026-12/zh-TW/
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-TW/release-notes-v1.3.0.md) — 1.3.0 版更新視窗依應用程式語言顯示更新日誌
 - [release-notes-v1.3.1.md](changelogs/2026-12/zh-TW/release-notes-v1.3.1.md) — 1.3.1 版優化分欄焦點辨識，尋找列改為 Chrome 式浮動
+- [release-notes-v1.4.0.md](changelogs/2026-12/zh-TW/release-notes-v1.4.0.md) — 1.4.0 版確認框支援「下次不再提示」，恢復出廠入口精簡，主窗找回重新載入與停止按鈕
 
 ### docs/
 
@@ -920,4 +923,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 775 documents -->
+<!-- 778 documents -->
