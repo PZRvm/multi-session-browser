@@ -181,6 +181,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-扩展程序图标去外框.md](changelogs/2026-12/2026-12-14-扩展程序图标去外框.md) — 扩展程序图标去掉外面的圆角方框，只留两条带实心旋钮的滑杆
 - [2026-12-14-拖拽虚影滚动条破版修复.md](changelogs/2026-12/2026-12-14-拖拽虚影滚动条破版修复.md) — 修复拖出标签页时跟随虚影被滚动条滑块压住、卡片被挤窄露底的破版
 - [2026-12-14-插件面板瓦片去底框.md](changelogs/2026-12/2026-12-14-插件面板瓦片去底框.md) — 扩展程序面板的插件图标去掉外层底框，放大到 28px，悬停时才浮出控件底
+- [2026-12-14-英文发布标题.md](changelogs/2026-12/2026-12-14-英文发布标题.md) — 浏览器的 GitHub Release 标题统一为 Multi Session Browser 加版本号
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -881,4 +882,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 744 documents -->
+<!-- 745 documents -->

@@ -31,3 +31,30 @@ jobs:
       dry-run: ${{ github.event_name == 'workflow_dispatch' }}
     secrets:
       SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+
+  english-title:
+    needs: release
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 仅修改本次发布的浏览器标题，保留应用本地化名称
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          version=$(gh api "$repo/contents/package.json?ref=$MERGE_SHA" --jq '.content | @base64d | fromjson | .version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          tag="v$version"
+          # 仅文档变更会跳过发布，旧标签指向此前的合并提交。
+          sha=$(gh api "$repo/git/ref/tags/$tag" --jq .object.sha)
+          [[ "$sha" == "$MERGE_SHA" ]] || exit 0
+          release=$(gh api "$repo/releases/tags/$tag")
+          id=$(jq -er --arg tag "$tag" 'select(.tag_name == $tag and .draft == false and .prerelease == false) | .id' <<< "$release")
+          title="Multi Session Browser $tag"
+          [[ "$(jq -r .name <<< "$release")" != "$title" ]] || exit 0
+          gh api -X PATCH "$repo/releases/$id" -f name="$title" | jq -e --arg title "$title" '.name == $title'

@@ -35,6 +35,7 @@ CI 会将来源不是本仓库 `dev` 的 `main` PR 标为失败。若需要 GitH
    - macOS Intel：`macos-15-intel`，x64 DMG + 更新 ZIP。
    - Windows x64：`windows-2025`，NSIS EXE。
 5. 三个构建均成功后，发布任务生成 `SHA256SUMS.txt`，创建指向该合并提交的 `v<版本号>` 标签与 Release 草稿。上传并逐个核对完整附件集的文件名、大小和远程 SHA-256，全部一致后才公开发布。
+6. 发布成功后，`english-title` 只把标签指向本次合并提交的正式版标题改为 `Multi Session Browser v<版本号>`。演练和跳过发布时不改标题。若这一步失败，先核对已发布版本，再重跑失败的任务，无需重新上传附件。
 
 在 Actions 页面手动运行 Release 工作流会走演练模式：真实打包并校验，但不创建标签和 Release，可用来在合并前验证整条发布链。
 
