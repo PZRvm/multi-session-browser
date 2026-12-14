@@ -4,7 +4,7 @@ import { build } from 'esbuild'
 import { createRequire } from 'node:module'
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { runMacTests } from './mac.mjs'
 const require = createRequire(import.meta.url)
 const temp = mkdtempSync(join(tmpdir(), 'msb-update-tests-'))
@@ -705,7 +705,10 @@ try {
       )
       const missing = stubs.filter((stub) => !existsSync(stub))
       for (const stub of missing)
-        writeFileSync(stub, `# 临时译文（update-test 公钥门禁测试用）\n\n- v${version} 测试占位。\n`)
+        writeFileSync(
+          stub,
+          `# 临时译文（update-test 公钥门禁测试用）\n\n- v${version} 测试占位。\n`
+        )
       try {
         // erk build 在调用 electron-builder 之前就校验密钥，这里不会真的打包。
         const r = spawnSync(
