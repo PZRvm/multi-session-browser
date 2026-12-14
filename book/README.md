@@ -612,6 +612,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md](notes/learn/2026-12/2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md) — 透明小窗里让内容撑满窗口再 rotate，会溢出冒出滚动条并切掉旋转角；窗口要留白、内容用显式尺寸、根元素锁 overflow
 - [2026-12-14-长文本替换与进程清理的两条纪律.md](notes/learn/2026-12/2026-12-14-长文本替换与进程清理的两条纪律.md) — agent 改码的两条可靠性纪律——大段文本替换用 Edit 而非 heredoc 内联脚本，进程清理按隔离目录名精确匹配
 - [2026-12-14-降透明度前先看面叠在什么底上.md](notes/learn/2026-12/2026-12-14-降透明度前先看面叠在什么底上.md) — 给「面」降透明度前先看它叠在什么底色上；底色与面色接近时透明度看不出变化，叠不同底色的同色面还会裂开接缝
+- [2026-12-15-版本定级口径以用户判断为准.md](notes/learn/2026-12/2026-12-15-版本定级口径以用户判断为准.md) — 发布版本定 minor 还是 patch 的最终口径由用户判断——功能打磨批次用户可裁决为 patch
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
@@ -923,4 +924,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 778 documents -->
+<!-- 779 documents -->
