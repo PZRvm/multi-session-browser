@@ -2746,40 +2746,26 @@ body[data-role='find-bar'] {
   background: transparent;
 }
 
+/* 卡片：Chrome find-in-page 直出——圆角矩形 --content 面、发丝描边 + 双层深投影
+   （悬浮感 2026-12-14 用户裁决加强），浮于焦点窗格网页右上角 */
 .findbar-card {
   position: fixed;
   inset: 24px 24px auto;
-  height: 40px;
+  height: 44px;
   display: flex;
   align-items: center;
-  padding: 0 6px 0 14px;
+  gap: 4px;
+  padding: 0 6px 0 16px;
   box-sizing: border-box;
-  border-radius: 20px; /* 全圆角胶囊（2026-12-14 用户裁决） */
-  background: var(--sheet);
+  border-radius: 10px;
+  background: var(--content);
   box-shadow:
     0 0 0 0.5px var(--panel-edge),
-    0 4px 14px rgba(0, 0, 0, 0.16);
+    0 2px 6px rgba(0, 0, 0, 0.1),
+    0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
-/* 输入框：Chrome 圆弧观感，--content 面嵌在胶囊内 */
-.findbar-box {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 4px 0 10px;
-  background: var(--content);
-  border: 1px solid var(--bar-line);
-  border-radius: 14px;
-  transition: border-color 0.12s;
-}
-
-.findbar-box:focus-within {
-  border-color: var(--label-2);
-}
-
+/* 输入框：Chrome 直出——卡内无边框平铺（无线框无底色） */
 .findbar-input {
   flex: 1;
   min-width: 0;
@@ -2787,7 +2773,7 @@ body[data-role='find-bar'] {
   outline: none;
   background: transparent;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--label);
   user-select: text;
@@ -2797,23 +2783,34 @@ body[data-role='find-bar'] {
   color: var(--label-3);
 }
 
+/* 计数 n/m：tabular-nums 次墨（0/0 红显同前） */
 .findbar-count {
   flex: none;
   font-size: 12px;
   line-height: 1;
   color: var(--label-2);
   font-variant-numeric: tabular-nums;
-  padding-right: 2px;
+  padding-right: 4px;
 }
 
 .findbar-count.is-missing {
   color: var(--danger);
 }
 
-.findbar-close {
+/* 分隔线：计数与按钮组之间的发丝竖线（Chrome 同构） */
+.findbar-divider {
   flex: none;
-  width: 20px;
+  width: 1px;
   height: 20px;
+  background: var(--bar-line);
+  margin: 0 2px;
+}
+
+/* 图标钮：上/下一处（线性 fwd 箭头 CSS 旋转 ±90°）与关闭（X），悬停圆形蒙版底 */
+.findbar-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2826,19 +2823,33 @@ body[data-role='find-bar'] {
   transition: background-color 0.12s;
 }
 
-.findbar-close:hover {
+.findbar-btn:hover {
   background: var(--hover);
   color: var(--label);
 }
 
-.findbar-close:active {
+.findbar-btn:active {
   background: var(--pressed);
 }
 
 /* 右侧控件 focus-visible 灰阶化（强调色不进右侧）：选中蒙版加深代替强调色外框 */
-.findbar-close:focus-visible {
+.findbar-btn:focus-visible {
   outline: none;
   background: var(--om-active);
+}
+
+.findbar-btn .glyph {
+  width: 14px;
+  height: 14px;
+}
+
+/* fwd 箭头指向右，旋转 ±90° 得上/下（线性集无独立上下箭头） */
+.findbar-chev-up {
+  transform: rotate(-90deg);
+}
+
+.findbar-chev-down {
+  transform: rotate(90deg);
 }
 
 /* 页内查找栏（旧停靠条形态，真悬浮专项后退役保留样式兜底）：面板内停靠条 36px、

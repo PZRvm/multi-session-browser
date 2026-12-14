@@ -154,7 +154,11 @@ export const browser: Dictionary['browser'] = {
     /** 关闭钮 aria-label */
     close: '關閉尋找列',
     /** 关闭钮 title（带快捷键提示） */
-    closeTitle: '關閉尋找列（Esc）'
+    closeTitle: '關閉尋找列（Esc）',
+    /** 上一处钮 title（带快捷键提示） */
+    prevTitle: '上一處（Shift+Enter）',
+    /** 下一处钮 title（带快捷键提示） */
+    nextTitle: '下一處（Enter）'
   },
   /** 地址栏历史建议面板（OmniboxSuggestPanel：主窗内嵌与建议子窗两渲染端共用） */
   omniboxSuggest: {

@@ -16,14 +16,15 @@
 /** 子窗角色 query 值（main.tsx 角色分流 + 主进程建窗注入） */
 export const FIND_BAR_WINDOW_ROLE = 'find-bar'
 
-/** 胶囊卡高度（CSS .findbar-card 承载态 height 与本常量对账，改一处必改另一处） */
-export const FIND_BAR_CARD_HEIGHT = 40
-/** 卡片宽度（CSS 同源对账；输入 240 + 计数 + 关闭钮 + 内距的单行容量） */
+/** 查找卡高度（CSS .findbar-card 承载态 height 与本常量对账，改一处必改另一处；
+ *  Chrome find-in-page 直出观感 2026-12-14 用户裁决） */
+export const FIND_BAR_CARD_HEIGHT = 44
+/** 卡片宽度（CSS 同源对账；输入 + 计数 + 上/下一处 + 关闭钮的单行容量） */
 export const FIND_BAR_CARD_WIDTH = 348
-/** 阴影环带宽（--pop-shadow 双层短模糊在 24px 内归零，同建议面板 SUGGEST_SHADOW_MARGIN） */
+/** 阴影环带宽（双层投影模糊在 24px 内归零，同建议面板 SUGGEST_SHADOW_MARGIN） */
 export const FIND_BAR_SHADOW_MARGIN = 24
-/** 卡片距窗格内容区右缘/上缘的内缩（px） */
-export const FIND_BAR_INSET = 8
+/** 卡片距窗格内容区右缘/上缘的内缩（px；上缘 12 与工具栏拉开距离——用户裁决） */
+export const FIND_BAR_INSET = 12
 
 /** 焦点窗格内容区（canvas 网页卡）在宿主窗口内容坐标系（DIP 与 CSS px 同值）下的矩形 */
 export interface FindBarAnchorPayload {
