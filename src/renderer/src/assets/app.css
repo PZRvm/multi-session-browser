@@ -2315,15 +2315,9 @@ img.chrome-tab-favicon {
   outline: none;
 }
 
-/* 扩展触发钮无 focus 样式（2026-12-14 用户裁决）：键盘聚焦不画按压底、不画外框。
-   从上方分组按压底规则摘出——分组里的 nav/tools/devtools 三类保留原样 */
-.chrome-ext-trigger:not(:disabled):focus-visible {
-  background: transparent;
-  color: inherit;
-}
-
 .chrome-nav button:not(:disabled):focus-visible,
 .chrome-tools button:not(:disabled):focus-visible,
+.chrome-ext-trigger:not(:disabled):focus-visible,
 .chrome-devtools-toggle:not(:disabled):focus-visible {
   background: var(--pressed);
   color: var(--label);
