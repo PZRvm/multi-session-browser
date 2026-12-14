@@ -79,7 +79,9 @@ export default function ExtensionsPanelWindow(): React.JSX.Element | null {
             }}
           >
             {item.icon ? (
-              <img src={item.icon} alt="" width="22" height="22" draggable={false} />
+              // 图标 28px（2026-12-14 去瓦片底框后放大：裸图标网格里 22px 偏小飘；
+              // 与 app.css .chrome-ext-panel-tile img 同值）
+              <img src={item.icon} alt="" width="28" height="28" draggable={false} />
             ) : (
               <Glyph paths={ICON_PATHS.puzzle} strokeWidth={1.6} />
             )}
