@@ -1,5 +1,5 @@
 ---
-description: Multi Session Browser 1.4.0 adds "don't ask again" confirmations, streamlines factory reset, and restores reload/stop controls
+description: Multi Session Browser 1.3.2 adds "don't ask again" confirmations, streamlines factory reset, and restores reload/stop controls
 ---
 
 ## Confirmations
