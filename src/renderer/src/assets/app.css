@@ -14,8 +14,9 @@
   --win: rgba(228, 231, 237, 0.76);
   /* 工具栏、激活标签、查找条（同一实色） */
   --bar: #f5f5f7;
-  /* 分栏非焦点窗格降噪实色（激活标签/工具栏，与 --bar 成对） */
-  --bar-dim: #ebebef;
+  /* 分栏非焦点窗格降噪实色（激活标签/工具栏，与 --bar 成对）；2026-12-14 用户裁决
+     压灰加深一档（原 #ebebef 观感过微，主次不可辨） */
+  --bar-dim: #e4e4e8;
   /* 网页画布、行内重命名框、设置详情面板；页面视图兜底暗值同值 */
   --content: #ffffff;
   /* 不透明浮层：菜单、下拉、提示气泡 */
@@ -98,7 +99,7 @@
 
     --win: rgba(36, 36, 40, 0.76);
     --bar: #36363a;
-    --bar-dim: #2c2c30;
+    --bar-dim: #28282c;
     --content: #1e1e1e;
     --sheet: #2b2b2d;
     --sheet-field: #1b1b1d;
@@ -2866,7 +2867,8 @@ body[data-role='capture-feedback'] {
   padding: 0 4px 0 10px;
   background: var(--content);
   border: 1px solid var(--bar-line);
-  border-radius: 4px;
+  /* 输入框圆弧对齐 Chrome（2026-12-14 用户裁决）：地址栏/浮层同度量圆角 8 */
+  border-radius: 8px;
   transition: border-color 0.12s;
 }
 
