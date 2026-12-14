@@ -23,10 +23,26 @@ import { summarize } from './ipc-utils'
 
 /**
  * 当前落盘 schema 版本（v3 增 tabs/activeTabIndex；v4 增工作区三件；v5 增会话 proxy；
- * v6 增会话分栏 split 与 tab paneId，B9 2026-12-11）；读到不认识的版本一律按坏数据
- * 回退，v1—v5 读取时迁移
+ * v6 增会话分栏 split 与 tab paneId，B9 2026-12-11）。读到 v1—v5 按迁移规则向上读取；
+ * 读到**高于**本版本的未来快照（数据来自更新版本的应用）按只读降级处理——照常解析
+ * 但拒绝一切写盘、不隔离不重置（2026-12-14 事故：v1.1.21 读到 v6 快照按坏数据隔离
+ * 重置，用户 34 会话真实丢失；修复立案 notes/issue/2026-12/2026-12-14-旧版读到未来
+ * 快照隔离重置.md），写保护经 mutateSnapshot 出口收口
  */
-const SNAPSHOT_VERSION = 6
+export const SNAPSHOT_VERSION = 6
+
+/**
+ * 未来版本快照标志（只读降级，2026-12-14 修复）：最近一次解析的落盘版本高于
+ * SNAPSHOT_VERSION 时记录其版本号，否则恒 null。mutateSnapshot 据此拒绝写盘；
+ * index.ts 启动时据此弹「数据来自更新版本」提示框。每次 parseSnapshot 开头复位，
+ * 应用升级（支持的版本追上盘面版本）后自然解除
+ */
+let foreignSnapshotVersion: number | null = null
+
+/** 当前加载的落盘快照是否来自更新版本（> SNAPSHOT_VERSION）；未加载/版本正常时 null */
+export function getForeignSnapshotVersion(): number | null {
+  return foreignSnapshotVersion
+}
 
 /** 回退用的空快照（每次新建，避免共享可变数组） */
 function emptySnapshot(): SessionsSnapshot {
@@ -168,10 +184,13 @@ function restoreSplit(item: StoredSession, version: number): { split: StoredSess
 }
 
 /**
- * 加载会话快照。任何形式的坏数据（非法 JSON、缺字段、类型错、version 不认识、
+ * 加载会话快照。任何形式的坏数据（非法 JSON、缺字段、类型错、version 非正整数、
  * sessions 非数组、元素缺字段、activeId 类型错）一律回退空快照并 console.warn
  * 原始坏数据摘要；activeId 指向不存在的会话时仅置 null，不整包丢弃。
  * v1 落盘文件兼容读取：元素缺 lastUrl 时按 '' 迁移，其余字段照常校验。
+ * 快照版本高于当前支持（数据来自更新版本的应用）时走只读降级：照常解析展示、
+ * 不隔离不重置（落盘文件字节不动），mutateSnapshot 拒绝写盘（外版本标志经
+ * getForeignSnapshotVersion 供启动提示框消费）。
  */
 export async function loadSnapshot(strict = false): Promise<SessionsSnapshot> {
   let raw: string
@@ -230,6 +249,17 @@ export function mutateSnapshot<T>(
 ): Promise<T> {
   const run = async (): Promise<T> => {
     const snapshot = await loadSnapshot(strict)
+    // 未来版本快照只读保护（2026-12-14 修复）：fn 不执行、磁盘不动——降级运行的
+    // 旧版应用不允许以旧 schema 写穿更新版本的数据；报错中文原样上抛（readableIpcError
+    // 剥前缀后 renderer 行内可见）
+    if (foreignSnapshotVersion !== null) {
+      console.warn(
+        `[store] 快照来自更新版本（v${foreignSnapshotVersion} > 当前支持 v${SNAPSHOT_VERSION}），只读保护生效：本次改动不执行不落盘，请升级应用`
+      )
+      throw new Error(
+        `会话数据来自更新版本（快照 v${foreignSnapshotVersion}，当前应用支持 v${SNAPSHOT_VERSION}），已只读保护。请升级应用后再修改会话`
+      )
+    }
     const result = await fn(snapshot)
     await saveSnapshot(snapshot)
     return result
@@ -246,9 +276,11 @@ export function mutateSnapshot<T>(
  * v4 工作区三件扩写，2026-09-15；v5 会话 proxy 扩写，2026-10-15）：
  * - 非法 JSON（截断 / BOM / 二进制垃圾 / 空串）：JSON.parse 抛错 → 回退空快照并告警
  * - 根节点为数组 / 字符串 / null 等非普通对象：回退空快照（深嵌套数组即使解析成功也在此被拒）
- * - version 缺失或非 1/2/3/4/5/6（含 0、7、字符串 "1"）：回退空快照
- *   （v1/v2 按 lastUrl 派生单元素 tabs、v1—v3 按默认值迁工作区、v1—v4 按未配置迁
- *   proxy、v1—v5 按单窗格迁 split，写盘恒出 v6）
+ * - version 缺失或非正整数（含 0、负数、小数、字符串 "1"）：回退空快照（隔离留档）
+ *   （v1—v6 接受并按迁移规则读取：v1/v2 按 lastUrl 派生单元素 tabs、v1—v3 按默认值
+ *   迁工作区、v1—v4 按未配置迁 proxy、v1—v5 按单窗格迁 split，写盘恒出 v6；
+ *   v7+（未来快照）走只读降级：照常解析展示、不隔离不重置、mutateSnapshot 拒绝写盘，
+ *   结构校验失败也只降级返回空快照——落盘文件字节不动，2026-12-14 降级保护修复）
  * - sessions 为对象 / 字符串等非数组，或元素为 null / 嵌套数组 / 缺四硬字段 / 硬字段类型错：
  *   回退空快照（lastUrl/tabs/activeTabIndex/workspaceId/split/paneId 例外：缺失或类型错
  *   按各自迁移/回退规则处理，不回退）
@@ -272,6 +304,9 @@ export function mutateSnapshot<T>(
  * - activeId 为数字等非 string/null：回退空快照；为空串或悬空 id：按悬空处理，置 null 保留列表
  */
 function parseSnapshot(raw: string, strict = false): SessionsSnapshot {
+  // 每次解析复位外版本标志：坏 JSON（下个分支）与正常版本都回到非降级态——
+  // 应用升级追上盘面版本后自然解除只读保护
+  foreignSnapshotVersion = null
   let data: unknown
   try {
     data = JSON.parse(raw)
@@ -282,9 +317,16 @@ function parseSnapshot(raw: string, strict = false): SessionsSnapshot {
     return emptySnapshot()
   }
 
-  // 关键字段任一损坏 → 整体回退空快照
+  // 关键字段任一损坏 → 整体回退空快照；未来版本快照例外——绝不隔离、不动落盘文件
+  //（数据安全优先于可用性：降级应用里哪怕解析失败，用户的更新版本数据也不许被清）
   const fallback = (reason: string): void => {
     if (strict) throw new Error(`更新前会话快照校验失败：${reason}`)
+    if (foreignSnapshotVersion !== null) {
+      console.warn(
+        `[store] 未来版本快照（v${foreignSnapshotVersion}）结构校验失败（${reason}），按只读降级返回空快照——落盘文件未动`
+      )
+      return
+    }
     console.warn(
       `[store] 会话快照校验失败（${reason}），已回退空快照。原始内容摘要: ${summarize(data)}`
     )
@@ -296,17 +338,18 @@ function parseSnapshot(raw: string, strict = false): SessionsSnapshot {
     return emptySnapshot()
   }
   // v1（无 lastUrl）/v2（无 tabs）/v3（无工作区三件）/v4（无 proxy）/v5（无分栏 split
-  // 与 tab paneId）与当前 v6 均接受，其余版本按坏数据回退
-  if (
-    data.version !== 1 &&
-    data.version !== 2 &&
-    data.version !== 3 &&
-    data.version !== 4 &&
-    data.version !== 5 &&
-    data.version !== SNAPSHOT_VERSION
-  ) {
-    fallback(`version 不认识: ${JSON.stringify(data.version)}`)
+  // 与 tab paneId）与当前 v6 均接受；高于当前版本（未来快照）按只读降级——置外版本
+  // 标志后照常走下方容错解析（各读取器按 version >= N 门控，未来新增字段被契约重建
+  // 剔除，等效按当前 schema 读）；version 非正整数仍按坏数据回退（隔离）
+  if (typeof data.version !== 'number' || !Number.isInteger(data.version) || data.version < 1) {
+    fallback(`version 不是正整数: ${JSON.stringify(data.version)}`)
     return emptySnapshot()
+  }
+  if (data.version > SNAPSHOT_VERSION) {
+    foreignSnapshotVersion = data.version
+    console.warn(
+      `[store] 快照版本 v${data.version} 高于当前支持的 v${SNAPSHOT_VERSION}（数据来自更新版本的应用），按只读降级解析——不隔离不重置，本次运行改动不落盘，请升级应用`
+    )
   }
   const version = data.version
   if (!Array.isArray(data.sessions)) {
