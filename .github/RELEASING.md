@@ -93,16 +93,16 @@ macOS 产出两个架构的 DMG / ZIP、`appcast-arm64.xml` / `appcast-x64.xml` 
 
 artifact 按平台/架构分目录，kit 在汇总时重新验证 EdDSA、大小、版本、精确 URL、日志正文和 Windows SHA-512，缺架构、错签名、额外附件均失败。全部附件纳入 SHA256SUMS，草稿远程对账完成才公开。插件 CRX Release 固定 `--latest=false`；首次启用需确认 Latest 指向应用版本，本轮未改远端。
 
-每次升级版本时，新增唯一的`book/changelogs/YYYY-MM/release-notes-v<version>.md`，版本与package.json完全一致。文件带frontmatter description；正文只写该版变化，使用标题、列表和段落，非空且不超过12000字符。例如：
+### 三语更新日志
 
-```markdown
----
-description: 1.2.3版本的用户可见变化
----
-## 改进
-- 描述本次发布的实际变化。
-```
+**首次启用前**，先等 [kit PR 54](https://github.com/PZRvm/electron-release-kit/pull/54) 合并并发布正式 npm 包和不可变版本标签。当前 1.6.2 不支持这些配置。升级依赖、锁文件及 release.yml 的 uses 到相同正式版本，把 `release-kit.localized.mjs` 导出的完整对象写回 `release-kit.config.json`，移除过渡文件及已由 displayName 取代的 english-title 任务。升级前不要使用旧发布链发布三语版本。联调时指定 `ERK_KIT_CONFIG="$PWD/release-kit.localized.mjs"` 并运行本地新 kit。不要把本机路径写进依赖。
 
-kit 提取正文并剥离 frontmatter，Windows builder 将它写入 latest.yml.releaseNotes，kit 生成同版 Markdown 附件供 appcast 引用，发布时用同一正文作为 GitHub Release 开头。源文件缺失、重复、超长，或各平台日志不一致都会阻止发布。修改版本号时同步准备该版本文件；普通开发记录不自动拼成发布说明。scripts 中的本地更新测试构建和服务入口已退休。
+每次升版先写英文，再补齐同月简繁译文。prepare-release 只生成默认文件。若已有草稿，在执行向导前先准备好全部译文。版本以最终 package.json 为准，暂拟 1.3.0 的草稿随最终版本调整。三份文件同步提交并运行 `npm run book:index`。
+
+- `book/changelogs/YYYY-MM/release-notes-v<version>.md` 为默认英文。
+- `book/changelogs/YYYY-MM/zh-CN/release-notes-v<version>.md` 为简体中文。
+- `book/changelogs/YYYY-MM/zh-TW/release-notes-v<version>.md` 为繁體中文。
+
+每种语言每版唯一，带 description，正文 1—12000 字符，标题与条目对应。不要在源文件手写 details。发布前核对 GitHub 上方两处折叠区、下方英文正文和页脚。核对 Windows latest.yml 的 releaseNotes 和 localizedReleaseNotes、三个 Markdown 附件、两架构各三份 appcast。每份清单引用本标签内对应语言的附件，同架构的 ZIP 和签名一致。缺译、重复、空白、超长或校验不一致均不得发布。旧客户端首次升级只读默认日志。
 
 首个启用 Sparkle 的版本须手动安装。已安装的 Sparkle 版本沿原 feed 升级。启动或手动检查时查找稳定版，用户点击才下载、确认并保存成功才安装。Mac 普通退出等待取消完成，重开需重新下载。版本日志与运行机制见 [项目骨架中的更新规范](../book/docs/architecture/项目骨架.md)。

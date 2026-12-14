@@ -1,3 +1,4 @@
+import type { SupportedLanguage } from '../shared/i18n'
 import { UPDATE_NOTES_MAX } from '../shared/updates'
 
 /** 远端说明只作为文本；版本数组只选择当前候选，不拼入其他版本。 */
@@ -30,4 +31,21 @@ export function normalizeUpdateDate(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 50) return null
   const date = new Date(value)
   return Number.isFinite(date.getTime()) ? date.toISOString() : null
+}
+
+// 清单扩展字段来自远端，按候选版本保留清理后的文本，不把原始对象传给窗口。
+export function updateNotesByLanguage(info: {
+  version: string
+  releaseNotes?: unknown
+  localizedReleaseNotes?: unknown
+}): (language: SupportedLanguage) => string {
+  const fallback = normalizeUpdateNotes(info.releaseNotes, info.version)
+  const translations = info.localizedReleaseNotes
+  const notes = new Map<string, string>()
+  if (translations && typeof translations === 'object' && !Array.isArray(translations)) {
+    for (const [language, text] of Object.entries(translations)) {
+      if (typeof text === 'string') notes.set(language, normalizeUpdateNotes(text, info.version))
+    }
+  }
+  return (language) => notes.get(language) || fallback
 }

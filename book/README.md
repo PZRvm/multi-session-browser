@@ -23,6 +23,8 @@ description: Master index of the book — the map of every document. Regenerate 
 | `changelogs/` | Change log: what landed and when |
 | `changelogs/2026-11/` | Archived under changelogs/, grouped by month |
 | `changelogs/2026-12/` | Archived under changelogs/, grouped by month |
+| `changelogs/2026-12/zh-CN/` | Archived under changelogs/, grouped by month |
+| `changelogs/2026-12/zh-TW/` | Archived under changelogs/, grouped by month |
 | `docs/` | Technical docs: architecture, API, decisions |
 | `docs/api/` | API design and interface docs |
 | `docs/architecture/` | Architecture snapshots: modules, data flow |
@@ -178,6 +180,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-GitHub仓库介绍.md](changelogs/2026-12/2026-12-14-GitHub仓库介绍.md) — 三份 README 统一英文名称，GitHub 仓库简介改用英文并补齐主题标签
 - [2026-12-14-分栏交互调整.md](changelogs/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单三选项、拖拽落点高亮改四向半区矩形
 - [2026-12-14-分界线改整长细线.md](changelogs/2026-12/2026-12-14-分界线改整长细线.md) — 分栏分界线从居中的强调色短杆改为贯穿整条的 2px 中性细线，与左栏分隔条同一做法
+- [2026-12-14-多语言更新日志.md](changelogs/2026-12/2026-12-14-多语言更新日志.md) — 浏览器支持按应用语言取更新日志，新增下一版英文及简繁中文草稿
 - [2026-12-14-扩展程序图标去外框.md](changelogs/2026-12/2026-12-14-扩展程序图标去外框.md) — 扩展程序图标去掉外面的圆角方框，只留两条带实心旋钮的滑杆
 - [2026-12-14-拖拽虚影滚动条破版修复.md](changelogs/2026-12/2026-12-14-拖拽虚影滚动条破版修复.md) — 修复拖出标签页时跟随虚影被滚动条滑块压住、卡片被挤窄露底的破版
 - [2026-12-14-插件面板瓦片去底框.md](changelogs/2026-12/2026-12-14-插件面板瓦片去底框.md) — 扩展程序面板的插件图标去掉外层底框，放大到 28px，悬停时才浮出控件底
@@ -193,6 +196,15 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.1.21.md](changelogs/2026-12/release-notes-v1.1.21.md) — 1.1.21 版本日志——审查修复轮：底角失败诊断不再静默，下线无消费方的会话状态链路
 - [release-notes-v1.2.0.md](changelogs/2026-12/release-notes-v1.2.0.md) — 1.2.0 版本的用户可见变化：会话内分栏功能上线
 - [release-notes-v1.2.1.md](changelogs/2026-12/release-notes-v1.2.1.md) — 1.2.1 版本的用户可见变化：拖拽虚影破版修复、降级数据保护与分栏样式调整
+- [release-notes-v1.3.0.md](changelogs/2026-12/release-notes-v1.3.0.md) — Multi Session Browser 1.3.0 shows release notes in the language selected in the app
+
+### changelogs/2026-12/zh-CN/
+
+- [release-notes-v1.3.0.md](changelogs/2026-12/zh-CN/release-notes-v1.3.0.md) — 1.3.0 版更新窗口按应用语言显示更新日志
+
+### changelogs/2026-12/zh-TW/
+
+- [release-notes-v1.3.0.md](changelogs/2026-12/zh-TW/release-notes-v1.3.0.md) — 1.3.0 版更新視窗依應用程式語言顯示更新日誌
 
 ### docs/
 
@@ -229,6 +241,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [ADR-014-发布链接入electron-release-kit.md](docs/decisions/ADR-014-发布链接入electron-release-kit.md) — 发布链与 Sparkle 嵌入交给 electron-release-kit，项目保留自己的原生桥与安装许可
 - [ADR-015-macos-browser-bottom-corners.md](docs/decisions/ADR-015-macos-browser-bottom-corners.md) — macOS 网页双底角改在窗口合成层裁切，保持顶部直角，不修改网页和子视图归属
 - [ADR-016-会话内分栏窗格模型.md](docs/decisions/ADR-016-会话内分栏窗格模型.md) — 会话内分栏把「一窗一激活视图」改为窗格模型——布局树按窗口存、槽位下沉窗格维度、覆盖层走透明 WebContentsView
+- [ADR-017-按应用语言分发更新日志.md](docs/decisions/ADR-017-按应用语言分发更新日志.md) — 由发布工具按版本校验各语言正文，客户端按应用设置选择，保留默认更新通道
 - [README.md](docs/decisions/README.md) — How to write an ADR here — sections, naming, numbering, and when a decision needs a record
 
 ### docs/design/
@@ -295,7 +308,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (27)**
+**Open (28)**
 
 - [20260912234627-阶段7-8合并独立窗口审查.md](notes/issue/2026-09/20260912234627-阶段7-8合并独立窗口审查.md) — "阶段7-8合并（独立窗口宿主与创建）审查清单"
 - [20260918125417-视频全屏功能审查.md](notes/issue/2026-09/20260918125417-视频全屏功能审查.md) — "代码审查：会话网页视频全屏功能实现"
@@ -323,6 +336,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-停靠DevTools拖动反馈待复现.md](notes/issue/2026-12/2026-12-11-停靠DevTools拖动反馈待复现.md) — 官方 DevTools 拖动条在 Shadow DOM 中可用，用户无法拖动的实际平台与输入条件仍待确认
 - [2026-12-11-网页底角跨平台与缩放验收.md](notes/issue/2026-12/2026-12-11-网页底角跨平台与缩放验收.md) — 网页底角桥已通过本机 macOS，Windows/Linux、Intel 真机、Retina 与 OS 全屏切屏仍需补证据
 - [2026-12-12-会话内分栏审查.md](notes/issue/2026-12/2026-12-12-会话内分栏审查.md) — 会话内分栏 Phase 5 代码审查记录：0 高 / 2 中 / 9 低，含 11 项清单逐项结论（只记录不修）
+- [2026-12-14-三语发版接入与验收.md](notes/issue/2026-12/2026-12-14-三语发版接入与验收.md) — 旧 kit 仍按单语发布，需等新版本接入并确认真实升级时的清单回退
 - [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
 
 **Resolved (145)**
@@ -574,6 +588,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md](notes/learn/2026-12/2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md) — 原生层验收的两个陷阱——窗口被遮挡时系统截屏截到的是别的窗口，以及脚本改写 CSS 自定义属性后含它的 calc 不一定重算
 - [2026-12-13-原生告警统一走warnings通道过滤器.md](notes/learn/2026-12/2026-12-13-原生告警统一走warnings通道过滤器.md) — Electron 原生层刷屏告警统一在 warnings.ts 的 warning 通道过滤器加折叠规则；原生告警文本末尾带换行，逐行解析前必须滤空行
 - [2026-12-13-首涂死路注释与错误噪音.md](notes/learn/2026-12/2026-12-13-首涂死路注释与错误噪音.md) — 注释描述的降级路径如果从不成功就是死路——被 catch 吞掉的「预期瞬时错误」仍会刷成用户可见噪音
+- [2026-12-14-Sparkle日志语言由清单决定.md](notes/learn/2026-12/2026-12-14-Sparkle日志语言由清单决定.md) — 主进程更改更新状态不能替换 Sparkle 窗口正文，应在检查前按应用语言选择清单
 - [2026-12-14-dev模式主进程改动不自动重建.md](notes/learn/2026-12/2026-12-14-dev模式主进程改动不自动重建.md) — dev 与 dev:agent 都没带 electron-vite 的 --watch，改主进程或 preload 后必须手动重启实例，否则验证的是旧产物
 - [2026-12-14-唯一叶早退不清激活槽.md](notes/learn/2026-12/2026-12-14-唯一叶早退不清激活槽.md) — manager 批量关闭窗格时 removePaneIfEmpty 的唯一叶早退不清激活槽，快照残留 stale id
 - [2026-12-14-手势中右键与ctrl点按.md](notes/learn/2026-12/2026-12-14-手势中右键与ctrl点按.md) — tab 指针手势进行中右键要挡原生菜单；macOS ctrl+click 是右键等效须让位 contextmenu
@@ -744,6 +759,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-11-通透重构回归修复与发版.md](notes/summary/2026-12/2026-12-11-通透重构回归修复与发版.md) — 合并前审查拦下两处通透重构回归——模态 sheet 高度公式整体失配与英文勾选标签溢出——修复、实测与发版记录
 - [2026-12-12-会话内分栏.md](notes/summary/2026-12/2026-12-12-会话内分栏.md) — 会话内分栏交付报告——1–4 窗格、拖拽拆分、关闭窗格选择框、落盘 v6 与验证证据清单
 - [2026-12-14-分栏交互调整.md](notes/summary/2026-12/2026-12-14-分栏交互调整.md) — 分栏窗格关闭钮下线、tab 原生右键菜单与拖拽高亮半区的功能报告——三项交互调整、审查修复轮与验证证据
+- [2026-12-14-多语言更新日志.md](notes/summary/2026-12/2026-12-14-多语言更新日志.md) — kit 三语发布 PR 与浏览器按应用语言选取日志的本地验收结果
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 
@@ -884,4 +900,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 747 documents -->
+<!-- 755 documents -->
