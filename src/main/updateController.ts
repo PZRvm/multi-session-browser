@@ -25,6 +25,7 @@ export function createUpdateController(deps: UpdateControllerDeps): {
   download(): Promise<UpdateSnapshot>
   install(): Promise<UpdateSnapshot>
   available(version: string, notes?: string, releaseDate?: string | null): void
+  updateNotes(version: string, notes: string): void
   latest(): void
   downloaded(version: string): void
   progress(transferred: number, total: number, percent: number): void
@@ -160,6 +161,13 @@ export function createUpdateController(deps: UpdateControllerDeps): {
         releaseDate,
         error: null
       })
+    },
+    updateNotes(version, notes) {
+      if (
+        (state.downloadedVersion ?? state.candidateVersion) === version &&
+        state.releaseNotes !== notes
+      )
+        set({ releaseNotes: notes })
     },
     latest() {
       set({

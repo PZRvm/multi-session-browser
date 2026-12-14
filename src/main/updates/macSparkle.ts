@@ -1,3 +1,4 @@
+import type { SupportedLanguage } from '../../shared/i18n'
 import { app } from 'electron'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -7,7 +8,7 @@ import { normalizeUpdateNotes, normalizeUpdateDate } from '../updateReleaseNotes
 type Failure = 'check' | 'download' | 'install' | 'signature' | 'installTimeout' | 'cancelled'
 interface NativeBridge {
   initialize(callback: (json: string) => void): void
-  command(action: 'check' | 'present' | 'download' | 'install' | 'cancel', version?: string): void
+  command(action: 'check' | 'present' | 'download' | 'install' | 'cancel', argument?: string): void
 }
 interface Pending {
   resolve(): void
@@ -18,6 +19,7 @@ function failure(code: Failure): Error & { updateError: Failure } {
   return Object.assign(new Error(`Sparkle 更新操作失败：${code}`), { updateError: code })
 }
 export function createMacSparkle(deps: {
+  language(): SupportedLanguage
   available(version: string, notes: string, date: string | null): void
   latest(): void
   downloaded(version: string): void
@@ -39,6 +41,7 @@ export function createMacSparkle(deps: {
   let phase = 'idle'
   let generation = 0
   let version = ''
+  let checkedLanguage = deps.language()
   let check: Pending | undefined
   let download: Pending | undefined
   let cancellation: Pending | undefined
@@ -191,7 +194,7 @@ export function createMacSparkle(deps: {
     if (phase !== 'idle') await cancel()
     const bridge = ensure()
     phase = 'checking'
-    return new Promise<void>((resolve, reject) => {
+    await new Promise<void>((resolve, reject) => {
       check = {
         resolve,
         reject,
@@ -200,17 +203,22 @@ export function createMacSparkle(deps: {
         }, 30000)
       }
       try {
-        bridge.command('check')
+        checkedLanguage = deps.language()
+        bridge.command('check', checkedLanguage)
       } catch (error) {
         settle(check, error as Error)
         check = undefined
       }
     })
+    // 启动检查还未完成时也可能切换设置，避免把旧语言的候选交给打开窗口的调用方。
+    if (phase === 'available' && checkedLanguage !== deps.language()) await checkForUpdates()
   }
   return {
     check: checkForUpdates,
     present() {
       if (!native || !['available', 'downloading', 'ready'].includes(phase)) return false
+      // 已下载或正在下载时保留原生交接，不为换语言重启更新。
+      if (phase === 'available' && checkedLanguage !== deps.language()) return false
       native.command('present', version)
       return true
     },

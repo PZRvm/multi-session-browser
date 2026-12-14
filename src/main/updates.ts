@@ -1,9 +1,9 @@
 import type { WorkspacePickerResult } from '../shared/dialog'
-import { normalizeUpdateNotes, normalizeUpdateDate } from './updateReleaseNotes'
+import { updateNotesByLanguage, normalizeUpdateDate } from './updateReleaseNotes'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import { UPDATE_CHANNELS, type UpdateSnapshot } from '../shared/updates'
-import { t } from './i18n'
+import { t, getCurrentLanguage, onMainLanguageChanged } from './i18n'
 import { dialogIconForDarwin } from './dialogs'
 import { updatePolicy } from './updatePolicy'
 import { createUpdateController } from './updateController'
@@ -114,6 +114,7 @@ export function registerUpdates(deps: {
   })
   if (enabled && policyEnabled && process.platform === 'darwin') {
     mac = createMacSparkle({
+      language: getCurrentLanguage,
       available: controller.available,
       latest: controller.latest,
       downloaded: controller.downloaded,
@@ -180,14 +181,25 @@ export function registerUpdates(deps: {
         })
     })
   }
-  updater?.on('update-available', (info) =>
-    controller.available(
-      info.version,
-      normalizeUpdateNotes(info.releaseNotes, info.version),
-      normalizeUpdateDate(info.releaseDate)
-    )
-  )
-  updater?.on('update-not-available', () => controller.latest())
+  if (updater) {
+    let candidate: { version: string; notes: ReturnType<typeof updateNotesByLanguage> } | undefined
+    updater.on('update-available', (info) => {
+      const notes = updateNotesByLanguage(info)
+      candidate = { version: info.version, notes }
+      controller.available(
+        info.version,
+        notes(getCurrentLanguage()),
+        normalizeUpdateDate(info.releaseDate)
+      )
+    })
+    onMainLanguageChanged((language) => {
+      if (candidate) controller.updateNotes(candidate.version, candidate.notes(language))
+    })
+    updater.on('update-not-available', () => {
+      candidate = undefined
+      controller.latest()
+    })
+  }
   updater?.on('update-downloaded', (info) => controller.downloaded(info.version))
   updater?.on('download-progress', (info) =>
     controller.progress(info.transferred, info.total, info.percent)

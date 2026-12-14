@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
 import { createRequire } from 'node:module'
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runMacTests } from './mac.mjs'
@@ -436,7 +436,7 @@ try {
       electron: `export const app={isPackaged:true,getVersion:()=>"1.1.1"};export const BrowserWindow={};export const dialog={showMessageBox:async()=>({response:0})};export const ipcMain={handle:(c,f)=>globalThis.updateTest.handlers.set(c,f)}`,
       'electron-updater': 'exports.autoUpdater=globalThis.updateTest.updater',
       './updatePolicy': 'export const updatePolicy={showHeaderEntry:true,showSettingsEntry:true}',
-      './i18n': 'export const t=x=>x',
+      './i18n': 'export const t=x=>x,getCurrentLanguage=()=>"en-US",onMainLanguageChanged=()=>{}',
       './dialogs': 'export const dialogIconForDarwin=()=>undefined'
     })
     registerUpdates({ windows: () => [win], busy: () => false, save: async () => {}, resume() {} })
@@ -515,7 +515,8 @@ try {
           'electron-updater': 'exports.autoUpdater=globalThis.updatePromptTest.updater',
           './updatePolicy':
             'export const updatePolicy={showHeaderEntry:true,showSettingsEntry:true}',
-          './i18n': 'export const t=x=>x',
+          './i18n':
+            'export const t=x=>x,getCurrentLanguage=()=>"en-US",onMainLanguageChanged=()=>{}',
           './dialogs': 'export const dialogIconForDarwin=()=>"project-logo"'
         },
         {
@@ -637,7 +638,8 @@ try {
           'electron-updater': 'exports.autoUpdater=globalThis.updateFeedbackTest.updater',
           './updatePolicy':
             'export const updatePolicy={showHeaderEntry:true,showSettingsEntry:true}',
-          './i18n': 'export const t=x=>x',
+          './i18n':
+            'export const t=x=>x,getCurrentLanguage=()=>"en-US",onMainLanguageChanged=()=>{}',
           './dialogs': 'export const dialogIconForDarwin=()=>undefined'
         },
         {
@@ -695,21 +697,37 @@ try {
     delete env.SPARKLE_PUBLIC_ED_KEY
     delete env.SPARKLE_PRIVATE_KEY
     if (process.platform === 'darwin') {
-      // erk build 在调用 electron-builder 之前就校验密钥，这里不会真的打包。
-      const r = spawnSync(
-        process.execPath,
-        [
-          'node_modules/electron-release-kit/cli.mjs',
-          'build',
-          '--mac',
-          '--arm64',
-          '--publish',
-          'never'
-        ],
-        { env, encoding: 'utf8' }
+      // 正式配置对当前版本也要求三语日志：历史单语版本先补临时译文，
+      // 让版本门禁放行，这里测的才是公钥门禁本身。
+      const version = JSON.parse(readFileSync('package.json', 'utf8')).version
+      const stubs = ['zh-CN', 'zh-TW'].map((locale) =>
+        join('book', 'changelogs', '2026-12', locale, `release-notes-v${version}.md`)
       )
-      assert.notEqual(r.status, 0)
-      assert.match(r.stderr, /SPARKLE_PUBLIC_ED_KEY/)
+      const missing = stubs.filter((stub) => !existsSync(stub))
+      for (const stub of missing)
+        writeFileSync(
+          stub,
+          `# 临时译文（update-test 公钥门禁测试用）\n\n- v${version} 测试占位。\n`
+        )
+      try {
+        // erk build 在调用 electron-builder 之前就校验密钥，这里不会真的打包。
+        const r = spawnSync(
+          process.execPath,
+          [
+            'node_modules/electron-release-kit/cli.mjs',
+            'build',
+            '--mac',
+            '--arm64',
+            '--publish',
+            'never'
+          ],
+          { env, encoding: 'utf8' }
+        )
+        assert.notEqual(r.status, 0)
+        assert.match(r.stderr, /SPARKLE_PUBLIC_ED_KEY/)
+      } finally {
+        for (const stub of missing) rmSync(stub)
+      }
     }
     const { validateConfiguration } = require('app-builder-lib/out/util/config/config')
     const config = require('js-yaml').load(readFileSync('electron-builder.yml', 'utf8'))
@@ -736,6 +754,30 @@ try {
     assert.equal(normalizeUpdateDate('bad'), null)
     assert.equal(normalizeUpdateDate('2026-11-14T00:00:00Z'), '2026-11-14T00:00:00.000Z')
   })
+  await test('Windows 旧清单、空译文和无效译文回退同版本默认正文', async () => {
+    const { updateNotesByLanguage } = await module('src/main/updateReleaseNotes.ts')
+    for (const localizedReleaseNotes of [
+      undefined,
+      null,
+      [],
+      { 'zh-CN': '<script>bad</script>' },
+      { 'zh-CN': 42 }
+    ]) {
+      const select = updateNotesByLanguage({
+        version: '1.3.0',
+        releaseNotes: [
+          { version: '1.2.1', note: 'old' },
+          { version: '1.3.0', note: 'English' }
+        ],
+        localizedReleaseNotes
+      })
+      assert.equal(select('zh-CN'), 'English')
+    }
+    const { c } = fixture()
+    c.available('1.3.0', 'English')
+    c.updateNotes('1.2.1', 'old')
+    assert.equal(c.getState().releaseNotes, 'English')
+  })
   await test('原生日志窗口关闭零下载，下载意图版本复核，禁用策略无弹窗', async () => {
     const { EventEmitter } = await import('node:events')
     let ownerAlive = true,
@@ -746,7 +788,8 @@ try {
     updater.checkForUpdates = async () =>
       updater.emit('update-available', {
         version: '1.1.2',
-        releaseNotes: '## 本次\n- 改进',
+        releaseNotes: 'English',
+        localizedReleaseNotes: { 'zh-CN': '## 本次\n- 改进', 'zh-TW': '<p>繁體</p>' },
         releaseDate: '2026-11-14'
       })
     updater.downloadUpdate = async () => {
@@ -762,7 +805,8 @@ try {
       electron: `export const app={isPackaged:true,getVersion:()=>'1.1.1'};export const BrowserWindow={};export const dialog={showMessageBox:async()=>({response:0})};export const ipcMain={handle:(c,f)=>globalThis.updateTest.handlers.set(c,f)}`,
       'electron-updater': 'exports.autoUpdater=globalThis.updateTest.updater',
       './updatePolicy': 'export const updatePolicy={showHeaderEntry:true,showSettingsEntry:true}',
-      './i18n': 'export const t=x=>x',
+      './i18n':
+        'export const t=x=>x,getCurrentLanguage=()=>"zh-CN",onMainLanguageChanged=f=>globalThis.updateTest.change=f',
       './dialogs': 'export const dialogIconForDarwin=()=>undefined'
     }
     const { registerUpdates } = await module('src/main/updates.ts', mocks)
@@ -779,6 +823,14 @@ try {
     })
     await tick()
     await tick()
+    const stateNow = globalThis.updateTest.handlers.get('updates:get-state')
+    const change = globalThis.updateTest.change
+    assert.equal((await stateNow(event)).releaseNotes, '## 本次\n- 改进')
+    change('zh-TW')
+    assert.equal((await stateNow(event)).releaseNotes, '繁體')
+    change('en-US')
+    assert.equal((await stateNow(event)).releaseNotes, 'English')
+    change('zh-CN')
     const details = globalThis.updateTest.handlers.get('updates:show-details')
     await assert.rejects(details({ ...event, senderFrame: {} }))
     await assert.rejects(details(event, 'path'))
@@ -830,7 +882,8 @@ try {
       '@electron-toolkit/utils': 'export const is={dev:false}',
       './browser/chromeImport':
         'export const AVAILABLE_IMPORT_SCOPES=[];export const chromeDetector={};export const peekStagedScopes=()=>null;export const showChromeImportResultDialog=async()=>{}',
-      './appearance': "export const getAppearanceBackgroundColor=()=> '#ffffff'",
+      './appearance':
+        "export const getAppearanceBackgroundColor=()=> '#ffffff';export const preserveWindowTransparency=()=>{}",
       './inputGuard': 'export const installShellInputGuard=()=>{}',
       './i18n': "export const t=x=>x;export const getCurrentLanguage=()=> 'zh-CN'",
       './store': 'export const loadSnapshot=async()=>({sessions:[],workspaces:[]})',

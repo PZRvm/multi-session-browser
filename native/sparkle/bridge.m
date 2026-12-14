@@ -52,12 +52,27 @@ static void deliver(napi_env env, napi_value callback, void *context, void *data
 @property(nonatomic) BOOL showingStandardWindow;
 @property(nonatomic) BOOL availableSent;
 @property(nonatomic) BOOL reportedError;
+@property(nonatomic, copy) NSString *localizedFeed;
+@property(nonatomic) BOOL retryDefault;
 @property(nonatomic) uint64_t received;
 @property(nonatomic) uint64_t total;
 - (void)showStandardWindow;
 @end
 
+// 只能在既有源上选择同架构的已知文件，不接受外部 URL。
+static NSString *localizedFeedURL(NSString *feed, NSString *language) {
+  if (![language isEqual:@"zh-CN"] && ![language isEqual:@"zh-TW"]) return nil;
+  NSURL *url = [NSURL URLWithString:feed];
+  NSString *name = url.lastPathComponent;
+  if (![name isEqual:@"appcast-arm64.xml"] && ![name isEqual:@"appcast-x64.xml"]) return nil;
+  NSString *file = [NSString stringWithFormat:@"%@.%@.xml", name.stringByDeletingPathExtension, language];
+  return [[url URLByDeletingLastPathComponent] URLByAppendingPathComponent:file].absoluteString;
+}
+
 @implementation UpdateDriver
+- (NSString *)feedURLStringForUpdater:(SPUUpdater *)updater {
+  return self.localizedFeed;
+}
 - (BOOL)updater:(SPUUpdater *)updater shouldDownloadReleaseNotesForUpdate:(SUAppcastItem *)item {
   NSURL *url = item.releaseNotesURL;
   NSURL *feed = [NSURL URLWithString:NSBundle.mainBundle.infoDictionary[@"SUFeedURL"]];
@@ -142,6 +157,13 @@ static void deliver(napi_env env, napi_value callback, void *context, void *data
   emit(@"latest", @{}); acknowledgement();
 }
 - (void)showUpdaterError:(NSError *)error acknowledgement:(void (^)(void))acknowledgement {
+  // 旧版 Release 可能只有默认清单。仅在取清单失败时重试一次，验签错误照常上报。
+  if (self.localizedFeed && !self.item && !cancelling && !signatureError(error, 0) &&
+      [error.domain isEqual:SUSparkleErrorDomain] && error.code == SUAppcastError) {
+    self.retryDefault = YES;
+    acknowledgement();
+    return;
+  }
   self.reportedError = YES;
   emit(@"error", @{@"message":error.description, @"signature":@(signatureError(error, 0))});
   acknowledgement();
@@ -201,6 +223,19 @@ static void deliver(napi_env env, napi_value callback, void *context, void *data
   [self dismissUpdateInstallation];
   self.foundReply = nil; self.readyReply = nil; self.cancelOperation = nil; self.item = nil;
   self.state = nil; self.notes = nil; self.notesError = nil;
+  BOOL retry = self.retryDefault && !cancelling && !signatureError(error, 0);
+  self.localizedFeed = nil;
+  if (retry) {
+    NSUInteger current = generation;
+    dispatch_async(dispatch_get_main_queue(), ^{
+      if (generation != current || cancelling || !self.retryDefault) return;
+      self.retryDefault = NO;
+      if (updater.canCheckForUpdates) [updater checkForUpdates];
+      else emit(@"error", @{@"message":@"默认更新清单检查未能启动", @"signature":@NO});
+    });
+    return;
+  }
+  self.retryDefault = NO;
   if (cancelling) { cancelling = NO; emit(@"cancelled", @{}); }
   else if (error && !self.reportedError) emit(@"error", @{@"message":error.description, @"signature":@(signatureError(error, 0))});
   else emit(@"cycle-finished", @{});
@@ -242,6 +277,7 @@ static napi_value command(napi_env env, napi_callback_info info) {
   NSString *expected = count > 1 ? argument(env, values[1]) : nil;
   if ([action isEqual:@"check"]) {
     if (!driver.updater.canCheckForUpdates) { napi_throw_error(env, NULL, "更新周期尚未完成"); return NULL; }
+    driver.localizedFeed = localizedFeedURL(NSBundle.mainBundle.infoDictionary[@"SUFeedURL"], expected);
     generation++; version = nil; driver.availableSent = NO; driver.reportedError = NO;
     [driver.updater checkForUpdates];
   } else if ([action isEqual:@"present"] && [expected isEqual:version] && !cancelling) {
@@ -252,6 +288,7 @@ static napi_value command(napi_env env, napi_callback_info info) {
   } else if ([action isEqual:@"install"] && driver.readyReply && [expected isEqual:version] && !cancelling) {
     driver.readyReply(SPUUserUpdateChoiceInstall);
   } else if ([action isEqual:@"cancel"]) {
+    driver.retryDefault = NO;
     cancelling = YES;
     if (driver.readyReply) driver.readyReply(SPUUserUpdateChoiceSkip);
     else if (driver.cancelOperation) driver.cancelOperation();

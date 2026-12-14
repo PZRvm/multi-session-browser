@@ -4,11 +4,11 @@
 
 <img src="resources/logo-readme.png" width="200" alt="多会话测试浏览器 logo" />
 
-# 多会话测试浏览器
+# Multi Session Browser｜多会话测试浏览器
 
 **每个账号一个独立世界 · Chrome 级浏览体验 · <kbd>F12</kbd> 直达会话专属 DevTools**
 
-面向软件测试人员的桌面端多账号隔离浏览器——多账号并行测试，不再 Cookie 串号、登录态互踢。
+面向软件测试人员的桌面多会话浏览器。多账号隔离让你能在同一网站同时登录不同账号，每个会话的 Cookie 和本地存储互不影响。
 
 ![platform](.github/assets/badges/platform.svg)
 ![Electron](.github/assets/badges/electron.svg)

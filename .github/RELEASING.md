@@ -23,7 +23,7 @@ CI 会将来源不是本仓库 `dev` 的 `main` PR 标为失败。若需要 GitH
    npx erk prepare-release
    ```
 
-   向导列出 patch / minor / major 候选（不兼容变更或新功能选 `major` / `minor`），按 `release-kit.config.json` 的模板建议说明文件路径并逐行录入改动，确认后同步更新 `package.json` 与 `package-lock.json`、写出说明文件，不创建标签。新增说明文件后运行 `npm run book:index`，与版本文件一起提交。
+   向导列出 patch / minor / major 候选（不兼容变更或新功能选 `major` / `minor`），按 `release-kit.config.json` 的模板建议说明文件路径并逐行录入改动，确认后同步更新 `package.json` 与 `package-lock.json`、写出说明文件，不创建标签。向导只生成默认语言（英文）日志；简体和繁体译文需按同样路径规则单独准备（`book/changelogs/YYYY-MM/zh-CN/` 与 `zh-TW/`），三份一起提交。新增说明文件后运行 `npm run book:index`，与版本文件一起提交。
 
    也可以沿用 `npm version patch --no-git-tag-version`（或 `minor` / `major`），再手工准备同版说明文件。
 
@@ -35,6 +35,7 @@ CI 会将来源不是本仓库 `dev` 的 `main` PR 标为失败。若需要 GitH
    - macOS Intel：`macos-15-intel`，x64 DMG + 更新 ZIP。
    - Windows x64：`windows-2025`，NSIS EXE。
 5. 三个构建均成功后，发布任务生成 `SHA256SUMS.txt`，创建指向该合并提交的 `v<版本号>` 标签与 Release 草稿。上传并逐个核对完整附件集的文件名、大小和远程 SHA-256，全部一致后才公开发布。
+6. 发布成功后，Release 标题由 `release-kit.config.json` 的 `release.displayName`（Multi Session Browser）加版本号直接生成，无需单独的标题任务。演练和跳过发布时不涉及标题。若发布任务失败，先核对已发布版本，再重跑失败的任务，无需重新上传附件。
 
 在 Actions 页面手动运行 Release 工作流会走演练模式：真实打包并校验，但不创建标签和 Release，可用来在合并前验证整条发布链。
 
@@ -66,7 +67,7 @@ EdDSA 用于确认更新包来源，不能消除未公证应用首次安装时�
 ## 配置位置与依据
 
 - `.github/workflows/ci.yml`：分支与 PR 的检查、main PR 来源限制、发布版本校验。
-- `.github/workflows/release.yml`：只负责调用 `electron-release-kit` 的可复用工作流；版本门禁、三个构建任务、产物汇总与发布权限都在该工作流里。引用钉在不可变版本标签（如 `@v1.6.1`），升级 devDependencies 里的 `electron-release-kit` 时同步修改 `uses:`；两边版本相差过大时，构建任务的能力检查会在打包前报错。
+- `.github/workflows/release.yml`：只负责调用 `electron-release-kit` 的可复用工作流；版本门禁、三个构建任务、产物汇总与发布权限都在该工作流里。引用钉在不可变版本标签（当前 `@v1.7.0`），升级 devDependencies 里的 `electron-release-kit` 时同步修改 `uses:`；两边版本相差过大时，构建任务的能力检查会在打包前报错。
 - `release-kit.config.json`：发布说明路径、打包输入范围、Release 页脚、项目自己的原生桥源码与本地化显示名。
 - `electron-builder.yml`：平台打包与安装包命名，复用本地打包配置。
 
@@ -92,16 +93,14 @@ macOS 产出两个架构的 DMG / ZIP、`appcast-arm64.xml` / `appcast-x64.xml` 
 
 artifact 按平台/架构分目录，kit 在汇总时重新验证 EdDSA、大小、版本、精确 URL、日志正文和 Windows SHA-512，缺架构、错签名、额外附件均失败。全部附件纳入 SHA256SUMS，草稿远程对账完成才公开。插件 CRX Release 固定 `--latest=false`；首次启用需确认 Latest 指向应用版本，本轮未改远端。
 
-每次升级版本时，新增唯一的`book/changelogs/YYYY-MM/release-notes-v<version>.md`，版本与package.json完全一致。文件带frontmatter description；正文只写该版变化，使用标题、列表和段落，非空且不超过12000字符。例如：
+### 三语更新日志
 
-```markdown
----
-description: 1.2.3版本的用户可见变化
----
-## 改进
-- 描述本次发布的实际变化。
-```
+正式依赖是 electron-release-kit 1.7.0，三语配置在 `release-kit.config.json`（`releaseNotes.translations` 与 `release.displayName`）。每次升版先写英文，再补齐同月简繁译文。`npx erk prepare-release` 只生成默认文件，译文需单独准备。若已有草稿，在执行向导前先准备好全部译文。版本以最终 package.json 为准，暂拟 1.3.0 的草稿随最终版本调整。三份文件同步提交并运行 `npm run book:index`。
 
-kit 提取正文并剥离 frontmatter，Windows builder 将它写入 latest.yml.releaseNotes，kit 生成同版 Markdown 附件供 appcast 引用，发布时用同一正文作为 GitHub Release 开头。源文件缺失、重复、超长，或各平台日志不一致都会阻止发布。修改版本号时同步准备该版本文件；普通开发记录不自动拼成发布说明。scripts 中的本地更新测试构建和服务入口已退休。
+- `book/changelogs/YYYY-MM/release-notes-v<version>.md` 为默认英文。
+- `book/changelogs/YYYY-MM/zh-CN/release-notes-v<version>.md` 为简体中文。
+- `book/changelogs/YYYY-MM/zh-TW/release-notes-v<version>.md` 为繁體中文。
+
+每种语言每版唯一，带 description，正文 1—12000 字符，标题与条目对应。用语言自名作 label。汇总前提交全部译文，确保发布提交包含对应文件。发布前核对 GitHub 正文上方的语言链接、英文正文和页脚。每个链接都应打开该版标签下的 Markdown 阅读页，不能指向浮动分支或附件下载地址。核对 Windows latest.yml 的 releaseNotes 和 localizedReleaseNotes、三个 Markdown 附件、两架构各三份 appcast。每份清单引用本标签内对应语言的附件，同架构的 ZIP 和签名一致。缺译、重复、空白、超长或校验不一致均不得发布。旧客户端首次升级只读默认日志。
 
 首个启用 Sparkle 的版本须手动安装。已安装的 Sparkle 版本沿原 feed 升级。启动或手动检查时查找稳定版，用户点击才下载、确认并保存成功才安装。Mac 普通退出等待取消完成，重开需重新下载。版本日志与运行机制见 [项目骨架中的更新规范](../book/docs/architecture/项目骨架.md)。

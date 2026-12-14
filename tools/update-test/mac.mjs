@@ -45,6 +45,7 @@ export async function runMacTests(module, test) {
       handlers = new Map()
     globalThis.macTest = {
       native,
+      language: 'zh-CN',
       loadError: overrides.loadError,
       app,
       handlers,
@@ -68,7 +69,8 @@ export async function runMacTests(module, test) {
         'export const createRequire=()=>()=>{if(globalThis.macTest.loadError)throw Error("缺模块或架构错误");return globalThis.macTest.native}',
       'electron-updater': 'throw Error("Mac 不得加载 Windows 引擎")',
       './updatePolicy': `export const updatePolicy=${JSON.stringify({ showHeaderEntry: !overrides.hidden, showSettingsEntry: !overrides.hidden })}`,
-      './i18n': 'export const t=x=>x',
+      './i18n':
+        'export const t=x=>x,getCurrentLanguage=()=>globalThis.macTest.language,onMainLanguageChanged=()=>{}',
       './dialogs': 'export const dialogIconForDarwin=()=>undefined',
       './updatePreparation':
         'export const beginUpdatePreparation=async()=>{};export const resumeAfterUpdate=()=>{};export const setUpdateInstalling=()=>{}'
@@ -80,6 +82,7 @@ export async function runMacTests(module, test) {
       clearTimeout: 'globalThis.macTest.clearTimeout'
     }
     const deps = {
+      language: () => globalThis.macTest.language,
       available: (...args) => updates.push(args),
       latest: () => updates.push('latest'),
       downloaded: (v) => updates.push(['ready', v]),
@@ -144,6 +147,36 @@ export async function runMacTests(module, test) {
       }
     }
   }
+  await test('Mac 以应用语言检查，切换后先取消旧候选再显示新日志', async () => {
+    const f = await setup(true)
+    assert.equal(f.commands[0].version, 'zh-CN')
+    f.emit('available', { notes: '简体' })
+    await tick()
+    globalThis.macTest.language = 'zh-TW'
+    const pending = f.invoke('check')
+    await tick()
+    assert.equal(f.commands.at(-1).action, 'cancel')
+    f.emit('cancelled')
+    await tick()
+    assert.deepEqual(f.commands.at(-1), { action: 'check', version: 'zh-TW' })
+    f.emit('available', { notes: '繁體' })
+    assert.equal((await pending).releaseNotes, '繁體')
+    assert.equal(f.commands.at(-1).action, 'present')
+  })
+  await test('Mac 检查中切换英文，旧清单不会抢先打开', async () => {
+    const f = await setup(true)
+    globalThis.macTest.language = 'en-US'
+    const pending = f.invoke('check')
+    f.emit('available', { notes: '简体' })
+    await tick()
+    assert.equal(f.commands.at(-1).action, 'cancel')
+    f.emit('cancelled')
+    await tick()
+    assert.deepEqual(f.commands.at(-1), { action: 'check', version: 'en-US' })
+    f.emit('available', { notes: 'English' })
+    assert.equal((await pending).releaseNotes, 'English')
+    assert.equal(f.commands.at(-1).action, 'present')
+  })
   async function openStandardWindow(options = {}) {
     const f = await setup(true, options)
     f.emit('available')
