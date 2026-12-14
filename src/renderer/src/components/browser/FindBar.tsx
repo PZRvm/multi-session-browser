@@ -5,7 +5,7 @@ import { useBrowserStore } from '../../stores/browser'
 // 页内查找悬浮卡编排器（真悬浮专项 2026-12-14）：Chrome find-in-page 形态——原生子窗
 // 承载全圆角胶囊卡浮于焦点窗格网页右上角（契约 shared/findBarWindow.ts，子窗渲染端
 // FindBarWindow.tsx）。本组件是宿主 shell 侧编排器（窗格内零可见 DOM，仅渲染零尺寸
-// 锚点标记）：findOpen 驱动 show/hide，锚点=本窗格 .canvas-panel 实测 rect
+// 锚点标记）：findOpen 驱动 show/hide，锚点=本窗格真网页区（.chrome-content）实测 rect
 //（ResizeObserver 跟随分界线拖动与窗口缩放），查询词/计数瞬态随 show 幂等全量推送；
 // onInput/onAction 上报回调进 store。查找状态机唯一在 store。
 function FindBar(): React.JSX.Element {
@@ -27,14 +27,18 @@ function FindBar(): React.JSX.Element {
     if (!findOpen) setAnchorRect(null)
   }
 
-  // 锚点观测：开栏时现测本窗格 .canvas-panel rect，ResizeObserver 跟随尺寸/位置变化
+  // 锚点观测：开栏时现测本窗格真网页区（.chrome-content）rect，ResizeObserver 跟随尺寸/位置变化
   //（分界线拖动、窗口缩放）；窗格 canvas 不可达（异常）时收回开合态兜底
   useEffect(() => {
     if (!findOpen) {
       void window.api.findBar.hide().catch(() => {})
       return
     }
-    const canvas = anchorRef.current?.closest('.pane-group')?.querySelector('.canvas-panel')
+    // 锚点取真网页区（.chrome-content = WebContentsView 矩形，工具栏之下）——
+    // .canvas-panel 含工具栏行，取它会叠在 URL 框上（2026-12-14 用户反馈修复）
+    const canvas = anchorRef.current
+      ?.closest('.pane-group')
+      ?.querySelector('.canvas-panel .chrome-content')
     if (!canvas) {
       closeFind()
       return

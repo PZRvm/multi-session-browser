@@ -892,6 +892,9 @@ export function registerBrowserIpc(
       const wc = manager.getActiveWebContents(scope.windowId)
       if (wc) {
         wc.stopFindInPage(action)
+        // refocus 缺省 true（关栏归还页面）；查找卡清空关键词路径传 false——
+        // 焦点留查找卡继续输入（Chrome 同款，2026-12-14 用户反馈）
+        if (isRecord(payload) && payload.refocus === false) return { ok: true }
         wc.focus()
       }
       return { ok: true }

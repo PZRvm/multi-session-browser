@@ -863,8 +863,9 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
     if (query) {
       window.api.browser.findStart({ text: query, forward: true, findNext: true }).catch(() => {})
     } else {
-      // 关键词清空：停引擎清高亮，栏保持开（下一步输入即新会话初搜）
-      window.api.browser.findStop().catch(() => {})
+      // 关键词清空：停引擎清高亮，栏保持开（下一步输入即新会话初搜）；refocus=false
+      // 焦点留查找卡继续输入（悬浮卡 2026-12-14 用户反馈：清空不丢焦点）
+      window.api.browser.findStop({ refocus: false }).catch(() => {})
     }
   },
 

@@ -32,10 +32,23 @@ function FindBarWindow(): React.JSX.Element {
     }
   }, [])
 
-  // 显窗即聚焦并全选（Chrome 同款——直接输入即替换重搜）
+  // 输入非受控回写：外部 query 仅在输入框未聚焦且值不同时落 DOM（重开恢复上次
+  // 关键词场景）；聚焦中不回写——不与输入法组合态/光标位置打架（IME 安全）
   useEffect(() => {
-    inputRef.current?.focus()
-    inputRef.current?.select()
+    const input = inputRef.current
+    if (!input || document.activeElement === input || input.value === data.query) return
+    input.value = data.query
+  }, [data])
+
+  // 子窗夺焦（show 开卡/重开复用窗）即聚焦并全选输入框（Chrome 同款——直接输入
+  // 即替换重搜；复用窗不重挂组件，靠 webContents focus 事件驱动）
+  useEffect(() => {
+    const onFocus = (): void => {
+      inputRef.current?.focus()
+      inputRef.current?.select()
+    }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
   }, [])
 
   // 首个回执前不计红（输入期留白，结果确认后才显 n/m 与 0/0 红显）——原停靠条 L6 同款
@@ -51,9 +64,11 @@ function FindBarWindow(): React.JSX.Element {
         aria-label={t('browser.find.placeholder')}
         autoComplete="off"
         spellCheck={false}
-        value={data.query}
-        onChange={(e) =>
-          void window.api.findBar.reportInput({ text: e.target.value.slice(0, 256) })
+        // 非受控输入（IME 安全）：本地即时保留，上报异步回传 shell；清空后外部
+        // query='' 不回写聚焦中的输入框，焦点不丢（findStop refocus=false 配套）
+        defaultValue={latest.query}
+        onInput={(e) =>
+          void window.api.findBar.reportInput({ text: e.currentTarget.value.slice(0, 256) })
         }
         onKeyDown={(e) => {
           // 输入法组合态的按键属于候选操作（shell 停靠条同款守卫）

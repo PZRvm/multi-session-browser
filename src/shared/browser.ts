@@ -296,10 +296,13 @@ export interface FindStartPayload {
 
 /**
  * 页内查找收尾（find-stop 命令）：action 缺省 'clearSelection'（清除高亮）；
- * 主进程停止查找后对目标 webContents.focus()——关栏焦点归还页面（Chrome 对齐）
+ * refocus 缺省 true——主进程停止查找后对目标 webContents.focus()（关栏焦点归还
+ * 页面，Chrome 对齐）；查找悬浮卡清空关键词路径传 false（2026-12-14 用户反馈：
+ * 清空后焦点须留在查找卡，Chrome 同款——栏保持开继续输入）
  */
 export interface FindStopPayload {
   action?: 'clearSelection' | 'keepSelection'
+  refocus?: boolean
 }
 
 /** found-in-page 结果（Electron webContents 'found-in-page' 事件载荷原样，经 findResult 推送下发） */
