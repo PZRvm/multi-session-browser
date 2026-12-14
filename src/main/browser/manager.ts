@@ -1085,6 +1085,7 @@ export function createTabManager(
     tabs.set(id, tab)
     const wc = view.webContents
     attachStorePageTarget(wc, () => getWindow(tab.windowId))
+    trackPageFocus(id, wc)
 
     // 插件引擎 tabDetails 缓存失效：导航后 tabs.query 的 URL 才正确（Cookie-Editor
     // 等依赖当前页 URL 的插件 popup 依赖此点；缓存首建后 lib 永不更新，必须主动失效）
@@ -1800,6 +1801,35 @@ export function createTabManager(
   }
 
   // —— 分栏命令面（2026-12-11）：四个窗格命令 + 容器透传，作用域按 windowId ——
+
+  /**
+   * 网页区点击聚焦（2026-12-14 补齐分栏 B2 未落地的一环）：点进某窗格的网页时页面
+   * 拿到原生键盘焦点，但壳层「焦点窗格」此前无人更新——focusedPaneByWindow 只在
+   * 激活/拆分/关闭/显式 focus-pane 命令时写入，渲染层注释声称的「webContents focus
+   * 事件随快照下发」在主进程侧从未实现。后果：点网页切不了焦点窗格，非焦点窗格的
+   * 降噪样式也就分不出来。监听 Tab 页面 webContents 的 focus，把焦点窗格对齐到该
+   * Tab 所在窗格并下发快照。守卫：HTML 全屏期间 no-op（与 focusPane 命令同口径）；
+   * 仅该窗格的激活 Tab（隐藏 Tab 的编程式聚焦不改焦点）；窗格须仍在树中；单窗格
+   * 无焦点可言（零 IPC）。既有编程式聚焦点（findStop 归还页面、registry 会话切换
+   * 聚焦激活页）落的都是焦点窗格的激活 Tab，经此恒为 no-op
+   */
+  function trackPageFocus(id: string, wc: WebContents): void {
+    wc.on('focus', () => {
+      if (disposed) return
+      // Tab 归属以现值为准（tear-off / 迁移会改写 windowId 与 paneId）
+      const tab = tabs.get(id)
+      if (!tab || htmlFullscreenByWindow.has(tab.windowId)) return
+      if (activeByPane.get(tab.paneId) !== id) return
+      const layout = layoutByWindow.get(tab.windowId)
+      if (!layout) return
+      const leaves = leavesInOrder(layout)
+      if (leaves.length < 2 || !leaves.some((leaf) => leaf.paneId === tab.paneId)) return
+      if (focusedPaneIdOf(tab.windowId) === tab.paneId) return
+      focusedPaneByWindow.set(tab.windowId, tab.paneId)
+      alignEngineToFocused(tab.windowId)
+      emitChange()
+    })
+  }
 
   /** 切换焦点窗格：布局树中不存在的窗格或全屏期间 no-op；成功即对齐扩展引擎当前页 */
   function focusPane(windowId: string, paneId: string): BrowserSnapshot {

@@ -24,7 +24,7 @@ import { handleUpdateMutation } from '../updatePreparation'
 // 入参先过运行时守卫（shared 中的 payload 类型只是编译期约定，跨 IPC 边界不可信任）。
 
 import { BrowserWindow, dialog, ipcMain, Menu, MenuItem } from 'electron'
-import type { IpcMainInvokeEvent } from 'electron'
+import type { IpcMainInvokeEvent, WebContents } from 'electron'
 import {
   BROWSER_CHANNELS,
   FIND_TEXT_MAX,
@@ -280,9 +280,43 @@ export function registerBrowserIpc(
     win.webContents.send(channel)
   }
 
+  /**
+   * 查找引擎当前作用的页面（findStart 记录、findStop 清除，键 = 窗口作用域 id）：查找
+   * 状态机在 renderer，主进程不记录就无从知道哪一页在查找。窗格焦点切走时据它对旧
+   * 窗格页面停查清高亮（2026-12-14：网页区点击切焦点在主进程落地，不经 renderer 的
+   * closeFind，旧窗格高亮会残留）——不无条件对旧窗格停查：stopFindInPage 的
+   * clearSelection 会连带清掉页面已有的文本选区
+   */
+  const findTargetByWindow = new Map<string, WebContents>()
+  /** 各窗口上次快照的焦点窗格：与快照现值不同即焦点窗格切换 */
+  const lastFocusedPane = new Map<string, string | null>()
+
   // 快照变化定向推送：主进程是唯一事实源，renderer 只做镜像；按快照 windowId 发对应
   // 窗口（作用域快照防双窗串台），未登记/已销毁窗口静默跳过
   manager.onSnapshotChanged((snapshot) => {
+    const active = manager.getActiveWebContents(snapshot.windowId)
+    if (
+      lastFocusedPane.has(snapshot.windowId) &&
+      lastFocusedPane.get(snapshot.windowId) !== snapshot.focusedPaneId
+    ) {
+      // 焦点窗格切走：对查找在跑的旧窗格页面停查清高亮（无记录 = 该窗无查找在跑，
+      // 不触碰旧窗格页面）。renderer 同步收查找卡（findPatchFor），双方各自收口
+      const target = findTargetByWindow.get(snapshot.windowId)
+      findTargetByWindow.delete(snapshot.windowId)
+      if (target && !target.isDestroyed() && target !== active) {
+        target.stopFindInPage('clearSelection')
+      }
+    }
+    // 记录有效性收敛：记录页已不是激活页（切 Tab / 关页 / 会话重挂）即作废——这些
+    // 路径的停查已由 manager 摘 view 处承担，记录留着只会在之后的焦点切换时误清
+    // 该页的文本选区
+    if (
+      findTargetByWindow.get(snapshot.windowId) &&
+      findTargetByWindow.get(snapshot.windowId) !== active
+    ) {
+      findTargetByWindow.delete(snapshot.windowId)
+    }
+    lastFocusedPane.set(snapshot.windowId, snapshot.focusedPaneId)
     windowForId(snapshot.windowId)?.webContents.send(BROWSER_CHANNELS.stateChanged, snapshot)
   })
 
@@ -877,7 +911,11 @@ export function registerBrowserIpc(
       if (payload.text.length === 0 || payload.text.length > FIND_TEXT_MAX) throw invalidParams()
       const forward = payload.forward === true
       const findNext = payload.findNext === true
-      manager.getActiveWebContents(scope.windowId)?.findInPage(payload.text, { forward, findNext })
+      const wc = manager.getActiveWebContents(scope.windowId)
+      if (wc) {
+        findTargetByWindow.set(scope.windowId, wc)
+        wc.findInPage(payload.text, { forward, findNext })
+      }
       return { ok: true }
     })
   )
@@ -890,6 +928,7 @@ export function registerBrowserIpc(
       const action =
         isRecord(payload) && payload.action === 'keepSelection' ? 'keepSelection' : 'clearSelection'
       const wc = manager.getActiveWebContents(scope.windowId)
+      findTargetByWindow.delete(scope.windowId)
       if (wc) {
         wc.stopFindInPage(action)
         // refocus 缺省 true（关栏归还页面）；查找卡清空关键词路径传 false——
@@ -1182,14 +1221,8 @@ export function registerBrowserIpc(
       !isRecord(payload) ||
       typeof payload.query !== 'string' ||
       payload.query.length > 256 ||
-      !(
-        typeof payload.ordinal === 'number' &&
-        Number.isFinite(payload.ordinal)
-      ) ||
-      !(
-        typeof payload.matches === 'number' &&
-        Number.isFinite(payload.matches)
-      ) ||
+      !(typeof payload.ordinal === 'number' && Number.isFinite(payload.ordinal)) ||
+      !(typeof payload.matches === 'number' && Number.isFinite(payload.matches)) ||
       typeof payload.resolved !== 'boolean'
     ) {
       throw invalidParams()

@@ -394,13 +394,15 @@ const applyHistoryChanged = (
 
 /**
  * 页内查找瞬态的快照失效补丁（审查 L3 抽出为纯函数）：栏开才有意义——切会话/切激活
- * Tab → 关栏复位计数（findQuery 保留，重开重搜）；同 Tab 导航（激活 Tab url 变化）→
- * 栏保持开、仅复位计数与结果到达标志。均不发 IPC——高亮清理由主进程摘 view 源头
- * 保证与 Chromium 导航语义承担
+ * Tab/切焦点窗格 → 关栏复位计数（findQuery 保留，重开重搜）；同 Tab 导航（激活 Tab
+ * url 变化）→ 栏保持开、仅复位计数与结果到达标志。均不发 IPC——高亮清理由主进程
+ * 摘 view 源头保证与 Chromium 导航语义承担；焦点窗格切换（2026-12-14 用户裁决：
+ * 分栏下切到另一窗格即收查找卡）的旧窗格停查同样在主进程（ipc.ts 按 findStart
+ * 记录的作用页执行），这里只收态
  */
 function findPatchFor(
   state: BrowserState,
-  snapshot: Pick<BrowserSnapshot, 'sessionId' | 'tabs' | 'activeTabId'>,
+  snapshot: Pick<BrowserSnapshot, 'sessionId' | 'tabs' | 'activeTabId' | 'focusedPaneId'>,
   sessionDrifted: boolean
 ): Partial<BrowserState> {
   if (!state.findOpen) return {}
@@ -410,7 +412,11 @@ function findPatchFor(
     snapshot.activeTabId !== null
       ? snapshot.tabs.find((t) => t.id === snapshot.activeTabId)
       : undefined
-  if (sessionDrifted || state.activeTabId !== snapshot.activeTabId) {
+  if (
+    sessionDrifted ||
+    state.activeTabId !== snapshot.activeTabId ||
+    state.focusedPaneId !== snapshot.focusedPaneId
+  ) {
     return { findOpen: false, findOrdinal: 0, findMatches: 0, findResolved: false }
   }
   if (prevActive && nextActive && prevActive.url !== nextActive.url) {
@@ -715,10 +721,10 @@ export const useBrowserStore = create<BrowserState>((set, get) => ({
     }
   },
 
+  // 分栏切焦点即收查找卡（2026-12-14 用户裁决）由快照统一收口（findPatchFor：
+  // focusedPaneId 变化即关栏）——点壳层（本命令）与点网页（主进程 focus 监听）两条
+  // 路径同源，旧窗格页面的停查清高亮在主进程按 findStart 记录执行，此处不重复处理
   focusPane: async (paneId) => {
-    // 分栏切焦点先关查找（2026-12-14 用户裁决）：查找卡归属旧焦点窗格（findStart
-    // 作用域=焦点窗格激活 tab），切走不关会状态错乱——卡跑新窗格、引擎打旧页面
-    if (get().findOpen) get().closeFind()
     try {
       applySnapshot(set, get, await window.api.browser.focusPane({ paneId }))
     } catch (error) {

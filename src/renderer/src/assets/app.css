@@ -3167,14 +3167,16 @@ body[data-role='capture-feedback'] {
    辨识交给非焦点窗格降噪（激活标签/工具栏 opacity .82 淡出），焦点卡片回落 .canvas-panel
    基础描边，不再有额外选中样式 */
 
-/* 非焦点窗格降噪（2026-12-14 用户裁决：弃灰 token 改透明度）：激活标签与工具栏
-   整块淡出（opacity .82，文字控件随块变淡），主次窗格观感可辨且不换色 */
-.pane-group:not(.focused) .chrome-tab.active {
-  opacity: 0.82;
-}
-
-.pane-group:not(.focused) > .canvas-panel > .chrome-toolbar {
-  opacity: 0.82;
+/* 非焦点窗格降噪（2026-12-14 用户裁决：弃灰 token 改透明度）：淡的是内容不是面——
+   工具栏 --bar 面叠在不透明的 --content 面板上、激活标签 --bar 面叠在窗体材质上，
+   给面降透明度一个只往白偏、一个只往材质偏，既看不出变化又会把「激活标签 = 工具栏
+   同一实色」的接缝拉开。故只让标签内容（favicon/标题/关闭钮）与工具栏内容（地址栏、
+   图标钮）整体变透明，面保持原色接缝不裂；新建钮/分栏钮/更新入口留满强度（动作
+   恒可点，VS Code 非活动标签同理）。窗格焦点切换含网页区点击（manager
+   trackPageFocus） */
+.pane-group:not(.focused) .chrome-tab > *,
+.pane-group:not(.focused) > .canvas-panel > .chrome-toolbar > * {
+  opacity: 0.55;
 }
 
 /* 首标签与窗格卡片左缘齐时直落接入（各窗格独立成立，同单窗格语义） */
