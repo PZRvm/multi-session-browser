@@ -18,7 +18,7 @@
 ![Zustand](.github/assets/badges/zustand.svg)
 [![License: MIT](.github/assets/badges/license.svg)](./LICENSE)
 
-[简体中文](README.md) ｜ **繁體中文** ｜ [English](README.en-US.md)
+[简体中文](README.zh-CN.md) ｜ **繁體中文** ｜ [English](README.md)
 
 </div>
 

@@ -2,13 +2,13 @@
 
 <div align="center">
 
-<img src="resources/logo-readme.png" width="200" alt="多会话测试浏览器 logo" />
+<img src="resources/logo-readme.png" width="200" alt="Multi Session Browser logo" />
 
-# Multi Session Browser｜多会话测试浏览器
+# Multi Session Browser
 
-**每个账号一个独立世界 · Chrome 级浏览体验 · <kbd>F12</kbd> 直达会话专属 DevTools**
+**Every account in its own world · Chrome-grade browsing · <kbd>F12</kbd> straight to session-bound DevTools**
 
-面向软件测试人员的桌面多会话浏览器。多账号隔离让你能在同一网站同时登录不同账号，每个会话的 Cookie 和本地存储互不影响。
+A desktop multi-account browser for QA engineers. Test the same site as an admin and a reviewer at the same time. Each session keeps its cookies and local storage separate.
 
 ![platform](.github/assets/badges/platform.svg)
 ![Electron](.github/assets/badges/electron.svg)
@@ -18,132 +18,132 @@
 ![Zustand](.github/assets/badges/zustand.svg)
 [![License: MIT](.github/assets/badges/license.svg)](./LICENSE)
 
-**简体中文** ｜ [繁體中文](README.zh-TW.md) ｜ [English](README.en-US.md)
+[简体中文](README.zh-CN.md) ｜ [繁體中文](README.zh-TW.md) ｜ **English**
 
 </div>
 
 ---
 
-## 操作演示
+## Demo
 
-在同一个测试站点登录 Admin 和 Reviewer，点击左侧会话即可切换，两边的登录状态各自保留。
+Sign in as Admin and Reviewer on the same test site. Switch sessions in the sidebar and each account stays signed in.
 
-![在两个隔离会话之间切换，分别保留 Admin 和 Reviewer 的登录状态](.github/assets/session-switching.gif)
+![Switching between two isolated sessions that keep Admin and Reviewer signed in independently](.github/assets/session-switching.en-US.gif)
 
-## 为什么需要它
+## Why you need it
 
-多角色测试的日常：登录 A 账号，B 账号被踢下线；Cookie、LocalStorage 全窗口共享，数据互相污染；只能靠清缓存、开无痕窗口、装好几个浏览器硬扛。
+A typical day of multi-role testing: sign in to account A, and account B gets kicked out. Every window shares the same cookies and localStorage, data bleeds across accounts, and the only workaround is clearing caches, stacking incognito windows, or installing several browsers.
 
-**多会话测试浏览器给每个会话一个完全隔离的持久化分区**——多账号同时在线互不干扰，<kbd>F12</kbd> 随时查看当前会话的请求与存储，重启之后一切如初。
+**Multi Session Browser gives every session its own fully isolated persistent partition** — accounts stay online side by side without interference, <kbd>F12</kbd> opens the DevTools of the exact session you are looking at, and everything is restored after a restart.
 
-| 方案                  | 多账号同时在线 | 环境隔离 | 调试体验                      |
-| :-------------------- | :------------: | :------- | :---------------------------- |
-| 普通浏览器多窗口      | 互踢           | 共享     | 无会话概念                    |
-| 无痕窗口              | 不持久         | 仅会话内 | 无会话概念                    |
-| 多浏览器 / 多 Profile | 支持           | 独立环境 | 每套环境手动开 DevTools       |
-| **多会话测试浏览器**  | 支持           | 分区级   | <kbd>F12</kbd> 与会话一一对应 |
+| Approach                       | Parallel accounts                | Isolation             | Debugging                                             |
+| :----------------------------- | :------------------------------: | :-------------------- | :---------------------------------------------------- |
+| Plain browser windows          | Accounts can sign each other out | Shared                | No session concept                                    |
+| Incognito windows              | Temporary                        | Window only           | No session concept                                    |
+| Multiple browsers/profiles     | Supported                        | Separate environments | Open DevTools manually in each environment            |
+| **Multi Session Browser** | Supported                        | Per-session partition | <kbd>F12</kbd> opens DevTools for the current session |
 
-<p align="right"><a href="#readme-top">返回顶部</a></p>
+<p align="right"><a href="#readme-top">Back to top</a></p>
 
-## 核心特性
+## Features
 
-| 功能                      | 说明                                                                                                |
-| :------------------------ | :-------------------------------------------------------------------------------------------------- |
-| **会话 100% 隔离**        | 每会话独立 Cookie、LocalStorage、缓存与登录态，多账号同时在线互不干扰                               |
-| **Chrome 原生体验**       | 前进 / 后退 / 刷新 / 地址栏 / 单会话多 Tab，交互习惯零迁移                                          |
-| **会话专属 DevTools**     | <kbd>F12</kbd> 唤起、<kbd>Esc</kbd> 关闭，Elements / Console / Network / Application 与会话一一对应 |
-| **会话与工作区**          | 新建 / 删除 / 重命名 / 克隆 / 拖拽排序；工作区分组过滤视野，切换零数据丢失                          |
-| **会话独立代理**          | 每会话 HTTP / SOCKS5 代理、账号密码认证、出口 IP 一键检测                                           |
-| **Chrome 数据导入**       | 探测本机 Chrome Profile，dry-run 预览后把历史记录与站点数据导入指定会话                             |
-| **截图与录屏**            | 快速截图（内置编辑器）与快速录屏，成果直存本地                                                      |
-| **Chrome 插件**           | 商店 ID / CRX 安装、会话隔离运行；内置代理优先于插件代理                                            |
-| **应用内更新**            | 下载进度、原生版本日志与重启确认；Mac Sparkle / Windows electron-updater                            |
-| **三态外观**              | 跟随系统 / 白天 / 黑夜；macOS 上为整窗通透的原生风格                                                |
-| **三语界面**              | 简体中文 / 繁體中文 / English                                                                       |
-| **全量持久化**            | 会话、工作区、页面、设置，重启完整恢复                                                              |
+| Feature                      | What it does                                                                                                          |
+| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| **100% session isolation**   | Separate cookies, localStorage, cache and logins per session — accounts online together, never kicking each other out |
+| **Chrome-native experience** | Back / forward / reload / omnibox, multiple tabs per session — zero habit migration                                   |
+| **Session-bound DevTools**   | <kbd>F12</kbd> to open, <kbd>Esc</kbd> to close; Elements / Console / Network / Application map 1:1 to the session    |
+| **Sessions & workspaces**    | Create / delete / rename / clone / drag-reorder; workspace grouping keeps the view focused, switching loses nothing   |
+| **Per-session proxy**        | HTTP / SOCKS5 proxy per session with auth and one-click exit-IP check                                                 |
+| **Chrome data import**       | Detect local Chrome profiles, preview with dry-run, then import history and site data into a session                  |
+| **Screenshot & recording**   | Quick screenshot with a built-in editor, plus screen recording — saved straight to disk                               |
+| **Chrome extensions**        | Install by store ID or CRX, run per session; manual proxy settings take priority                                      |
+| **In-app updates**           | Download progress, native release notes and restart confirmation; Sparkle on Mac, electron-updater on Windows         |
+| **Appearance**               | System / light / dark modes; a whole-window translucent look on macOS                                                 |
+| **Three languages**          | 简体中文 / 繁體中文 / English                                                                                         |
+| **Full persistence**         | Sessions, workspaces, pages and settings survive restarts                                                             |
 
-<p align="right"><a href="#readme-top">返回顶部</a></p>
+<p align="right"><a href="#readme-top">Back to top</a></p>
 
-## 快捷键
+## Shortcuts
 
-| 按键                        | 动作                                |
-| :-------------------------- | :---------------------------------- |
-| <kbd>F12</kbd>              | 唤起当前会话的 DevTools             |
-| <kbd>Esc</kbd>              | 关闭 DevTools                       |
-| <kbd>⌘</kbd> + <kbd>,</kbd> | 打开设置（macOS，另有界面齿轮入口） |
+| Keys                        | Action                                             |
+| :-------------------------- | :------------------------------------------------- |
+| <kbd>F12</kbd>              | Open DevTools of the current session               |
+| <kbd>Esc</kbd>              | Close DevTools                                     |
+| <kbd>⌘</kbd> + <kbd>,</kbd> | Open settings (macOS; also via the gear in the UI) |
 
-## 快速开始
+## Quick Start
 
-从 [GitHub Releases](https://github.com/PZRvm/multi-session-browser/releases/latest) 下载 Windows x64、macOS Apple Silicon 或 Intel 安装包。也可从源码运行：
+Download the Windows x64, macOS Apple Silicon, or Intel installer from [GitHub Releases](https://github.com/PZRvm/multi-session-browser/releases/latest). You can also run from source:
 
 ```bash
 git clone https://github.com/PZRvm/multi-session-browser.git
 cd multi-session-browser
-npm install   # Node.js >=22.12，仅支持 npm
+npm install   # Node.js >=22.12; npm only
 npm run dev
 ```
 
 <details>
-<summary><b>从源码构建与打包</b></summary>
+<summary><b>Building and packaging from source</b></summary>
 
 ```bash
-npm run build         # TypeScript 检查，electron-vite 编译到 out/
-npm run build:win     # Windows x64 NSIS 安装包
-npm run build:mac     # macOS DMG 和 ZIP
+npm run build         # Type-check and compile to out/ with electron-vite
+npm run build:win     # Windows x64 NSIS installer
+npm run build:mac     # macOS DMG and ZIP
 npm run build:linux   # Linux
-npm run build:unpack  # 解压版，快速验证打包
+npm run build:unpack  # unpacked build, for quick packaging checks
 ```
 
-electron-release-kit 调用 electron-builder 将编译产物打包到 `dist/`。在 macOS 上打包需要本机 `clang` 和公钥 `SPARKLE_PUBLIC_ED_KEY`，打包时编译并嵌入 Sparkle 原生桥接模块；私钥 `SPARKLE_PRIVATE_KEY` 只在收尾命令 `erk mac-artifacts` 签发 appcast 时使用。
+electron-release-kit drives electron-builder to package the compiled app into `dist/`. Packaging on macOS requires `clang` and the public key `SPARKLE_PUBLIC_ED_KEY`; packaging compiles and embeds the native Sparkle bridge. The private key `SPARKLE_PRIVATE_KEY` is only used by `erk mac-artifacts`, which signs the appcast.
 
-正式发布由 GitHub Actions 执行。macOS 使用 Sparkle 的 EdDSA 签名工具为更新 ZIP 签名，并为 Apple Silicon 和 Intel 分别生成 appcast。Windows 通过 NSIS 安装包和 `electron-updater` 更新。详见[发布流程](./.github/RELEASING.md)。
+GitHub Actions handles official releases. On macOS, Sparkle's EdDSA signing tool signs the update ZIP and the workflow generates separate appcasts for Apple Silicon and Intel. Windows updates use NSIS installers and `electron-updater`. See the [release guide](./.github/RELEASING.md).
 
 </details>
 
 <details>
-<summary><b>架构</b></summary>
+<summary><b>Architecture</b></summary>
 
 ```
 src/
-├── main/        # 主进程：窗口、IPC、会话与隔离分区管理、DevTools、导入编排
-├── preload/     # contextBridge：渲染层唯一通道 window.api
-├── renderer/    # 界面层：React 19 + antd 6 + zustand
-└── shared/      # i18n 字典、主题 token、跨进程契约
+├── main/        # Main process: windows, IPC, session & partition management, DevTools, import orchestration
+├── preload/     # contextBridge: the renderer's single channel, window.api
+├── renderer/    # UI layer: React 19 + antd 6 + zustand
+└── shared/      # i18n dictionaries, theme tokens, cross-process contracts
 ```
 
-会话隔离基于 Electron 原生 `session.fromPartition('persist:sess-<id>')`：每个会话一个持久化分区，Cookie、缓存、登录态物理隔离；DevTools 挂在会话自身的 webContents 上，与会话强绑定。
+Isolation is built on Electron's native `session.fromPartition('persist:sess-<id>')`: each session gets a persistent partition, so cookies, cache and logins are physically separated. DevTools attach to the session's own webContents, tightly bound to that session.
 
 </details>
 
-## 技术栈
+## Tech Stack
 
-| 层     | 技术                                             |
-| :----- | :----------------------------------------------- |
-| 应用壳 | Electron 45 |
-| 构建与打包 | electron-vite 5 · electron-builder · electron-release-kit |
-| 界面   | React 19 · Ant Design 6 · Zustand 5              |
-| 语言   | TypeScript 5.9                                   |
+| Layer    | Stack                                            |
+| :------- | :----------------------------------------------- |
+| App shell | Electron 45 |
+| Build and packaging | electron-vite 5 · electron-builder · electron-release-kit |
+| UI       | React 19 · Ant Design 6 · Zustand 5              |
+| Language | TypeScript 5.9                                   |
 
-## 更多文档
+## More Docs
 
-- [book/README.md](./book/README.md) —— BoCode 工作流、计划与知识库；源码保留根目录，文档改动后运行 `npm run book:index`
-- [项目剩余事项](./book/notes/task/2026-11-17-项目剩余事项.md) —— 当前待办与验收缺口，Windows 单独列出
-- [PRODUCT.md](./PRODUCT.md) —— 产品事实与设计原则
-- [AGENTS.md](./AGENTS.md) —— 代码约定与贡献须知
-- [third_party/README.md](./third_party/README.md) —— BoCode、electron-builder、Sparkle 与 electron-release-kit 的来源、版权和许可证
+- [book/README.md](./book/README.md) — BoCode workflow, plans, and knowledge base. Source stays at the repository root; run `npm run book:index` after documentation changes.
+- [Remaining work](./book/notes/task/2026-11-17-项目剩余事项.md) — current work and validation gaps, with Windows listed separately (Chinese)
+- [PRODUCT.md](./PRODUCT.md) — product facts and design principles
+- [AGENTS.md](./AGENTS.md) — code conventions and contribution notes
+- [third_party/README.md](./third_party/README.md) — origins, copyrights and licenses for BoCode, electron-builder, Sparkle and electron-release-kit
 
-## 参与贡献
+## Contributing
 
-提交前请确保 `npm run typecheck` 与 `npm run lint` 通过；提交信息遵循 [AGENTS.md](./AGENTS.md) 中的 Clean Commit 规范。
+Make sure `npm run typecheck` and `npm run lint` pass before committing; commit messages follow the Clean Commit spec in [AGENTS.md](./AGENTS.md).
 
-日常改动先合入 `dev` 验证，确认后通过 `dev → main` PR 发布。CI 自动检查代码；成功合并该 PR 且版本更新后才打包并发布 Releases，仅修改 CI 或文档时保留版本并跳过发布。版本更新与重试步骤见 [发布流程](./.github/RELEASING.md)。
+Merge development changes into `dev` for verification, then release through a confirmed `dev → main` PR. CI checks the code; installers and Releases are published after that PR is merged with a new version. Changes limited to CI or documentation keep the existing version and skip publishing. See the [release workflow](./.github/RELEASING.md) for version updates and retries.
 
 <br />
 
 <div align="center">
 
-**多会话测试浏览器帮你省下了反复登录的时间？Star 是最好的鼓励**
+**Did Multi Session Browser save you from logging in all over again? A star means a lot!**
 
-[返回顶部](#readme-top)
+[Back to top](#readme-top)
 
 </div>
