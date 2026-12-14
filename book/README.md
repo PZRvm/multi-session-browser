@@ -310,7 +310,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-04-chrome-import回归启动竞态.md](notes/issue/2026-12/2026-12-04-chrome-import回归启动竞态.md) — tools/chrome-import/check.mjs 连接调试端口过早导致 process.mainModule 未就绪而偶发失败
 - [2026-12-07-地址栏Unicode高亮偏移.md](notes/issue/2026-12/2026-12-07-地址栏Unicode高亮偏移.md) — 复现地址栏建议在 Unicode 小写转换改变长度时高亮错误的原文字符
 - [2026-12-10-主窗口刷新与停止按钮缺失.md](notes/issue/2026-12/2026-12-10-主窗口刷新与停止按钮缺失.md) — 主窗口把导航三键整组隐藏后，刷新与停止加载按钮不再显示；定稿稿的刷新钮在地址栏内，PRD 的「刷新钮转停止加载」信号随之丢失
-- [2026-12-10-主进程主题色值副本与无边框窗口底色.md](notes/issue/2026-12/2026-12-10-主进程主题色值副本与无边框窗口底色.md) — 主进程里有四处主题色值是手工抄写的副本；外观同步循环会把带透明度的窗底色写到没有材质的无边框窗口上，扩展弹窗的实际底色需要在真机上确认
+- [2026-12-10-主进程主题色值副本与无边框窗口底色.md](notes/issue/2026-12/2026-12-10-主进程主题色值副本与无边框窗口底色.md) — 主进程里有三处主题色值是手工抄写的副本（dragPreview 一处已于 2026-12-14 消除）；外观同步循环会把带透明度的窗底色写到没有材质的无边框窗口上，扩展弹窗的实际底色需要在真机上确认
 - [2026-12-10-侧栏收起钮与剩余antd图标.md](notes/issue/2026-12/2026-12-10-侧栏收起钮与剩余antd图标.md) — 通透重构遗留两处待办——定稿稿的侧栏收起钮未恢复（收起逻辑已退役，恢复属功能回归待用户裁决）、截图编辑器与外观三态图标仍是 antd 字体图标
 - [2026-12-10-插件固定旧通道与残留文案.md](notes/issue/2026-12/2026-12-10-插件固定旧通道与残留文案.md) — 取消顶部固定扩展后，主进程与 i18n 中仍保留未消费的固定通道、存储字段及本地化键
 - [2026-12-10-浏览设置开关关闭态对比.md](notes/issue/2026-12/2026-12-10-浏览设置开关关闭态对比.md) — 浏览设置开关在亮色模式关闭时，浅灰轨道在白色面板上的边界偏淡
@@ -570,8 +570,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md](notes/learn/2026-12/2026-12-12-原生层验收截屏遮挡与CSS变量calc不重算.md) — 原生层验收的两个陷阱——窗口被遮挡时系统截屏截到的是别的窗口，以及脚本改写 CSS 自定义属性后含它的 calc 不一定重算
 - [2026-12-13-原生告警统一走warnings通道过滤器.md](notes/learn/2026-12/2026-12-13-原生告警统一走warnings通道过滤器.md) — Electron 原生层刷屏告警统一在 warnings.ts 的 warning 通道过滤器加折叠规则；原生告警文本末尾带换行，逐行解析前必须滤空行
 - [2026-12-13-首涂死路注释与错误噪音.md](notes/learn/2026-12/2026-12-13-首涂死路注释与错误噪音.md) — 注释描述的降级路径如果从不成功就是死路——被 catch 吞掉的「预期瞬时错误」仍会刷成用户可见噪音
+- [2026-12-14-dev模式主进程改动不自动重建.md](notes/learn/2026-12/2026-12-14-dev模式主进程改动不自动重建.md) — dev 与 dev:agent 都没带 electron-vite 的 --watch，改主进程或 preload 后必须手动重启实例，否则验证的是旧产物
 - [2026-12-14-唯一叶早退不清激活槽.md](notes/learn/2026-12/2026-12-14-唯一叶早退不清激活槽.md) — manager 批量关闭窗格时 removePaneIfEmpty 的唯一叶早退不清激活槽，快照残留 stale id
 - [2026-12-14-手势中右键与ctrl点按.md](notes/learn/2026-12/2026-12-14-手势中右键与ctrl点按.md) — tab 指针手势进行中右键要挡原生菜单；macOS ctrl+click 是右键等效须让位 contextmenu
+- [2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md](notes/learn/2026-12/2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md) — 透明小窗里让内容撑满窗口再 rotate，会溢出冒出滚动条并切掉旋转角；窗口要留白、内容用显式尺寸、根元素锁 overflow
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 
 ### notes/review-todo/
@@ -876,4 +878,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 739 documents -->
+<!-- 741 documents -->
