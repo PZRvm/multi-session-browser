@@ -8,12 +8,12 @@ export default {
     translations: [
       {
         locale: 'zh-CN',
-        label: '简体中文 · 展开更新日志',
+        label: '简体中文',
         file: 'book/changelogs/*/zh-CN/release-notes-v<version>.md'
       },
       {
         locale: 'zh-TW',
-        label: '繁體中文 · 展開更新日誌',
+        label: '繁體中文',
         file: 'book/changelogs/*/zh-TW/release-notes-v<version>.md'
       }
     ]

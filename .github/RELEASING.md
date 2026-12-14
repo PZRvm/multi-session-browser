@@ -103,6 +103,6 @@ artifact 按平台/架构分目录，kit 在汇总时重新验证 EdDSA、大小
 - `book/changelogs/YYYY-MM/zh-CN/release-notes-v<version>.md` 为简体中文。
 - `book/changelogs/YYYY-MM/zh-TW/release-notes-v<version>.md` 为繁體中文。
 
-每种语言每版唯一，带 description，正文 1—12000 字符，标题与条目对应。不要在源文件手写 details。发布前核对 GitHub 上方两处折叠区、下方英文正文和页脚。核对 Windows latest.yml 的 releaseNotes 和 localizedReleaseNotes、三个 Markdown 附件、两架构各三份 appcast。每份清单引用本标签内对应语言的附件，同架构的 ZIP 和签名一致。缺译、重复、空白、超长或校验不一致均不得发布。旧客户端首次升级只读默认日志。
+每种语言每版唯一，带 description，正文 1—12000 字符，标题与条目对应。用语言自名作 label。汇总前提交全部译文，确保发布提交包含对应文件。发布前核对 GitHub 正文上方的语言链接、英文正文和页脚。每个链接都应打开该版标签下的 Markdown 阅读页，不能指向浮动分支或附件下载地址。核对 Windows latest.yml 的 releaseNotes 和 localizedReleaseNotes、三个 Markdown 附件、两架构各三份 appcast。每份清单引用本标签内对应语言的附件，同架构的 ZIP 和签名一致。缺译、重复、空白、超长或校验不一致均不得发布。旧客户端首次升级只读默认日志。
 
 首个启用 Sparkle 的版本须手动安装。已安装的 Sparkle 版本沿原 feed 升级。启动或手动检查时查找稳定版，用户点击才下载、确认并保存成功才安装。Mac 普通退出等待取消完成，重开需重新下载。版本日志与运行机制见 [项目骨架中的更新规范](../book/docs/architecture/项目骨架.md)。
