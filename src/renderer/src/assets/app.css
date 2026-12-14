@@ -14,9 +14,8 @@
   --win: rgba(228, 231, 237, 0.76);
   /* 工具栏、激活标签、查找条（同一实色） */
   --bar: #f5f5f7;
-  /* 分栏非焦点窗格降噪实色（激活标签/工具栏，与 --bar 成对）；2026-12-14 用户裁决
-     两轮加深（#ebebef→#e4e4e8→#dfdfdf，网页区压灰专项另行注入滤镜） */
-  --bar-dim: #dfdfdf;
+  /* 分栏非焦点窗格降噪原 --bar-dim 实色已退役（2026-12-14 用户裁决：弃灰 token
+     改透明度淡出，规则见分栏段 --bar-dim 引用已全部移除） */
   /* 网页画布、行内重命名框、设置详情面板；页面视图兜底暗值同值 */
   --content: #ffffff;
   /* 不透明浮层：菜单、下拉、提示气泡 */
@@ -99,7 +98,7 @@
 
     --win: rgba(36, 36, 40, 0.76);
     --bar: #36363a;
-    --bar-dim: #242427;
+    /* 暗色侧 --bar-dim 同步退役（透明度方案取代） */
     --content: #1e1e1e;
     --sheet: #2b2b2d;
     --sheet-field: #1b1b1d;
@@ -3107,7 +3106,7 @@ body[data-role='capture-feedback'] {
    由组件 ref 直写）；
    .pane-group 窗格 = 标签栏（顶排融壳 40px / 下排 .sub-row 34px 紧凑）+ 卡片
    （.canvas-panel 类沿用、外边距归零）。焦点窗格卡片 1.5px 强调色描边，非焦点
-   窗格激活标签与工具栏降噪 --bar-dim（VS Code 式主次窗格区分）。
+   窗格激活标签与工具栏透明度淡出（2026-12-14 用户裁决，VS Code 式主次窗格区分）。
    ============================================================ */
 
 .pane-grid {
@@ -3165,28 +3164,17 @@ body[data-role='capture-feedback'] {
 }
 
 /* 焦点窗格卡片强调色描边已移除（2026-12-12 用户裁决：选中态蓝色看着奇怪）——焦点
-   辨识交给非焦点窗格降噪（激活标签/工具栏转 --bar-dim），焦点卡片回落 .canvas-panel
+   辨识交给非焦点窗格降噪（激活标签/工具栏 opacity .82 淡出），焦点卡片回落 .canvas-panel
    基础描边，不再有额外选中样式 */
 
-/* 非焦点窗格降噪：激活标签与工具栏转 --bar-dim，标题回落次墨 */
+/* 非焦点窗格降噪（2026-12-14 用户裁决：弃灰 token 改透明度）：激活标签与工具栏
+   整块淡出（opacity .82，文字控件随块变淡），主次窗格观感可辨且不换色 */
 .pane-group:not(.focused) .chrome-tab.active {
-  background: var(--bar-dim);
-}
-
-.pane-group:not(.focused) .chrome-tab.active::before {
-  background: radial-gradient(circle 10px at 0 0, transparent 9.5px, var(--bar-dim) 10px);
-}
-
-.pane-group:not(.focused) .chrome-tab.active::after {
-  background: radial-gradient(circle 10px at 100% 0, transparent 9.5px, var(--bar-dim) 10px);
-}
-
-.pane-group:not(.focused) .chrome-tab.active .chrome-tab-title {
-  color: var(--tab-text);
+  opacity: 0.82;
 }
 
 .pane-group:not(.focused) > .canvas-panel > .chrome-toolbar {
-  background: var(--bar-dim);
+  opacity: 0.82;
 }
 
 /* 首标签与窗格卡片左缘齐时直落接入（各窗格独立成立，同单窗格语义） */
