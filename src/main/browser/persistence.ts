@@ -396,15 +396,19 @@ export function createSessionPersistence(deps: {
           if (!hasLiveBlankTab) manager.newUserTab()
           return
         }
-        // 分栏恢复（B9）：落盘 split 有效时先重建主窗布局再逐条建标签（防御性形状复验
-        // ——缓存 split 由写侧/读侧净化保证有效，不过即走现状单窗格路径）
+        // 分栏恢复（B9）：落盘 split 有效**且布局重建成功**时走分栏路径（分栏审查
+        // 低-9：消费 restoreLayout 返回值——拒绝时显式落入单窗格分支，不靠预检与
+        // 内部钳制的巧合一致）
         const split = restore.split
         const splitUsable = split !== null && isValidSplitTreeShape(split.layout)
-        if (splitUsable && split !== null) {
+        const layoutRestored =
+          splitUsable &&
+          split !== null &&
+          (manager.restoreLayout?.(WINDOW_ID_MAIN, split.layout, split.focusedPaneId) ?? false)
+        if (layoutRestored && split !== null) {
           // 恢复前已存在的 Tab（补载径空白占位等）先登记：布局重建后其窗格可能已是
           // 树外孤儿（快照不再可见），按 id 关闭不受影响
           const preExistingIds = [...manager.getSnapshot(WINDOW_ID_MAIN).tabs.map((t) => t.id)]
-          manager.restoreLayout?.(WINDOW_ID_MAIN, split.layout, split.focusedPaneId)
           const leaves = leavesInOrder(manager.getSnapshot(WINDOW_ID_MAIN).layout)
           const paneIds = new Set(leaves.map((leaf) => leaf.paneId))
           const lastPaneId = leaves[leaves.length - 1]?.paneId

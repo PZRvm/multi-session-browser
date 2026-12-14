@@ -48,7 +48,8 @@ import { getForeignSnapshotVersion, loadSnapshot, SNAPSHOT_VERSION } from './sto
 import {
   createAppearanceController,
   getAppearanceBackgroundColor,
-  registerAppearanceIpc
+  registerAppearanceIpc,
+  registerMaterialWindow
 } from './appearance'
 import {
   createSettingsWindowController,
@@ -439,6 +440,7 @@ function createWindow(): void {
   // 共用，L1 定案抽取）：F12 已归产品语义（唤起会话 DevTools），本层不做 F12/ESC 处理
   //（页面侧在 manager 的 before-input-event，shell 侧在 renderer keydown）
   installShellInputGuard(win.webContents)
+  registerMaterialWindow(win)
 
   // HMR for renderer base on electron-vite cli.
   // Load the remote URL for development or the local html file for production.
@@ -562,6 +564,9 @@ app.whenReady().then(async () => {
       captureFeedbackWindows?.dispose(windowId)
       // 落点高亮覆盖层级联 dispose（分栏 B8）：关页面清条目，防销毁窗口的覆盖页面泄漏
       dragDropHighlight?.disposeWindow(windowId)
+      // TabStrip 矩形缓存按窗清扫（分栏审查低-3）：残留条目在命中集遍历中不可达
+      // 但占内存，随窗口级联清空
+      tabDragController?.clearTabstripRectsForWindow(windowId)
       registry?.onIndependentWindowClosed(sessionId, windowId)
     }
   })

@@ -192,8 +192,7 @@ export function PaneExtensions(): React.JSX.Element {
           >
             {t('settings.extensions.installStore')}
           </Button>
-          {/* 打开 Chrome 商店（当前会话标签导航）；TODO(商店伴随插件)：给商店页每个
-            插件加「添加到多会话浏览器」入口，替代手动复制 ID——单独任务排期 */}
+          {/* 打开 Chrome 商店：当前会话标签导航（商店页安装走受限 preload 自有按钮方案） */}
           <Button icon={<GlobalOutlined />} onClick={() => void window.api.extensions.openStore()}>
             {t('settings.extensions.openStore')}
           </Button>

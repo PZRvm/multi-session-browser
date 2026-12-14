@@ -21,6 +21,17 @@ export function preserveWindowTransparency(window: BrowserWindow): void {
   transparentWindows.add(window)
 }
 
+// macOS 材质窗登记（WeakSet，随窗口释放）：外观同步循环的半透明材质染色只写给
+// 这些 vibrancy 窗——无边框工具窗（扩展 popup、shims 子窗、historyIconTools 等）
+// 没有 vibrancy 材质，收到 76% 半透明底色会在实色期望下透出身后内容（issue
+// 2026-12-10 子项 2）。未登记窗口在 macOS 不再被同步循环触碰；Windows/Linux 的
+// 实色外壳全窗适用，保持既有行为
+const materialWindows = new WeakSet<BrowserWindow>()
+
+export function registerMaterialWindow(window: BrowserWindow): void {
+  materialWindows.add(window)
+}
+
 // 窗口首帧背景色的单源在 src/shared/themeSystems.ts：macOS = themeWindowMaterial
 //（vibrancy 材质之上的半透明染色，材质透出壁纸），Windows/Linux = themeSolidShell
 //（--win 的 RGB 实色外壳）。app.css 的 :root / 暗色块保留缺省值与之对账，两处
@@ -221,9 +232,11 @@ class NativeAppearanceController implements AppearanceController {
       this.lastPublishedSnapshot === null || !snapshotEquals(snapshot, this.lastPublishedSnapshot)
 
     for (const window of BrowserWindow.getAllWindows()) {
-      if (!transparentWindows.has(window)) {
-        window.setBackgroundColor(windowBackgroundFor(snapshot.resolvedTheme))
-      }
+      if (transparentWindows.has(window)) continue
+      // macOS：半透明材质染色只写给登记的材质窗（无材质的无边框工具窗不再被触碰，
+      // issue 2026-12-10 子项 2）；Windows/Linux 实色外壳全窗同步不变
+      if (process.platform === 'darwin' && !materialWindows.has(window)) continue
+      window.setBackgroundColor(windowBackgroundFor(snapshot.resolvedTheme))
     }
 
     if (shouldBroadcast && changed) {

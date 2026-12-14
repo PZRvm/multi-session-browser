@@ -28,7 +28,7 @@ import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { getAppearanceBackgroundColor } from './appearance'
+import { getAppearanceBackgroundColor, registerMaterialWindow } from './appearance'
 import { installShellInputGuard } from './inputGuard'
 import { getCurrentLanguage, onMainLanguageChanged, t } from './i18n'
 import type { ResolvedTheme } from '../shared/appearance'
@@ -120,6 +120,7 @@ export function createSettingsWindowController(deps: {
 
     // 防误刷新守卫（主窗/独立窗同规则共用，实现与完整说明在 inputGuard.ts）
     installShellInputGuard(created.webContents)
+    registerMaterialWindow(created)
 
     // 标题「设置」归建窗参数管理：拦截 renderer 页面 document.title 的覆盖（独立窗
     // page-title-updated 同款；否则 renderer 加载 index.html 会把标题刷掉）

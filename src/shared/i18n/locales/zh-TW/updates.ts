@@ -15,7 +15,7 @@ export const updates: Dictionary['updates'] = {
   version: '新版本 {v}',
   percent: '下載 {n}%',
   confirm: '重新啟動並安裝更新？',
-  confirmDetail: '儲存工作階段後重新啟動應用程式。未提交的表單和頁面執行狀態不會還原。',
+  confirmDetail: '儲存會話後重新啟動應用程式。未提交的表單和頁面執行狀態不會還原。',
   sourceDenied: '此視窗不能執行更新操作',
   detailsTitle: '軟體更新',
   releaseNotes: '本次更新',

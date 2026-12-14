@@ -1173,10 +1173,21 @@ export function createSessionBrowserRegistry(deps: {
     return manager ? manager.focusPane(windowId, paneId) : emptySnapshot()
   }
 
-  /** 应用分栏预设布局（分栏，2026-12-11；2026-12-12 收窄为仅单窗格可用）：路由到作用域 manager。 */
+  /** 应用分栏预设布局（分栏，2026-12-11；2026-12-12 收窄为仅单窗格可用）：路由到作用域 manager。
+   *  副作用完成后按快照焦点 Tab 补发 tab-switched（分栏审查中-1）：预设空槽开新页会吸收
+   *  原窗格被录 Tab（挂摘不 emit），录制无法观察让位——同 newTab/newUserTab wrapper 的
+   *  补发模式；钩子对同 Tab 通知幂等零动作，多窗格 no-op 路径补发无害 */
   function applySplitPreset(windowId: string, preset: SplitPreset): BrowserSnapshot {
     const manager = scopedManager(windowId)
-    return manager ? manager.applySplitPreset(windowId, preset) : emptySnapshot()
+    const snapshot = manager ? manager.applySplitPreset(windowId, preset) : emptySnapshot()
+    if (manager && snapshot.activeTabId !== null) {
+      const sessionId =
+        windowId === WINDOW_ID_MAIN ? activeSessionId : windows.getSessionId(windowId)
+      if (sessionId !== null) {
+        emitLifecycle('tab-switched', sessionId, snapshot.activeTabId, windowId)
+      }
+    }
+    return snapshot
   }
 
   /** 已分栏窗格按方向拆分（2026-12-12 规则收窄）：路由到作用域 manager。 */

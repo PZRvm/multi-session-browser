@@ -31,6 +31,41 @@ export const EXTENSIONS_PANEL_MAX_HEIGHT = 420
 export const EXTENSIONS_PANEL_WIDTH = 280
 /** 阴影环带宽（双层短模糊 box-shadow 的 3σ 在 24px 内归零，同建议面板 SUGGEST_SHADOW_MARGIN） */
 export const EXTENSIONS_PANEL_SHADOW_MARGIN = 24
+/** —— 面板高度公式常量（issue 2026-12-10 可维护性项 1：原主进程四魔数 + 定位留白
+ * 入 shared 单源，与 app.css 的 .chrome-ext-panel 样式及主进程 computeBounds 对账，
+ * 改值多处对账改一处）—— */
+/** 标题与内距（57 = 上内距 12 + 标题行 20 + 标题下 9 + 面板上内距 16） */
+export const EXTENSIONS_PANEL_HEADER_AND_PADDING = 57
+/** 单行瓷砖高（图标 28 + 瓷砖内距） */
+export const EXTENSIONS_PANEL_ROW_HEIGHT = 44
+/** 行距 */
+export const EXTENSIONS_PANEL_ROW_GAP = 10
+/** 空态行高（无插件时的引导行） */
+export const EXTENSIONS_PANEL_EMPTY_STATE_HEIGHT = 26
+/** 面板顶距按钮底沿的尖角间距 */
+export const EXTENSIONS_PANEL_TOP_GAP = 9
+/** 顶部尖角水平中心相对面板左缘的钳制内距 */
+export const EXTENSIONS_PANEL_ARROW_CLAMP = 24
+/** 工作区水平内缩与窗口水平内缩（computeBounds 钳制用） */
+export const EXTENSIONS_PANEL_WORK_AREA_INSET = 4
+export const EXTENSIONS_PANEL_OWNER_INSET = 8
+/** 网格列数（4 列） */
+export const EXTENSIONS_PANEL_GRID_COLUMNS = 4
+
+/**
+ * 面板自然高度（纯函数，shared 单源——issue 2026-12-10 可维护性项 1）：标题与内距
+ * + 条目数另加一格管理入口的网格行 + 空态行，按上限钳制。与 app.css 的面板内距、
+ * 标题、四列网格及空态行对账。
+ */
+export function extensionsPanelHeight(itemCount: number): number {
+  const rows = Math.ceil((itemCount + 1) / EXTENSIONS_PANEL_GRID_COLUMNS)
+  const natural =
+    EXTENSIONS_PANEL_HEADER_AND_PADDING +
+    rows * EXTENSIONS_PANEL_ROW_HEIGHT +
+    (rows - 1) * EXTENSIONS_PANEL_ROW_GAP +
+    (itemCount === 0 ? EXTENSIONS_PANEL_EMPTY_STATE_HEIGHT : 0)
+  return Math.min(EXTENSIONS_PANEL_MAX_HEIGHT, natural)
+}
 
 /** 拼图按钮在宿主窗口内容坐标系（DIP 与 CSS px 同值）下的矩形 */
 export interface ExtensionsPanelAnchorPayload {

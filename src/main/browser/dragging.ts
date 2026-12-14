@@ -205,6 +205,9 @@ export interface TabDragController {
    * 后果是该窗格 Tab 栏不被命中（释放走建窗），TabStrip 重挂载/resize 即自愈
    */
   setTabstripRect(windowId: string, paneId: string, rect: SetBoundsPayload | null): void
+  /** 清空某窗口的全部窗格 TabStrip 矩形条目（窗口销毁级联调用，分栏审查低-3：
+   *  条目残留在命中集遍历中不可达但占内存，窗口关闭时随级联清空） */
+  clearTabstripRectsForWindow(windowId: string): void
 }
 
 export function createTabDragController(deps: {
@@ -870,12 +873,17 @@ export function createTabDragController(deps: {
     panes.set(paneId, rect)
   }
 
+  function clearTabstripRectsForWindow(windowId: string): void {
+    tabstripRects.delete(windowId)
+  }
+
   return {
     dragStart,
     dragEnd,
     onHoverChanged,
     getDragHoverState,
     setInsertHint,
-    setTabstripRect
+    setTabstripRect,
+    clearTabstripRectsForWindow
   }
 }

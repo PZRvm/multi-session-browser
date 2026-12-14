@@ -5,7 +5,7 @@ import { BrowserWindow, screen, nativeImage, dialog, type WebContents } from 'el
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import icon from '../../../resources/icon.png?asset'
-import { getAppearanceBackgroundColor } from '../appearance'
+import { getAppearanceBackgroundColor, registerMaterialWindow } from '../appearance'
 import { installShellInputGuard } from '../inputGuard'
 import { getCurrentLanguage, t } from '../i18n'
 import { dialogIconForDarwin } from '../dialogs'
@@ -125,6 +125,7 @@ export function createCaptureEditorWindowController(deps: {
 
     // 防误刷新守卫（主窗/设置窗同规则共用，实现与完整说明在 inputGuard.ts）
     installShellInputGuard(created.webContents)
+    registerMaterialWindow(created)
 
     // 防白屏时点：首帧就绪才显窗并取焦点（show 默认聚焦——focusable 正常有框窗）
     created.once('ready-to-show', () => {
