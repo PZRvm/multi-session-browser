@@ -23,13 +23,14 @@ import { handleUpdateMutation } from './updatePreparation'
 // 主进程语言态的推进在 settings.ts resetSettingsToDefaults 内闭环；本文件不直接触碰
 // 两偏好域的实现（经注入/导入的单函数入口），保证失败语义单点可审。
 
-import { type BrowserWindow } from 'electron'
+import { BrowserWindow, dialog } from 'electron'
 import { SETTINGS_CHANNELS } from '../shared/settings'
 import type { OkResult, SessionsSnapshot } from '../shared/sessions'
 import { WORKSPACE_VIEW_ALL } from '../shared/sessions'
 import { resetSettingsToDefaults } from './settings'
 import { t } from './i18n'
 import { loadSnapshot, mutateSnapshot } from './store'
+import { dialogIconForDarwin } from './dialogs'
 
 export interface FactoryResetDeps {
   /** sender 白名单判据：设置窗现取引用（settingsWindow 控制器，macOS 关窗周期为 null） */
@@ -70,6 +71,23 @@ export function registerFactoryResetIpc(deps: FactoryResetDeps): void {
     ) {
       console.warn('[factoryReset] 拒绝非设置窗来源的恢复出厂请求')
       throw new Error(t('errors.factoryResetSourceOnly'))
+    }
+
+    /** 执行失败原生反馈框（2026-12-14 入口去页面化：PaneDanger 板面内联红行随版面
+     * 退役，失败反馈按「操作结果反馈一律原生」裁决在主进程完成点内联弹出——信息型
+     * 单确认钮、设置窗窗口模态，chromeImport/sessions 代理失败框同款先例） */
+    const showResetFailureDialog = (body: string): void => {
+      void dialog
+        .showMessageBox(settingsWindow, {
+          type: 'info',
+          icon: dialogIconForDarwin(),
+          message: t('settings.confirmReset.step1Title'),
+          detail: body.slice(0, 800),
+          buttons: [t('common.confirm')],
+          noLink: true,
+          cancelId: 0
+        })
+        .catch(() => undefined)
     }
 
     // ② 单临界区清空元数据 + 同拍取 ids（消除「读盘取 id → 清盘」两拍竞态）
@@ -130,9 +148,14 @@ export function registerFactoryResetIpc(deps: FactoryResetDeps): void {
 
       console.log(`[factoryReset] 恢复出厂完成（销毁会话 ${ids.length} 个，工作区与偏好已重置）`)
       return { ok: true }
+    } catch (error) {
+      // 失败反馈原生框（④⑤ 各步的字典文案随异常上浮；弹框后原样 rethrow——renderer
+      // store 照旧收到拒绝，板面消费方已随版面退役，留 warn 日志）
+      showResetFailureDialog(error instanceof Error ? error.message : String(error))
+      throw error
     } finally {
       // 成功与失败中止路径统一收尾：让主窗列表反映当下事实（含编排窗口期内的并发
-      // 会话操作与失败场景的部分清理）——⑥ 的双路径语义，见文件头注
+      // 会话操作与失败场景的部分清理）—⑥ 的双路径语义，见文件头注
       await pushCurrentSnapshot()
     }
   })

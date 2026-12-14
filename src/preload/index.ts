@@ -125,7 +125,9 @@ import type {
   SetShowCapturePayload,
   SetShowRecorderPayload,
   SettingsAppInfo,
-  SettingsSnapshot
+  SettingsSnapshot,
+  SetConfirmSessionDeletePayload,
+  SetConfirmExtensionUninstallPayload
 } from '../shared/settings'
 import { DIALOG_CHANNELS } from '../shared/dialog'
 import { isNativeEditCommand, NATIVE_EDITING_CHANNELS } from '../shared/nativeEditing'
@@ -133,6 +135,7 @@ import type { NativeEditCommand } from '../shared/nativeEditing'
 import { EXTENSIONS_CHANNELS } from '../shared/extensions/management'
 import type {
   ConfirmDestructivePayload,
+  ConfirmDestructiveResult,
   ConfirmWorkspaceDeletePayload,
   ShowWorkspacePickerPayload,
   WorkspaceDeleteChoice,
@@ -557,6 +560,14 @@ const api = {
       ipcRenderer.invoke(SETTINGS_CHANNELS.setShowCapture, payload),
     setShowRecorder: (payload: SetShowRecorderPayload): Promise<SettingsSnapshot> =>
       ipcRenderer.invoke(SETTINGS_CHANNELS.setShowRecorder, payload),
+    // 删除会话 / 卸载插件前是否弹确认框（2026-12-14「下次不再提示」）：设置页两个
+    // 开关行的写入口，changed 广播同步其余壳层
+    setConfirmSessionDelete: (payload: SetConfirmSessionDeletePayload): Promise<SettingsSnapshot> =>
+      ipcRenderer.invoke(SETTINGS_CHANNELS.setConfirmSessionDelete, payload),
+    setConfirmExtensionUninstall: (
+      payload: SetConfirmExtensionUninstallPayload
+    ): Promise<SettingsSnapshot> =>
+      ipcRenderer.invoke(SETTINGS_CHANNELS.setConfirmExtensionUninstall, payload),
     // setClosePaneAction 关闭窗格处置偏好已随 2026-12-14 窗格关闭钮下线退役删除
     // 恢复出厂（阶段七）：两步确认通过后调用；无 payload，sender 白名单 = 设置窗
     factoryReset: (): Promise<SettingsOkResult> =>
@@ -574,8 +585,9 @@ const api = {
   // 窗口壳域（shell 命名空间）已随 2026-10-23 侧边栏收起态退役整体删除
   // 破坏性确认域（契约见 shared/dialog.ts）：删除类二次确认走主进程原生对话框
   // （PRD 4.10），弹框期间页面视图保持可见、不经 overlay 登记收起右区。载荷只带
-  // 数据参数，文案由主进程经 main/i18n 语言态复用既有字典键组装；返回 true 仅当
-  // 用户按下确认按钮，取消/Esc/关闭一律 false。
+  // 数据参数，文案由主进程经 main/i18n 语言态复用既有字典键组装；返回
+  // { confirmed, suppressNext }——confirmed 仅当用户按下确认按钮，取消/Esc/关闭
+  // 一律 false；suppressNext = 确认且勾选「下次不再提示」（仅 session-delete 场景）。
   // 工作区选择模态框（PRD 4.11，2026-09-21 增量）：三通道三侧各取所需——show 归
   // 主窗 shell（发起 + 等待最终结论），payload/pick 归 sheet 页面（拉展示上下文 /
   // 提交选择）；主进程持单请求 pending 态，模态阻塞由窗口系统承担
@@ -596,15 +608,6 @@ const api = {
     ): Promise<{ ok: boolean; error?: string }> =>
       ipcRenderer.invoke(EXTENSIONS_CHANNELS.openPopup, { id, anchor }),
     manage: (): Promise<{ ok: boolean }> => ipcRenderer.invoke(EXTENSIONS_CHANNELS.manage),
-    /** 固定/取消固定单个插件（显式目标态），落库后主进程广播 changed */
-    setPinned: (payload: {
-      id: string
-      pinned: boolean
-    }): Promise<import('../shared/extensions/management').PinResult> =>
-      ipcRenderer.invoke(EXTENSIONS_CHANNELS.setPinned, payload),
-    /** 固定全序覆盖（拖拽重排提交），落库后主进程广播 changed */
-    orderPinned: (ids: string[]): Promise<import('../shared/extensions/management').PinResult> =>
-      ipcRenderer.invoke(EXTENSIONS_CHANNELS.orderPinned, { ids }),
     /** 设置窗打开 Chrome 商店：宿主导航激活会话当前标签 */
     openStore: (): Promise<{ ok: boolean; error?: string }> =>
       ipcRenderer.invoke(EXTENSIONS_CHANNELS.openStore),
@@ -690,6 +693,9 @@ const api = {
       ipcRenderer.invoke(FIND_BAR_CHANNELS.input, payload),
     reportAction: (payload: FindBarActionPayload): Promise<OkResult> =>
       ipcRenderer.invoke(FIND_BAR_CHANNELS.action, payload),
+    /** 阴影环带鼠标穿通切换（issue 2026-12-14 环带吞点击修复）：按光标位置调用 */
+    setMousePassthrough: (enabled: boolean): Promise<OkResult> =>
+      ipcRenderer.invoke(FIND_BAR_CHANNELS.setMousePassthrough, { enabled }),
     onInput: (callback: (payload: FindBarInputPayload) => void): (() => void) => {
       const listener = (_event: IpcRendererEvent, payload: FindBarInputPayload): void => {
         callback(payload)
@@ -746,7 +752,7 @@ const api = {
     }
   },
   dialog: {
-    confirmDestructive: (payload: ConfirmDestructivePayload): Promise<boolean> =>
+    confirmDestructive: (payload: ConfirmDestructivePayload): Promise<ConfirmDestructiveResult> =>
       ipcRenderer.invoke(DIALOG_CHANNELS.confirmDestructive, payload),
     // 删除工作区会话处置三选（PRD 4.10，2026-09-24 增量）：结论三态返回，
     // cancel 覆盖全部未确认路径；执行由既有 sessions:delete-batch /

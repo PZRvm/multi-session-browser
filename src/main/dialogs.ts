@@ -8,13 +8,20 @@
 // （confirmWorkspaceDelete 的 delete-all 结论由 renderer 编排 delete-batch →
 // workspaces:delete 两通道，见该 handler 注释）。confirmClosePane（2026-12-11 分栏
 // B5 关闭窗格处置选择框）已随 2026-12-14 窗格关闭钮下线退役删除。
+// 「下次不再提示」（2026-12-14，计划 plans/2026-12-14-确认框下次不再提示.md）：
+// session-delete 场景框底带勾选，结论经 resolveConfirmResult 推导为
+// { confirmed, suppressNext }——本模块照旧只确认不落盘，偏好落盘由 renderer 编排
+// settings:set-confirm-session-delete 闭环。
 
 import { BrowserWindow, dialog, ipcMain, nativeImage } from 'electron'
 import type { MessageBoxOptions, NativeImage } from 'electron'
 import dialogIcon from '../../resources/icon.png?asset'
 import {
   DIALOG_CHANNELS,
+  canSuppressConfirm,
+  resolveConfirmResult,
   type ConfirmDestructivePayload,
+  type ConfirmDestructiveResult,
   type ConfirmKind,
   type ConfirmWorkspaceDeletePayload,
   type WorkspaceDeleteChoice
@@ -125,10 +132,10 @@ export function registerDialogIpc(): void {
     logFailureAsync(
       DIALOG_CHANNELS.confirmDestructive,
       payload,
-      async (): Promise<boolean> => {
+      async (): Promise<ConfirmDestructiveResult> => {
         const confirmed = parseConfirmPayload(payload)
         const win = BrowserWindow.fromWebContents(event.sender)
-        if (!win) return false
+        if (!win) return { confirmed: false, suppressNext: false }
         const { title, detail, confirmLabel } = composeText(confirmed)
         const icon = dialogIconForDarwin()
         // 「取消」为安全默认按钮（用户裁决 2026-09-18：Enter/Esc 均等同取消，
@@ -146,8 +153,15 @@ export function registerDialogIpc(): void {
           cancelId: 0,
           noLink: true
         }
-        const { response } = await dialog.showMessageBox(win, options)
-        return response === 1
+        // 「下次不再提示」勾选（默认不勾）：只在出勾选的场景挂上 checkboxLabel，
+        // 恢复出厂恒确认不出勾选
+        const canSuppress = canSuppressConfirm(confirmed.kind)
+        if (canSuppress) {
+          options.checkboxLabel = t('dialogs.destructive.dontRemind')
+          options.checkboxChecked = false
+        }
+        const { response, checkboxChecked } = await dialog.showMessageBox(win, options)
+        return resolveConfirmResult({ response, checkboxChecked, canSuppress })
       },
       'dialog'
     )

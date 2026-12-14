@@ -6,6 +6,7 @@ import {
 } from '../../shared/toolbarTooltip'
 import type { ToolbarTooltipPayload } from '../../shared/toolbarTooltip'
 import { isRecord } from '../../shared/guards'
+import { THEME_TOKENS } from '../../shared/themeSystems'
 import type { SessionBrowserRegistry } from './registry'
 import { t } from '../i18n'
 import { preserveWindowTransparency } from '../appearance'
@@ -18,10 +19,13 @@ function tooltipHtml(payload: ToolbarTooltipPayload, arrowX: number): string {
   const m = TOOLTIP_METRICS
   // 配色随亮暗（--sheet/--label token 对账，themeSystems.ts 单源）；圆角 4→6
   const dark = nativeTheme.shouldUseDarkColors
-  const sheet = dark ? '#2b2b2d' : '#f1f1f3'
-  const label = dark ? 'rgba(255,255,255,0.86)' : 'rgba(0,0,0,0.85)'
-  const label2 = dark ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.5)'
-  const edge = dark ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.14)'
+  // 配色读 THEME_TOKENS 单源（issue 2026-12-10 副本消除）：--sheet/--label/--label-2/--panel-edge
+  const tokens = THEME_TOKENS[dark ? 'dark' : 'light']
+  const sheet = tokens.sheet
+  const label = tokens.label
+  const label2 = tokens.label2
+  const edge = tokens.panelEdge
+
   return `<!doctype html><html><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
     <style>

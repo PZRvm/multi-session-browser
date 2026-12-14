@@ -39,6 +39,9 @@ export interface FindBarWindows {
   resolveOwnerOf(sender: WebContents): string | null
   /** data 转发（ipc.ts 收宿主 shell 推送后调）：定向送子窗 */
   pushData(windowId: string, data: FindBarDataPayload): void
+  /** 阴影环带鼠标穿通切换（issue 2026-12-14 环带吞点击修复；扩展面板同款，forward:true
+   * 让穿通态下 mousemove 仍达渲染端，光标回到卡片实域可切回接收态） */
+  setMousePassthrough(windowId: string, enabled: boolean): void
 }
 
 /** 合成子窗屏幕位并裁定可呈现性：卡片右下锚定焦点窗格内容区右上角内侧（右缘/上缘
@@ -78,6 +81,8 @@ export function createFindBarWindows(deps: {
     pendingData: FindBarDataPayload | null
     /** 宿主 move/resize 跟随监听挂摘（show 挂、hide/dispose 摘，防泄漏） */
     detachFollow: () => void
+    /** 当前穿通态（幂等去重，防 setIgnoreMouseEvents 抖动） */
+    passthrough: boolean
   }
 
   const children = new Map<string, ChildEntry>()
@@ -161,7 +166,8 @@ export function createFindBarWindows(deps: {
       ready: false,
       anchor: payload.anchor,
       pendingData: payload.data,
-      detachFollow: () => undefined
+      detachFollow: () => undefined,
+      passthrough: false
     }
     children.set(windowId, entry)
 
@@ -232,5 +238,14 @@ export function createFindBarWindows(deps: {
     pushDataTo(entry, data)
   }
 
-  return { show, hide, dispose: destroy, resolveOwnerOf, pushData }
+  function setMousePassthrough(windowId: string, enabled: boolean): void {
+    const entry = children.get(windowId)
+    if (!entry || entry.win.isDestroyed()) return
+    if (entry.passthrough === enabled) return
+    entry.passthrough = enabled
+    // forward:true（扩展面板同款）：穿通态下 mousemove 仍达渲染端，可切回接收态
+    entry.win.setIgnoreMouseEvents(enabled, { forward: true })
+  }
+
+  return { show, hide, dispose: destroy, resolveOwnerOf, pushData, setMousePassthrough }
 }

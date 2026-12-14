@@ -35,7 +35,8 @@ function remote(fn, ...args) {
       if (message.id !== id) return
       clearTimeout(timer)
       inspector.removeEventListener('message', receive)
-      const error = message.error?.message || message.result?.exceptionDetails?.exception?.description
+      const error =
+        message.error?.message || message.result?.exceptionDetails?.exception?.description
       if (error) reject(new Error(error))
       else resolve(message.result?.result?.value)
     }
@@ -155,7 +156,10 @@ let stderr = ''
 app.stderr.on('data', (chunk) => {
   stderr += chunk.toString()
 })
-const endpoint = await waitFor('调试入口', () => /Debugger listening on (ws:\/\/[^\s]+)/.exec(stderr)?.[1])
+const endpoint = await waitFor(
+  '调试入口',
+  () => /Debugger listening on (ws:\/\/[^\s]+)/.exec(stderr)?.[1]
+)
 console.log('调试端点:', endpoint)
 inspector = new WebSocket(endpoint)
 await once(inspector, 'open')
@@ -179,7 +183,7 @@ await remote(() => {
 
 // ── 基准：dry-run + execute 分段计时 ──
 const sessionId = 'sess-bench-01'
-const profileDir = 'Default'  // 契约：profile 目录名（profileDir 拒路径分隔符）
+const profileDir = 'Default' // 契约：profile 目录名（profileDir 拒路径分隔符）
 let dryMs = 0
 let execMs = 0
 try {
@@ -194,13 +198,10 @@ try {
       profileDir
     )
     const t1 = Date.now()
-    const { results } = await shell(
-      async (planId) => {
-        const api = window.api.chromeImport
-        return api.execute({ planId, policy: 'chrome' })
-      },
-      planId
-    )
+    const { results } = await shell(async (planId) => {
+      const api = window.api.chromeImport
+      return api.execute({ planId, policy: 'chrome' })
+    }, planId)
     const t2 = Date.now()
     const outcome = results.find((r) => r.scope === 'localStorage')
     dryMs += t1 - t0

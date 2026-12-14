@@ -19,11 +19,12 @@ import { PaneExtensions } from './settings/PaneExtensions'
 import { PaneBrowsing } from './settings/PaneBrowsing'
 import { PaneShortcuts } from './settings/PaneShortcuts'
 import { PaneAbout } from './settings/PaneAbout'
-import { PaneDanger } from './settings/PaneDanger'
 
 // 设置窗侧栏双栏全量骨架（侧栏双栏重构定稿，契约见 DESIGN.md「设置窗口」条目）：
-// 本组件是导航壳——侧栏五分类 + 版面切换 + 恢复出厂确认编排（2026-10-31 原生化：
-// 主进程原生警告框确认 → settings:factory-reset 执行，渲染层两步弹层退役）；五版面
+// 本组件是导航壳——侧栏五分类 + 版面切换 + 恢复出厂动作编排（2026-10-31 原生化：
+// 主进程原生警告框确认 → settings:factory-reset 执行，渲染层两步弹层退役；
+// 2026-12-14 用户裁决入口去页面化：危险区版面退役，侧栏左下角「恢复出厂」从导航
+// 分类改动作钮，点击直接弹确认框——位置与形态不变，行为从「切页」变「弹框」）；五版面
 // 内容在 ./settings/ 各版面组件（纯 UI 零功能，控件一律受控只读或纯本地瞬态，不写
 // settings.json、不接真实版本号、不执行任何清理）。主题：壳体板面 token 经 CSS
 // 媒体查询随 nativeTheme 翻转；antd 组件包 ConfigProvider（algorithm 随 appearance
@@ -33,27 +34,21 @@ import { PaneDanger } from './settings/PaneDanger'
 // 主题色行已随阶段五入窗（PaneGeneral 色板行，形态契约见 DESIGN「设置窗口」条目）。
 
 // 五分类导航词汇（侧栏双栏契约）：快捷键分类取列表语义图标（图标库无键盘图标，
-// 库存认见开发计划）；恢复出厂为 danger 分类（沉底恒红、选中 danger 实底白字）。
-// 分类名归 settings.categories 字典键（随界面语言取词），图标常量留模块级
-type SettingsPaneId = 'general' | 'extensions' | 'browsing' | 'shortcuts' | 'about' | 'danger'
+// 库存认见开发计划）。恢复出厂曾是第六分类（danger 沉底版面），2026-12-14 去页面化
+// 后只剩动作钮（见侧栏底部，形态沿用危险变体行样式）。分类名归 settings.categories
+// 字典键（随界面语言取词），图标常量留模块级
+type SettingsPaneId = 'general' | 'extensions' | 'browsing' | 'shortcuts' | 'about'
 
 const SETTINGS_CATEGORIES: ReadonlyArray<{
   id: SettingsPaneId
   labelKey: DictKey
   icon: React.ReactNode
-  danger?: boolean
 }> = [
   { id: 'general', labelKey: 'settings.categories.general', icon: <SettingOutlined /> },
   { id: 'extensions', labelKey: 'settings.categories.extensions', icon: <ApiOutlined /> },
   { id: 'browsing', labelKey: 'settings.categories.browsing', icon: <GlobalOutlined /> },
   { id: 'shortcuts', labelKey: 'settings.categories.shortcuts', icon: <OrderedListOutlined /> },
-  { id: 'about', labelKey: 'settings.categories.about', icon: <InfoCircleOutlined /> },
-  {
-    id: 'danger',
-    labelKey: 'settings.categories.danger',
-    icon: <WarningOutlined />,
-    danger: true
-  }
+  { id: 'about', labelKey: 'settings.categories.about', icon: <InfoCircleOutlined /> }
 ]
 
 // macOS 窗体 chrome（2026-09-20 二次裁决：原生标题条已去、窗口关闭用系统原生红灯
@@ -86,24 +81,21 @@ export default function SettingsWindow(): React.JSX.Element {
     const q = new URLSearchParams(window.location.search).get('pane')
     return SETTINGS_CATEGORIES.some((c) => c.id === q) ? (q as SettingsPaneId) : 'general'
   })
-  // 恢复出厂执行链：确认走主进程原生警告框（2026-10-31 用户裁决原生化——渲染层
-  // 两步弹层与输入确认词退役，PRD 3.8.3 / 4.9 / 验收 26 同日修订），执行仍归
-  // settings:factory-reset（阶段七链路不变）；resetError = 主进程上浮的失败文案
-  // （危险区内联 danger 行如实呈现、可重试，原弹层错误行语言的板面化承接）；
-  // 成功零额外回填——各版面默认态经既有 changed 广播自动回显。原生框 window-modal
-  // 天然防重入，resetInFlight 仅守卫确认后执行窗口期的极速连点
-  const [resetError, setResetError] = useState<string | null>(null)
+  // 恢复出厂执行链（2026-12-14 入口去页面化）：确认走主进程原生警告框（2026-10-31
+  // 用户裁决原生化），执行仍归 settings:factory-reset（阶段七链路不变）；失败反馈
+  // 改主进程原生产生框（PRD 4.10「操作结果反馈一律原生」裁决——版面退役后板面内联
+  // 红行无承载面，settings:factory-reset handler 失败路径内联弹出），本组件不再持
+  // resetError。成功零呈现，各版面默认态经既有 changed 广播自动回显。原生框
+  // window-modal 天然防重入，resetInFlight 仅守卫确认后执行窗口期的极速连点
   const resetInFlight = useRef(false)
   const factoryReset = useSettingsStore((s) => s.factoryReset)
   const openConfirm = useCallback(async (): Promise<void> => {
     if (resetInFlight.current) return
-    const confirmed = await window.api.dialog.confirmDestructive({ kind: 'factory-reset' })
-    if (!confirmed) return
+    const result = await window.api.dialog.confirmDestructive({ kind: 'factory-reset' })
+    if (!result.confirmed) return
     resetInFlight.current = true
-    setResetError(null)
     try {
-      const error = await factoryReset()
-      if (error !== null) setResetError(error)
+      await factoryReset()
     } finally {
       resetInFlight.current = false
     }
@@ -179,26 +171,39 @@ export default function SettingsWindow(): React.JSX.Element {
             {/* 原生红灯由系统绘制在拖拽带左端（trafficLightPosition 定位），页面零元素 */}
           </>
         )}
-        {/* 侧栏五分类导航：nav 语义；选中经 aria-current 驱动（视觉态与无障碍态单源）；
-            恢复出厂沉底恒 danger 色 */}
-        <nav className="settings-sidebar" aria-label={t('settings.sidebar.navLabel')}>
-          {SETTINGS_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              className={
-                cat.danger ? 'settings-side-cat settings-side-cat-danger' : 'settings-side-cat'
-              }
-              aria-current={pane === cat.id ? 'page' : undefined}
-              onClick={() => setPane(cat.id)}
-            >
-              <span className="settings-side-cat-icon" aria-hidden="true">
-                {cat.icon}
-              </span>
-              <span>{t(cat.labelKey)}</span>
-            </button>
-          ))}
-        </nav>
+        {/* 侧栏：分类导航（nav 语义，选中经 aria-current 驱动——视觉态与无障碍态单源）
+            + 底部恢复出厂动作钮（动作语义不进导航）。外层容器 = .settings-sidebar，
+            分类行与动作钮是它的直接 flex 子项 */}
+        <div className="settings-sidebar">
+          <nav aria-label={t('settings.sidebar.navLabel')}>
+            {SETTINGS_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                className="settings-side-cat"
+                aria-current={pane === cat.id ? 'page' : undefined}
+                onClick={() => setPane(cat.id)}
+              >
+                <span className="settings-side-cat-icon" aria-hidden="true">
+                  {cat.icon}
+                </span>
+                <span>{t(cat.labelKey)}</span>
+              </button>
+            ))}
+          </nav>
+          {/* 恢复出厂动作钮：位置原 danger 分类沉底处，点击直接弹原生确认框（去页面化，
+              2026-12-14 用户裁决） */}
+          <button
+            type="button"
+            className="settings-side-cat settings-side-cat-danger settings-side-action"
+            onClick={() => void openConfirm()}
+          >
+            <span className="settings-side-cat-icon" aria-hidden="true">
+              <WarningOutlined />
+            </span>
+            <span>{t('settings.dangerZone.action')}</span>
+          </button>
+        </div>
         {/* 详情区：滚动职责独占（侧栏不滚动），版面切换瞬切无动效 */}
         <div className="settings-detail">
           {pane === 'general' && <PaneGeneral />}
@@ -206,7 +211,6 @@ export default function SettingsWindow(): React.JSX.Element {
           {pane === 'browsing' && <PaneBrowsing />}
           {pane === 'shortcuts' && <PaneShortcuts />}
           {pane === 'about' && <PaneAbout />}
-          {pane === 'danger' && <PaneDanger onRequestReset={openConfirm} error={resetError} />}
         </div>
       </div>
     </ConfigProvider>

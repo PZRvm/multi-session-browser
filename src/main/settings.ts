@@ -1,9 +1,10 @@
 // 设置域偏好存储与值域 IPC（设置专项）：userData/settings.json 的读写与
-// get / changed / set-homepage / set-language / set-show-capture / set-show-recorder
-// 六通道（阶段四入住首个真实键 homepageUrl，阶段六入住第二键
-// language，插件专项收尾入住第三/四键 showCaptureButton / showRecorderButton——
-// v1 内增键属兼容扩展，不升 version；第五键 closePaneAction 已随 2026-12-14
-// 窗格关闭钮下线退役删除）。
+// get / changed / set-homepage / set-language / set-show-capture / set-show-recorder /
+// set-confirm-session-delete / set-confirm-extension-uninstall 八通道（阶段四入住首个
+// 真实键 homepageUrl，阶段六入住第二键 language，插件专项收尾入住第三/四键
+// showCaptureButton / showRecorderButton——v1 内增键属兼容扩展，不升 version；原第五键
+// closePaneAction 已随 2026-12-14 窗格关闭钮下线退役删除；同日确认偏好入住
+// confirmSessionDelete / confirmExtensionUninstall 两键）。
 // 容错/原子写/串行队列逐条对齐外观域 preferences.json（src/main/appearance.ts）的
 // 实现模式，告警一律 [settings] 前缀与外观域区分；与 preferences.json 分域并行存储
 //（PRD 4.9：设置与 sessions.json、分区数据分别独立读写），两域各自的写队列互不耦合。
@@ -18,7 +19,7 @@ import { isRecord } from '../shared/guards'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../shared/i18n'
 import type { SupportedLanguage } from '../shared/i18n'
 import { SETTINGS_CHANNELS } from '../shared/settings'
-import type { SettingsSnapshot } from '../shared/settings'
+import type { BooleanSettingKey, SettingsSnapshot } from '../shared/settings'
 import { atomicWriteJson } from './fs-utils'
 import { setMainProcessLanguage, t } from './i18n'
 import { normalizeInput } from './browser/url'
@@ -43,8 +44,11 @@ export interface StoredSettings {
   showCaptureButton: boolean
   /** 浏览器工具栏录屏按钮显隐（同上）；默认 true */
   showRecorderButton: boolean
-  /** 关闭窗格处置偏好（2026-12-11 分栏 B5，v1 内兼容扩展）：默认 ask——每次点
-   * 「关闭窗格」按钮先弹原生选择框；close-tabs = 全部关闭、merge = 并入相邻窗格 */
+  /** 删除会话前是否弹原生确认框（2026-12-14，v1 内兼容扩展）：默认 true；
+   * false = 行菜单「删除」直接执行 */
+  confirmSessionDelete: boolean
+  /** 卸载插件前是否弹原生确认框（同上）；默认 true */
+  confirmExtensionUninstall: boolean
 }
 
 function settingsPath(): string {
@@ -58,7 +62,9 @@ function defaultSettings(): StoredSettings {
     homepageUrl: '',
     language: DEFAULT_LANGUAGE,
     showCaptureButton: true,
-    showRecorderButton: true
+    showRecorderButton: true,
+    confirmSessionDelete: true,
+    confirmExtensionUninstall: true
   }
 }
 
@@ -103,8 +109,10 @@ export async function loadSettings(): Promise<StoredSettings> {
     version: SETTINGS_VERSION,
     homepageUrl: readHomepageUrl(data),
     language: readLanguage(data),
-    showCaptureButton: readToolbarButtonFlag(data, 'showCaptureButton'),
-    showRecorderButton: readToolbarButtonFlag(data, 'showRecorderButton')
+    showCaptureButton: readBooleanFlag(data, 'showCaptureButton', '默认显示'),
+    showRecorderButton: readBooleanFlag(data, 'showRecorderButton', '默认显示'),
+    confirmSessionDelete: readBooleanFlag(data, 'confirmSessionDelete', '为确认'),
+    confirmExtensionUninstall: readBooleanFlag(data, 'confirmExtensionUninstall', '为确认')
   }
 }
 
@@ -172,15 +180,16 @@ function readLanguage(data: Record<string, unknown>): SupportedLanguage {
 }
 
 /**
- * 工具栏按钮显隐键读取（插件专项收尾两键共用）：缺键（存量 v1 文件）静默补默认
- * 显示；非布尔值中文告警回退默认——手改盘值不直达消费面。返回值即键语义自身
- * （true = 显示）。
+ * 布尔键读取（工具栏按钮显隐两键 + 确认偏好两键共用，2026-12-14 收成一个核心）：
+ * 缺键（存量 v1 文件）静默补 true；非布尔值中文告警回退 true——手改盘值不直达
+ * 消费面。reverted 是告警里对回退结果的描述（显隐键 = 默认显示，确认偏好键 =
+ * 为确认）。返回值即键语义自身。
  */
-function readToolbarButtonFlag(data: Record<string, unknown>, key: string): boolean {
+function readBooleanFlag(data: Record<string, unknown>, key: string, reverted: string): boolean {
   const value = data[key]
   if (value === undefined) return true
   if (typeof value !== 'boolean') {
-    console.warn(`[settings] ${key} 非布尔值，已回退默认显示`)
+    console.warn(`[settings] ${key} 非布尔值，已回退${reverted}`)
     return true
   }
   return value
@@ -247,13 +256,15 @@ function normalizeHomepageInput(raw: string): string {
   return normalized
 }
 
-/** 存储形状 → renderer 快照的统一出口（五键齐全，防各构造点漏键漂移） */
+/** 存储形状 → renderer 快照的统一出口（六键齐全，防各构造点漏键漂移） */
 function toSnapshot(settings: StoredSettings): SettingsSnapshot {
   return {
     homepageUrl: settings.homepageUrl,
     language: settings.language,
     showCaptureButton: settings.showCaptureButton,
-    showRecorderButton: settings.showRecorderButton
+    showRecorderButton: settings.showRecorderButton,
+    confirmSessionDelete: settings.confirmSessionDelete,
+    confirmExtensionUninstall: settings.confirmExtensionUninstall
   }
 }
 
@@ -284,47 +295,43 @@ export async function setLanguage(language: SupportedLanguage): Promise<Settings
 }
 
 /**
- * 工具栏按钮显隐键闭集与键参数化落盘实现（审查清单 20261113124504 低项同构抽象）：
- * 读-改-写经既有 loadSettings + saveSettings 串行队列（与 setHomepage 同语义——并发
- * 以写队列为准、后写胜出）。主进程无同步消费方（按钮显隐纯 renderer 面），不进主页/
- * 语言同步缓存。
+ * 布尔键落盘（显隐两键 + 确认偏好两键共用，原 setToolbarButtonFlag 泛化）：读-改-写
+ * 经既有 mutateSettings 串行队列（与 setHomepage 同语义——并发以写队列为准、后写
+ * 胜出），落盘后 changed 全窗推送并返回快照。四个键都不进主页/语言同步缓存——
+ * 主进程内的消费方（卸载 handler）现读盘面 loadSettings。
  */
-type ToolbarButtonKey = 'showCaptureButton' | 'showRecorderButton'
-
-async function setToolbarButtonFlag(
-  key: ToolbarButtonKey,
+export async function setBooleanSetting(
+  key: BooleanSettingKey,
   value: boolean
 ): Promise<SettingsSnapshot> {
   const next = await mutateSettings((settings) => {
     settings[key] = value
     return settings
   })
-  return toSnapshot(next)
+  const snapshot = toSnapshot(next)
+  broadcastSettingsChanged(snapshot)
+  return snapshot
 }
 
-// setClosePaneAction 落盘已随 2026-12-14 窗格关闭钮下线退役删除
-
 /**
- * 显隐 IPC handler 工厂（同上同构抽象）：布尔守卫（键名取参）→ 键参数化落盘 →
+ * 布尔键 IPC handler 工厂：布尔守卫（键名取参，错误文案键由调用点给）→ 落盘 →
  * changed 全窗推送 → 快照返回（renderer 以返回值为权威回填）；拒绝路径零变更。
  */
-function handleToolbarButtonFlag(
-  key: ToolbarButtonKey
+function handleBooleanSetting(
+  key: BooleanSettingKey,
+  errorKey: Parameters<typeof t>[0]
 ): (_event: unknown, payload: unknown) => Promise<SettingsSnapshot> {
   return (_event, payload) => {
     if (!isRecord(payload) || typeof payload[key] !== 'boolean') {
-      return Promise.reject(new Error(t('errors.invalidToolbarButtonParams')))
+      return Promise.reject(new Error(t(errorKey)))
     }
-    return setToolbarButtonFlag(key, payload[key] as boolean).then((snapshot) => {
-      broadcastSettingsChanged(snapshot)
-      return snapshot
-    })
+    return setBooleanSetting(key, payload[key] as boolean)
   }
 }
 
 /**
  * 恢复出厂重置（阶段七，factoryReset 编排调用）：写回默认骨架（homepageUrl '' +
- * DEFAULT_LANGUAGE）并同步两处内存缓存，随后按 set-language 成功链推进主进程语言态
+ * DEFAULT_LANGUAGE，两个确认偏好回默认开）并同步两处内存缓存，随后按 set-language 成功链推进主进程语言态
  * （setMainProcessLanguage → 菜单重建 + 设置窗标题刷新经 onMainLanguageChanged 装配
  * 回调）并 changed 全窗推送（i18n / settings 镜像自动回默认）。落盘经既有串行队列，
  * 失败原样上抛由编排层如实中止；语言已在默认值时 setMainProcessLanguage 幂等
@@ -390,9 +397,24 @@ export function registerSettingsValueIpc(): void {
   )
 
   // set-show-capture / set-show-recorder（插件专项收尾）：同构 handler 经工厂键参数化
-  //（审查清单 20261113124504 低项同构抽象），守卫/落盘/推送语义不变
-  ipcMain.handle(SETTINGS_CHANNELS.setShowCapture, handleToolbarButtonFlag('showCaptureButton'))
-  ipcMain.handle(SETTINGS_CHANNELS.setShowRecorder, handleToolbarButtonFlag('showRecorderButton'))
+  //（审查清单 20261113124504 低项同构抽象），守卫/落盘/推送语义不变；
+  // set-confirm-session-delete / set-confirm-extension-uninstall（2026-12-14）同一工厂
+  ipcMain.handle(
+    SETTINGS_CHANNELS.setShowCapture,
+    handleBooleanSetting('showCaptureButton', 'errors.invalidToolbarButtonParams')
+  )
+  ipcMain.handle(
+    SETTINGS_CHANNELS.setShowRecorder,
+    handleBooleanSetting('showRecorderButton', 'errors.invalidToolbarButtonParams')
+  )
+  ipcMain.handle(
+    SETTINGS_CHANNELS.setConfirmSessionDelete,
+    handleBooleanSetting('confirmSessionDelete', 'errors.invalidConfirmFlagParams')
+  )
+  ipcMain.handle(
+    SETTINGS_CHANNELS.setConfirmExtensionUninstall,
+    handleBooleanSetting('confirmExtensionUninstall', 'errors.invalidConfirmFlagParams')
+  )
 
   // set-close-pane-action 通道已随 2026-12-14 窗格关闭钮下线退役删除
 }

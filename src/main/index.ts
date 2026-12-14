@@ -467,6 +467,12 @@ function createWindow(): void {
   // 重开由 activate → createWindow 重建并回填。建议子窗与截图反馈子窗随之销毁
   //（挂池摘监听），设置窗（若有）一并级联关闭（单例控制器内自清引用，重开主窗后
   // 可再次开窗）
+  // close（可取消的关闭意图）堆栈日志（issue 2026-12-14 agent 重建根因未查的待办：
+  // 重现时抓调用方——JS 调用栈能看到调用者，原生关闭只有事件派发帧）；closed 才是
+  // 已关闭。无常驻性能成本（事件只在关闭时触发一次）
+  win.on('close', () => {
+    console.warn('[main] 主窗收到 close（关闭意图）,堆栈:', new Error('close').stack)
+  })
   win.on('closed', () => {
     if (mainWindow === win) mainWindow = null
     suggestWindows?.dispose(WINDOW_ID_MAIN)
@@ -1165,6 +1171,8 @@ app.whenReady().then(async () => {
   })
 
   app.on('activate', function () {
+    // agent 重建排查（issue 2026-12-14 待办：区分重建触发方）：dock 点击/重激活走这里
+    console.log('[main] app activate（Dock/重激活）')
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
     // 判据用主窗口显式引用而非 getAllWindows()：独立窗口存活时后者非空，会漏重建主窗口

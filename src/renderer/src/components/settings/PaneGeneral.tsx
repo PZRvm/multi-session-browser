@@ -2,13 +2,15 @@ import { Segmented, Select } from 'antd'
 import type { SegmentedProps } from 'antd'
 import { Tooltip } from 'antd'
 import { CheckOutlined } from '@ant-design/icons'
+import { useState } from 'react'
 import { useAppearanceStore, appearanceText } from '../../stores/appearance'
 import { useI18nStore } from '../../stores/i18n'
+import { useSettingsStore } from '../../stores/settings'
 import { useT } from '../../i18n'
 import { appearanceIcons } from '../appearanceIcons'
 import { APPEARANCE_MODES, type AppearanceMode } from '../../../../shared/appearance'
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '../../../../shared/i18n'
-import { SettingsPane, SettingsRow } from './SettingsParts'
+import { SettingsPane, SettingsRow, SettingsSwitchRow } from './SettingsParts'
 
 // 通用版面：外观（图标三段，与首页板头同款形态）+ 语言（受控下拉，阶段六点亮）。
 // 外观行受控交互（onChange 经 appearance.setMode，板头 ↔ 设置窗经主进程 changed
@@ -34,7 +36,23 @@ const languageOptions: Array<{ value: SupportedLanguage; label: string }> = SUPP
 export function PaneGeneral(): React.JSX.Element {
   const appearanceMode = useAppearanceStore((s) => s.mode)
   const language = useI18nStore((s) => s.language)
+  const confirmSessionDelete = useSettingsStore((s) => s.confirmSessionDelete)
+  const setFlag = useSettingsStore((s) => s.setFlag)
+  const [confirmError, setConfirmError] = useState<string | null>(null)
   const t = useT()
+
+  // 「删除会话前确认」开关行提交（显隐两行的 commitButton 同构）：清错 → setFlag →
+  // 失败行内红显（开关随镜像回弹）；success 清错
+  const commitConfirmRow = (value: boolean): void => {
+    setConfirmError(null)
+    void setFlag(
+      'confirmSessionDelete',
+      value,
+      'settings.confirmRows.sessionDelete.saveFailed'
+    ).then((result) => {
+      if (result.error) setConfirmError(result.error)
+    })
+  }
 
   // 外观三段选项（原模块级常量迁入组件体）：模式名经 appearanceText 按当前语言取词，
   // 语言切换时本组件经 useT/language 订阅重渲染，选项随重建即得新词
@@ -75,6 +93,15 @@ export function PaneGeneral(): React.JSX.Element {
             }
           />
         }
+      />
+      {/* 删除会话前确认（2026-12-14「下次不再提示」）：受控开关绑 settings 镜像，
+          在原生确认框勾「下次不再提示」经 changed 广播同步关闭 */}
+      <SettingsSwitchRow
+        label={t('settings.confirmRows.sessionDelete.label')}
+        desc={confirmError ?? t('settings.confirmRows.sessionDelete.desc')}
+        descTone={confirmError === null ? 'default' : 'danger'}
+        checked={confirmSessionDelete}
+        onChange={commitConfirmRow}
       />
       <SettingsRow
         label={t('settings.languageRow.label')}

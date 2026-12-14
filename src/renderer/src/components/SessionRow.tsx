@@ -3,7 +3,7 @@ import type { RefObject } from 'react'
 import { App, Input, Tooltip } from 'antd'
 import { MoreOutlined } from '@ant-design/icons'
 import { useT } from '../i18n'
-import { confirmDestructive } from '../dialogs'
+import { confirmSessionDelete } from '../dialogs'
 import { SESSION_NOTE_MAX } from '../../../shared/sessions'
 import { useSessionsStore } from '../stores/sessions'
 import type { SessionItem } from '../stores/sessions'
@@ -192,8 +192,9 @@ function SessionRow({
       onProxySettings(session)
     } else if (key === 'delete') {
       // 破坏性确认走主进程原生对话框（PRD 4.10）：只确认不执行，确认后经既有
-      // sessions:delete 链路删除；取消/Esc/关闭/调用失败零副作用
-      void confirmDestructive({ kind: 'session-delete', name: session.name }).then((confirmed) => {
+      // sessions:delete 链路删除；「删除会话前确认」开关关闭时编排层直接放行；
+      // 取消/Esc/关闭/调用失败零副作用
+      void confirmSessionDelete(session.name).then((confirmed) => {
         if (confirmed) void removeSession(session.id)
       })
     }

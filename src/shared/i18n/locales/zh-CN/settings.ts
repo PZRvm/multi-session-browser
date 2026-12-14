@@ -20,8 +20,7 @@ export const settings = {
     extensions: '插件',
     browsing: '浏览',
     shortcuts: '快捷键',
-    about: '关于',
-    danger: '恢复出厂'
+    about: '关于'
   },
 
   /** 各版面壳（SettingsPane 的标题与说明；说明可被失败文案临时替换的归各版面行组） */
@@ -41,10 +40,6 @@ export const settings = {
     },
     about: {
       title: '关于'
-    },
-    danger: {
-      title: '恢复出厂设置',
-      desc: '高危操作：删除全部数据并重置设置'
     }
   },
 
@@ -110,10 +105,10 @@ export const settings = {
     }
   },
 
-  /** 恢复出厂版面：危险区按钮与后果说明 */
+  /** 恢复出厂动作钮文案（2026-12-14 去页面化：版面退役，只剩侧栏左下角动作钮；
+   * 省略号=点击后还有确认对话框，Chrome 惯例） */
   dangerZone: {
-    action: '恢复出厂设置…',
-    note: '删除全部会话、工作区与浏览数据，恢复默认设置，不可撤销'
+    action: '恢复出厂设置…'
   },
 
   /** 恢复出厂确认（2026-10-31 原生化：主进程原生警告框消费——step1Title 标题、
@@ -127,6 +122,22 @@ export const settings = {
     consequenceSettings: '全部设置恢复默认',
     confirmButton: '确认重置',
     resetFailed: '恢复出厂失败：{message}'
+  },
+
+  /** 确认偏好开关行（2026-12-14「下次不再提示」）：通用页「删除会话前确认」、
+   * 插件页「卸载前确认」；勾选确认框的「下次不再提示」即关闭对应开关 */
+  confirmRows: {
+    sessionDelete: {
+      label: '删除会话前确认',
+      desc: '删除会话前弹出确认框；关闭后删除立即执行',
+      /** IPC 剥壳未命中时的兜底文案（正常路径显示主进程本地化消息） */
+      saveFailed: '保存设置失败'
+    },
+    extensionUninstall: {
+      label: '卸载前确认',
+      desc: '卸载插件前弹出确认框；关闭后卸载立即执行',
+      saveFailed: '保存设置失败'
+    }
   },
 
   /** 插件版面（2026-11-11 增量）：已装列表 / 商店 ID 安装 / 本地 CRX 导入 / 卸载 */

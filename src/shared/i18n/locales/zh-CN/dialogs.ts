@@ -2,6 +2,10 @@
 // 按钮文案。阶段六步骤 2 填充（首件：摄像头权限两处对话框）。插值占位符 {name}/
 // {status}/{path}/{session}/{origin} 在值内声明，调用点经 t(key, params) 注入
 export const dialogs = {
+  /** 破坏性确认框的「下次不再提示」勾选（2026-12-14；删除会话、卸载插件两框共用） */
+  destructive: {
+    dontRemind: '下次不再提示'
+  },
   camera: {
     /** 系统层摄像头权限被阻止（macOS/Windows，见 permissions.ts showSystemBlocked） */
     blockedTitle: '摄像头权限被系统阻止',
@@ -18,6 +22,9 @@ export const dialogs = {
     requestAllow: '允许'
   },
   extensions: {
+    uninstallMessage: '卸载插件「{name}」？',
+    uninstallDetail: '将移除插件及其数据，操作不可恢复。',
+    uninstallConfirm: '卸载',
     deleteBlockedMessage:
       '当前无法删除会话。请结束录制后重试；若仍失败，请完整退出并重新打开应用。',
     cleanupTitle: '会话清理未完成',

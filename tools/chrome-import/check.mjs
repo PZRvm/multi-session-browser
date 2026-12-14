@@ -101,7 +101,10 @@ try {
 
   const ready = await waitFor('主窗口', () =>
     remote(() => {
-      const electron = process.mainModule.require('electron')
+      // 启动竞态防御（issue 2026-12-04）：CJS 入口未加载完时 process.mainModule
+      // 为 undefined，双重短路返回 false 继续轮询，不再中止整个回归
+      const electron = process.mainModule?.require?.('electron')
+      if (!electron) return false
       return electron.BrowserWindow.getAllWindows().some((win) =>
         win.webContents.getURL().includes('index.html')
       )

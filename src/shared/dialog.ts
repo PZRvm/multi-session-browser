@@ -23,8 +23,13 @@ import type { SessionProxyConfig } from './sessions'
 //   经 main/i18n.ts 语言态复用既有字典键组装（sessions.* 命名空间原位复用，
 //   i18n 零新增），与 main/browser/permissions.ts 摄像头对话框先例同构——
 //   触发源在 renderer 时经 invoke 通道，permissions 是主进程内部直调无通道
-// - 返回 boolean：true 仅当用户按下确认按钮；取消按钮/Esc/关闭弹框/宿主窗
-//   缺失一律 false；入参守卫失败抛 errors.invalidSessionParams（ipc-utils 惯例）
+// - 返回 ConfirmDestructiveResult（2026-12-14「下次不再提示」增量，计划
+//   plans/2026-12-14-确认框下次不再提示.md）：confirmed 仅当用户按下确认按钮；
+//   取消按钮/Esc/关闭弹框/宿主窗缺失一律 { confirmed: false, suppressNext: false }；
+//   入参守卫失败抛 errors.invalidSessionParams（ipc-utils 惯例）
+// - session-delete 场景框底带「下次不再提示」勾选（checkboxLabel），确认且勾选时
+//   suppressNext = true——是否落盘由调用方编排（本通道仍只确认不落盘）；其余场景
+//   （factory-reset）不出勾选，suppressNext 恒 false
 // - 「取消」为 cancelId 兼安全默认按钮（用户裁决 2026-09-18：Enter/Esc 均等同
 //   取消，防误触不可逆删除——与原渲染层版 Enter=删除的行为差异）
 // - 本域是纯 UI 辅通道：主进程只弹框返回选择结果，不落盘、不触碰会话快照与
@@ -104,8 +109,38 @@ export interface ConfirmDestructivePayload {
   /** 确认场景；白名单外的 kind 守卫整单拒绝 */
   kind: ConfirmKind
   /** 会话名：session-delete 必填（正文 {name} 插值），仅展示用不落盘；factory-reset
-   *  无数据参数（后果清单为全局事实，不经载荷传展示字符串） */
+   * 无数据参数（后果清单为全局事实，不经载荷传展示字符串） */
   name?: string
+}
+
+/**
+ * 破坏性确认结论：confirmed = 用户按下确认按钮；suppressNext = 用户确认且勾选了
+ * 「下次不再提示」。勾选只在 session-delete 场景出现，取消时勾了不算。
+ */
+export interface ConfirmDestructiveResult {
+  confirmed: boolean
+  suppressNext: boolean
+}
+
+/** 出「下次不再提示」勾选的场景（恢复出厂恒确认——它本身就是确认偏好的复位口） */
+export function canSuppressConfirm(kind: ConfirmKind): boolean {
+  return kind === 'session-delete'
+}
+
+/**
+ * 原生框返回值 → 确认结论（纯函数，主进程 handler 与单元测试共用）：buttons[1]
+ * 为确认钮；suppressNext 只在确认、本场景出勾选、用户勾选三者同时成立时为 true
+ */
+export function resolveConfirmResult(input: {
+  response: number
+  checkboxChecked: boolean
+  canSuppress: boolean
+}): ConfirmDestructiveResult {
+  const confirmed = input.response === 1
+  return {
+    confirmed,
+    suppressNext: confirmed && input.canSuppress && input.checkboxChecked
+  }
 }
 
 /**

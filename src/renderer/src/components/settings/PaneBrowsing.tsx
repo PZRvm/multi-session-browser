@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { Input, Switch } from 'antd'
-import { SettingsPane, SettingsRow } from './SettingsParts'
+import { Input } from 'antd'
+import { SettingsPane, SettingsRow, SettingsSwitchRow } from './SettingsParts'
 import { useSettingsStore } from '../../stores/settings'
 import { useT } from '../../i18n'
 import type { DictKey } from '../../../../shared/i18n'
@@ -13,7 +13,8 @@ import type { DictKey } from '../../../../shared/i18n'
 // 呈现拒绝结果（DESIGN「设置窗口」条目主页行交互口径）；行文案（label/说明/
 // placeholder）归 settings.homepageRow 字典键，拒绝消息为主进程构造期本地化文本
 // 原样呈现（构造期语言口径），renderer 侧自产报错归 store 键化。
-// 工具栏按钮显隐两行（插件专项收尾）：受控 Switch 绑 settings 镜像，onChange 经
+// 工具栏按钮显隐两行（插件专项收尾；2026-12-14 迁 SettingsSwitchRow 原语，形态与
+// 确认偏好开关行统一）：受控开关绑 settings 镜像，onChange 经
 // store 键参数化单命令写主进程并等待快照回填——失败镜像保持旧值（开关随镜像回弹）
 // + 行内红显兜底文案；显隐只改工具栏渲染，截图/录屏功能链路不受影响（PRD 口径：
 // 插件形态与内置按钮重复，按需隐藏、功能保留）
@@ -23,7 +24,7 @@ import type { DictKey } from '../../../../shared/i18n'
 export function PaneBrowsing(): React.JSX.Element {
   const homepageUrl = useSettingsStore((s) => s.homepageUrl)
   const setHomepage = useSettingsStore((s) => s.setHomepage)
-  const setToolbarButton = useSettingsStore((s) => s.setToolbarButton)
+  const setFlag = useSettingsStore((s) => s.setFlag)
   const showCaptureButton = useSettingsStore((s) => s.showCaptureButton)
   const showRecorderButton = useSettingsStore((s) => s.showRecorderButton)
   const t = useT()
@@ -67,7 +68,7 @@ export function PaneBrowsing(): React.JSX.Element {
     setRowError: (v: string | null) => void
   ): void => {
     setRowError(null)
-    void setToolbarButton(key, value, errorKey).then((result) => {
+    void setFlag(key, value, errorKey).then((result) => {
       if (result.error) setRowError(result.error)
     })
   }
@@ -92,42 +93,32 @@ export function PaneBrowsing(): React.JSX.Element {
           />
         }
       />
-      <SettingsRow
+      <SettingsSwitchRow
         label={t('settings.captureButtonRow.label')}
         desc={captureError ?? t('settings.captureButtonRow.desc')}
         descTone={captureError === null ? 'default' : 'danger'}
-        control={
-          <Switch
-            aria-label={t('settings.captureButtonRow.label')}
-            checked={showCaptureButton}
-            onChange={(checked) =>
-              commitButton(
-                'showCaptureButton',
-                checked,
-                'settings.captureButtonRow.saveFailed',
-                setCaptureError
-              )
-            }
-          />
+        checked={showCaptureButton}
+        onChange={(checked) =>
+          commitButton(
+            'showCaptureButton',
+            checked,
+            'settings.captureButtonRow.saveFailed',
+            setCaptureError
+          )
         }
       />
-      <SettingsRow
+      <SettingsSwitchRow
         label={t('settings.recorderButtonRow.label')}
         desc={recorderError ?? t('settings.recorderButtonRow.desc')}
         descTone={recorderError === null ? 'default' : 'danger'}
-        control={
-          <Switch
-            aria-label={t('settings.recorderButtonRow.label')}
-            checked={showRecorderButton}
-            onChange={(checked) =>
-              commitButton(
-                'showRecorderButton',
-                checked,
-                'settings.recorderButtonRow.saveFailed',
-                setRecorderError
-              )
-            }
-          />
+        checked={showRecorderButton}
+        onChange={(checked) =>
+          commitButton(
+            'showRecorderButton',
+            checked,
+            'settings.recorderButtonRow.saveFailed',
+            setRecorderError
+          )
         }
       />
     </SettingsPane>

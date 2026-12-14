@@ -22,8 +22,7 @@ export const settings: Dictionary['settings'] = {
     extensions: '擴充功能',
     browsing: '瀏覽',
     shortcuts: '快捷鍵',
-    about: '關於',
-    danger: '恢復出廠'
+    about: '關於'
   },
 
   /** 各版面壳（SettingsPane 的标题与说明；说明可被失败文案临时替换的归各版面行组） */
@@ -43,10 +42,6 @@ export const settings: Dictionary['settings'] = {
     },
     about: {
       title: '關於'
-    },
-    danger: {
-      title: '恢復出廠設定',
-      desc: '高風險操作：刪除全部資料並重置設定'
     }
   },
 
@@ -84,6 +79,22 @@ export const settings: Dictionary['settings'] = {
 
   // closePaneRow 键族（关闭窗格处置行）已随 2026-12-14 窗格关闭钮下线退役删除
 
+  /** 確認偏好兩行（2026-12-14「下次不再提示」）：在原生確認框勾選即自動關閉對應開關 */
+  confirmRows: {
+    /** 一般版面 */
+    sessionDelete: {
+      label: '刪除會話前確認',
+      desc: '刪除會話前彈出確認框',
+      saveFailed: '儲存設定失敗'
+    },
+    /** 擴充功能版面 */
+    extensionUninstall: {
+      label: '解除安裝前確認',
+      desc: '解除安裝擴充功能前彈出確認框',
+      saveFailed: '儲存設定失敗'
+    }
+  },
+
   /** 快捷键版面：键位动作名（键 = BrowserShortcutId 的 camelCase 形） */
   shortcutActions: {
     reload: '重新整理',
@@ -110,10 +121,9 @@ export const settings: Dictionary['settings'] = {
     }
   },
 
-  /** 恢复出厂版面：危险区按钮与后果说明 */
+  /** 恢复出厂动作钮文案（2026-12-14 去页面化） */
   dangerZone: {
-    action: '恢復出廠設定…',
-    note: '刪除全部會話、工作區與瀏覽資料，恢復預設設定，不可撤銷'
+    action: '恢復出廠設定…'
   },
 
   /** 恢復出廠確認（2026-10-31 原生化：主進程原生警告框消費；兩步彈層鍵組隨渲染層退役刪除） */

@@ -846,6 +846,39 @@ function Toolbar({
           }}
           onKeyDown={onKeyDown}
         />
+        {/* 刷新/停止钮（issue 2026-12-10 主窗刷新停止缺失修复）：按定稿稿放地址栏右端，
+            仅主窗显示——独立窗导航条已有刷新钮，双钮即重复。加载中转停止（PRD「刷新钮
+            转停止加载」信号回归），气泡复用 TooltipSlot reload-toggle 单槽 */}
+        {windowIdentity.mode === 'main' && (
+          <TooltipSlot
+            label={activeTab?.loading ? stopLabel : reloadLabel}
+            keyText={activeTab?.loading ? undefined : reloadKeyText}
+            kind={activeTab?.loading ? undefined : 'reload-toggle'}
+            onEnter={showToolsPop}
+            onLeave={hideToolsPop}
+          >
+            {activeTab?.loading ? (
+              <button
+                type="button"
+                className="chrome-omnibox-action"
+                aria-label={stopLabel}
+                onClick={stop}
+              >
+                <Glyph paths={ICON_PATHS.stop} strokeWidth={2} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="chrome-omnibox-action"
+                aria-label={reloadLabel}
+                disabled={!activeTab}
+                onClick={reload}
+              >
+                <Glyph paths={ICON_PATHS.reload} strokeWidth={2} />
+              </button>
+            )}
+          </TooltipSlot>
+        )}
       </div>
       {/* 截图/录屏钮（快速截图与快速录屏专项，两线融合）：icon 钮沿用 .chrome-nav 图标钮
           语言，置于 DevTools 开关左侧。悬停气泡统一原生子窗（TooltipSlot 四件套接线，

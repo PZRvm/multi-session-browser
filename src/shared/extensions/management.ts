@@ -9,11 +9,7 @@ export const EXTENSIONS_CHANNELS = {
   uninstall: 'extensions:uninstall',
   openPopup: 'extensions:open-popup',
   manage: 'extensions:manage',
-  /** 固定/取消固定单个插件（面板钉子与设置页开关共用），持久化后广播 changed */
-  setPinned: 'extensions:set-pinned',
-  /** 固定图标拖拽重排：ids 为全序覆盖（顺序即工具栏显示顺序），持久化后广播 changed */
-  orderPinned: 'extensions:order-pinned',
-  /** 主进程 → 全窗广播（零载荷）：pins/安装集变更，消费者重取 list（list 恒唯一数据源） */
+  /** 主进程 → 全窗广播（零载荷）：安装集变更，消费者重取 list（list 恒唯一数据源） */
   changed: 'extensions:changed',
   /** 设置窗打开 Chrome 商店：宿主导航激活会话当前标签（设置窗无会话作用域，不能直走 browser:navigate） */
   openStore: 'extensions:open-store',
@@ -31,33 +27,15 @@ export interface ExtensionListItem {
   icon?: string
   /** 有 action（可从工具栏弹窗打开）；无 action 插件点击仅派发 onClicked */
   hasAction?: boolean
-  /** 已固定到工具栏（全局单份 pin 状态，主窗/独立窗同规） */
-  pinned?: boolean
   /** 已加载分区数 / 已记录分区数（协议v1 分区结果） */
   loadedPartitions: number
   totalPartitions: number
 }
 
-/** setPinned 载荷：显式目标态（面板钉子按 item.pinned 取反后传入） */
-export interface SetPinnedPayload {
-  id: string
-  pinned: boolean
-}
-
-/** orderPinned 载荷：拖拽重排提交的固定全序（顺序即工具栏显示顺序） */
-export interface OrderPinnedPayload {
-  ids: string[]
-}
-
-export interface PinResult {
-  ok: boolean
-  error?: string
-}
-
-/** list 通道返回值：items 为安装清单序（设置窗/面板展示序），pins 为固定全序（工具栏显示序） */
+/** list 通道返回值：items 为安装清单序（设置窗/面板展示序）；原 pins 固定全序已随
+ * 2026-12-10 固定功能退役删除（2026-12-14 通道清理） */
 export interface ExtensionListResult {
   items: ExtensionListItem[]
-  pins: string[]
 }
 
 export interface InstallResult {

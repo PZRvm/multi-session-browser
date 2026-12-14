@@ -3,6 +3,10 @@
 import type { Dictionary } from '../../index'
 
 export const dialogs: Dictionary['dialogs'] = {
+  /** 破壞性確認框的「下次不再提示」勾選（刪除會話、解除安裝擴充功能兩框共用） */
+  destructive: {
+    dontRemind: '下次不再提示'
+  },
   camera: {
     /** 系统层摄像头权限被阻止（macOS/Windows，见 permissions.ts showSystemBlocked） */
     blockedTitle: '攝影機權限被系統阻止',
@@ -25,6 +29,10 @@ export const dialogs: Dictionary['dialogs'] = {
     cleanupMessage: '會話已從清單移除，但部分資料未能清理。請完整退出應用後檢查資料目錄。',
     restartRequiredTitle: '擴充功能初始化失敗',
     restartRequiredMessage: '此工作階段的擴充功能需要重新啟動應用程式後恢復',
-    restartRequiredDetail: '請完成目前操作後，完整退出並重新開啟應用程式。網頁瀏覽仍可繼續。'
+    restartRequiredDetail: '請完成目前操作後，完整退出並重新開啟應用程式。網頁瀏覽仍可繼續。',
+    /** 解除安裝擴充功能確認框（{name} = 擴充功能名稱） */
+    uninstallMessage: '解除安裝擴充功能「{name}」？',
+    uninstallDetail: '將移除擴充功能及其資料，操作無法復原。',
+    uninstallConfirm: '解除安裝'
   }
 }
