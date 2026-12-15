@@ -1015,8 +1015,7 @@ td strong {
   margin-top: 22px;
   padding: 18px 20px;
   background: var(--surface);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  border-radius: var(--radius-control);
   font-size: 16px;
   line-height: 1.7;
   color: var(--ink);
