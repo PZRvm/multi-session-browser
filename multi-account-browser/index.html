@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log Into Multiple Accounts on the Same Website Simultaneously</title>
+  <meta name="description" content="Step-by-step guide to staying signed into multiple accounts on the same website at the same time without kicking accounts out or clearing cookies." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://pzrvm.github.io/multi-session-browser/multi-account-browser/" />
+  <link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/multi-account-browser/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/multi-account-browser/" />
+  <link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/multi-account-browser/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Multi Session Browser" />
+  <meta property="og:title" content="Log Into Multiple Accounts on the Same Website Simultaneously" />
+  <meta property="og:description" content="Step-by-step guide to staying signed into multiple accounts on the same website at the same time without kicking accounts out or clearing cookies." />
+  <meta property="og:url" content="https://pzrvm.github.io/multi-session-browser/multi-account-browser/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Log Into Multiple Accounts on the Same Website Simultaneously" />
+  <meta name="twitter:description" content="Step-by-step guide to staying signed into multiple accounts on the same website at the same time without kicking accounts out or clearing cookies." />
+  <meta name="twitter:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/multi-session-browser/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/multi-session-browser/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/multi-session-browser/styles.css" />
+  <script>
+    (function () {
+      document.documentElement.classList.add('js');
+      try {
+        var saved = localStorage.getItem('msb-site-theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How to Log Into Multiple Accounts on the Same Website Simultaneously","description":"Step-by-step guide to staying signed into multiple accounts on the same website at the same time without kicking accounts out or clearing cookies.","datePublished":"2026-12-14","dateModified":"2026-12-15","inLanguage":"en","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/multi-account-browser/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pzrvm.github.io/multi-session-browser/"},{"@type":"ListItem","position":2,"name":"Technical Guides","item":"https://pzrvm.github.io/multi-session-browser/guides/"},{"@type":"ListItem","position":3,"name":"How to Log Into Multiple Accounts on the Same Website Simultaneously","item":"https://pzrvm.github.io/multi-session-browser/multi-account-browser/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I open the same site in two panes side by side?","acceptedAnswer":{"@type":"Answer","text":"Yes for pages within a session via 1–4 pane split view, and across different accounts you can tear any session tab into a detached independent window and arrange them side by side."}},{"@type":"Question","name":"What happens if I import Chrome cookies into Session 1?","acceptedAnswer":{"@type":"Answer","text":"You see a dry-run preview first and explicitly choose how to resolve site conflicts (keep Chrome data vs. keep current session data). On macOS, Keychain authorization is requested to decrypt Chrome cookies."}}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/multi-session-browser/">
+        <img src="/multi-session-browser/assets/logo.png" alt="Multi Session Browser logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="/multi-session-browser/">Overview</a></li><li><a href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a></li><li><a href="/multi-session-browser/download/">Download</a></li><li><a href="/multi-session-browser/changelog/">Changelog</a></li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <a href="/multi-session-browser/multi-account-browser/" hreflang="en" lang="en" aria-current="true">English</a><a href="/multi-session-browser/zh-CN/multi-account-browser/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/multi-account-browser/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
+        </div>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle light or dark theme" title="Toggle light or dark theme" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+    <ul class="mobile-drawer-nav">
+      <li><a href="/multi-session-browser/">Overview</a></li><li><a href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a></li><li><a href="/multi-session-browser/download/">Download</a></li><li><a href="/multi-session-browser/changelog/">Changelog</a></li>
+      <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+    </ul>
+    <div class="mobile-drawer-langs" aria-label="Language switcher">
+      <a href="/multi-session-browser/multi-account-browser/" hreflang="en" lang="en" aria-current="true">English</a><a href="/multi-session-browser/zh-CN/multi-account-browser/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/multi-account-browser/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
+    </div>
+  </div>
+
+  <main id="main-content">
+    
+  <article>
+    <div class="container-narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/multi-session-browser/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/multi-session-browser/guides/">Technical Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>How to Log Into Multiple Accounts on the Same Website Simultaneously</span>
+      </nav>
+
+      <header class="article-header">
+        <h1>How to Log Into Multiple Accounts on the Same Website Simultaneously</h1>
+        <div class="article-meta">
+          <span>Multi Session Browser (multi-session-browser)</span>
+          <span>·</span>
+          <span>Updated: 2026-12-15</span>
+          <span>·</span>
+          <a href="/multi-session-browser/multi-account-browser/index.md">Read raw Markdown</a>
+          <span>·</span>
+          <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">Open source on GitHub ↗</a>
+        </div>
+        <div class="direct-answer">
+          To stay signed into multiple accounts on the same website simultaneously, run each login inside a separate storage partition rather than standard browser tabs. Multi Session Browser lets you open as many isolated sessions as needed in one sidebar and switch or split-view them without signing out.
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Whether you manage multiple SaaS tenants, test multiple user logins on one portal, or compare two dashboards side by side, each session holds its own independent authentication tokens.</p>
+
+        <figure class="article-figure">
+          <img src="/multi-session-browser/assets/demo/session-switching.en-US.webp" alt="Switching between two signed-in accounts on the same site in Multi Session Browser" width="1120" height="680" loading="lazy" />
+          <figcaption>Real recording showing Admin and Reviewer both logged into the same test site.</figcaption>
+        </figure>
+
+        <h2>Why opening a second tab signs out your first account</h2>
+            <p>Websites identify your login via HTTP cookies (such as session_id or JWT cookies) and browser localStorage/IndexedDB. Standard tabs on the same origin read and write the exact same cookie jar.</p><p>When you authenticate as a second user, the Set-Cookie header overwrites the first token. Multi Session Browser stops this at the Chromium partition layer.</p><h2>Importing an existing Chrome login into a session</h2>
+            <p>If one of your accounts is already signed in inside Google Chrome, you can use the built-in Chrome Import flow (dry-run preview first) to copy cookies, localStorage, history, or IndexedDB snapshots from a chosen Chrome profile into a target session.</p>
+
+        <h2>Step-by-step workflow</h2>
+        <ol>
+          <li>Open Multi Session Browser and create one session per account (e.g., Account A, Account B, Account C).</li><li>Optionally clone an existing session or import cookies/localStorage from a local Chrome profile.</li><li>Navigate to the same target URL in each session and sign in with distinct credentials.</li><li>Use the sidebar to switch instantly—or tear a tab out into a detached window / split view to watch multiple accounts live.</li>
+        </ol>
+
+        <h2>Real capabilities used</h2>
+        <ul>
+          <li>Unlimited local sessions with instant sidebar switching</li><li>Clone session metadata and optional per-session HTTP/SOCKS5 proxies</li><li>Chrome profile dry-run &amp; selective import (history, cookies, localStorage, IndexedDB)</li><li>1–4 pane split view within a session or detached multi-window layouts</li>
+        </ul>
+
+        <h2>Scope &amp; honest limitations</h2>
+        <ul>
+          <li>If a website enforces strict IP-based or server-side single-session limits by user ID, assign per-session proxies; client-side cookie isolation cannot override server-side single-device kick rules for the same account.</li><li>No browser fingerprint spoofing; platforms using aggressive Canvas/WebGL anti-bot checks will still see the same host hardware.</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list" style="margin-bottom:28px;">
+          <details class="faq-item" open>
+                <summary>Can I open the same site in two panes side by side?</summary>
+                <div class="faq-answer">Yes for pages within a session via 1–4 pane split view, and across different accounts you can tear any session tab into a detached independent window and arrange them side by side.</div>
+              </details><details class="faq-item">
+                <summary>What happens if I import Chrome cookies into Session 1?</summary>
+                <div class="faq-answer">You see a dry-run preview first and explicitly choose how to resolve site conflicts (keep Chrome data vs. keep current session data). On macOS, Keychain authorization is requested to decrypt Chrome cookies.</div>
+              </details>
+        </div>
+
+        <h2>Source code &amp; documentation references</h2>
+        <ul>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/sessions.ts" target="_blank" rel="noopener noreferrer"><code>src/main/sessions.ts</code></a> — src/main/sessions.ts (session lifecycle &amp; clone)</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/chromeImport" target="_blank" rel="noopener noreferrer"><code>src/main/browser/chromeImport</code></a> — src/main/browser/chromeImport/ (Chrome profile import)</li>
+        </ul>
+
+        <h2>Related technical guides</h2>
+               <ul>
+                 <li><a href="/multi-session-browser/cookie-isolation/">How to Isolate Cookies, localStorage, and IndexedDB Across Accounts</a> — Prevent cross-account cookie overwrite and localStorage pollution during web testing by isolating HttpOnly cookies, tokens, and IndexedDB per session.</li><li><a href="/multi-session-browser/multi-session-browser/">What Is a Multi-Session Browser?</a> — Learn what a multi-session browser is, how Electron persistent partitions isolate cookies and storage per session, and how QA engineers test parallel accounts.</li><li><a href="/multi-session-browser/sessionbox-alternative/">Multi Session Browser: A Free, Open-Source Alternative to SessionBox</a> — Compare Multi Session Browser vs SessionBox (One): MIT open source, unlimited local sessions, no monthly subscription, Chromium partition isolation, and F12 DevTools.</li>
+               </ul>
+
+        <div class="disclosure-box" style="margin-top:32px;">
+          <strong>Try this workflow locally</strong>
+          <p style="margin:6px 0 14px;">Download Multi Session Browser v1.3.2 (MIT open source) for macOS or Windows.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn btn-primary btn-sm" href="/multi-session-browser/download/">Download v1.3.2</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 10px;">
+            <img src="/multi-session-browser/assets/logo.png" alt="Multi Session Browser logo" width="24" height="24" />
+            <span>Multi Session Browser</span>
+          </div>
+          <p style="margin: 0; max-width: 340px;">Open-source multi-session isolation browser built with Electron 45, Chromium WebContentsView, React 19, and TypeScript. Local-first, zero telemetry, MIT licensed.</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">Product</p>
+          <ul>
+            <li><a href="/multi-session-browser/">Overview</a></li>
+            <li><a href="/multi-session-browser/download/">Download (v1.3.2)</a></li>
+            <li><a href="/multi-session-browser/changelog/">Changelog</a></li>
+            <li><a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">Key Guides</p>
+          <ul>
+            <li><a href="/multi-session-browser/multi-session-browser/">What Is a Multi-Session Browser?</a></li><li><a href="/multi-session-browser/session-isolation/">How Session Isolation Works</a></li><li><a href="/multi-session-browser/qa-testing-browser/">QA Multi-Account Testing</a></li><li><a href="/multi-session-browser/sessionbox-alternative/">SessionBox Alternative</a></li>
+            <li><a href="/multi-session-browser/guides/">Technical Guides →</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">AI &amp; Developer Links</p>
+          <ul>
+            <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
+            <li><a href="/multi-session-browser/llms.txt">llms.txt (AI Index)</a></li>
+            <li><a href="/multi-session-browser/llms-full.txt">llms-full.txt (Full Corpus)</a></li>
+            <li><a href="/multi-session-browser/sitemap.xml">sitemap.xml</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Multi Session Browser · multi-session-browser · Multi Session Browser</span>
+        <span>MIT License · Source-backed documentation · Built without tracking</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/multi-session-browser/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Role RBAC Testing — Test Admin &amp; User Roles Simultaneously</title>
+  <meta name="description" content="Test role-based access control (RBAC), approval workflows, and live multi-user interactions simultaneously using isolated sessions, detached windows, and split view." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://pzrvm.github.io/multi-session-browser/multi-role-testing/" />
+  <link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/multi-role-testing/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/multi-role-testing/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/multi-role-testing/" />
+  <link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/multi-role-testing/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Multi Session Browser" />
+  <meta property="og:title" content="Multi-Role RBAC Testing — Test Admin &amp; User Roles Simultaneously" />
+  <meta property="og:description" content="Test role-based access control (RBAC), approval workflows, and live multi-user interactions simultaneously using isolated sessions, detached windows, and split view." />
+  <meta property="og:url" content="https://pzrvm.github.io/multi-session-browser/multi-role-testing/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Multi-Role RBAC Testing — Test Admin &amp; User Roles Simultaneously" />
+  <meta name="twitter:description" content="Test role-based access control (RBAC), approval workflows, and live multi-user interactions simultaneously using isolated sessions, detached windows, and split view." />
+  <meta name="twitter:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/multi-session-browser/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/multi-session-browser/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/multi-session-browser/styles.css" />
+  <script>
+    (function () {
+      document.documentElement.classList.add('js');
+      try {
+        var saved = localStorage.getItem('msb-site-theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Test Admin, Reviewer, and User Roles Side by Side","description":"Test role-based access control (RBAC), approval workflows, and live multi-user interactions simultaneously using isolated sessions, detached windows, and split view.","datePublished":"2026-12-14","dateModified":"2026-12-15","inLanguage":"en","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/multi-role-testing/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pzrvm.github.io/multi-session-browser/"},{"@type":"ListItem","position":2,"name":"Technical Guides","item":"https://pzrvm.github.io/multi-session-browser/guides/"},{"@type":"ListItem","position":3,"name":"Test Admin, Reviewer, and User Roles Side by Side","item":"https://pzrvm.github.io/multi-session-browser/multi-role-testing/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I view two DIFFERENT accounts side by side on screen at the same time?","acceptedAnswer":{"@type":"Answer","text":"Yes! Drag a tab from Session 2 out into an independent window and place it next to the main window running Session 1. Both windows stay bound to their own isolated partitions."}},{"@type":"Question","name":"What happens to my split layout when I restart the app?","acceptedAnswer":{"@type":"Answer","text":"Split layouts (up to 4 panes, divider ratios clamped between 25% and 75%, and open tabs) are persisted per session and restored on restart."}}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/multi-session-browser/">
+        <img src="/multi-session-browser/assets/logo.png" alt="Multi Session Browser logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="/multi-session-browser/">Overview</a></li><li><a href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a></li><li><a href="/multi-session-browser/download/">Download</a></li><li><a href="/multi-session-browser/changelog/">Changelog</a></li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <a href="/multi-session-browser/multi-role-testing/" hreflang="en" lang="en" aria-current="true">English</a><a href="/multi-session-browser/zh-CN/multi-role-testing/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/multi-role-testing/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
+        </div>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle light or dark theme" title="Toggle light or dark theme" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+    <ul class="mobile-drawer-nav">
+      <li><a href="/multi-session-browser/">Overview</a></li><li><a href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a></li><li><a href="/multi-session-browser/download/">Download</a></li><li><a href="/multi-session-browser/changelog/">Changelog</a></li>
+      <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+    </ul>
+    <div class="mobile-drawer-langs" aria-label="Language switcher">
+      <a href="/multi-session-browser/multi-role-testing/" hreflang="en" lang="en" aria-current="true">English</a><a href="/multi-session-browser/zh-CN/multi-role-testing/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/multi-role-testing/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
+    </div>
+  </div>
+
+  <main id="main-content">
+    
+  <article>
+    <div class="container-narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/multi-session-browser/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/multi-session-browser/guides/">Technical Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>Test Admin, Reviewer, and User Roles Side by Side</span>
+      </nav>
+
+      <header class="article-header">
+        <h1>Test Admin, Reviewer, and User Roles Side by Side</h1>
+        <div class="article-meta">
+          <span>Multi Session Browser (multi-session-browser)</span>
+          <span>·</span>
+          <span>Updated: 2026-12-15</span>
+          <span>·</span>
+          <a href="/multi-session-browser/multi-role-testing/index.md">Read raw Markdown</a>
+          <span>·</span>
+          <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">Open source on GitHub ↗</a>
+        </div>
+        <div class="direct-answer">
+          To test Admin, Reviewer, and standard User roles simultaneously, open each role in its own isolated session in Multi Session Browser. You can switch roles in one click, tear out a session tab into a detached window for side-by-side comparison, or use 1–4 pane split view within a session.
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Permission bugs happen in the gap between roles: what an Admin revokes, what a Reviewer still sees cached, and what a standard User can still trigger via stale API calls.</p>
+
+        <figure class="article-figure">
+          <img src="/multi-session-browser/assets/demo/session-switching.en-US.webp" alt="Admin and Reviewer sessions running concurrently on the same QA test site" width="1120" height="680" loading="lazy" />
+          <figcaption>Switch between Admin and Reviewer without re-authenticating or losing open routes.</figcaption>
+        </figure>
+
+        <h2>Testing approval &amp; revocation flows end to end</h2>
+            <p>Keep Session 1 signed in as Admin, Session 2 as Reviewer, and Session 3 as Standard User. Trigger an action in Session 3, immediately inspect the queue in Session 2, and verify permission enforcement or audit logs in Session 1.</p><p>Need to watch two windows side by side? Drag any session’s tab out into a detached window—it keeps its own partition and can be merged back into the main window anytime.</p><h2>Comparing multiple views inside one session with Split View</h2>
+            <p>Introduced in v1.2.0 and refined in v1.3.1, in-session Split View lets you divide the browser canvas into 2, 3, or 4 panes (horizontal, vertical, or 2×2 quad) to monitor multiple dashboards, logs, and routes simultaneously under the same authenticated role.</p>
+
+        <h2>Step-by-step workflow</h2>
+        <ol>
+          <li>Create three named sessions: Admin, Reviewer, and Member.</li><li>Sign into the same application in each session with its respective role account.</li><li>Optionally drag Reviewer’s tab out into a detached window to view Admin and Reviewer side by side.</li><li>Within Admin’s session, click the Split View button to open Settings and Audit Log panes side by side.</li><li>Use F12 on any role to verify 401/403 status codes and isolated token claims.</li>
+        </ol>
+
+        <h2>Real capabilities used</h2>
+        <ul>
+          <li>Instant switching across role sessions with zero reload</li><li>Detached independent windows that preserve session partition &amp; F12 DevTools</li><li>In-session 1–4 pane Split View with drag-to-split targets &amp; resizable dividers</li><li>In-page Chrome-style floating find bar (Ctrl/Cmd+F) scoped per pane</li>
+        </ul>
+
+        <h2>Scope &amp; honest limitations</h2>
+        <ul>
+          <li>Split panes inside a single session share that session’s partition (ideal for viewing 2–4 pages as the same role); to view two different accounts side by side on screen at once, detach one session tab into an independent window.</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list" style="margin-bottom:28px;">
+          <details class="faq-item" open>
+                <summary>Can I view two DIFFERENT accounts side by side on screen at the same time?</summary>
+                <div class="faq-answer">Yes! Drag a tab from Session 2 out into an independent window and place it next to the main window running Session 1. Both windows stay bound to their own isolated partitions.</div>
+              </details><details class="faq-item">
+                <summary>What happens to my split layout when I restart the app?</summary>
+                <div class="faq-answer">Split layouts (up to 4 panes, divider ratios clamped between 25% and 75%, and open tabs) are persisted per session and restored on restart.</div>
+              </details>
+        </div>
+
+        <h2>Source code &amp; documentation references</h2>
+        <ul>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/splitPicker.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/splitPicker.ts</code></a> — src/main/browser/splitPicker.ts (1–4 pane split view)</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/windows.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/windows.ts</code></a> — src/main/browser/windows.ts (detached windows)</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/book/changelogs/2026-12/release-notes-v1.2.0.md" target="_blank" rel="noopener noreferrer"><code>book/changelogs/2026-12/release-notes-v1.2.0.md</code></a> — book/changelogs/2026-12/release-notes-v1.2.0.md</li>
+        </ul>
+
+        <h2>Related technical guides</h2>
+               <ul>
+                 <li><a href="/multi-session-browser/qa-testing-browser/">Multi-Account QA Testing Workflow &amp; Bug Evidence Capture</a> — How QA engineers use Multi Session Browser for exploratory testing, concurrent role checks, per-session proxy routing, and instant screenshot/recording evidence.</li><li><a href="/multi-session-browser/multi-account-browser/">How to Log Into Multiple Accounts on the Same Website Simultaneously</a> — Step-by-step guide to staying signed into multiple accounts on the same website at the same time without kicking accounts out or clearing cookies.</li><li><a href="/multi-session-browser/developer-testing/">Frontend Development &amp; Multi-User Debugging Practice</a> — Debug OAuth, CSRF, WebSockets, localStorage, and multi-tenant APIs across concurrent users with F12 session-bound DevTools and 1–4 pane split view.</li>
+               </ul>
+
+        <div class="disclosure-box" style="margin-top:32px;">
+          <strong>Try this workflow locally</strong>
+          <p style="margin:6px 0 14px;">Download Multi Session Browser v1.3.2 (MIT open source) for macOS or Windows.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn btn-primary btn-sm" href="/multi-session-browser/download/">Download v1.3.2</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 10px;">
+            <img src="/multi-session-browser/assets/logo.png" alt="Multi Session Browser logo" width="24" height="24" />
+            <span>Multi Session Browser</span>
+          </div>
+          <p style="margin: 0; max-width: 340px;">Open-source multi-session isolation browser built with Electron 45, Chromium WebContentsView, React 19, and TypeScript. Local-first, zero telemetry, MIT licensed.</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">Product</p>
+          <ul>
+            <li><a href="/multi-session-browser/">Overview</a></li>
+            <li><a href="/multi-session-browser/download/">Download (v1.3.2)</a></li>
+            <li><a href="/multi-session-browser/changelog/">Changelog</a></li>
+            <li><a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">Key Guides</p>
+          <ul>
+            <li><a href="/multi-session-browser/multi-session-browser/">What Is a Multi-Session Browser?</a></li><li><a href="/multi-session-browser/session-isolation/">How Session Isolation Works</a></li><li><a href="/multi-session-browser/qa-testing-browser/">QA Multi-Account Testing</a></li><li><a href="/multi-session-browser/sessionbox-alternative/">SessionBox Alternative</a></li>
+            <li><a href="/multi-session-browser/guides/">Technical Guides →</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">AI &amp; Developer Links</p>
+          <ul>
+            <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
+            <li><a href="/multi-session-browser/llms.txt">llms.txt (AI Index)</a></li>
+            <li><a href="/multi-session-browser/llms-full.txt">llms-full.txt (Full Corpus)</a></li>
+            <li><a href="/multi-session-browser/sitemap.xml">sitemap.xml</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Multi Session Browser · multi-session-browser · Multi Session Browser</span>
+        <span>MIT License · Source-backed documentation · Built without tracking</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/multi-session-browser/app.js" defer></script>
+</body>
+</html>

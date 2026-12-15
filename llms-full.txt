@@ -1,0 +1,1402 @@
+# Multi Session Browser (multi-session-browser / 多会话浏览器)
+
+> Experimental AI reading index (`llms.txt`). Provided as a structured plain-text entry point for LLM retrieval and citation; inclusion here does not guarantee indexing or ranking in any search engine. All facts below are grounded in repository source code (`PZRvm/multi-session-browser`).
+
+- **Canonical Website (EN)**: https://pzrvm.github.io/multi-session-browser/
+- **Simplified Chinese Website**: https://pzrvm.github.io/multi-session-browser/zh-CN/
+- **Traditional Chinese Website**: https://pzrvm.github.io/multi-session-browser/zh-TW/
+- **GitHub Repository**: https://github.com/PZRvm/multi-session-browser
+- **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+- **License**: MIT License
+- **Tech Stack**: Electron 45, Chromium WebContentsView, React 19, Ant Design 6, Zustand 5, TypeScript 5.9
+
+## Core Identity & Product Summary
+
+Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / `多会话测试浏览器`) is a free, open-source, local-first desktop multi-account browser built primarily for QA engineers and web developers. Every session runs in its own isolated Chromium persistent partition (`session.fromPartition('persist:sess-<id>')` in `src/main/browser/registry.ts`), keeping cookies, localStorage, sessionStorage, IndexedDB, cache, and optional HTTP/SOCKS5 proxies completely separated so multiple roles (e.g., Admin, Reviewer, Customer) can stay signed in on the same website simultaneously. Pressing `F12` opens native Chromium DevTools bound 1:1 to the active session.
+
+## Explicit Boundaries (What It Does NOT Do)
+
+- **No browser fingerprint spoofing / anti-detect evasion**: Does NOT spoof Canvas, WebGL, fonts, or hardware fingerprints (unlike commercial anti-detect browsers such as GoLogin or Multilogin).
+- **No cloud sync, accounts, or telemetry**: 100% local storage under `<userData>/Partitions/sess-<id>` and `<userData>/sessions.json`.
+- **Platform binaries**: Prebuilt installers ship for macOS (Apple Silicon arm64 & Intel x64, ad-hoc signed, Sparkle EdDSA updates) and Windows (x64 NSIS, unsigned, electron-updater). Linux requires building from source (`npm run build:linux`).
+- **Proxy credentials note**: Per-session proxy credentials are stored locally in plain JSON inside `sessions.json`.
+
+## Core Downloads (v1.3.2)
+
+- [macOS (Apple Silicon) (arm64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-arm64.dmg)
+- [macOS (Intel) (x64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-x64.dmg)
+- [Windows (64-bit) (x64 · NSIS Setup)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-win-x64-setup.exe)
+- [SHA-256 Checksums (SHA256SUMS.txt)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/SHA256SUMS.txt)
+
+## Technical Guides (Markdown Mirrors)
+
+### English
+- [What Is a Multi-Session Browser?](https://pzrvm.github.io/multi-session-browser/multi-session-browser/index.md): A multi-session browser (多会话浏览器) is a desktop browser that gives each session its own isolated cookie jar, localStorage, IndexedDB, cache, and optional network proxy—allowing multiple accounts on the same website to stay signed in simultaneously inside one application.
+- [How to Log Into Multiple Accounts on the Same Website Simultaneously](https://pzrvm.github.io/multi-session-browser/multi-account-browser/index.md): To stay signed into multiple accounts on the same website simultaneously, run each login inside a separate storage partition rather than standard browser tabs. Multi Session Browser lets you open as many isolated sessions as needed in one sidebar and switch or split-view them without signing out.
+- [How Browser Session Isolation Works](https://pzrvm.github.io/multi-session-browser/session-isolation/index.md): Browser session isolation works by giving every session a separate Chromium storage partition (persist:sess-<id>) in the Electron main process, rather than patching document.cookie in JavaScript. Each partition maintains independent SQLite cookie stores, caches, service workers, and network proxy stacks.
+- [How to Isolate Cookies, localStorage, and IndexedDB Across Accounts](https://pzrvm.github.io/multi-session-browser/cookie-isolation/index.md): To isolate cookies, localStorage, and IndexedDB across accounts reliably, every account must run inside a separate Chromium storage partition. Multi Session Browser automatically stores HttpOnly cookies, JWTs in localStorage, and IndexedDB databases in isolated per-session directories.
+- [Multi-Account QA Testing Workflow & Bug Evidence Capture](https://pzrvm.github.io/multi-session-browser/qa-testing-browser/index.md): QA engineers use Multi Session Browser to keep multiple test personas logged in inside a single workspace sidebar, inspect failing API requests per account with F12, and capture annotated screenshots or screen recordings directly to disk.
+- [Test Admin, Reviewer, and User Roles Side by Side](https://pzrvm.github.io/multi-session-browser/multi-role-testing/index.md): To test Admin, Reviewer, and standard User roles simultaneously, open each role in its own isolated session in Multi Session Browser. You can switch roles in one click, tear out a session tab into a detached window for side-by-side comparison, or use 1–4 pane split view within a session.
+- [Multi Session Browser: A Free, Open-Source Alternative to SessionBox](https://pzrvm.github.io/multi-session-browser/sessionbox-alternative/index.md): Multi Session Browser is a free, MIT-licensed open-source desktop alternative to SessionBox for software testers, developers, and multi-account users who want unlimited isolated Chromium sessions, local persistence, per-session proxies, and native F12 DevTools without a paid subscription.
+- [A Chromium Desktop Alternative to Firefox Multi-Account Containers](https://pzrvm.github.io/multi-session-browser/firefox-containers-alternative/index.md): Multi Session Browser brings Firefox Multi-Account Containers’ isolated-session workflow to a dedicated Chromium 140+ (Electron 45) desktop browser—adding workspace filtering, per-session HTTP/SOCKS5 proxies, 1–4 pane split view, and session-bound F12 DevTools.
+- [Browser Profiles vs. Isolated Sessions & Workspaces](https://pzrvm.github.io/multi-session-browser/browser-profile-management/index.md): Traditional Chrome Profiles force every account into a separate OS window with duplicated toolbars and clunky switching. Multi Session Browser replaces sprawling profile windows with a single sidebar of persistent sessions organized into Workspaces—while still isolating storage like separate profiles.
+- [Frontend Development & Multi-User Debugging Practice](https://pzrvm.github.io/multi-session-browser/developer-testing/index.md): Frontend and full-stack developers use Multi Session Browser to test localhost and staging apps with multiple simultaneous user identities, inspect per-session Network/Application panels via F12, and keep separate DevTools window layouts per session.
+- [Local-First Data Storage, Privacy & Security Boundaries](https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/index.md): Multi Session Browser stores all session partitions, browsing history, workspaces, and settings locally on your machine with zero cloud sync, zero user accounts, and zero telemetry. Removing a session deletes its partition directory from disk.
+
+### 简体中文
+- [什么是多会话浏览器？原理、架构与测试价值解析](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-session-browser/index.md): 多会话浏览器（Multi Session Browser）是一种在单个桌面应用内为每个会话分配独立 Cookie、localStorage、IndexedDB、缓存与网络代理的专用浏览器，使同一网站上的多个账号能够长期同时保持登录状态而不互相挤下线。
+- [如何在一个浏览器中同时登录同一网站的多个账号？](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/index.md): 想在一个浏览器里同时登录同一网站的多个账号，必须让每个账号拥有独立的 Chromium 存储分区，而不是共用普通标签页。使用多会话测试浏览器，只需在左侧栏新建对应数量的会话即可同时保持多账号长期在线。
+- [浏览器会话隔离的工作原理：Electron 分区与视图模型](https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/index.md): 浏览器会话隔离的底层关键在于由主进程为每个会话分配独立的 Electron 持久化分区（persist:sess-<id>），并由 WebContentsView 承载网页渲染，在 Chromium 存储与网络层实现原生隔离，而非脆弱的 JS 注入劫持。
+- [如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？](https://pzrvm.github.io/multi-session-browser/zh-CN/cookie-isolation/index.md): 现代 Web 应用同时依赖 HttpOnly Cookie、localStorage 中的 Token 与 IndexedDB 本地缓存，单一清理或仅靠 JS 隔离必定漏网。最可靠的方法是在独立 Chromium 分区中运行每个账号，使三类存储从物理目录层面彻底隔离。
+- [软件测试人员（QA）如何高效进行多账号并发测试？](https://pzrvm.github.io/multi-session-browser/zh-CN/qa-testing-browser/index.md): 软件测试人员可以利用多会话测试浏览器将不同测试环境与账号按工作区分组，在一个窗口内并行挂起多个账号，借助单会话 HTTP/SOCKS5 代理验证地域或白名单规则，并用 F12 DevTools、截图编辑器与录屏快速沉淀缺陷证据。
+- [如何同时测试管理员、审核员与普通用户等多角色权限？](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-role-testing/index.md): 要同时测试管理员、审核员与普通用户角色，只需在多会话测试浏览器中为每个角色建立独立会话并保持登录态；如需同屏对照两个不同账号的界面变化，可把其中一个会话标签拖出为独立窗口并排查看。
+- [SessionBox 免费开源替代方案——Multi Session Browser 全面对比](https://pzrvm.github.io/multi-session-browser/zh-CN/sessionbox-alternative/index.md): 如果你在寻找免费开源的 SessionBox 替代品，Multi Session Browser 提供了无会话数量限制的 Chromium 物理分区隔离、纯本地数据持久化、单会话代理、1–4 窗格分栏以及 F12 专属 DevTools——MIT 开源协议，无需任何订阅费用。
+- [Firefox Containers 替代方案：基于 Chromium 内核的多会话桌面工作台](https://pzrvm.github.io/multi-session-browser/zh-CN/firefox-containers-alternative/index.md): Multi Session Browser 为习惯 Firefox Multi-Account Containers（多账号容器）的测试与开发人员提供了基于 Chromium（Electron 45）的独立桌面替代方案，补充了工作区分组、单会话代理、1–4 窗格分栏与 Chrome 登录态导入能力。
+- [浏览器配置文件（Profile）与独立会话、工作区管理对比](https://pzrvm.github.io/multi-session-browser/zh-CN/browser-profile-management/index.md): Chrome 多用户配置文件会把每个账号拆成独立桌面窗口，在多角色测试时导致窗口泛滥与切换低效；而 Multi Session Browser 将每个物理隔离分区抽象为轻量会话，并支持按工作区分类过滤，同时具备单窗口集中管理与按需拖出独立窗口的灵活性。
+- [前端开发与多用户调试实践：F12 专属 DevTools 与分栏联调](https://pzrvm.github.io/multi-session-browser/zh-CN/developer-testing/index.md): 前端开发在联调多租户权限、OAuth 回跳、CSRF 校验或 WebSocket 双端推送时，可以利用多会话测试浏览器在同一工作台打开多个本地开发身份，通过 F12 一键唤起绑定当前会话的原生 DevTools 并自动记忆浮动窗几何状态。
+- [多会话浏览器的数据存储位置、隐私保护与安全边界说明](https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/index.md): 多会话测试浏览器坚持 100% 本地优先架构：所有会话 Cookie、缓存、历史记录与配置文件都只存储在你电脑本地的 Electron userData 目录中，无注册账号、无云同步、无埋点遥测；删除会话会彻底清除对应分区目录。
+
+## Full Corpus
+- [llms-full.txt](https://pzrvm.github.io/multi-session-browser/llms-full.txt): Consolidated technical reference, factual competitor comparison table, FAQs, and full guide texts.
+
+---
+
+# Factual Competitor Comparison
+
+| Tool | Isolation Mechanism | DevTools Binding | Fingerprint Spoofing | License / Pricing | Best Fit |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Multi Session Browser (PZRvm) | Chromium persist:sess-<id> partitions + 1–4 pane split view | F12 bound 1:1 to active session | No (honest standard Chromium) | 100% Free · MIT Open Source | QA testing, multi-role workflows, frontend debugging |
+| Plain Browser / Incognito | Shared across tabs; incognito loses state on close | Window-level only | No | Free (built-in) | Single-account quick checks |
+| Chrome Multiple Profiles | Separate OS windows per profile; heavy switching | Open manually per window | No | Free (built-in) | Separated personal vs. work environments |
+| Firefox Multi-Account Containers | Per-container cookie jars inside Firefox | Standard Firefox DevTools | No | Free · Open Source (Mozilla) | Casual multi-login inside Firefox |
+| SessionBox (One) | Tab/app session containers & proxy routing | Host browser DevTools | Limited / basic | Freemium · Paid ~$12–$60+/mo | Extension-centric commercial multi-login |
+| GoLogin / Multilogin | Cloud/local profiles with custom browser cores | Standard / automation APIs | Yes (Canvas, WebGL, hardware spoofing) | Commercial · ~$9–$200+/mo | Ad accounts, scraping & anti-detect evasion |
+
+# Frequently Asked Questions (EN)
+
+## Is Multi Session Browser an anti-detect or fingerprint spoofing browser?
+
+No. Multi Session Browser isolates cookies, localStorage, IndexedDB, cache, and optional per-session proxies for QA testing and development. It does not spoof Canvas, WebGL, fonts, or hardware fingerprints.
+
+## How is it different from Incognito or Chrome Profiles?
+
+Incognito windows share one incognito jar and wipe everything on close. Chrome Profiles force separate full browser windows with heavy switching. Multi Session Browser keeps every persistent session in a single focused sidebar with instant switching, 1–4 pane split view, and session-bound F12 DevTools.
+
+## Are logins preserved after restarting the app?
+
+Yes. Each session uses a persistent Chromium partition (persist:sess-<id>), and open tabs, active sessions, workspaces, and split layouts are restored automatically on relaunch.
+
+## Can I assign a different proxy to each test account?
+
+Yes. Each session supports its own HTTP or SOCKS5 proxy (with optional username/password auth) and a built-in one-click exit-IP verification check.
+
+## Is it completely free and open source?
+
+Yes. Licensed under the MIT License with full source code on GitHub (PZRvm/multi-session-browser). No account limits, no paywalls, and no subscription tiers.
+
+# 常见问题 (简体中文)
+
+## 多会话测试浏览器是反检测或指纹浏览器吗？
+
+不是。本项目专注于软件测试与多账号并行调试，提供 Cookie、localStorage、IndexedDB、缓存与单会话代理隔离，不修改 Canvas、WebGL 或硬件指纹参数。
+
+## 它和无痕模式、Chrome 多 Profile 有什么区别？
+
+无痕窗口之间仍可能共享同一份无痕存储且关闭即清；Chrome 多 Profile 需要反复切换多个独立窗口。本项目在一个安静侧栏内集中管理所有持久化会话，支持瞬间切换、1–4 窗格分栏与 F12 会话绑定 DevTools。
+
+## 重启软件后登录态和打开的页面还在吗？
+
+在的。每个会话绑定持久化分区 persist:sess-<id>，会话、工作区、标签页和分栏布局会在重启后完整恢复。
+
+## 能给不同会话配置不同的代理 IP 吗？
+
+可以。每个会话可单独配置 HTTP 或 SOCKS5 代理（支持账号密码认证），并内置一键出口 IP 探测验证。
+
+## 软件免费吗？有没有账号数量限制？
+
+完全免费开源（MIT 许可证），源码托管于 GitHub（PZRvm/multi-session-browser），无会话数量限制，无订阅付费墙。
+
+---
+
+# Complete Technical Guides (English)
+
+# What Is a Multi-Session Browser?
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/multi-session-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+A multi-session browser (多会话浏览器) is a desktop browser that gives each session its own isolated cookie jar, localStorage, IndexedDB, cache, and optional network proxy—allowing multiple accounts on the same website to stay signed in simultaneously inside one application.
+
+Instead of juggling incognito windows or opening separate browser binaries, Multi Session Browser binds every sidebar session to a dedicated Chromium storage partition (persist:sess-<id>) and pairs it with F12 session-bound DevTools.
+
+## Why standard browsers break multi-account workflows
+
+Standard browsers store cookies and web storage in one shared profile directory. Signing into Account B on the same domain overwrites the session cookie of Account A, immediately kicking Account A out or mixing state across tabs.
+
+Incognito mode only creates one temporary shared jar that evaporates when closed, while Chrome Profiles split every account into heavy separate OS windows.
+
+## How Multi Session Browser solves this cleanly
+
+Multi Session Browser (PZRvm/multi-session-browser) is an MIT-licensed Electron 45 desktop app. Its main process allocates a unique Chromium partition string per session via session.fromPartition("persist:sess-<id>"), ensuring zero storage overlap on disk.
+
+Each session supports multiple tabs, 1–4 pane split view, optional HTTP/SOCKS5 proxies, Chrome data import, and native F12 DevTools bound 1:1 to the active page.
+
+## Step-by-Step Workflow
+
+1. Download and launch Multi Session Browser on macOS or Windows.
+2. Sign into your first account (for example, Admin) in Session 1.
+3. Click "+ New session" in the left sidebar and double-click to rename it (for example, Reviewer).
+4. Open the same URL in Session 2 and sign into the second account—both sessions stay online independently.
+5. Press F12 anytime to inspect Network, Cookies, and Application storage for the currently active session.
+
+## Real Capabilities Used
+
+- Per-session Chromium partition isolation (persist:sess-<id>)
+- Workspace grouping and drag-to-reorder session sidebar
+- Automatic session, tab, and split-pane restoration across restarts
+- 100% local persistence with zero cloud dependency or telemetry
+
+## Scope & Limitations
+
+- Not an anti-detect browser: does not spoof Canvas, WebGL, fonts, or hardware fingerprints.
+- Prebuilt binaries target macOS (arm64/x64) and Windows (x64); Linux requires building from source.
+
+## FAQ
+
+### Does a multi-session browser require separate browser installations?
+
+No. Every session shares the same Chromium runtime inside one Electron application while keeping each session storage directory physically separate under Partitions/sess-<id>.
+
+### Who benefits most from Multi Session Browser?
+
+QA engineers testing multi-role permissions, frontend developers debugging auth/WebSockets, and operators who need multiple accounts open cleanly on the same site.
+
+## Source References
+
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts (partition allocation) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `src/main/store.ts` — src/main/store.ts (atomic sessions.json persistence) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/store.ts)
+- `PRODUCT.md` — PRODUCT.md (product principles & scope) (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+# How to Log Into Multiple Accounts on the Same Website Simultaneously
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/multi-account-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+To stay signed into multiple accounts on the same website simultaneously, run each login inside a separate storage partition rather than standard browser tabs. Multi Session Browser lets you open as many isolated sessions as needed in one sidebar and switch or split-view them without signing out.
+
+Whether you manage multiple SaaS tenants, test multiple user logins on one portal, or compare two dashboards side by side, each session holds its own independent authentication tokens.
+
+## Why opening a second tab signs out your first account
+
+Websites identify your login via HTTP cookies (such as session_id or JWT cookies) and browser localStorage/IndexedDB. Standard tabs on the same origin read and write the exact same cookie jar.
+
+When you authenticate as a second user, the Set-Cookie header overwrites the first token. Multi Session Browser stops this at the Chromium partition layer.
+
+## Importing an existing Chrome login into a session
+
+If one of your accounts is already signed in inside Google Chrome, you can use the built-in Chrome Import flow (dry-run preview first) to copy cookies, localStorage, history, or IndexedDB snapshots from a chosen Chrome profile into a target session.
+
+## Step-by-Step Workflow
+
+1. Open Multi Session Browser and create one session per account (e.g., Account A, Account B, Account C).
+2. Optionally clone an existing session or import cookies/localStorage from a local Chrome profile.
+3. Navigate to the same target URL in each session and sign in with distinct credentials.
+4. Use the sidebar to switch instantly—or tear a tab out into a detached window / split view to watch multiple accounts live.
+
+## Real Capabilities Used
+
+- Unlimited local sessions with instant sidebar switching
+- Clone session metadata and optional per-session HTTP/SOCKS5 proxies
+- Chrome profile dry-run & selective import (history, cookies, localStorage, IndexedDB)
+- 1–4 pane split view within a session or detached multi-window layouts
+
+## Scope & Limitations
+
+- If a website enforces strict IP-based or server-side single-session limits by user ID, assign per-session proxies; client-side cookie isolation cannot override server-side single-device kick rules for the same account.
+- No browser fingerprint spoofing; platforms using aggressive Canvas/WebGL anti-bot checks will still see the same host hardware.
+
+## FAQ
+
+### Can I open the same site in two panes side by side?
+
+Yes for pages within a session via 1–4 pane split view, and across different accounts you can tear any session tab into a detached independent window and arrange them side by side.
+
+### What happens if I import Chrome cookies into Session 1?
+
+You see a dry-run preview first and explicitly choose how to resolve site conflicts (keep Chrome data vs. keep current session data). On macOS, Keychain authorization is requested to decrypt Chrome cookies.
+
+## Source References
+
+- `src/main/sessions.ts` — src/main/sessions.ts (session lifecycle & clone) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/sessions.ts)
+- `src/main/browser/chromeImport` — src/main/browser/chromeImport/ (Chrome profile import) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/chromeImport)
+
+# How Browser Session Isolation Works
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/session-isolation/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Browser session isolation works by giving every session a separate Chromium storage partition (persist:sess-<id>) in the Electron main process, rather than patching document.cookie in JavaScript. Each partition maintains independent SQLite cookie stores, caches, service workers, and network proxy stacks.
+
+JavaScript-level tab isolation can leak through SharedWorkers, Service Workers, IndexedDB, or HttpOnly cookies. Native Chromium partitions isolate everything below the renderer layer.
+
+## Why partition-level isolation beats JS cookie wrappers
+
+Browser extensions that emulate multi-login by rewriting document.cookie cannot cleanly intercept HttpOnly cookies without fragile header mutation, and often share IndexedDB, BroadcastChannel, or Service Worker scopes across tabs.
+
+In Multi Session Browser, registry.ts maps each validated session ID to session.fromPartition("persist:sess-" + id). Chromium itself isolates the entire storage tree under <userData>/Partitions/sess-<id>.
+
+## Process boundaries: Main, Preload, Renderer, and WebContentsView
+
+The React 19 UI renders only the chrome (sidebar, workspace picker, tab strip, omnibox) and communicates through a strict contextBridge (src/preload/). Web pages never run inside the renderer DOM—they mount in main-process-managed WebContentsView instances.
+
+When you permanently delete a session, the main process closes views, retires extension sessions, clears registry references, and wipes the partition directory so no stale data lingers.
+
+## Step-by-Step Workflow
+
+1. Main process validates session IDs and derives partition string persist:sess-<id>.
+2. TabManager lazily creates WebContentsView panes bound to that partition.
+3. SessionProxyEngine applies session-specific proxyRules (prioritizing manual proxy over extensions).
+4. store.mutateSnapshot atomically writes sessions, tabs, workspaces, and split trees to sessions.json.
+
+## Real Capabilities Used
+
+- True Chromium partition isolation for HttpOnly cookies, Cache, IndexedDB, and Workers
+- Strict renderer isolation (no Node/Electron access in UI or web pages)
+- Clean session teardown and partition directory cleanup on deletion
+- Resilient schema migration (v1 through v6) with downgrade protection
+
+## Scope & Limitations
+
+- Session isolation separates storage and network proxy configuration, not OS hardware metrics or GPU/Canvas rendering.
+- Extension runtime state is isolated per session partition, while installed extension packages are managed globally.
+
+## FAQ
+
+### Why does Multi Session Browser use WebContentsView instead of BrowserView or iframe?
+
+BrowserView is deprecated in modern Electron, and iframes suffer from X-Frame-Options/CSP blocks and shared session jars. WebContentsView is Electron 45’s native multi-pane view primitive.
+
+### Can two sessions accidentally share a Service Worker?
+
+No. Service Workers are scoped inside each Electron Session partition, so Session A’s Service Worker never intercepts requests from Session B.
+
+## Source References
+
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `src/main/browser/manager.ts` — src/main/browser/manager.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/manager.ts)
+- `book/guidelines/architecture.md` — book/guidelines/architecture.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/guidelines/architecture.md)
+
+# How to Isolate Cookies, localStorage, and IndexedDB Across Accounts
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/cookie-isolation/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+To isolate cookies, localStorage, and IndexedDB across accounts reliably, every account must run inside a separate Chromium storage partition. Multi Session Browser automatically stores HttpOnly cookies, JWTs in localStorage, and IndexedDB databases in isolated per-session directories.
+
+Modern SPAs rarely rely on cookies alone—they mix HttpOnly refresh cookies, access tokens in localStorage, and offline state in IndexedDB. Partial isolation breaks apps; partition isolation handles all three.
+
+## Where modern auth state hides (and why clearing cookies isn’t enough)
+
+Clearing only document.cookie leaves behind HttpOnly cookies, localStorage keys, sessionStorage flags, and IndexedDB auth caches (used heavily by Firebase, MSAL, and modern OAuth SDKs).
+
+Because Multi Session Browser assigns each session its own Partitions/sess-<id> root, Chromium stores Cookies SQLite files, Local Storage LevelDB, and IndexedDB directories completely separately.
+
+## Inspecting each account’s storage with F12
+
+Press F12 inside any session to open the Application tab of Chrome DevTools for that exact session. You can inspect, edit, or wipe Cookies and localStorage for Account B without touching Account A.
+
+## Step-by-Step Workflow
+
+1. Create distinct sessions for each test identity.
+2. Open the target web app in Session 1 and authenticate.
+3. Press F12 → Application → Cookies / Local Storage to confirm tokens belong only to Session 1.
+4. Switch to Session 2 and load the same URL—Application storage is completely empty until you sign in as Account 2.
+
+## Real Capabilities Used
+
+- Full isolation of HttpOnly & JS cookies, localStorage, sessionStorage, and IndexedDB
+- 1:1 session-bound DevTools Application panel via F12
+- Chrome Profile import supporting Cookies, localStorage, and IndexedDB site snapshots
+- Clean deletion of partition storage when a session is removed
+
+## Scope & Limitations
+
+- Importing IndexedDB snapshots from Chrome checks schema compatibility and replaces site-level data atomically rather than merging individual keys.
+- On Windows, Chrome App-Bound Encrypted cookie records are not supported during Chrome import (honestly skipped and counted).
+
+## FAQ
+
+### Does clearing cache in one session affect my other sessions?
+
+No. DevTools actions and site data changes inside Session A only affect Session A’s partition.
+
+### Are HttpOnly and SameSite cookies isolated too?
+
+Yes. Because isolation operates at the Chromium network & cookie-store layer, HttpOnly, Secure, and SameSite attributes work identically to standard Chrome.
+
+## Source References
+
+- `src/main/browser/chromeImport` — src/main/browser/chromeImport/ (cookie & IndexedDB import) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/chromeImport)
+- `src/main/browser/devtools.ts` — src/main/browser/devtools.ts (F12 session DevTools) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts)
+
+# Multi-Account QA Testing Workflow & Bug Evidence Capture
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/qa-testing-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+QA engineers use Multi Session Browser to keep multiple test personas logged in inside a single workspace sidebar, inspect failing API requests per account with F12, and capture annotated screenshots or screen recordings directly to disk.
+
+Manual and exploratory QA shouldn’t require three different browsers and a folder full of incognito windows. Keep your entire test matrix organized in workspaces.
+
+## Organizing test matrices with Workspaces
+
+Group sessions by project, sprint, or environment (for example, "Staging RBAC", "Prod Smoke", "Tenant B") using the top-left Workspace switcher with instant text filtering.
+
+Each session shows a two-line row: the session name and an editable account note (or live page title), making it easy to identify "Admin - tenant1" vs "Auditor - tenant2" at a glance.
+
+## Built-in evidence capture & regional proxy checks
+
+When a multi-user bug appears, trigger the built-in Screenshot button (copies PNG to clipboard and opens a quick Konva annotation editor) or Screen Recorder.
+
+For geo-routing or IP allowlist QA, configure an HTTP or SOCKS5 proxy per session and click the built-in exit-IP verifier before running your test case.
+
+## Step-by-Step Workflow
+
+1. Create a Workspace for your test cycle (e.g., "Release 1.4 Regression").
+2. Create sessions for each test persona and add clear account notes.
+3. Assign per-session HTTP/SOCKS5 proxies if testing IP allowlists or regional endpoints.
+4. Run multi-account flows, press F12 to capture Network payloads, and use built-in screenshot/recording tools for Jira/GitHub bug tickets.
+
+## Real Capabilities Used
+
+- Workspace filtering, drag-reordering, inline session notes, and cloning
+- Built-in screenshot capture + annotation editor and screen recording
+- Per-session HTTP/SOCKS5 proxy with auth and one-click exit-IP test
+- Chrome extension compatibility (including SwitchyOmega & custom CRX tools)
+
+## Scope & Limitations
+
+- Does not include a built-in test runner or record-and-replay scripting engine (use Playwright/Cypress for CI automation; use Multi Session Browser for manual/exploratory QA).
+- Windows and macOS desktop releases only; Linux requires building from source.
+
+## FAQ
+
+### Can I clone a pre-configured session for a second test case?
+
+Yes. Session cloning duplicates the session setup cleanly (preserving proxy configuration), letting you spin up parallel test variants quickly.
+
+### Where are screenshots and recordings saved?
+
+Screenshots copy to your clipboard with an optional download/edit toolbar popover, and recordings/exports save directly to local disk.
+
+## Source References
+
+- `src/main/browser/capture.ts` — src/main/browser/capture.ts (screenshot & recording) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/capture.ts)
+- `src/main/browser/proxy.ts` — src/main/browser/proxy.ts (per-session proxy & IP check) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/proxy.ts)
+- `PRODUCT.md` — PRODUCT.md (QA design principles) (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+# Test Admin, Reviewer, and User Roles Side by Side
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/multi-role-testing/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+To test Admin, Reviewer, and standard User roles simultaneously, open each role in its own isolated session in Multi Session Browser. You can switch roles in one click, tear out a session tab into a detached window for side-by-side comparison, or use 1–4 pane split view within a session.
+
+Permission bugs happen in the gap between roles: what an Admin revokes, what a Reviewer still sees cached, and what a standard User can still trigger via stale API calls.
+
+## Testing approval & revocation flows end to end
+
+Keep Session 1 signed in as Admin, Session 2 as Reviewer, and Session 3 as Standard User. Trigger an action in Session 3, immediately inspect the queue in Session 2, and verify permission enforcement or audit logs in Session 1.
+
+Need to watch two windows side by side? Drag any session’s tab out into a detached window—it keeps its own partition and can be merged back into the main window anytime.
+
+## Comparing multiple views inside one session with Split View
+
+Introduced in v1.2.0 and refined in v1.3.1, in-session Split View lets you divide the browser canvas into 2, 3, or 4 panes (horizontal, vertical, or 2×2 quad) to monitor multiple dashboards, logs, and routes simultaneously under the same authenticated role.
+
+## Step-by-Step Workflow
+
+1. Create three named sessions: Admin, Reviewer, and Member.
+2. Sign into the same application in each session with its respective role account.
+3. Optionally drag Reviewer’s tab out into a detached window to view Admin and Reviewer side by side.
+4. Within Admin’s session, click the Split View button to open Settings and Audit Log panes side by side.
+5. Use F12 on any role to verify 401/403 status codes and isolated token claims.
+
+## Real Capabilities Used
+
+- Instant switching across role sessions with zero reload
+- Detached independent windows that preserve session partition & F12 DevTools
+- In-session 1–4 pane Split View with drag-to-split targets & resizable dividers
+- In-page Chrome-style floating find bar (Ctrl/Cmd+F) scoped per pane
+
+## Scope & Limitations
+
+- Split panes inside a single session share that session’s partition (ideal for viewing 2–4 pages as the same role); to view two different accounts side by side on screen at once, detach one session tab into an independent window.
+
+## FAQ
+
+### Can I view two DIFFERENT accounts side by side on screen at the same time?
+
+Yes! Drag a tab from Session 2 out into an independent window and place it next to the main window running Session 1. Both windows stay bound to their own isolated partitions.
+
+### What happens to my split layout when I restart the app?
+
+Split layouts (up to 4 panes, divider ratios clamped between 25% and 75%, and open tabs) are persisted per session and restored on restart.
+
+## Source References
+
+- `src/main/browser/splitPicker.ts` — src/main/browser/splitPicker.ts (1–4 pane split view) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/splitPicker.ts)
+- `src/main/browser/windows.ts` — src/main/browser/windows.ts (detached windows) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/windows.ts)
+- `book/changelogs/2026-12/release-notes-v1.2.0.md` — book/changelogs/2026-12/release-notes-v1.2.0.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/changelogs/2026-12/release-notes-v1.2.0.md)
+
+# Multi Session Browser: A Free, Open-Source Alternative to SessionBox
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/sessionbox-alternative/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Multi Session Browser is a free, MIT-licensed open-source desktop alternative to SessionBox for software testers, developers, and multi-account users who want unlimited isolated Chromium sessions, local persistence, per-session proxies, and native F12 DevTools without a paid subscription.
+
+SessionBox popularized tab-level multi-login, but commercial tiers, session caps, and cloud-account friction push many QA engineers toward open-source local alternatives.
+
+## Where SessionBox and Multi Session Browser differ
+
+SessionBox (One) offers a browser extension and commercial desktop wrapper with free-tier limits and paid plans roughly in the $12–$60+/month range depending on seats and API features.
+
+Multi Session Browser is 100% free and open source under the MIT License. It runs purely locally on macOS and Windows with no user account required, unlimited local sessions, and native Electron Chromium partitions.
+
+## When to choose each tool
+
+Choose Multi Session Browser if you want an auditable, local-first desktop QA browser with F12 session-bound DevTools, 1–4 pane split view, Chrome data import, and zero subscription cost.
+
+Choose commercial tools like GoLogin or Multilogin instead if your primary requirement is browser fingerprint spoofing (Canvas/WebGL/hardware masking) or cloud team profile sharing—Multi Session Browser intentionally does not spoof fingerprints.
+
+## Step-by-Step Workflow
+
+1. Download Multi Session Browser v1.3.2 from GitHub Releases (no account sign-up).
+2. Optionally import existing cookies and localStorage from your local Chrome profile.
+3. Create unlimited sessions in the sidebar and organize them into Workspaces.
+4. Configure optional per-session HTTP/SOCKS5 proxies and debug any session with F12.
+
+## Real Capabilities Used
+
+- Unlimited isolated sessions with zero subscription or cloud account
+- True Chromium partition storage isolation (Cookies, localStorage, IndexedDB)
+- Per-session HTTP/SOCKS5 proxies + exit-IP check + Chrome extension support
+- 1–4 pane split view, detached windows, and built-in screenshot/recording tools
+
+## Scope & Limitations
+
+- Desktop application (macOS & Windows) rather than an inline extension inside your existing Chrome window.
+- No cloud sync across devices and no fingerprint/anti-detect spoofing.
+
+## FAQ
+
+### Is Multi Session Browser really free with no session cap?
+
+Yes. Everything runs locally on your computer under the MIT license—there are no paid tiers or session quotas.
+
+### Can it replace SessionBox for QA and frontend debugging?
+
+Yes, and for QA teams it adds session-bound F12 DevTools, 1–4 pane split view, and local Chrome profile dry-run import.
+
+## Source References
+
+- `LICENSE` — GitHub Repository (MIT License) (https://github.com/PZRvm/multi-session-browser/blob/main/LICENSE)
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+# A Chromium Desktop Alternative to Firefox Multi-Account Containers
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/firefox-containers-alternative/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Multi Session Browser brings Firefox Multi-Account Containers’ isolated-session workflow to a dedicated Chromium 140+ (Electron 45) desktop browser—adding workspace filtering, per-session HTTP/SOCKS5 proxies, 1–4 pane split view, and session-bound F12 DevTools.
+
+Firefox Multi-Account Containers is beloved for free open-source cookie isolation, but QA teams often have to verify apps in Chromium/Blink and need better multi-window/proxy/DevTools workflows.
+
+## Why QA engineers look beyond Firefox Containers
+
+Most enterprise web applications target Chrome/Chromium as their primary browser matrix, making Blink rendering, Chromium DevTools, and Chrome extension testing essential during QA.
+
+In addition, Firefox Containers mix containers together inside one tab bar where it is easy to accidentally open a link in the wrong container, whereas Multi Session Browser groups tabs strictly inside the selected session.
+
+## What Multi Session Browser adds on top of isolation
+
+Beyond per-session cookies and storage, Multi Session Browser provides Workspaces (filter sessions by project), Chrome Profile import (bring existing Chrome cookies/localStorage right in), 1–4 pane split view, detached windows, and per-session proxy rules.
+
+## Step-by-Step Workflow
+
+1. Install Multi Session Browser alongside Firefox or Chrome.
+2. Import an existing Chrome profile or start clean with one session per account.
+3. Group related accounts into Workspaces (for example, "Client A", "QA Staging").
+4. Test Chromium-specific rendering and press F12 for full Chrome DevTools per session.
+
+## Real Capabilities Used
+
+- Chromium rendering engine (Electron 45) matching Chrome behavior
+- Strict session-scoped tab bar (no accidental cross-container tab mixing)
+- Per-session HTTP/SOCKS5 proxies with auth
+- Chrome Web Store & CRX extension support
+
+## Scope & Limitations
+
+- Like Firefox Multi-Account Containers, Multi Session Browser does not spoof browser fingerprints.
+- Runs as its own desktop app rather than modifying your existing Google Chrome installation.
+
+## FAQ
+
+### Can I still use Chrome extensions inside isolated sessions?
+
+Yes. Multi Session Browser uses electron-chrome-extensions and electron-chrome-web-store to install CRX or Chrome Web Store extensions globally and isolate their runtime per session.
+
+### Is it open source like Firefox Multi-Account Containers?
+
+Yes, published under the MIT License on GitHub.
+
+## Source References
+
+- `package.json` — package.json (Electron 45 / Chromium) (https://github.com/PZRvm/multi-session-browser/blob/main/package.json)
+- `src/main/extensions` — src/main/extensions/ (Chrome extension host) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/extensions)
+
+# Browser Profiles vs. Isolated Sessions & Workspaces
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/browser-profile-management/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Traditional Chrome Profiles force every account into a separate OS window with duplicated toolbars and clunky switching. Multi Session Browser replaces sprawling profile windows with a single sidebar of persistent sessions organized into Workspaces—while still isolating storage like separate profiles.
+
+Once you juggle more than four test accounts, Chrome’s profile switcher turns your desktop into a maze of overlapping windows. Sessions + Workspaces keep the footprint calm and structured.
+
+## Where Chrome Profiles fall short for active QA
+
+Every Chrome Profile opens a full browser window with its own bookmarks bar, extension icons, and Dock/Taskbar entry. Switching between 8 roles means hunting through OS window switchers.
+
+Cleaning up temporary test profiles also requires navigating Chrome settings or deleting numbered Profile folders manually.
+
+## Sessions, Workspaces, and Detached Windows together
+
+Multi Session Browser keeps all sessions inside one focused sidebar with inline notes, drag reordering, and a filterable Workspace dropdown. When you do need two accounts visible side by side, tear a tab out into a detached window and merge it back when done.
+
+## Step-by-Step Workflow
+
+1. Open the Workspace selector in the top-left sidebar to create project-based workspaces.
+2. Create or move sessions into each workspace (sessions stay isolated across workspaces).
+3. Use inline session renaming and notes to label environment + role clearly.
+4. Clone sessions to spin up fresh baselines or delete temporary test sessions in one step.
+
+## Real Capabilities Used
+
+- Filterable Workspace switcher with keyboard navigation
+- Session rename, clone, move-to-workspace, and drag-to-reorder
+- Import existing Chrome Profiles cleanly into individual sessions
+- Restart restoration of active workspace, selected session, tabs, and split panes
+
+## Scope & Limitations
+
+- Workspaces are an organizational filter—sessions inside the same workspace remain strictly isolated from each other.
+- Deleting a workspace asks natively whether to delete its sessions or move them to Ungrouped.
+
+## FAQ
+
+### Do sessions inside the same Workspace share cookies?
+
+No! Workspaces only organize sessions visually. Every single session still has its own persist:sess-<id> storage partition.
+
+### Can I bring my existing Chrome profile data into a session?
+
+Yes, via the Chrome Data Import workflow with dry-run preview.
+
+## Source References
+
+- `src/main/workspacePickerWindow.ts` — src/main/workspacePickerWindow.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/workspacePickerWindow.ts)
+- `src/main/sessions.ts` — src/main/sessions.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/sessions.ts)
+
+# Frontend Development & Multi-User Debugging Practice
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/developer-testing/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Frontend and full-stack developers use Multi Session Browser to test localhost and staging apps with multiple simultaneous user identities, inspect per-session Network/Application panels via F12, and keep separate DevTools window layouts per session.
+
+Debugging real-time collaboration, role-gated React routes, or OAuth token refresh races requires inspecting network and storage state for two users at the exact same moment.
+
+## 1:1 Session-Bound DevTools workflow
+
+Press F12 to open DevTools for the current session pane and Esc to close it. If you undock DevTools into a floating window, Multi Session Browser remembers its bounds per session and automatically hides stale floating DevTools when you switch away—restoring them when you switch back (v1.3.2).
+
+Device emulation, Console, Network throttling, and Application storage panels work natively per session without affecting other sessions.
+
+## Omnibox search, find-in-page, and React DevTools support
+
+The omnibox includes inline history autocomplete per session and Tab-triggered engine selection. In-page find (floating Chrome-style card) scopes cleanly per split pane, and Chrome DevTools extensions like React Developer Tools can be installed via CRX or Web Store.
+
+## Step-by-Step Workflow
+
+1. Point Session 1 and Session 2 to http://localhost:3000 (or your staging URL).
+2. Sign in as two distinct users or tenants.
+3. Press F12 in Session 1 to monitor Network/WebSocket frames and Application storage.
+4. Switch to Session 2 and press F12 to inspect the second user’s parallel state—no mixed console logs or cookies.
+
+## Real Capabilities Used
+
+- F12 / Esc toggle for native Chromium DevTools bound to active webContents
+- Per-session floating DevTools geometry memory and auto hide/show on switch
+- 1–4 pane split view for viewing app + API docs + admin view together
+- Chrome Web Store & CRX extension loading (including developer extensions)
+
+## Scope & Limitations
+
+- Built for interactive manual debugging rather than headless Playwright/Puppeteer test execution.
+- Note: custom UA override & standalone network-log export were intentionally retired because native Chromium DevTools device emulation and Network panels already cover them per session.
+
+## FAQ
+
+### Can I use React Developer Tools or Redux DevTools?
+
+Yes. Multi Session Browser supports installing Chrome extensions by Web Store ID, Web Store page button, or local CRX file.
+
+### Does DevTools stay attached if I drag a tab into an independent window?
+
+Yes! Cross-window tab transfers move the live webContents and preserve its bound DevTools instance.
+
+## Source References
+
+- `src/main/browser/devtools.ts` — src/main/browser/devtools.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts)
+- `src/main/browser/devtoolsWindowState.ts` — src/main/browser/devtoolsWindowState.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtoolsWindowState.ts)
+- `src/main/browser/findBarWindow.ts` — src/main/browser/findBarWindow.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/findBarWindow.ts)
+
+# Local-First Data Storage, Privacy & Security Boundaries
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Multi Session Browser stores all session partitions, browsing history, workspaces, and settings locally on your machine with zero cloud sync, zero user accounts, and zero telemetry. Removing a session deletes its partition directory from disk.
+
+When handling internal staging credentials and test cookies, knowing exactly where data sits on disk—and what the security boundaries are—matters more than marketing slogans.
+
+## Exact local disk layout
+
+Session metadata, workspaces, tab URLs, split layouts, and proxy configs are stored atomically in <userData>/sessions.json via src/main/store.ts and fs-utils.ts.
+
+Each session’s Chromium storage lives in <userData>/Partitions/sess-<id>, and per-session omnibox history lives under <userData>/history/.
+
+## Transparent security & update disclosures
+
+Per-session proxy credentials (username/password) are stored locally in plain JSON in sessions.json—this is explicitly documented in PRODUCT.md so security-conscious teams can make informed choices.
+
+Extension preloads are hardened and registered exclusively by the host main process (ADR-006), IPC senders are validated, and Sparkle updates on macOS verify signatures via EdDSA.
+
+## Step-by-Step Workflow
+
+1. Open Settings → About to view the exact userData directory path on your machine.
+2. Delete individual sessions to clear their partition directories cleanly.
+3. Use Factory Reset (bottom-left of Settings) with native confirmation to wipe all app data back to a clean slate.
+
+## Real Capabilities Used
+
+- 100% local persistence with zero analytics, crash telemetry, or cloud sync
+- Atomic file writes for sessions.json with schema migration & downgrade guard
+- Clean session retirement & partition wipe on delete; one-click Factory Reset
+- Host-hardened Chrome extension preloads and EdDSA-verified macOS updates
+
+## Scope & Limitations
+
+- Per-session proxy credentials are saved in plaintext JSON inside local sessions.json (protect your OS user account via FileVault/BitLocker).
+- Not an anti-detect privacy browser—does not mask hardware/network fingerprints against server-side tracking.
+
+## FAQ
+
+### Does Multi Session Browser phone home or send usage analytics?
+
+No. Aside from checking GitHub Releases/appcast when checking for application updates (which can be disabled at build time), no usage telemetry or session data leaves your device.
+
+### How do I completely wipe all sessions and imported data?
+
+Open Settings and click "Factory Reset…" at the bottom-left of the sidebar to delete sessions, partitions, and settings after native confirmation.
+
+## Source References
+
+- `src/main/factoryReset.ts` — src/main/store.ts & src/main/factoryReset.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/factoryReset.ts)
+- `book/docs/decisions/ADR-006-host-owned-extension-preloads.md` — book/docs/decisions/ADR-006-host-owned-extension-preloads.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/docs/decisions/ADR-006-host-owned-extension-preloads.md)
+- `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+---
+
+# 完整技术专题 (简体中文)
+
+# 什么是多会话浏览器？原理、架构与测试价值解析
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/multi-session-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+多会话浏览器（Multi Session Browser）是一种在单个桌面应用内为每个会话分配独立 Cookie、localStorage、IndexedDB、缓存与网络代理的专用浏览器，使同一网站上的多个账号能够长期同时保持登录状态而不互相挤下线。
+
+相比频繁清空缓存、堆叠无痕窗口或安装多个浏览器，多会话测试浏览器通过 Electron 原生持久化分区（persist:sess-<id>）与 F12 会话绑定 DevTools，让多账号并行变得像切换列表行一样简单。
+
+## 传统浏览器为什么无法胜任多账号并发？
+
+普通浏览器的所有标签页共享同一套用户数据目录。只要你在新标签登录账号 B，服务端下发的 Set-Cookie 就会覆盖账号 A 的凭证，导致账号 A 立刻失效或数据串号。
+
+无痕模式关闭即清空，无法沉淀日常测试环境；Chrome 多 Profile 虽然隔离了环境，但每个账号都要占用一个完整的独立窗口，在 5–10 个角色之间切换极易迷失。
+
+## 多会话测试浏览器的架构优势
+
+本项目（PZRvm/multi-session-browser）基于 Electron 45 与 Chromium WebContentsView 构建。主进程在 registry.ts 中为每个会话强制分配 persist:sess-<id> 分区，在内核存储层实现物理级分离。
+
+配合工作区过滤、1–4 窗格会话内分栏、单会话 HTTP/SOCKS5 代理及 F12 专属 DevTools，测试与开发人员可在同一套桌面工作台中高效完成多账号验证。
+
+## Step-by-Step Workflow
+
+1. 下载并打开多会话测试浏览器（macOS 或 Windows）。
+2. 在默认会话中打开测试站点并登录第一个账号（例如 Admin）。
+3. 点击侧栏左下角「+ 新建会话」，双击重命名为 Reviewer。
+4. 在新会话打开同一网址并登录第二个账号，点击侧栏即可无损切换两个已登录环境。
+5. 随时按 F12 唤起当前激活会话的原生 DevTools 检查请求与存储。
+
+## Real Capabilities Used
+
+- 每会话独立 Chromium 持久化分区（persist:sess-<id>）
+- 支持工作区分组过滤、会话克隆与拖拽排序
+- 关闭重启后自动恢复工作区、会话、标签页与分栏布局
+- 纯本地持久化存储，MIT 开源免费，零账号绑定与遥测
+
+## Scope & Limitations
+
+- 非反检测指纹浏览器：不篡改 Canvas、WebGL、字体或硬件设备指纹。
+- 官方安装包目前提供 macOS（Apple Silicon / Intel）与 Windows x64；Linux 需通过源码构建。
+
+## FAQ
+
+### 多会话浏览器会为每个账号启动一套完整的浏览器安装包吗？
+
+不会。所有会话共享同一 Electron Chromium 运行时，仅在磁盘 Partitions/sess-<id> 目录下各自持有独立的存储分区，资源开销远低于多开独立浏览器。
+
+### 最适合哪些人使用？
+
+软件测试工程师（QA）、全栈与前端开发工程师，以及需要长期在同一网站管理多个不同角色账号的技术用户。
+
+## Source References
+
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts（会话分区分配单源） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `src/main/store.ts` — src/main/store.ts（sessions.json 原子持久化） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/store.ts)
+- `PRODUCT.md` — PRODUCT.md（产品事实与核心边界） (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+# 如何在一个浏览器中同时登录同一网站的多个账号？
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+想在一个浏览器里同时登录同一网站的多个账号，必须让每个账号拥有独立的 Chromium 存储分区，而不是共用普通标签页。使用多会话测试浏览器，只需在左侧栏新建对应数量的会话即可同时保持多账号长期在线。
+
+无论是测试同一后台的不同租户、多角色审批流，还是管理多个业务测试号，每个会话都拥有互不干扰的登录凭证与状态恢复能力。
+
+## 为什么开新标签页还是会把旧账号挤下线？
+
+同一站点下的所有普通标签页共用一份 Cookie 罐、localStorage 与 IndexedDB。当你在第二个标签提交登录请求，后端返回的凭证会直接覆盖第一个标签的身份。
+
+通过将每个账号隔离在独立的 persist:sess-<id> 分区中，哪怕打开完全相同的 URL，两个会话在服务端看来也是两个完全无关的浏览器客户端。
+
+## 快速迁移：直接导入本机 Chrome 已登录态
+
+如果你已在 Chrome 中登录了某个常用测试账号，可利用内置「Chrome 数据导入」功能，先通过 dry-run 预览即将导入的站点数据，再按需将 Cookie、localStorage、历史记录或 IndexedDB 快照导入指定会话。
+
+## Step-by-Step Workflow
+
+1. 打开多会话测试浏览器，按账号数量新建对应会话（如「管理员」「审核员」「普通用户」）。
+2. 如有现成 Chrome 登录环境，右键或经设置入口执行 Chrome 数据导入。
+3. 在每个会话中访问同一目标网址并分别完成登录。
+4. 需要同时对比两个账号画面时，可将其中一个标签拖出为独立窗口并排摆放。
+
+## Real Capabilities Used
+
+- 本地会话数量无限制，点击左侧栏瞬间无刷新切换
+- 支持会话克隆与独立 HTTP/SOCKS5 代理配置
+- Chrome Profile 探测、dry-run 预览与四类型数据导入
+- 拖出独立窗口与 1–4 窗格分栏联动
+
+## Scope & Limitations
+
+- 若目标网站服务端针对同一账号 ID 强制单设备踢出，客户端隔离无法阻止服务端主动使旧 Token 失效；若网站按 IP 限流，可为会话配置独立代理。
+- 不提供浏览器指纹修改能力，不用于绕过风控或反爬虫检测。
+
+## FAQ
+
+### 能把两个不同账号的页面左右并排放在屏幕上同时看吗？
+
+可以。将第二个会话的标签页拖出成为独立窗口，即可与主窗口并排放置；两个窗口各自保持原始会话分区绑定与完整隔离。
+
+### Chrome 数据导入遇到站点冲突怎么办？
+
+导入前会弹出原生冲突裁决提示，由你一次性选择「以 Chrome 为准」或「以当前会话为准」，绝不静默覆盖。
+
+## Source References
+
+- `src/main/sessions.ts` — src/main/sessions.ts（会话创建、重命名与克隆） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/sessions.ts)
+- `src/main/browser/chromeImport` — src/main/browser/chromeImport/（Chrome 登录态导入） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/chromeImport)
+
+# 浏览器会话隔离的工作原理：Electron 分区与视图模型
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+浏览器会话隔离的底层关键在于由主进程为每个会话分配独立的 Electron 持久化分区（persist:sess-<id>），并由 WebContentsView 承载网页渲染，在 Chromium 存储与网络层实现原生隔离，而非脆弱的 JS 注入劫持。
+
+前端 Hook document.cookie 无法拦截 HttpOnly Cookie，也挡不住 IndexedDB 和 Service Worker 串号。原生分区隔离则从内核边界彻底切断交叉污染。
+
+## 为什么内核级分区远胜过扩展 JS 拦截？
+
+仅靠网页脚本改写 document.cookie 的扩展很容易在 HttpOnly Cookie、SameSite 策略、BroadcastChannel 或 SharedWorker 面前失效，且存在竞争条件。
+
+多会话测试浏览器在 src/main/browser/registry.ts 中通过 session.fromPartition("persist:sess-" + id) 实例化独立 Session，让 Chromium 原生管理各自磁盘目录下的 Cookies、Cache 与站点存储。
+
+## 三进程边界与销毁闭环
+
+渲染层（React 19 + Ant Design 6 + Zustand 5）仅负责外壳界面，禁止访问 Node 或 Electron API；所有网页直接挂载在主进程管理的 WebContentsView 中。
+
+永久删除会话时，主进程会先封闭并排空对应的扩展 Session、释放注册表引用，再清理磁盘分区目录，防止惰性重建空目录导致数据残留。
+
+## Step-by-Step Workflow
+
+1. 主进程校验会话 ID 格式并派生合法分区字符串 persist:sess-<id>。
+2. TabManager 按需创建绑定该分区的 WebContentsView 页面与分栏窗格。
+3. SessionProxyEngine 独立设置该分区的代理规则，确保手动代理优先于扩展代理。
+4. store.mutateSnapshot 串行原子落盘 sessions.json，并在降级或异常时保护已有数据。
+
+## Real Capabilities Used
+
+- HttpOnly Cookie、Cache、IndexedDB 与 Worker 的全量分区隔离
+- 主进程/Preload/Renderer 严格权限隔离
+- 会话删除时的扩展排空与磁盘分区清理机制
+- v1 至 v6 数据结构兼容迁移与降级保护
+
+## Scope & Limitations
+
+- 隔离边界覆盖存储与代理配置，不包含操作系统硬件指纹与图形渲染特征伪装。
+- 扩展包安装为全局管理，运行时状态按会话分区隔离。
+
+## FAQ
+
+### 为什么不用 iframe 或已废弃的 BrowserView？
+
+iframe 会被目标站点的 X-Frame-Options/CSP 拦截且共享会话存储；BrowserView 在新版 Electron 中已废弃。WebContentsView 是 Electron 45 官方现代视图原语。
+
+### 不同会话之间会共享 Service Worker 吗？
+
+不会。Service Worker 归属各自的 Electron Session 分区，会话 A 的后台脚本不会拦截会话 B 的网络请求。
+
+## Source References
+
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `src/main/browser/manager.ts` — src/main/browser/manager.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/manager.ts)
+- `book/guidelines/architecture.md` — book/guidelines/architecture.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/guidelines/architecture.md)
+
+# 如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/cookie-isolation/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+现代 Web 应用同时依赖 HttpOnly Cookie、localStorage 中的 Token 与 IndexedDB 本地缓存，单一清理或仅靠 JS 隔离必定漏网。最可靠的方法是在独立 Chromium 分区中运行每个账号，使三类存储从物理目录层面彻底隔离。
+
+很多人以为隔离了 Cookie 就万事大吉，结果切账号后页面依然显示旧用户名——因为 JWT 或用户配置存在 localStorage 或 IndexedDB 里。
+
+## 现代前端鉴权状态都藏在哪里？
+
+除传统服务端下发的 HttpOnly / Secure Cookie 外，React/Vue 单页应用普遍将访问令牌（Access Token）、租户 ID 与 UI 状态保存在 localStorage、sessionStorage 以及 IndexedDB 中。
+
+多会话测试浏览器把这些底层文件全部拆分进各自的 Partitions/sess-<id> 目录，确保账号之间没有任何可见交集。
+
+## 用 F12 Application 面板实时对照不同账号存储
+
+在会话 A 按 F12 打开 DevTools 的 Application 面板查看 Cookie 与 Local Storage，再切换到会话 B 按 F12，你会看到完全独立的键值对，修改其中一方不会影响另一方。
+
+## Step-by-Step Workflow
+
+1. 为每个测试身份创建独立会话。
+2. 在会话 1 登录账号 A 后，按 F12 检查 Application → Cookies 与 Local Storage。
+3. 切换至会话 2 打开同一页面，确认登录态干净且不携带任何会话 1 的键。
+4. 如需复用本机 Chrome 登录状态，可使用 Chrome 导入功能按站点精确导入 Cookie 与 localStorage。
+
+## Real Capabilities Used
+
+- HttpOnly Cookie、JS Cookie、localStorage、sessionStorage、IndexedDB 全面隔离
+- F12 一键打开当前会话专属 Application 存储检视面板
+- 支持从本机 Chrome 导入 Cookie、localStorage 与 IndexedDB 站点快照
+- 删除会话时同步清理对应磁盘分区数据
+
+## Scope & Limitations
+
+- 从 Chrome 导入 IndexedDB 时会执行 schema 版本兼容门禁，版本过新时如实拒绝导入而不静默破坏数据；冲突裁决采用整份替换语义。
+- Windows 平台 Chrome 启用 App-Bound Encryption 的部分 Cookie 记录暂不支持解密导入。
+
+## FAQ
+
+### 在一个会话里清空站点缓存或退出登录，会影响其他会话吗？
+
+完全不会。清除存储、退出登录或 DevTools 修改仅作用于当前所在会话分区。
+
+### HttpOnly 与 SameSite=Lax/Strict 的 Cookie 也能正常隔离吗？
+
+可以，因为隔离发生在 Chromium 网络栈和底层存储引擎，所有标准 Cookie 属性行为与原版 Chrome 一致。
+
+## Source References
+
+- `src/main/browser/chromeImport` — src/main/browser/chromeImport/ (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/chromeImport)
+- `src/main/browser/devtools.ts` — src/main/browser/devtools.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts)
+
+# 软件测试人员（QA）如何高效进行多账号并发测试？
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/qa-testing-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+软件测试人员可以利用多会话测试浏览器将不同测试环境与账号按工作区分组，在一个窗口内并行挂起多个账号，借助单会话 HTTP/SOCKS5 代理验证地域或白名单规则，并用 F12 DevTools、截图编辑器与录屏快速沉淀缺陷证据。
+
+手工探索性测试与回归测试最怕“登出再登录”打断思路。让整个测试角色矩阵一直在线，把时间花在验证业务逻辑而不是清理浏览器缓存上。
+
+## 用工作区与会话备注管理复杂测试矩阵
+
+通过左上角工作区下拉框按项目或迭代隔离视野（支持输入关键词实时过滤），会话行两行清晰展示「会话名称 + 账号备注/当前页面标题」，再多测试号也不会混淆。
+
+## 独立代理、出口 IP 校验与即时缺陷留证
+
+测试多地域灰度或 IP 访问控制时，可为单个会话设置带鉴权的 HTTP/SOCKS5 代理，并直接点击「检测出口 IP」确认该会话已通过代理出网。
+
+复现到问题后，直接点击工具栏相机按钮截图（自动复制 PNG 并可打开内置标注编辑器）或录屏保存本地，无缝贴入缺陷单。
+
+## Step-by-Step Workflow
+
+1. 新建当前迭代的工作区（如「v2.4 权限回归」）。
+2. 批量创建对应角色会话并填写清晰账号备注，或直接克隆已有模板会话。
+3. 按需为指定会话配置 HTTP/SOCKS5 代理并测试出口 IP。
+4. 并行完成业务流测试，按 F12 截取接口响应，使用内置截图/录屏功能输出证据。
+
+## Real Capabilities Used
+
+- 工作区分组过滤、会话克隆、行内备注与拖拽排序
+- 内置快速截图（含编辑器）与快速录屏工具
+- 单会话 HTTP/SOCKS5 代理与出口 IP 一键探测
+- 支持 Chrome 扩展安装（含 SwitchyOmega 兼容与自研取证插件）
+
+## Scope & Limitations
+
+- 本工具聚焦人工探索性测试与并发调试，不包含自动录制回放脚本引擎（CI 自动化建议结合 Playwright）。
+- 仅直接发布 macOS 与 Windows 安装包，Linux 环境需自行源码构建。
+
+## FAQ
+
+### 能直接克隆配置好代理的会话吗？
+
+可以。克隆会话会同时继承并应用源会话的代理配置，方便快速复制出多组同链路测试环境。
+
+### 截图和录屏文件保存在哪里？
+
+截图默认复制到系统剪贴板并可经弹窗下载或进入编辑器标注；录屏直接保存为本地磁盘视频文件。
+
+## Source References
+
+- `src/main/browser/capture.ts` — src/main/browser/capture.ts（截图与录屏） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/capture.ts)
+- `src/main/browser/proxy.ts` — src/main/browser/proxy.ts（独立代理与出口 IP） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/proxy.ts)
+- `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+# 如何同时测试管理员、审核员与普通用户等多角色权限？
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/multi-role-testing/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+要同时测试管理员、审核员与普通用户角色，只需在多会话测试浏览器中为每个角色建立独立会话并保持登录态；如需同屏对照两个不同账号的界面变化，可把其中一个会话标签拖出为独立窗口并排查看。
+
+权限越权与状态同步缺陷往往只发生在跨角色交互的几秒钟内。同时盯住两端画面，再也不用靠反复登录猜状态。
+
+## 跨角色审批流与越权撤销测试
+
+会话 1 登录普通用户提交工单，会话 2 登录审核员立即看到待办并批准，会话 3 登录超级管理员收回权限——随后直接切回会话 1 验证接口是否正确拦截越权操作。
+
+## 会话内 1–4 窗格分栏与跨窗口合并
+
+v1.2.0 起支持在单个会话内按左右、上下或四宫格分栏，最多同时查看 4 个页面（例如在管理员会话里左栏看用户列表、右栏看审计日志）。而当你需要两个不同账号并排显示时，直接将另一个会话的标签拖出成独立窗口即可。
+
+## Step-by-Step Workflow
+
+1. 新建「Admin」「Reviewer」「User」三个会话并分别完成登录。
+2. 将「Reviewer」的标签拖出到屏幕右侧形成独立窗口（保留自身独立 Cookie 分区）。
+3. 在主窗口点击「Admin」的标签栏分栏按钮，拆分出控制台与操作日志双窗格。
+4. 一侧提交变更，另一侧实时观察状态更新与 F12 Network 接口返回值。
+
+## Real Capabilities Used
+
+- 多角色会话秒级切换与状态持久保留
+- 标签页拖出形成独立窗口、支持一键「合并回主窗」
+- 会话内 1–4 窗格分栏与拖放四向落区拆分
+- 每个窗格支持独立的 Chrome 式悬浮页内查找条
+
+## Scope & Limitations
+
+- 同一窗口内的分栏窗格属于同一个当前选中会话（共享该账号登录态）；若要同屏展示两个不同账号，请使用「拖出独立窗口」功能。
+
+## FAQ
+
+### 拖出去的独立窗口还能按 F12 调试吗？
+
+可以。独立窗口同样支持 F12 打开该会话专属 DevTools，甚至也支持在独立窗口内继续使用分栏布局。
+
+### 退出软件后分栏比例还会保存吗？
+
+会。分栏布局树与分界线比例（钳制在 25%–75%）会随会话数据一并落盘，下次启动自动还原。
+
+## Source References
+
+- `src/main/browser/splitPicker.ts` — src/main/browser/splitPicker.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/splitPicker.ts)
+- `src/main/browser/windows.ts` — src/main/browser/windows.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/windows.ts)
+- `book/changelogs/2026-12/zh-CN/release-notes-v1.3.1.md` — book/changelogs/2026-12/zh-CN/release-notes-v1.3.1.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/changelogs/2026-12/zh-CN/release-notes-v1.3.1.md)
+
+# SessionBox 免费开源替代方案——Multi Session Browser 全面对比
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/sessionbox-alternative/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+如果你在寻找免费开源的 SessionBox 替代品，Multi Session Browser 提供了无会话数量限制的 Chromium 物理分区隔离、纯本地数据持久化、单会话代理、1–4 窗格分栏以及 F12 专属 DevTools——MIT 开源协议，无需任何订阅费用。
+
+许多测试和开发团队习惯 SessionBox 的多会话思路，但受限于免费额度、闭源隐私顾虑或订阅成本，正在转向可审计的开源桌面工具。
+
+## 与 SessionBox (One) 的真实能力对比
+
+SessionBox 提供扩展与商业桌面版本，免费层通常有并发或会话数量限制，专业与团队订阅约在 $12–$60+/月区间，且核心逻辑闭源。
+
+Multi Session Browser 完全基于 MIT 开源协议免费提供：所有会话与 Cookie 均保留在本机磁盘，不经过任何云端同步服务，同时面向软件测试深度强化了 F12 DevTools 绑定与分栏对比体验。
+
+## 何时选本项目，何时选其他方案？
+
+如果你需要稳定、可免费无限开测试账号、可抓包调试且希望代码完全开源透明的桌面工作台，Multi Session Browser 是理想选择。
+
+如果你追求的是广告账号防关联或硬件指纹伪装，应考虑 GoLogin / Multilogin 等商业指纹浏览器——本项目明确不做指纹伪装。
+
+## Step-by-Step Workflow
+
+1. 从 GitHub Releases 下载 Multi Session Browser 安装包，无需注册即可运行。
+2. 通过 Chrome 数据导入把旧工作流中的 Cookie 与历史快速迁入独立会话。
+3. 使用工作区管理测试分组，按需开启单会话 HTTP/SOCKS5 代理。
+4. 享受无限制的多账号并行登录与原生 F12 调试。
+
+## Real Capabilities Used
+
+- 100% 免费开源（MIT），无会话数量或并发数上限
+- 基于 Chromium 分区的原生隔离，覆盖 HttpOnly Cookie 与 IndexedDB
+- 原生 F12 会话绑定 DevTools 与 1–4 窗格分栏
+- 零云端账号绑定，全部数据本地可控
+
+## Scope & Limitations
+
+- 独立桌面端应用形态，并非嵌入现有 Chrome 窗口的浏览器扩展。
+- 不提供多设备云端同步功能，也不提供反检测指纹伪装。
+
+## FAQ
+
+### 这个开源替代品以后会收费或限制免费会话数吗？
+
+仓库以 MIT 协议开源，全部本地隔离逻辑运行在你自己电脑上，无任何服务端校验或会话配额限制。
+
+### 需要自己编译源码才能用吗？
+
+不需要。GitHub Releases 直接提供 macOS（Apple Silicon / Intel）与 Windows x64 安装包；Linux 用户可按 README 步骤从源码一键打包。
+
+## Source References
+
+- `LICENSE` — LICENSE（MIT 开源许可） (https://github.com/PZRvm/multi-session-browser/blob/main/LICENSE)
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+# Firefox Containers 替代方案：基于 Chromium 内核的多会话桌面工作台
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/firefox-containers-alternative/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Multi Session Browser 为习惯 Firefox Multi-Account Containers（多账号容器）的测试与开发人员提供了基于 Chromium（Electron 45）的独立桌面替代方案，补充了工作区分组、单会话代理、1–4 窗格分栏与 Chrome 登录态导入能力。
+
+Firefox 容器扩展很优秀，但在测试“必须用 Chromium 验证”的 Web 产品或需要分离多窗口与代理时，往往需要一款原生 Chromium 多会话桌面浏览器。
+
+## 为什么团队需要 Chromium 生态的容器替代方案？
+
+国内大量企业级后台、Electron 联调项目与前端组件库将 Chrome/Blink 作为首测基线。使用 Firefox 容器有时无法复现 Blink 特有的渲染、DevTools 性能分析或 Chrome 扩展行为。
+
+此外，Firefox 容器将不同身份的标签混排在同一个顶部标签栏，长周期测试容易点错容器；而多会话测试浏览器以「左侧会话为第一公民」，每个账号拥有完全独立的标签栏与状态。
+
+## 开箱即用的 Chrome 生态衔接
+
+不仅渲染引擎与 Chrome 一致，你还可以通过内置 Chrome 导入工具把日常 Chrome Profile 数据直接迁入对应会话，并安装 CRX 或 Chrome 商店扩展配合测试。
+
+## Step-by-Step Workflow
+
+1. 安装 Multi Session Browser 桌面端。
+2. 将原本分散在 Firefox 各容器中的测试账号分别创建为独立会话。
+3. 使用左上角工作区功能对不同项目或客户环境归类。
+4. 直接在 Chromium 内核下按 F12 调试，享受一致的网页表现与开发者工具体验。
+
+## Real Capabilities Used
+
+- Electron 45 / Chromium 内核，与 Chrome 网页表现和 DevTools 一致
+- 会话级标签隔离（不会在顶栏误混入其他账号标签）
+- 支持工作区过滤、独立代理、Chrome 扩展与 Chrome 数据导入
+- 同样坚持免费开源（MIT）与纯本地数据存储
+
+## Scope & Limitations
+
+- 与 Firefox Containers 一样，本项目不篡改设备指纹。
+- 作为独立桌面客户端运行，不作为 Chrome 扩展加载。
+
+## FAQ
+
+### 支持安装原本在 Chrome 里用的开发扩展吗？
+
+支持。可通过本地 CRX 文件、Chrome 商店商品页或商店 ID 安装，并在不同会话间隔离运行。
+
+### 为什么 Chrome 官方没有提供完全一样的内置功能？
+
+Chrome 多 Profile 需要每个身份开一个完整独立窗口，缺乏轻量的侧栏会话切换器与会话内分栏工作台体验。
+
+## Source References
+
+- `package.json` — package.json（Electron 45 架构） (https://github.com/PZRvm/multi-session-browser/blob/main/package.json)
+- `src/main/extensions` — src/main/extensions/（Chrome 扩展兼容层） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/extensions)
+
+# 浏览器配置文件（Profile）与独立会话、工作区管理对比
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/browser-profile-management/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Chrome 多用户配置文件会把每个账号拆成独立桌面窗口，在多角色测试时导致窗口泛滥与切换低效；而 Multi Session Browser 将每个物理隔离分区抽象为轻量会话，并支持按工作区分类过滤，同时具备单窗口集中管理与按需拖出独立窗口的灵活性。
+
+当你需要同时维护 10 个测试环境或客户账号时，桌面任务栏堆满 Chrome 窗口只会拖慢节奏。用工作区与会话把秩序收回来。
+
+## 传统多 Profile 模式的管理痛点
+
+每个 Chrome Profile 都要重复占据完整系统窗口、独立书签与 Dock/任务栏图标；测试结束后删除临时 Profile 往往需要反复点开管理弹窗或手动清理磁盘目录。
+
+## 工作区 + 会话两层模型的设计平衡
+
+多会话测试浏览器以「工作区（Workspace）」作为组织视野，以「会话（Session）」作为隔离单元：同一个工作区内可以放多个互相隔离的账号，切换工作区自动更新左侧视野与激活焦点，未建工作区时界面保持零额外干扰。
+
+## Step-by-Step Workflow
+
+1. 点击侧栏工作区下拉框新建项目分组（如「电商后台」「支付联调」）。
+2. 在当前工作区内按需新建、重命名、克隆或拖拽排序会话。
+3. 通过会话行右侧菜单将已有会话移动到其他工作区，或从本机 Chrome Profile 直接导入历史数据。
+4. 删除不再需要的测试工作区时，按原生弹窗选择「一并删除会话」或「移入未分组」。
+
+## Real Capabilities Used
+
+- 工作区过滤视野、关键词检索与键盘导航
+- 会话行双击重命名、备注编辑、克隆与拖拽排序
+- 全局外观（跟随系统 / 白天 / 黑夜）与三语（简中/繁中/英文）支持
+- 工作区、会话归属与上次选中焦点重启完整恢复
+
+## Scope & Limitations
+
+- 工作区仅承担组织归类职责，同一工作区下的不同会话依然保持 100% 存储与代理隔离。
+
+## FAQ
+
+### 把两个会话放进同一个工作区，它们会共享 Cookie 吗？
+
+绝对不会。工作区只用于侧栏筛选和项目分组，每个会话仍然各自对应独立的 persist:sess-<id> 存储分区。
+
+### 不创建工作区可以直接用吗？
+
+可以。未创建自定义工作区时界面默认展示全部会话，没有任何多余配置负担。
+
+## Source References
+
+- `src/main/workspacePickerWindow.ts` — src/main/workspacePickerWindow.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/workspacePickerWindow.ts)
+- `src/main/sessions.ts` — src/main/sessions.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/sessions.ts)
+
+# 前端开发与多用户调试实践：F12 专属 DevTools 与分栏联调
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/developer-testing/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+前端开发在联调多租户权限、OAuth 回跳、CSRF 校验或 WebSocket 双端推送时，可以利用多会话测试浏览器在同一工作台打开多个本地开发身份，通过 F12 一键唤起绑定当前会话的原生 DevTools 并自动记忆浮动窗几何状态。
+
+再也不用一边在普通 Chrome 调用户 A、一边去隐身窗口翻用户 B 的控制台。每个会话拥有自己的 Network、Console 与 Application 面板。
+
+## 会跟随会话自动切换的 F12 原生 DevTools
+
+在多会话测试浏览器中，DevTools 严格绑定到具体网页的 webContents，而非泛泛绑定整个窗口。v1.3.2 进一步完善了浮动 DevTools 的自动跟随机制：切走会话时浮动调试窗自动隐藏，切回原会话时原样恢复，彻底避免误看旧账号的 Network 面板。
+
+## 地址栏多引擎搜索、悬浮查找与开发扩展
+
+地址栏支持基于当前会话历史的行内自动补全与 Tab 切换 9 家搜索引擎；页内查找采用 Chrome 式右上角悬浮卡（v1.3.1 起不遮挡网页四周点击）；同时支持安装 React Developer Tools 等常见前端开发插件。
+
+## Step-by-Step Workflow
+
+1. 在会话 1 与会话 2 同时打开 http://localhost:5173（或本地开发端口）。
+2. 分别以两个角色账号登录，验证不同 JWT / Cookie 下的前端路由守卫表现。
+3. 在会话 1 按 F12 检查 Network 请求头与 WebSocket 帧，并支持切换设备模拟。
+4. 使用 1–4 窗格分栏或拖出独立窗口，同步观察双端实时消息推送与状态更新。
+
+## Real Capabilities Used
+
+- F12 唤起 / Esc 关闭的会话级原生 DevTools（含设备模拟与浮动位置记忆）
+- 切走会话自动隐藏 stale 浮动调试窗，切回自动恢复（v1.3.2）
+- 1–4 窗格分栏与 Chrome 式页内悬浮查找条
+- 支持加载 CRX / Chrome Web Store 开发者扩展
+
+## Scope & Limitations
+
+- 由于原版 Chromium DevTools 设备模拟已支持 User-Agent 与弱网模拟，本项目已主动裁撤独立的自定义 UA 与弱网模拟入口，避免功能冗余。
+
+## FAQ
+
+### 把标签拖出成独立窗口后，原来打开的 DevTools 会断开吗？
+
+不会。跨窗口转移保留原 webContents 实例与已绑定的 DevTools 实例，调试上下文无缝延续。
+
+### 为什么推荐用本工具而不是直接开多个无痕窗口做前端联调？
+
+多会话测试浏览器不仅支持持久化保存 localhost 测试态、按会话记录独立历史补全，还自带会话绑定 F12、单会话代理与分栏。
+
+## Source References
+
+- `src/main/browser/devtools.ts` — src/main/browser/devtools.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts)
+- `src/main/browser/devtoolsWindowState.ts` — src/main/browser/devtoolsWindowState.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtoolsWindowState.ts)
+- `src/main/browser/findBarWindow.ts` — src/main/browser/findBarWindow.ts (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/findBarWindow.ts)
+
+# 多会话浏览器的数据存储位置、隐私保护与安全边界说明
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+多会话测试浏览器坚持 100% 本地优先架构：所有会话 Cookie、缓存、历史记录与配置文件都只存储在你电脑本地的 Electron userData 目录中，无注册账号、无云同步、无埋点遥测；删除会话会彻底清除对应分区目录。
+
+面向测试与开发团队，内部系统的测试凭证比普通网页更敏感。用真实的目录结构、代码机制和客观风险提示代替空洞的隐私口号。
+
+## 本地文件结构与原子持久化
+
+主进程通过 src/main/store.ts 将工作区、会话元数据、标签列表与分栏结构以原子写方式保存至 <userData>/sessions.json，并提供 schema 升级迁移与降级损坏保护。
+
+每个会话的浏览器底层数据位于 <userData>/Partitions/sess-<id>，会话历史独立保存在 <userData>/history/。
+
+## 透明边界声明（请团队评估时留意）
+
+1) 单会话配置的 HTTP/SOCKS5 代理用户名与密码目前在本地以明文 JSON 保存在 sessions.json 中（已在 PRODUCT.md 如实声明），建议配合操作系统磁盘加密（如 macOS 文件保险箱 / Windows BitLocker）使用。
+
+2) 扩展 preload 由主进程独占受限注册（ADR-006），IPC 通信校验 sender 身份；macOS 安装包使用 ad-hoc 签名，应用内更新使用 Sparkle EdDSA 验签。
+
+## Step-by-Step Workflow
+
+1. 在设置窗 → 关于页可直接查看并打开本机数据目录位置。
+2. 删除任意测试会话后，主进程会自动排空并清理对应 Partitions/sess-<id> 目录。
+3. 需要完整清零重置时，点击设置侧栏左下角「恢复出厂设置…」按原生确认框一键清空所有数据。
+
+## Real Capabilities Used
+
+- 零账号体系、零云同步、零使用统计遥测
+- sessions.json 原子写与数据降级保护
+- 删除会话物理清理分区；支持一键恢复出厂设置
+- 主进程受限扩展 preload 注册与 EdDSA 更新签名校验
+
+## Scope & Limitations
+
+- 本地代理凭据以明文落盘在 sessions.json 中，高敏感凭据请留意本机访问权限控制。
+- 本产品不提供浏览器指纹混淆或反检测匿名化能力。
+
+## FAQ
+
+### 使用过程中软件会向第三方服务器上传 Cookie 或访问历史吗？
+
+绝对不会。软件除向 GitHub Releases 检查更新（可在构建期关闭）以及用户主动在测试会话中访问的目标网站外，没有任何数据上报行为。
+
+### 为什么删除会话与卸载插件弹窗勾选「下次不再提示」后在设置里找不到开关？
+
+按 v1.3.2 极简设置设计，恢复这些确认提示统一收口在「恢复出厂设置」操作中，减少多余配置行。
+
+## Source References
+
+- `src/main/factoryReset.ts` — src/main/factoryReset.ts（恢复出厂与数据清理） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/factoryReset.ts)
+- `book/docs/decisions/ADR-006-host-owned-extension-preloads.md` — book/docs/decisions/ADR-006-host-owned-extension-preloads.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/docs/decisions/ADR-006-host-owned-extension-preloads.md)
+- `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)

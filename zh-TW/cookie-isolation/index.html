@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>隔離瀏覽器多帳號 Cookie、localStorage 與 IndexedDB 實戰</title>
+  <meta name="description" content="解決 Web 應用驗證 Token 串號難題：如何同時隔離 HttpOnly Cookie、localStorage JWT 與 IndexedDB 離線狀態，並用 F12 獨立核驗。" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://pzrvm.github.io/multi-session-browser/zh-TW/cookie-isolation/" />
+  <link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/cookie-isolation/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/cookie-isolation/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/cookie-isolation/" />
+  <link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/cookie-isolation/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Multi Session Browser" />
+  <meta property="og:title" content="隔離瀏覽器多帳號 Cookie、localStorage 與 IndexedDB 實戰" />
+  <meta property="og:description" content="解決 Web 應用驗證 Token 串號難題：如何同時隔離 HttpOnly Cookie、localStorage JWT 與 IndexedDB 離線狀態，並用 F12 獨立核驗。" />
+  <meta property="og:url" content="https://pzrvm.github.io/multi-session-browser/zh-TW/cookie-isolation/" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-TW.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="隔離瀏覽器多帳號 Cookie、localStorage 與 IndexedDB 實戰" />
+  <meta name="twitter:description" content="解決 Web 應用驗證 Token 串號難題：如何同時隔離 HttpOnly Cookie、localStorage JWT 與 IndexedDB 離線狀態，並用 F12 獨立核驗。" />
+  <meta name="twitter:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-TW.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/multi-session-browser/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/multi-session-browser/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/multi-session-browser/styles.css" />
+  <script>
+    (function () {
+      document.documentElement.classList.add('js');
+      try {
+        var saved = localStorage.getItem('msb-site-theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"如何徹底隔離不同帳號的 Cookie、localStorage 與 IndexedDB？","description":"解決 Web 應用驗證 Token 串號難題：如何同時隔離 HttpOnly Cookie、localStorage JWT 與 IndexedDB 離線狀態，並用 F12 獨立核驗。","datePublished":"2026-12-14","dateModified":"2026-12-15","inLanguage":"zh-TW","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-TW/cookie-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-TW.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/"},{"@type":"ListItem","position":2,"name":"技術專題","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/guides/"},{"@type":"ListItem","position":3,"name":"如何徹底隔離不同帳號的 Cookie、localStorage 與 IndexedDB？","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/cookie-isolation/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在一個會話裡清空站點快取或登出，會影響其他會話嗎？","acceptedAnswer":{"@type":"Answer","text":"完全不會。清除儲存、登出或 DevTools 修改僅作用於目前所在會話分區。"}},{"@type":"Question","name":"HttpOnly 與 SameSite=Lax/Strict 的 Cookie 也能正常隔離嗎？","acceptedAnswer":{"@type":"Answer","text":"可以，因為隔離發生於 Chromium 網路堆疊與底層儲存引擎，所有標準 Cookie 屬性行為與原版 Chrome 一致。"}}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文</a>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/multi-session-browser/zh-TW/">
+        <img src="/multi-session-browser/assets/logo.png" alt="多會話測試瀏覽器 logo" width="28" height="28" />
+        <span>多會話測試瀏覽器</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="/multi-session-browser/zh-TW/">概覽</a></li><li><a href="/multi-session-browser/zh-TW/guides/" aria-current="page">技術專題</a></li><li><a href="/multi-session-browser/zh-TW/download/">下載安裝</a></li><li><a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a></li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <a href="/multi-session-browser/cookie-isolation/" hreflang="en" lang="en">English</a><a href="/multi-session-browser/zh-CN/cookie-isolation/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/cookie-isolation/" hreflang="zh-TW" lang="zh-TW" aria-current="true">繁體中文</a>
+        </div>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="切換淺色或深色模式" title="切換淺色或深色模式" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="開啟導覽選單" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+    <ul class="mobile-drawer-nav">
+      <li><a href="/multi-session-browser/zh-TW/">概覽</a></li><li><a href="/multi-session-browser/zh-TW/guides/" aria-current="page">技術專題</a></li><li><a href="/multi-session-browser/zh-TW/download/">下載安裝</a></li><li><a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a></li>
+      <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+    </ul>
+    <div class="mobile-drawer-langs" aria-label="Language switcher">
+      <a href="/multi-session-browser/cookie-isolation/" hreflang="en" lang="en">English</a><a href="/multi-session-browser/zh-CN/cookie-isolation/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/cookie-isolation/" hreflang="zh-TW" lang="zh-TW" aria-current="true">繁體中文</a>
+    </div>
+  </div>
+
+  <main id="main-content">
+    
+  <article>
+    <div class="container-narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/multi-session-browser/zh-TW/">首頁</a>
+        <span aria-hidden="true">/</span>
+        <a href="/multi-session-browser/zh-TW/guides/">技術專題</a>
+        <span aria-hidden="true">/</span>
+        <span>如何徹底隔離不同帳號的 Cookie、localStorage 與 IndexedDB？</span>
+      </nav>
+
+      <header class="article-header">
+        <h1>如何徹底隔離不同帳號的 Cookie、localStorage 與 IndexedDB？</h1>
+        <div class="article-meta">
+          <span>Multi Session Browser (multi-session-browser)</span>
+          <span>·</span>
+          <span>更新於: 2026-12-15</span>
+          <span>·</span>
+          <a href="/multi-session-browser/zh-TW/cookie-isolation/index.md">閱讀 Markdown 原文</a>
+          <span>·</span>
+          <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 開源倉庫 ↗</a>
+        </div>
+        <div class="direct-answer">
+          現代 Web 應用同時依賴 HttpOnly Cookie、localStorage 中的 Token 與 IndexedDB 本機快取，單一清理或僅靠 JS 隔離必定漏網。最可靠的方法是在獨立 Chromium 分區中執行每個帳號，使三類儲存從實體目錄層面徹底隔離。
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>許多人以為隔離了 Cookie 就萬事大吉，結果切換帳號後頁面依然顯示舊使用者名稱——因為 JWT 或使用者設定存在 localStorage 或 IndexedDB 裡。</p>
+
+        <figure class="article-figure">
+          <img src="/multi-session-browser/assets/demo/signin-session.zh-TW.webp" alt="第二個會話開啟相同測試網址時呈現純淨未登入狀態，無繼承任何 Cookie 或儲存" width="1120" height="680" loading="lazy" />
+          <figcaption>會話 2 開啟相同測試網址時，Cookie、localStorage 與 IndexedDB 皆為空白初始態。</figcaption>
+        </figure>
+
+        <h2>現代前端驗證狀態都藏在哪裡？</h2>
+            <p>除傳統伺服器端下發的 HttpOnly / Secure Cookie 外，React/Vue 單頁應用普遍將存取權杖（Access Token）、租戶 ID 與 UI 狀態保存於 localStorage、sessionStorage 以及 IndexedDB 中。</p><p>多會話測試瀏覽器把這些底層檔案全部拆分進各自的 Partitions/sess-&lt;id&gt; 目錄，確保帳號之間沒有任何可見交集。</p><h2>用 F12 Application 面板即時對照不同帳號儲存</h2>
+            <p>在會話 A 按 F12 開啟 DevTools 的 Application 面板查看 Cookie 與 Local Storage，再切換至會話 B 按 F12，你會看到完全獨立的鍵值對，修改其中一方不會影響另一方。</p>
+
+        <h2>實際操作步驟</h2>
+        <ol>
+          <li>為每個測試身份建立獨立會話。</li><li>於會話 1 登入帳號 A 後，按 F12 檢查 Application → Cookies 與 Local Storage。</li><li>切換至會話 2 開啟同一頁面，確認登入態乾淨且不攜帶任何會話 1 的鍵。</li><li>若需複用本機 Chrome 登入狀態，可使用 Chrome 匯入功能依站點精確匯入 Cookie 與 localStorage。</li>
+        </ol>
+
+        <h2>涉及的真實產品能力</h2>
+        <ul>
+          <li>HttpOnly Cookie、JS Cookie、localStorage、sessionStorage、IndexedDB 全面隔離</li><li>F12 一鍵開啟目前會話專屬 Application 儲存檢視面板</li><li>支援從本機 Chrome 匯入 Cookie、localStorage 與 IndexedDB 站點快照</li><li>刪除會話時同步清理對應磁碟分區資料</li>
+        </ul>
+
+        <h2>適用條件與客觀限制</h2>
+        <ul>
+          <li>從 Chrome 匯入 IndexedDB 時會執行 schema 版本相容門禁，版本過新時如實拒絕匯入而不靜默破壞資料；衝突裁決採用整份替換語義。</li><li>Windows 平台 Chrome 啟用 App-Bound Encryption 的部分 Cookie 記錄暫不支援解密匯入。</li>
+        </ul>
+
+        <h2>相關常見問題</h2>
+        <div class="faq-list" style="margin-bottom:28px;">
+          <details class="faq-item" open>
+                <summary>在一個會話裡清空站點快取或登出，會影響其他會話嗎？</summary>
+                <div class="faq-answer">完全不會。清除儲存、登出或 DevTools 修改僅作用於目前所在會話分區。</div>
+              </details><details class="faq-item">
+                <summary>HttpOnly 與 SameSite=Lax/Strict 的 Cookie 也能正常隔離嗎？</summary>
+                <div class="faq-answer">可以，因為隔離發生於 Chromium 網路堆疊與底層儲存引擎，所有標準 Cookie 屬性行為與原版 Chrome 一致。</div>
+              </details>
+        </div>
+
+        <h2>原始碼與工程文件引用</h2>
+        <ul>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/chromeImport" target="_blank" rel="noopener noreferrer"><code>src/main/browser/chromeImport</code></a> — src/main/browser/chromeImport/</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/devtools.ts</code></a> — src/main/browser/devtools.ts</li>
+        </ul>
+
+        <h2>延伸閱讀推薦</h2>
+               <ul>
+                 <li><a href="/multi-session-browser/zh-TW/session-isolation/">瀏覽器會話隔離的工作原理：Electron 分區與視圖模型</a> — 深入解析多會話測試瀏覽器如何透過 Electron session.fromPartition、WebContentsView、獨立代理引擎與原子狀態落盤達成 100% 實體會話隔離。</li><li><a href="/multi-session-browser/zh-TW/multi-account-browser/">如何在一個瀏覽器中同時登入同一網站的多個帳號？</a> — 手把手教你如何在同一網站同時登入多個帳號而不互踢、不串號。對比無痕視窗、多 Profile 與多會話測試瀏覽器的隔離效果與 Chrome 登入態匯入方法。</li><li><a href="/multi-session-browser/zh-TW/developer-testing/">前端開發與多使用者除錯實踐：F12 專屬 DevTools 與分欄串接</a> — 前端與全端工程師如何在 localhost 與預發環境高效除錯 OAuth、多租戶、WebSocket 協同與角色驗證？詳解 F12 會話綁定 DevTools 與 1–4 窗格分欄。</li>
+               </ul>
+
+        <div class="disclosure-box" style="margin-top:32px;">
+          <strong>在本機立即體驗此工作流</strong>
+          <p style="margin:6px 0 14px;">下載 Multi Session Browser v1.3.2（MIT 免費開源），支援 macOS 與 Windows。</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn btn-primary btn-sm" href="/multi-session-browser/zh-TW/download/">下載 v1.3.2</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 10px;">
+            <img src="/multi-session-browser/assets/logo.png" alt="多會話測試瀏覽器 logo" width="24" height="24" />
+            <span>Multi Session Browser</span>
+          </div>
+          <p style="margin: 0; max-width: 340px;">基於 Electron 45、Chromium WebContentsView、React 19 與 TypeScript 建置的開源多會話隔離瀏覽器。純本機執行，MIT 開源授權。</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">產品入口</p>
+          <ul>
+            <li><a href="/multi-session-browser/zh-TW/">概覽</a></li>
+            <li><a href="/multi-session-browser/zh-TW/download/">下載安裝 (v1.3.2)</a></li>
+            <li><a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a></li>
+            <li><a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">核心專題</p>
+          <ul>
+            <li><a href="/multi-session-browser/zh-TW/multi-session-browser/">什麼是多會話瀏覽器</a></li><li><a href="/multi-session-browser/zh-TW/session-isolation/">會話隔離工作原理</a></li><li><a href="/multi-session-browser/zh-TW/qa-testing-browser/">軟體測試多帳號指南</a></li><li><a href="/multi-session-browser/zh-TW/sessionbox-alternative/">SessionBox 免費開源替代</a></li>
+            <li><a href="/multi-session-browser/zh-TW/guides/">技術專題 →</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">AI 與開發者索引</p>
+          <ul>
+            <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
+            <li><a href="/multi-session-browser/llms.txt">llms.txt (AI 閱讀索引)</a></li>
+            <li><a href="/multi-session-browser/llms-full.txt">llms-full.txt (完整技術語料)</a></li>
+            <li><a href="/multi-session-browser/sitemap.xml">sitemap.xml</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>多會話測試瀏覽器 · multi-session-browser · Multi Session Browser</span>
+        <span>MIT 開源授權 · 文件事實源自倉庫原始碼 · 無追蹤統計</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/multi-session-browser/app.js" defer></script>
+</body>
+</html>

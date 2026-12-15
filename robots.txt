@@ -1,0 +1,29 @@
+User-agent: *
+Allow: /multi-session-browser/
+
+User-agent: Googlebot
+Allow: /multi-session-browser/
+
+User-agent: Bingbot
+Allow: /multi-session-browser/
+
+User-agent: OAI-SearchBot
+Allow: /multi-session-browser/
+
+User-agent: ChatGPT-User
+Allow: /multi-session-browser/
+
+User-agent: GPTBot
+Allow: /multi-session-browser/
+
+User-agent: PerplexityBot
+Allow: /multi-session-browser/
+
+User-agent: Bytespider
+Allow: /multi-session-browser/
+
+User-agent: ClaudeBot
+Allow: /multi-session-browser/
+
+Sitemap: https://pzrvm.github.io/multi-session-browser/sitemap.xml
+Sitemap: https://pzrvm.github.io/multi-session-browser/sitemap.txt
