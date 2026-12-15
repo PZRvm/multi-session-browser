@@ -187,6 +187,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-插件面板瓦片去底框.md](changelogs/2026-12/2026-12-14-插件面板瓦片去底框.md) — 扩展程序面板的插件图标去掉外层底框，放大到 28px，悬停时才浮出控件底
 - [2026-12-14-确认框免提示与修复轮.md](changelogs/2026-12/2026-12-14-确认框免提示与修复轮.md) — 删除会话与卸载插件确认框加「下次不再提示」、恢复出厂入口去页面化，连同 2026-12 open issue 修复轮
 - [2026-12-14-英文发布标题.md](changelogs/2026-12/2026-12-14-英文发布标题.md) — 浏览器的 GitHub Release 标题统一为 Multi Session Browser 加版本号
+- [2026-12-15-site-verification.md](changelogs/2026-12/2026-12-15-site-verification.md) — 官网首页加入 Google 与 Bing 验证标签，完成仓库分享图和公开搜索复测
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -317,7 +318,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (8)**
+**Open (9)**
 
 - [20261110130000-Electron42与React修复版定向审阅.md](notes/issue/2026-11/20261110130000-Electron42与React修复版定向审阅.md) — 对Electron升级、受限preload和独立React修复版做定向审阅快照，保留原录屏解码与全阶段未准入状态
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
@@ -327,6 +328,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-agent模式下主窗被关闭重建根因未查.md](notes/issue/2026-12/2026-12-14-agent模式下主窗被关闭重建根因未查.md) — agent 调试模式下主窗壳层页面被关闭后重建过，根因未查明；只在隐藏主窗加 CDP 操作时观察到，未确认是否影响正常使用
 - [2026-12-14-三语发版接入与验收.md](notes/issue/2026-12/2026-12-14-三语发版接入与验收.md) — 1.3.0 已真实发布并验证 CI 链路，剩余 Windows 与双架构 Mac 实机升级验收
 - [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
+- [2026-12-15-site-search-followup.md](notes/issue/2026-12/2026-12-15-site-search-followup.md) — 官网已验证，Google 站点地图、索引配额、Bing IndexNow 与旧 README 链接仍需复查
 
 **Resolved (169)**
 
@@ -612,6 +614,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md](notes/learn/2026-12/2026-12-14-透明窗内旋转元素撑满窗口会冒滚动条.md) — 透明小窗里让内容撑满窗口再 rotate，会溢出冒出滚动条并切掉旋转角；窗口要留白、内容用显式尺寸、根元素锁 overflow
 - [2026-12-14-长文本替换与进程清理的两条纪律.md](notes/learn/2026-12/2026-12-14-长文本替换与进程清理的两条纪律.md) — agent 改码的两条可靠性纪律——大段文本替换用 Edit 而非 heredoc 内联脚本，进程清理按隔离目录名精确匹配
 - [2026-12-14-降透明度前先看面叠在什么底上.md](notes/learn/2026-12/2026-12-14-降透明度前先看面叠在什么底上.md) — 给「面」降透明度前先看它叠在什么底色上；底色与面色接近时透明度看不出变化，叠不同底色的同色面还会裂开接缝
+- [2026-12-15-search-verification.md](notes/learn/2026-12/2026-12-15-search-verification.md) — 项目路径验证可只在首页输出标签，站点地图发现数和实时抓取结果需独立核对
 - [2026-12-15-版本定级口径以用户判断为准.md](notes/learn/2026-12/2026-12-15-版本定级口径以用户判断为准.md) — 发布版本定 minor 还是 patch 的最终口径由用户判断——功能打磨批次用户可裁决为 patch
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
@@ -784,6 +787,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-确认框免提示与出厂入口.md](notes/summary/2026-12/2026-12-14-确认框免提示与出厂入口.md) — 删除会话与卸载插件确认框加「下次不再提示」、卸载取消不再误报失败、恢复出厂入口去页面化，连同 2026-12 open issue 修复轮的完整报告
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
+- [20261215-seo-geo-baseline-and-acceptance.md](notes/summary/2026-12/20261215-seo-geo-baseline-and-acceptance.md) — 记录 32 条搜索基线、Google 与 Bing 站点验证、7 个网址的索引申请及 AI 和网页搜索复测
 
 ### notes/task/
 
@@ -859,6 +863,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-多语言更新日志.md](plans/2026-12-14-多语言更新日志.md) — 先让发布工具生成三语说明，再让浏览器按应用设置读取日志
 - [2026-12-14-恢复出厂入口去页面化.md](plans/2026-12-14-恢复出厂入口去页面化.md) — 恢复出厂入口去页面化——侧栏「恢复出厂」从导航分类改动作钮，点击直接弹原生确认框，独立版面退役
 - [2026-12-14-确认框下次不再提示.md](plans/2026-12-14-确认框下次不再提示.md) — 删除会话与卸载插件的原生确认框增加「下次不再提示」——L 级，含 Step 0 简报、影响面、契约设计、验收清单与 Todo
+- [2026-12-15-brand-website-seo-geo.md](plans/2026-12-15-brand-website-seo-geo.md) — L 级品牌建设、三语项目官网（oil-ui）、SEO/GEO 优化与 GitHub Pages 部署计划及实时 Todo 清单
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -924,4 +929,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 779 documents -->
+<!-- 784 documents -->

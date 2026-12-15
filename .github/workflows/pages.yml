@@ -1,0 +1,56 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - 'site/**'
+      - '.github/assets/**'
+      - 'book/changelogs/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: 构建并部署静态官网到 gh-pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: 构建静态官网并校验 SEO / GEO
+        run: |
+          node site/build.mjs
+          node site/verify-seo.mjs
+      - name: 发布 site/dist 至 gh-pages 分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          TMP_WORKTREE="$(mktemp -d)"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages:refs/remotes/origin/gh-pages
+            git worktree add --detach "$TMP_WORKTREE" origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages "$TMP_WORKTREE"
+          fi
+          find "$TMP_WORKTREE" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -R site/dist/. "$TMP_WORKTREE/"
+          cd "$TMP_WORKTREE"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "📖 docs (site): 自动更新 GitHub Pages 静态官网"
+            git push origin HEAD:gh-pages
+          else
+            echo "官网构建产物无变化，跳过推送 gh-pages。"
+          fi
