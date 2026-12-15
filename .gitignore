@@ -21,3 +21,7 @@ tools/extension-preflight/host-smoke/out/
 resources/native/browser-corners.node
 resources/native/browser-corners.build.json
 resources/native/.browser-corners-*/
+
+# 官网构建产物与设计过程工作区
+site/dist/
+.oil-ui/
