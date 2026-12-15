@@ -15,6 +15,9 @@ export default defineConfig(
       '.zcode/**',
       '.agents/**',
       '.impeccable/**',
+      '.oil-ui/**',
+      'site/**',
+      'marketing/**',
       'book/**'
     ]
   },

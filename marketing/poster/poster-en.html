@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, initial-scale=1" />
+<title>Multi Session Browser — Share Poster (EN)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1440px;
+    overflow: hidden;
+    background: #eef1f6;
+    color: #111318;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  .poster {
+    width: 1080px;
+    height: 1440px;
+    padding: 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(840px 600px at 90% 10%, rgba(0, 122, 255, 0.12), transparent 65%),
+      linear-gradient(180deg, #f6f8fb 0%, #e9edf4 100%);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .brand img {
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+  }
+  .brand-title {
+    font-size: 28px;
+    font-weight: 750;
+  }
+  .brand-sub {
+    font-size: 18px;
+    font-weight: 600;
+    color: #005ec4;
+    margin-top: 2px;
+  }
+  h1 {
+    margin-top: 38px;
+    font-size: 68px;
+    font-weight: 850;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  h1 .accent { color: #007aff; }
+  .lead {
+    margin-top: 22px;
+    font-size: 25px;
+    line-height: 1.5;
+    color: rgba(17, 19, 24, 0.72);
+  }
+  .shot {
+    margin-top: 34px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(17, 19, 24, 0.15);
+    box-shadow: 0 28px 60px rgba(15, 23, 42, 0.16);
+    background: #fff;
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .bullets {
+    margin-top: 34px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 28px;
+  }
+  .bullet {
+    padding-top: 14px;
+    border-top: 2px solid rgba(17, 19, 24, 0.12);
+  }
+  .bullet strong {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .bullet span {
+    font-size: 18px;
+    line-height: 1.45;
+    color: rgba(17, 19, 24, 0.68);
+  }
+  .foot {
+    padding-top: 24px;
+    border-top: 1px solid rgba(17, 19, 24, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    color: rgba(17, 19, 24, 0.72);
+  }
+  .foot code {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 17px;
+    font-weight: 600;
+    color: #005ec4;
+  }
+</style>
+</head>
+<body>
+  <div class="poster">
+    <div>
+      <div class="brand">
+        <img src="../../resources/logo-readme.png" alt="logo" />
+        <div>
+          <div class="brand-title">Multi Session Browser</div>
+          <div class="brand-sub">MIT Open Source · Electron 45 + Chromium</div>
+        </div>
+      </div>
+      <h1>Every account in its <span class="accent">own world</span>.</h1>
+      <p class="lead">Built for QA engineers &amp; web developers. Run Admin, Reviewer, and Customer accounts side by side with isolated partitions and F12 session DevTools.</p>
+      <div class="shot">
+        <img src="../../site/public/assets/demo/reviewer-session.en-US.png" alt="Multi Session Browser UI" />
+      </div>
+      <div class="bullets">
+        <div class="bullet">
+          <strong>Physical Partition Isolation</strong>
+          <span>Separate cookies, localStorage &amp; IndexedDB per session, preserved across restarts.</span>
+        </div>
+        <div class="bullet">
+          <strong>F12 Session-Bound DevTools</strong>
+          <span>Elements, Network &amp; Application panels map 1:1 to the active session.</span>
+        </div>
+        <div class="bullet">
+          <strong>1–4 Pane Split View</strong>
+          <span>Compare pages side by side or detach sessions into independent windows.</span>
+        </div>
+        <div class="bullet">
+          <strong>Per-Session Proxy &amp; Import</strong>
+          <span>HTTP/SOCKS5 proxies with IP check, Chrome profile import, and capture tools.</span>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <div>
+        <div>Site: <code>https://pzrvm.github.io/multi-session-browser/</code></div>
+        <div style="margin-top:4px;">Repo: <code>https://github.com/PZRvm/multi-session-browser</code></div>
+      </div>
+      <div style="text-align:right;font-weight:700;color:#111318;">
+        macOS &amp; Windows<br />
+        <span style="font-weight:500;font-size:16px;color:rgba(17,19,24,0.6);">v1.3.2 · 100% Local</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

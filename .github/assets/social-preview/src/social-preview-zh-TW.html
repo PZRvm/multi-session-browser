@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280, initial-scale=1" />
+<title>Multi Session Browser — Social Preview (zh-TW)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 640px;
+    overflow: hidden;
+    background: #eef1f6;
+    color: #111318;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Display", "Microsoft JhengHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    position: relative;
+    width: 1280px;
+    height: 640px;
+    padding: 54px 60px;
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    gap: 44px;
+    align-items: center;
+    background:
+      radial-gradient(880px 560px at 92% 18%, rgba(0, 122, 255, 0.10), transparent 65%),
+      linear-gradient(180deg, #f5f7fa 0%, #eaedf3 100%);
+  }
+  .canvas::after {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    border: 1px solid rgba(17, 19, 24, 0.08);
+    border-radius: 18px;
+    pointer-events: none;
+  }
+  .left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 500px;
+    z-index: 2;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand-row img {
+    width: 56px;
+    height: 56px;
+    border-radius: 13px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  .brand-name {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #111318;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    margin-top: 3px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #007aff;
+  }
+  h1 {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    color: #0d0f14;
+    margin-top: 10px;
+  }
+  h1 .accent {
+    color: #007aff;
+  }
+  .lead {
+    margin-top: 20px;
+    font-size: 21px;
+    line-height: 1.54;
+    color: rgba(17, 19, 24, 0.74);
+  }
+  .caps {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .cap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(17, 19, 24, 0.10);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1d24;
+  }
+  .cap .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: #007aff;
+  }
+  .meta-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(17, 19, 24, 0.10);
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(17, 19, 24, 0.60);
+  }
+  .meta-bar strong {
+    color: #111318;
+    font-weight: 700;
+  }
+  .meta-sep {
+    color: rgba(17, 19, 24, 0.25);
+  }
+  .stage {
+    position: relative;
+    height: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 2;
+  }
+  .win-back {
+    position: absolute;
+    top: 22px;
+    left: 0;
+    width: 530px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(17, 19, 24, 0.14);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+    opacity: 0.94;
+  }
+  .win-front {
+    position: relative;
+    margin-top: 76px;
+    margin-right: -12px;
+    width: 560px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(17, 19, 24, 0.16);
+    box-shadow: 0 26px 54px rgba(15, 23, 42, 0.20), 0 4px 12px rgba(15, 23, 42, 0.08);
+    background: #fff;
+  }
+  .win-back img, .win-front img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .tag-pill {
+    position: absolute;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    background: #111318;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  }
+  .tag-admin {
+    top: 6px;
+    left: 14px;
+  }
+  .tag-reviewer {
+    bottom: 24px;
+    right: 12px;
+    background: #007aff;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="left">
+      <div>
+        <div class="brand-row">
+          <img src="../../../../resources/logo-readme.png" alt="多會話測試瀏覽器 logo" />
+          <div>
+            <div class="brand-name">多會話測試瀏覽器</div>
+            <div class="brand-sub">Multi Session Browser · 免費開源</div>
+          </div>
+        </div>
+        <h1>多帳號同時在線，<br /><span class="accent">會話徹底隔離</span>。</h1>
+        <p class="lead">專為軟體測試與前端除錯打造的桌面多會話瀏覽器。同站多角色併發登入互不踢號，F12 直達目前會話原生 DevTools。</p>
+        <div class="caps">
+          <span class="cap"><span class="dot"></span>獨立 Cookie 與儲存分區</span>
+          <span class="cap"><span class="dot"></span>F12 會話綁定 DevTools</span>
+          <span class="cap"><span class="dot"></span>1–4 窗格分欄</span>
+          <span class="cap"><span class="dot"></span>單會話獨立代理</span>
+        </div>
+      </div>
+      <div class="meta-bar">
+        <strong>MIT 開源免費</strong>
+        <span class="meta-sep">·</span>
+        <span>macOS &amp; Windows</span>
+        <span class="meta-sep">·</span>
+        <span>資料 100% 本機持久化</span>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="win-back">
+        <img src="../../../../site/public/assets/demo/admin-session.zh-TW.png" alt="Admin 會話畫面" />
+      </div>
+      <div class="win-front">
+        <img src="../../../../site/public/assets/demo/reviewer-session.zh-TW.png" alt="Reviewer 會話畫面" />
+      </div>
+      <div class="tag-pill tag-admin">persist:sess-admin · 獨立 Cookie</div>
+      <div class="tag-pill tag-reviewer">persist:sess-reviewer · 獨立 Cookie</div>
+    </div>
+  </div>
+</body>
+</html>

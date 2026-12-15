@@ -64,6 +64,10 @@ jobs:
         run: node tools/dts-path/check.mjs
       - name: 顶栏跨平台配置回归
         run: node tools/window-chrome/check.mjs
+      - name: 官网构建与 SEO/GEO 回归检查
+        run: |
+          node site/build.mjs
+          node site/verify-seo.mjs
       - run: npm run build
 
   chrome-import:
