@@ -42,6 +42,12 @@ export function renderLayout({
   const copy = SITE_COPY[locale]
   const meta = LOCALE_META[locale]
   const canon = canonicalUrl(locale, slug)
+  const verification =
+    locale === 'en' && activeNav === 'home' && !slug
+      ? `  <meta name="google-site-verification" content="5bCtyYo5eBRyRsKRqRnQHcaMBN4IggklqcvQvUNETHM" />
+  <meta name="msvalidate.01" content="66A6992756A85386F12E0D6119DD3471" />
+`
+      : ''
   const ogImg = `${SITE_URL}/og/${meta.ogImage}`
 
   const hreflangLinks = LOCALES.map(
@@ -107,7 +113,7 @@ export function renderLayout({
   <title>${esc(seoTitle)}</title>
   <meta name="description" content="${esc(metaDescription)}" />
   ${includeNoIndex ? '<meta name="robots" content="noindex,follow" />' : '<meta name="robots" content="index,follow,max-image-preview:large" />'}
-  <link rel="canonical" href="${esc(canon)}" />
+${verification}  <link rel="canonical" href="${esc(canon)}" />
 ${hreflangLinks}
 ${xDefaultLink}
   <meta property="og:type" content="${esc(ogType)}" />
