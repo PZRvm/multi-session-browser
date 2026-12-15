@@ -2,13 +2,15 @@
 
 <div align="center">
 
-<img src="resources/logo-readme.png" width="200" alt="Multi Session Browser logo" />
+<img src="resources/logo-readme.png" width="180" alt="Multi Session Browser logo" />
 
 # Multi Session Browser
 
 **Every account in its own world · Chrome-grade browsing · <kbd>F12</kbd> straight to session-bound DevTools**
 
-A desktop multi-account browser for QA engineers. Test the same site as an admin and a reviewer at the same time. Each session keeps its cookies and local storage separate.
+An open-source, local-first desktop multi-session browser (`multi-session-browser` / 多会话浏览器) for QA engineers and web developers. Test Admin, Reviewer, and Customer accounts on the same site simultaneously—each session isolates its own cookies, localStorage, IndexedDB, cache, and proxy.
+
+[Official Website](https://pzrvm.github.io/multi-session-browser/) · [Technical Guides](https://pzrvm.github.io/multi-session-browser/guides/) · [Download v1.3.2](https://github.com/PZRvm/multi-session-browser/releases/latest) · [Changelog](https://pzrvm.github.io/multi-session-browser/changelog/)
 
 ![platform](.github/assets/badges/platform.svg)
 ![Electron](.github/assets/badges/electron.svg)
@@ -26,55 +28,90 @@ A desktop multi-account browser for QA engineers. Test the same site as an admin
 
 ## Demo
 
-Sign in as Admin and Reviewer on the same test site. Switch sessions in the sidebar and each account stays signed in.
+Sign in as Admin and Reviewer on the same test site. Switch sessions in the sidebar and each account stays signed in independently.
 
 ![Switching between two isolated sessions that keep Admin and Reviewer signed in independently](.github/assets/session-switching.en-US.gif)
 
+## Direct Downloads (v1.3.2)
+
+| Platform | Architecture & Format | Direct Download | Notes |
+| :--- | :--- | :--- | :--- |
+| **macOS (Apple Silicon)** | arm64 `.dmg` | [multi-session-browser-1.3.2-mac-arm64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-arm64.dmg) | Ad-hoc signed; Sparkle EdDSA updates |
+| **macOS (Intel)** | x64 `.dmg` | [multi-session-browser-1.3.2-mac-x64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-x64.dmg) | Ad-hoc signed; Sparkle EdDSA updates |
+| **Windows** | x64 NSIS `.exe` | [multi-session-browser-1.3.2-win-x64-setup.exe](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-win-x64-setup.exe) | Unsigned installer; `electron-updater` |
+| **Checksums** | SHA-256 | [SHA256SUMS.txt](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/SHA256SUMS.txt) | Verify download integrity |
+
+> **Linux users**: Prebuilt Linux installers are not included in v1.3.2; run `npm run build:linux` from source with Node.js >= 22.12.
+> **macOS Gatekeeper note**: Builds are ad-hoc signed without Apple notarization, so first launch may require right-click Open or System Settings approval.
+
 ## Why you need it
 
-A typical day of multi-role testing: sign in to account A, and account B gets kicked out. Every window shares the same cookies and localStorage, data bleeds across accounts, and the only workaround is clearing caches, stacking incognito windows, or installing several browsers.
+A typical day of multi-role testing: sign in to account A, and account B gets kicked out. Standard tabs share cookies and `localStorage`, incognito windows wipe state on close, and multiple Chrome Profiles sprawl across separate OS windows.
 
-**Multi Session Browser gives every session its own fully isolated persistent partition** — accounts stay online side by side without interference, <kbd>F12</kbd> opens the DevTools of the exact session you are looking at, and everything is restored after a restart.
+**Multi Session Browser gives every session its own fully isolated persistent Chromium partition** (`persist:sess-<id>`) — accounts stay online side by side without interference, <kbd>F12</kbd> opens DevTools bound 1:1 to the active session, and workspaces, tabs, and split layouts restore across restarts.
 
-| Approach                       | Parallel accounts                | Isolation             | Debugging                                             |
-| :----------------------------- | :------------------------------: | :-------------------- | :---------------------------------------------------- |
-| Plain browser windows          | Accounts can sign each other out | Shared                | No session concept                                    |
-| Incognito windows              | Temporary                        | Window only           | No session concept                                    |
-| Multiple browsers/profiles     | Supported                        | Separate environments | Open DevTools manually in each environment            |
-| **Multi Session Browser** | Supported                        | Per-session partition | <kbd>F12</kbd> opens DevTools for the current session |
+| Approach | Parallel Accounts | Isolation Mechanism | Debugging | Fingerprint Spoofing | Cost & License |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| Plain browser windows | Sign each other out | Shared cookie jar | Window-level only | No | Free (built-in) |
+| Incognito windows | Temporary | Lost on close | Window-level only | No | Free (built-in) |
+| Chrome Multiple Profiles | Separate OS windows | Per-profile window | Open DevTools manually per window | No | Free (built-in) |
+| Firefox Multi-Account Containers | Supported (Firefox) | Per-container cookie jar | Standard Firefox DevTools | No | Free · Open Source |
+| SessionBox (One) | Supported | Extension / desktop containers | Host browser DevTools | Basic / limited | Freemium (~$12–$60+/mo) |
+| GoLogin / Multilogin | Supported | Custom anti-detect cores | Standard / API | Yes (Canvas/WebGL/HW) | Commercial (~$9–$200+/mo) |
+| **Multi Session Browser** | **Unlimited local** | **Chromium `persist:sess-<id>` + Split View** | **<kbd>F12</kbd> bound 1:1 to active session** | **No (standard Chromium)** | **100% Free · MIT** |
+
+> **Honest Scope**: Multi Session Browser is built for **QA testing, multi-role verification, and frontend debugging**. It is **NOT** an anti-detect or fingerprint-spoofing browser and does not alter Canvas, WebGL, or hardware fingerprints.
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
 ## Features
 
-| Feature                      | What it does                                                                                                          |
-| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| **100% session isolation**   | Separate cookies, localStorage, cache and logins per session — accounts online together, never kicking each other out |
-| **Chrome-native experience** | Back / forward / reload / omnibox, multiple tabs per session — zero habit migration                                   |
-| **Session-bound DevTools**   | <kbd>F12</kbd> to open, <kbd>Esc</kbd> to close; Elements / Console / Network / Application map 1:1 to the session    |
-| **Sessions & workspaces**    | Create / delete / rename / clone / drag-reorder; workspace grouping keeps the view focused, switching loses nothing   |
-| **Per-session proxy**        | HTTP / SOCKS5 proxy per session with auth and one-click exit-IP check                                                 |
-| **Chrome data import**       | Detect local Chrome profiles, preview with dry-run, then import history and site data into a session                  |
-| **Screenshot & recording**   | Quick screenshot with a built-in editor, plus screen recording — saved straight to disk                               |
-| **Chrome extensions**        | Install by store ID or CRX, run per session; manual proxy settings take priority                                      |
-| **In-app updates**           | Download progress, native release notes and restart confirmation; Sparkle on Mac, electron-updater on Windows         |
-| **Appearance**               | System / light / dark modes; a whole-window translucent look on macOS                                                 |
-| **Three languages**          | 简体中文 / 繁體中文 / English                                                                                         |
-| **Full persistence**         | Sessions, workspaces, pages and settings survive restarts                                                             |
+| Feature | What it does |
+| :--- | :--- |
+| **100% session isolation** | Separate cookies, `localStorage`, `sessionStorage`, `IndexedDB`, cache, and logins per session — accounts online together, never kicking each other out |
+| **Session-bound DevTools** | <kbd>F12</kbd> to open, <kbd>Esc</kbd> to close; Elements / Console / Network / Application map 1:1 to the active session; floating DevTools remember bounds and auto-hide when switching away |
+| **1–4 pane Split View** | Divide any session horizontally, vertically, or into a 2×2 quad grid; drag tabs into pane drop zones or tear tabs out into detached windows and merge back |
+| **Chrome-native browsing** | Back / forward / reload / stop / omnibox inline history autocomplete with 9 search engines / Chrome-style floating find bar |
+| **Sessions & workspaces** | Create / delete / inline rename / clone / drag-reorder; filterable workspace switcher keeps large test matrices calm |
+| **Per-session proxy** | HTTP / SOCKS5 proxy per session with username/password auth and one-click exit-IP check (note: credentials stored locally in plain JSON) |
+| **Chrome data import** | Detect local Chrome profiles, preview with dry-run, then import history, cookies, `localStorage`, and `IndexedDB` snapshots |
+| **Screenshot & recording** | Quick screenshot with built-in Konva annotation editor, plus screen recording — saved straight to disk |
+| **Chrome extensions** | Install by Web Store page/ID or local CRX, run isolated per session; manual per-session proxy takes priority over proxy extensions |
+| **In-app updates** | Download progress, localized native release notes, and restart confirmation; Sparkle + EdDSA on macOS, `electron-updater` on Windows |
+| **Appearance & languages** | System / light / dark modes (macOS translucent spatial UI); 简体中文 / 繁體中文 / English |
+| **Local-first persistence** | Zero user accounts, zero cloud sync, zero telemetry; sessions, workspaces, pages, and split layouts restore on restart |
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
+## Real-World Use Cases
+
+- **RBAC & Approval Workflow QA**: Keep Admin, Reviewer, and Standard User signed into the same staging portal—submit a request in Session 3, approve in Session 2, and audit logs in Session 1 without logging out.
+- **Multi-User Frontend & API Debugging**: Debug OAuth, CSRF, WebSockets, and multi-tenant APIs against `localhost` with separate <kbd>F12</kbd> Network/Application panels per session.
+- **Side-by-Side Comparison**: Tear a second session's tab into a detached window or divide a session into 2–4 split panes to watch real-time updates across views.
+
+## Technical Guides (Website)
+
+- [What Is a Multi-Session Browser?](https://pzrvm.github.io/multi-session-browser/multi-session-browser/)
+- [How to Log Into Multiple Accounts on the Same Website](https://pzrvm.github.io/multi-session-browser/multi-account-browser/)
+- [How Browser Session Isolation Works (`persist:sess-<id>`)](https://pzrvm.github.io/multi-session-browser/session-isolation/)
+- [Isolate Cookies, localStorage, and IndexedDB](https://pzrvm.github.io/multi-session-browser/cookie-isolation/)
+- [Multi-Account QA Testing Workflow](https://pzrvm.github.io/multi-session-browser/qa-testing-browser/)
+- [Test Admin, Reviewer, and User Roles Side by Side](https://pzrvm.github.io/multi-session-browser/multi-role-testing/)
+- [Free, Open-Source SessionBox Alternative](https://pzrvm.github.io/multi-session-browser/sessionbox-alternative/)
+- [Chromium Alternative to Firefox Multi-Account Containers](https://pzrvm.github.io/multi-session-browser/firefox-containers-alternative/)
+- [Local-First Privacy & Data Storage Boundaries](https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/)
+
 ## Shortcuts
 
-| Keys                        | Action                                             |
-| :-------------------------- | :------------------------------------------------- |
-| <kbd>F12</kbd>              | Open DevTools of the current session               |
-| <kbd>Esc</kbd>              | Close DevTools                                     |
-| <kbd>⌘</kbd> + <kbd>,</kbd> | Open settings (macOS; also via the gear in the UI) |
+| Keys | Action |
+| :--- | :--- |
+| <kbd>F12</kbd> | Open DevTools of the current session |
+| <kbd>Esc</kbd> | Close DevTools |
+| <kbd>⌘</kbd> + <kbd>,</kbd> | Open settings (macOS; also via the gear icon in the sidebar) |
 
 ## Quick Start
 
-Download the Windows x64, macOS Apple Silicon, or Intel installer from [GitHub Releases](https://github.com/PZRvm/multi-session-browser/releases/latest). You can also run from source:
+Download the macOS (Apple Silicon / Intel) or Windows x64 installer from [GitHub Releases](https://github.com/PZRvm/multi-session-browser/releases/latest), or run from source:
 
 ```bash
 git clone https://github.com/PZRvm/multi-session-browser.git
@@ -94,16 +131,14 @@ npm run build:linux   # Linux
 npm run build:unpack  # unpacked build, for quick packaging checks
 ```
 
-electron-release-kit drives electron-builder to package the compiled app into `dist/`. Packaging on macOS requires `clang` and the public key `SPARKLE_PUBLIC_ED_KEY`; packaging compiles and embeds the native Sparkle bridge. The private key `SPARKLE_PRIVATE_KEY` is only used by `erk mac-artifacts`, which signs the appcast.
-
-GitHub Actions handles official releases. On macOS, Sparkle's EdDSA signing tool signs the update ZIP and the workflow generates separate appcasts for Apple Silicon and Intel. Windows updates use NSIS installers and `electron-updater`. See the [release guide](./.github/RELEASING.md).
+`electron-release-kit` drives `electron-builder` to package the compiled app into `dist/`. Packaging on macOS requires `clang` and the public key `SPARKLE_PUBLIC_ED_KEY`; packaging compiles and embeds the native Sparkle bridge. See the [release guide](./.github/RELEASING.md).
 
 </details>
 
 <details>
 <summary><b>Architecture</b></summary>
 
-```
+```text
 src/
 ├── main/        # Main process: windows, IPC, session & partition management, DevTools, import orchestration
 ├── preload/     # contextBridge: the renderer's single channel, window.api
@@ -111,32 +146,47 @@ src/
 └── shared/      # i18n dictionaries, theme tokens, cross-process contracts
 ```
 
-Isolation is built on Electron's native `session.fromPartition('persist:sess-<id>')`: each session gets a persistent partition, so cookies, cache and logins are physically separated. DevTools attach to the session's own webContents, tightly bound to that session.
+Isolation is built on Electron's native `session.fromPartition('persist:sess-<id>')` in `src/main/browser/registry.ts`: each session gets a persistent partition under `<userData>/Partitions/sess-<id>`, so cookies, cache, and logins are physically separated. Web pages mount in `WebContentsView` instances, and DevTools bind 1:1 to each session's `webContents`.
 
+</details>
+
+## FAQ
+
+<details>
+<summary><b>Is Multi Session Browser an anti-detect / fingerprint browser?</b></summary>
+No. It isolates cookies, storage, and optional per-session proxies for QA testing and development, and intentionally leaves browser/hardware fingerprints unmodified.
+</details>
+
+<details>
+<summary><b>Are logins saved when I close and reopen the browser?</b></summary>
+Yes. Each session writes to a persistent Chromium partition, and workspaces, open tabs, and split-pane layouts are restored automatically on restart.
+</details>
+
+<details>
+<summary><b>Where is my data stored? Is anything synced to the cloud?</b></summary>
+Everything stays 100% locally inside Electron's <code>userData</code> folder (<code>Partitions/sess-&lt;id&gt;</code> and <code>sessions.json</code>). There are no user accounts, cloud sync servers, or usage telemetry.
 </details>
 
 ## Tech Stack
 
-| Layer    | Stack                                            |
-| :------- | :----------------------------------------------- |
-| App shell | Electron 45 |
+| Layer | Stack |
+| :--- | :--- |
+| App shell | Electron 45 (Chromium `WebContentsView`) |
 | Build and packaging | electron-vite 5 · electron-builder · electron-release-kit |
-| UI       | React 19 · Ant Design 6 · Zustand 5              |
-| Language | TypeScript 5.9                                   |
+| UI | React 19 · Ant Design 6 · Zustand 5 |
+| Language | TypeScript 5.9 |
 
 ## More Docs
 
-- [book/README.md](./book/README.md) — BoCode workflow, plans, and knowledge base. Source stays at the repository root; run `npm run book:index` after documentation changes.
-- [Remaining work](./book/notes/task/2026-11-17-项目剩余事项.md) — current work and validation gaps, with Windows listed separately (Chinese)
+- [Official Website](https://pzrvm.github.io/multi-session-browser/) · [llms.txt](https://pzrvm.github.io/multi-session-browser/llms.txt)
+- [book/README.md](./book/README.md) — BoCode workflow, plans, and knowledge base
 - [PRODUCT.md](./PRODUCT.md) — product facts and design principles
 - [AGENTS.md](./AGENTS.md) — code conventions and contribution notes
-- [third_party/README.md](./third_party/README.md) — origins, copyrights and licenses for BoCode, electron-builder, Sparkle and electron-release-kit
+- [third_party/README.md](./third_party/README.md) — origins, copyrights, and licenses
 
 ## Contributing
 
-Make sure `npm run typecheck` and `npm run lint` pass before committing; commit messages follow the Clean Commit spec in [AGENTS.md](./AGENTS.md).
-
-Merge development changes into `dev` for verification, then release through a confirmed `dev → main` PR. CI checks the code; installers and Releases are published after that PR is merged with a new version. Changes limited to CI or documentation keep the existing version and skip publishing. See the [release workflow](./.github/RELEASING.md) for version updates and retries.
+Make sure `npm run typecheck` and `npm run lint` pass before committing; commit messages follow the Clean Commit spec in [AGENTS.md](./AGENTS.md). Merge development changes into `dev` for verification, then release through a confirmed `dev → main` PR.
 
 <br />
 
