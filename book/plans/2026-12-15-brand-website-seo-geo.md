@@ -1,12 +1,13 @@
 ---
 description: L 级品牌建设、三语项目官网（oil-ui）、SEO/GEO 优化与 GitHub Pages 部署计划及实时 Todo 清单
+status: in_progress
 ---
 
 # 品牌建设、三语官网、SEO 与 GEO 优化执行计划
 
 **任务分级**：`L`（跨功能域：品牌资产、三语静态官网、11 篇技术专题、SEO/GEO 体系、GitHub Pages CI 与仓库元数据）
 **分支**：`feature/brand-website-seo-geo`（由 `dev` 切出，完成后提 PR 至 `dev`，绝不直接提交或合入 `main`，绝不改动 `releaseInputs.paths` 触发非预期应用发版）
-**最后更新**：2026-12-15 · **当前阶段**：P2.4 收尾验证与提交 PR
+**最后更新**：2026-12-15 · **当前阶段**：站点已验证，等待 Google 站点地图处理和合并决定。[PR #49](https://github.com/PZRvm/multi-session-browser/pull/49) 指向 `dev`。
 
 ---
 
@@ -48,5 +49,18 @@ description: L 级品牌建设、三语项目官网（oil-ui）、SEO/GEO 优化
 - [x] **P1.6** 生成 `marketing/` 全渠道推广草稿与两张 1080×1440 分享海报 PNG
 - [x] **P2.1** 部署 GitHub Pages（`gh-pages`）并配置 `.github/workflows/pages.yml` 与 `ci.yml` SEO 检查，公网 HTTP 200 验证通过
 - [x] **P2.2** 验证 8 类模拟爬虫 User-Agent 访问（HTTP 200）与 IndexNow 批量提交（HTTP 202）
-- [ ] **P2.3** 浏览器核查：GitHub Social Preview 上传、GSC 与 Bing Webmaster Tools 因沙盒浏览器未登录账号而由系统权限阻塞（转交人工处理清单，不阻塞交付）
+- [x] **P2.3a** 用户已上传英文 Social Preview。刷新设置后，仓库公开 `og:image` 与本地 PNG 的 SHA-256 一致。
+- [x] **P2.3b** GSC 已用首页标签验证 `https://pzrvm.github.io/multi-session-browser/`，已提交站点地图。检查 7 页均未收录，6 页获优先抓取回执。
+- [x] **P2.3c** Bing 已用独立标签验证同一前缀，提交站点地图并检查 IndexNow。两次部署仅更新项目首页。
 - [x] **P2.4** 跑通全仓 typecheck / lint / 全部 CI 单测，复测 GitHub 搜索排名，更新 `book:index`，提交并开 PR 至 `dev`
+- [x] **P2.5** 复测 10 条联网问句与 4 份 Google / Bing AI 回答，均未命中。Bing 用作者加品牌词能找到仓库 README。详见[验收报告](../notes/summary/2026-12/20261215-seo-geo-baseline-and-acceptance.md)。
+- [ ] **P2.6** 复查[失败与待测项](../notes/issue/2026-12/2026-12-15-site-search-followup.md)，等待用户分别决定是否合入 `dev`、是否发起 `dev → main` PR。
+
+## 2026-12-15 收尾验收
+
+| 阶段 | 已核实 | 失败或待测 |
+| --- | --- | --- |
+| 提交成功 | 两家平台已接收站点地图，IndexNow API 返回 202 | Bing 后台未显示 45 条明细。简中多账号专题因 Google 配额未受理。 |
+| 抓取成功 | Google 实时测试抓取 XML 成功。Bing 站点地图显示 Success，发现 45 个网址。 | GSC 站点地图仍显示“无法抓取”，发现 0 页。 |
+| 编入索引 | Google 逐页检查 7 页均未收录 | 两家平台均无可核实的官网全站收录数。 |
+| 搜索结果出现 | Bing 返回 GitHub 的 `README.md`，公开链接可用 | 两家均未搜到官网。Bing 另有一个旧 README 结果返回 404。 |
