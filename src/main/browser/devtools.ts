@@ -122,7 +122,12 @@ export function createDevToolsHost(page: WebContentsView, onClose: () => void): 
       floatingBounds()
       if (ready && !agent && !window.isVisible()) window.show()
     } else {
-      remove(floating, view)
+      // 停靠态只需把工具视图从浮动窗收回，不得顺手把它从停靠容器摘下再重挂：
+      // 摘下会让原生视图立即失焦，正在进行的拖动条拖动被合成 pointerup 终止
+      //（每条 setInspectedPageBounds 都走这里，真实鼠标永远只能挪一步）
+      if (floating && !floating.isDestroyed() && floating.contentView.children.includes(view)) {
+        floating.contentView.removeChildView(view)
+      }
       floating?.hide()
     }
     if (!owner || !clipHost) return
