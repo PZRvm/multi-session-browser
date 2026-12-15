@@ -784,6 +784,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-确认框免提示与出厂入口.md](notes/summary/2026-12/2026-12-14-确认框免提示与出厂入口.md) — 删除会话与卸载插件确认框加「下次不再提示」、卸载取消不再误报失败、恢复出厂入口去页面化，连同 2026-12 open issue 修复轮的完整报告
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
+- [20261215-seo-geo-baseline-and-acceptance.md](notes/summary/2026-12/20261215-seo-geo-baseline-and-acceptance.md) — 优化前 32 条固定测试用例在 GitHub、Google/Web 与 AI 搜索中的真实基线、竞品分析及优化后复测验收清单
 
 ### notes/task/
 
@@ -859,6 +860,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-多语言更新日志.md](plans/2026-12-14-多语言更新日志.md) — 先让发布工具生成三语说明，再让浏览器按应用设置读取日志
 - [2026-12-14-恢复出厂入口去页面化.md](plans/2026-12-14-恢复出厂入口去页面化.md) — 恢复出厂入口去页面化——侧栏「恢复出厂」从导航分类改动作钮，点击直接弹原生确认框，独立版面退役
 - [2026-12-14-确认框下次不再提示.md](plans/2026-12-14-确认框下次不再提示.md) — 删除会话与卸载插件的原生确认框增加「下次不再提示」——L 级，含 Step 0 简报、影响面、契约设计、验收清单与 Todo
+- [2026-12-15-brand-website-seo-geo.md](plans/2026-12-15-brand-website-seo-geo.md) — L 级品牌建设、三语项目官网（oil-ui）、SEO/GEO 优化与 GitHub Pages 部署计划及实时 Todo 清单
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -924,4 +926,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 779 documents -->
+<!-- 781 documents -->
