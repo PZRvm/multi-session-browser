@@ -693,33 +693,38 @@ function Toolbar({
         void state.focusPane(paneId)
       }}
     >
-      {/* 导航三键（步骤 2：自绘 glyph + 悬停气泡 TooltipSlot 槽，.chrome-tools 同构——
+      {/* 导航钮组（步骤 2：自绘 glyph + 悬停气泡 TooltipSlot 槽，.chrome-tools 同构——
           四件套单点接线；React 焦点事件按 focusin/focusout 冒泡，内层 button 聚焦
           即达 span。原生 title 提示退役，气泡 label 渲染期经 kind 动态取——刷新/停止
           共用一槽，加载态翻转时按钮与文案即时跟随）。
-          主窗口：后退/前进已移侧栏顶行（第八轮「顶栏融壳」），本条整组隐藏——独立
-          窗口无侧栏，导航三键保持本条 */}
-      <div className="chrome-nav" hidden={windowIdentity.mode === 'main'}>
-        <TooltipSlot label={backLabel} onEnter={showToolsPop} onLeave={hideToolsPop}>
-          <button
-            type="button"
-            aria-label={backLabel}
-            disabled={!activeTab?.canGoBack}
-            onClick={goBack}
-          >
-            <NavChevron direction="left" />
-          </button>
-        </TooltipSlot>
-        <TooltipSlot label={forwardLabel} onEnter={showToolsPop} onLeave={hideToolsPop}>
-          <button
-            type="button"
-            aria-label={forwardLabel}
-            disabled={!activeTab?.canGoForward}
-            onClick={goForward}
-          >
-            <NavChevron direction="right" />
-          </button>
-        </TooltipSlot>
+          后退/前进：主窗口已移侧栏顶行（第八轮「顶栏融壳」），仅独立窗渲染本条；
+          刷新/停止：2026-12-16 用户裁决移至地址栏左侧（原右端 .chrome-omnibox-action
+          内嵌钮退役），两窗同位、工具栏左起第一钮 */}
+      <div className="chrome-nav">
+        {windowIdentity.mode === 'independent' && (
+          <>
+            <TooltipSlot label={backLabel} onEnter={showToolsPop} onLeave={hideToolsPop}>
+              <button
+                type="button"
+                aria-label={backLabel}
+                disabled={!activeTab?.canGoBack}
+                onClick={goBack}
+              >
+                <NavChevron direction="left" />
+              </button>
+            </TooltipSlot>
+            <TooltipSlot label={forwardLabel} onEnter={showToolsPop} onLeave={hideToolsPop}>
+              <button
+                type="button"
+                aria-label={forwardLabel}
+                disabled={!activeTab?.canGoForward}
+                onClick={goForward}
+              >
+                <NavChevron direction="right" />
+              </button>
+            </TooltipSlot>
+          </>
+        )}
         <TooltipSlot
           label={reloadLabel}
           keyText={reloadKeyText}
@@ -846,43 +851,9 @@ function Toolbar({
           }}
           onKeyDown={onKeyDown}
         />
-        {/* 刷新/停止钮（issue 2026-12-10 主窗刷新停止缺失修复）：按定稿稿放地址栏右端，
-            仅主窗显示——独立窗导航条已有刷新钮，双钮即重复。加载中转停止（PRD「刷新钮
-            转停止加载」信号回归），气泡复用 TooltipSlot reload-toggle 单槽 */}
-        {windowIdentity.mode === 'main' && (
-          <TooltipSlot
-            label={activeTab?.loading ? stopLabel : reloadLabel}
-            keyText={activeTab?.loading ? undefined : reloadKeyText}
-            kind={activeTab?.loading ? undefined : 'reload-toggle'}
-            onEnter={showToolsPop}
-            onLeave={hideToolsPop}
-          >
-            {activeTab?.loading ? (
-              <button
-                type="button"
-                className="chrome-omnibox-action"
-                aria-label={stopLabel}
-                onClick={stop}
-              >
-                <Glyph paths={ICON_PATHS.stop} strokeWidth={2} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="chrome-omnibox-action"
-                aria-label={reloadLabel}
-                disabled={!activeTab}
-                onClick={reload}
-              >
-                <Glyph paths={ICON_PATHS.reload} strokeWidth={2} />
-              </button>
-            )}
-          </TooltipSlot>
-        )}
       </div>
       {/* 截图/录屏钮（快速截图与快速录屏专项，两线融合）：icon 钮沿用 .chrome-nav 图标钮
-          语言，置于 DevTools 开关左侧。悬停气泡统一原生子窗（TooltipSlot 四件套接线，
-          轮四「不做提示」裁决已被轮六气泡取代）；aria-label 保留无障碍 */}
+          语言，置于 DevTools 开关左侧。悬停气泡四件套接线；aria-label 保留无障碍 */}
       <div className="chrome-tools">
         {/* 工具栏按钮显隐（插件专项收尾）：配置关闭即不渲染——工具栏纯显示面，主进程
             截图/录屏能力与扩展插件路径不受影响；录制态 UI 同受显隐约束（关闭期间不可

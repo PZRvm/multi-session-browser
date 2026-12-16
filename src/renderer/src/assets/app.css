@@ -2346,43 +2346,6 @@ img.chrome-tab-favicon {
   align-items: center;
 }
 
-/* 地址栏右端刷新/停止钮（issue 2026-12-10 主窗刷新停止缺失修复）：图标钮沿用
-   .chrome-nav 按钮语言（28×24 圆角透明、悬停蒙版、禁用 --label-4），尺寸收到
-   26×22 适配 30px 地址栏内距 */
-.chrome-omnibox-action {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--label-2);
-  cursor: default;
-}
-
-.chrome-omnibox-action .glyph,
-.chrome-omnibox-action svg {
-  width: 15px;
-  height: 15px;
-}
-
-.chrome-omnibox-action:not(:disabled):hover {
-  background: var(--hover);
-  color: var(--label);
-}
-
-.chrome-omnibox-action:not(:disabled):active {
-  background: var(--pressed);
-}
-
-.chrome-omnibox-action:disabled {
-  color: var(--label-4);
-}
-
 .chrome-omnibox-host:hover {
   background: var(--field-hover);
 }

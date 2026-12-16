@@ -205,6 +205,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.1.md](changelogs/2026-12/release-notes-v1.3.1.md) — Multi Session Browser 1.3.1 refines split-pane focus and makes the find bar float like Chrome
 - [release-notes-v1.3.2.md](changelogs/2026-12/release-notes-v1.3.2.md) — Multi Session Browser 1.3.2 adds "don't ask again" confirmations, streamlines factory reset, and restores reload/stop controls
 - [release-notes-v1.3.3.md](changelogs/2026-12/release-notes-v1.3.3.md) — Multi Session Browser 1.3.3 fixes docked DevTools resize dragging on all four dock sides
+- [release-notes-v1.3.4.md](changelogs/2026-12/release-notes-v1.3.4.md) — Multi Session Browser 1.3.4 moves the reload button to the left of the address bar
 
 ### changelogs/2026-12/zh-CN/
 
@@ -212,6 +213,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.1.md](changelogs/2026-12/zh-CN/release-notes-v1.3.1.md) — 1.3.1 版优化分栏焦点辨识，查找条改为 Chrome 式悬浮
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-CN/release-notes-v1.3.2.md) — 1.3.2 版确认框支持「下次不再提示」，恢复出厂入口精简，主窗找回刷新与停止按钮
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-CN/release-notes-v1.3.3.md) — 1.3.3 修复侧边与底部停靠开发者工具无法拖动调宽高
+- [release-notes-v1.3.4.md](changelogs/2026-12/zh-CN/release-notes-v1.3.4.md) — 1.3.4 将刷新按钮移到地址栏左侧，两窗工具栏同位
 
 ### changelogs/2026-12/zh-TW/
 
@@ -219,6 +221,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.1.md](changelogs/2026-12/zh-TW/release-notes-v1.3.1.md) — 1.3.1 版優化分欄焦點辨識，尋找列改為 Chrome 式浮動
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-TW/release-notes-v1.3.2.md) — 1.3.2 版確認框支援「下次不再提示」，恢復出廠入口精簡，主窗找回重新載入與停止按鈕
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-TW/release-notes-v1.3.3.md) — 1.3.3 修復側邊與底部停靠開發者工具無法拖動調寬高
+- [release-notes-v1.3.4.md](changelogs/2026-12/zh-TW/release-notes-v1.3.4.md) — 1.3.4 將重新整理按鈕移到網址列左側，兩窗工具列同位
 
 ### docs/
 
@@ -323,7 +326,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (8)**
+**Open (9)**
 
 - [20261110130000-Electron42与React修复版定向审阅.md](notes/issue/2026-11/20261110130000-Electron42与React修复版定向审阅.md) — 对Electron升级、受限preload和独立React修复版做定向审阅快照，保留原录屏解码与全阶段未准入状态
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
@@ -333,6 +336,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-三语发版接入与验收.md](notes/issue/2026-12/2026-12-14-三语发版接入与验收.md) — 1.3.0 已真实发布并验证 CI 链路，剩余 Windows 与双架构 Mac 实机升级验收
 - [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
 - [2026-12-15-site-search-followup.md](notes/issue/2026-12/2026-12-15-site-search-followup.md) — 官网已验证，Google 站点地图、索引配额、Bing IndexNow 与旧 README 链接仍需复查
+- [2026-12-16-更新准备回归r1打包破损.md](notes/issue/2026-12/2026-12-16-更新准备回归r1打包破损.md) — 发布前更新准备回归 r1.mjs 的 esbuild 打包已破损——electron mock 缺 View 导出，roundedBottomContainer 引入时即断，v1.3.3 是带着它发的
 
 **Resolved (170)**
 
@@ -935,4 +939,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 790 documents -->
+<!-- 794 documents -->
