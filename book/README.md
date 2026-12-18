@@ -210,6 +210,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.3.md](changelogs/2026-12/release-notes-v1.3.3.md) — Multi Session Browser 1.3.3 fixes docked DevTools resize dragging on all four dock sides
 - [release-notes-v1.3.4.md](changelogs/2026-12/release-notes-v1.3.4.md) — Multi Session Browser 1.3.4 moves the reload button to the left of the address bar
 - [release-notes-v1.3.5.md](changelogs/2026-12/release-notes-v1.3.5.md) — Multi Session Browser 1.3.5 fixes the broken layout of the Chrome import dialogs while an import is running
+- [release-notes-v1.3.6.md](changelogs/2026-12/release-notes-v1.3.6.md) — Multi Session Browser 1.3.6 fixes the Find shortcut and transfers focus from the address bar
 
 ### changelogs/2026-12/zh-CN/
 
@@ -219,6 +220,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-CN/release-notes-v1.3.3.md) — 1.3.3 修复侧边与底部停靠开发者工具无法拖动调宽高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-CN/release-notes-v1.3.4.md) — 1.3.4 将刷新按钮移到地址栏左侧，两窗工具栏同位
 - [release-notes-v1.3.5.md](changelogs/2026-12/zh-CN/release-notes-v1.3.5.md) — 1.3.5 修复 Chrome 导入进行中对话框排版破损
+- [release-notes-v1.3.6.md](changelogs/2026-12/zh-CN/release-notes-v1.3.6.md) — 1.3.6 修复页内查找快捷键和地址栏焦点切换
 
 ### changelogs/2026-12/zh-TW/
 
@@ -228,6 +230,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-TW/release-notes-v1.3.3.md) — 1.3.3 修復側邊與底部停靠開發者工具無法拖動調寬高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-TW/release-notes-v1.3.4.md) — 1.3.4 將重新整理按鈕移到網址列左側，兩窗工具列同位
 - [release-notes-v1.3.5.md](changelogs/2026-12/zh-TW/release-notes-v1.3.5.md) — 1.3.5 修復 Chrome 匯入進行中對話框佈局破損
+- [release-notes-v1.3.6.md](changelogs/2026-12/zh-TW/release-notes-v1.3.6.md) — 1.3.6 修復頁內搜尋快速鍵和網址列焦點切換
 
 ### docs/
 
@@ -945,4 +948,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 800 documents -->
+<!-- 803 documents -->
