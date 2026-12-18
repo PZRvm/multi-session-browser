@@ -76,6 +76,8 @@ function FindBarWindow(): React.JSX.Element {
       inputRef.current?.select()
     }
     window.addEventListener('focus', onFocus)
+    // 首次显窗可能早于组件挂载，此时补上输入框聚焦。
+    if (document.hasFocus()) onFocus()
     return () => window.removeEventListener('focus', onFocus)
   }, [])
 

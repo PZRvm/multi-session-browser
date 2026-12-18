@@ -34,11 +34,10 @@ function FindBar(): React.JSX.Element {
       void window.api.findBar.hide().catch(() => {})
       return
     }
-    // 锚点取真网页区（.chrome-content = WebContentsView 矩形，工具栏之下）——
-    // .canvas-panel 含工具栏行，取它会叠在 URL 框上（2026-12-14 用户反馈修复）
+    // 单窗格和分栏都把查找栏与网页锚点放在同一 .chrome-body，取工具栏下方的实际网页区。
     const canvas = anchorRef.current
-      ?.closest('.pane-group')
-      ?.querySelector('.canvas-panel .chrome-content')
+      ?.closest('.chrome-body')
+      ?.querySelector(':scope > .chrome-content')
     if (!canvas) {
       closeFind()
       return
