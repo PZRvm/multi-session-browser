@@ -1135,6 +1135,20 @@ select.picker-input {
   color: var(--label-2);
 }
 
+/* 导入进度行：两导入形态常驻占位（行高入建窗高度公式 SHEET_IMPORT_STATUS_HEIGHT），
+   加载态才有文字。独占一行——提示式 sheet 收窄到 260 后，与两枚胶囊同行只剩 18px，
+   文字被折成竖排撑高按钮行、把头部挤成一条（2026-12-18）。单行不换行，放不下才裁切 */
+.picker-import-status {
+  flex: none;
+  min-height: 15px;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
 /* 按钮行：胶囊 24 高（附件下 16）、提示式居中 / 表单式右下；间距 8 */
 .picker-foot {
   margin-top: 16px;
@@ -1297,17 +1311,6 @@ select.picker-input {
 
 .picker-proxy-result.is-fail {
   color: var(--danger);
-}
-
-/* 导入进度行（foot 左端）：foot 为居中/右下布局，进度文本吸收余宽 */
-.picker-import-progress {
-  flex: 1;
-  min-width: 0;
-  font-size: 11px;
-  line-height: 24px;
-  color: var(--label-2);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 
 /* ---------- 设置窗口（macOS 通透重构 2026-12-10：材质侧栏 + 悬浮详情面板） ---------- */

@@ -74,15 +74,21 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   const [importing, setImporting] = useState(false)
   const [importProgress, setImportProgress] = useState<ChromeImportProgress | null>(null)
   useEffect(() => window.api.dialog.onChromeImportProgress(setImportProgress), [])
-  const progressStatus = importing && importProgress && (
-    <span className="picker-import-progress" role="status">
-      {'done' in importProgress
+  // 进度行常驻占位（行高入建窗高度公式，窗口不可调整高度）：加载态才有文字；独占
+  // 一行不与按钮抢宽。role="status" 的播报区先于内容存在，读屏才可靠播报
+  const progressText =
+    importing && importProgress
+      ? 'done' in importProgress
         ? t(`chromeImport.progress.${importProgress.stage}`, {
             done: importProgress.done,
             total: importProgress.total
           })
-        : t(`chromeImport.progress.${importProgress.stage}`)}
-    </span>
+        : t(`chromeImport.progress.${importProgress.stage}`)
+      : ''
+  const progressStatus = (
+    <div className="picker-import-status" role="status">
+      {progressText}
+    </div>
   )
   // 独立代理草稿（2026-10-15 增量）：预填现值随载荷一次性落定（同重命名草稿
   // 先例，纯 sheet 本地瞬态，不经 effect 同步）；port 用 string 输入态
@@ -363,8 +369,8 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
                 </label>
               ))}
             </div>
+            {progressStatus}
             <div className="picker-foot">
-              {progressStatus}
               <button
                 type="button"
                 className="picker-btn"
@@ -444,8 +450,8 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
               {t('chromeImport.conflict.useSession')}
             </label>
           </div>
+          {progressStatus}
           <div className="picker-foot">
-            {progressStatus}
             <button
               type="button"
               className="picker-btn"
