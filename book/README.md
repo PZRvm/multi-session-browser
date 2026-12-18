@@ -190,6 +190,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-15-site-verification.md](changelogs/2026-12/2026-12-15-site-verification.md) — 官网首页加入 Google 与 Bing 验证标签，完成仓库分享图和公开搜索复测
 - [2026-12-15-修复停靠DevTools拖动.md](changelogs/2026-12/2026-12-15-修复停靠DevTools拖动.md) — 修复侧边与底部停靠的 DevTools 无法拖动调宽高——布局收口不再摘挂工具视图
 - [2026-12-15-排查轮与官网SEO收尾.md](changelogs/2026-12/2026-12-15-排查轮与官网SEO收尾.md) — 三个 open issue 排查轮（agent 主窗关闭不复现、host-smoke 复跑阻断根因清除、45.3.0 录屏解码复验通过）与官网 SEO 可执行项收尾
+- [2026-12-18-导入加载态进度行破版修复.md](changelogs/2026-12/2026-12-18-导入加载态进度行破版修复.md) — 修复 Chrome 导入加载态进度文本被折成竖排、撑高按钮行并挤出头部，进度行改为常驻独占一行并补 CI 布局守卫
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -206,6 +207,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.2.md](changelogs/2026-12/release-notes-v1.3.2.md) — Multi Session Browser 1.3.2 adds "don't ask again" confirmations, streamlines factory reset, and restores reload/stop controls
 - [release-notes-v1.3.3.md](changelogs/2026-12/release-notes-v1.3.3.md) — Multi Session Browser 1.3.3 fixes docked DevTools resize dragging on all four dock sides
 - [release-notes-v1.3.4.md](changelogs/2026-12/release-notes-v1.3.4.md) — Multi Session Browser 1.3.4 moves the reload button to the left of the address bar
+- [release-notes-v1.3.5.md](changelogs/2026-12/release-notes-v1.3.5.md) — Multi Session Browser 1.3.5 fixes the broken layout of the Chrome import dialogs while an import is running
 
 ### changelogs/2026-12/zh-CN/
 
@@ -214,6 +216,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-CN/release-notes-v1.3.2.md) — 1.3.2 版确认框支持「下次不再提示」，恢复出厂入口精简，主窗找回刷新与停止按钮
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-CN/release-notes-v1.3.3.md) — 1.3.3 修复侧边与底部停靠开发者工具无法拖动调宽高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-CN/release-notes-v1.3.4.md) — 1.3.4 将刷新按钮移到地址栏左侧，两窗工具栏同位
+- [release-notes-v1.3.5.md](changelogs/2026-12/zh-CN/release-notes-v1.3.5.md) — 1.3.5 修复 Chrome 导入进行中对话框排版破损
 
 ### changelogs/2026-12/zh-TW/
 
@@ -222,6 +225,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-TW/release-notes-v1.3.2.md) — 1.3.2 版確認框支援「下次不再提示」，恢復出廠入口精簡，主窗找回重新載入與停止按鈕
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-TW/release-notes-v1.3.3.md) — 1.3.3 修復側邊與底部停靠開發者工具無法拖動調寬高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-TW/release-notes-v1.3.4.md) — 1.3.4 將重新整理按鈕移到網址列左側，兩窗工具列同位
+- [release-notes-v1.3.5.md](changelogs/2026-12/zh-TW/release-notes-v1.3.5.md) — 1.3.5 修復 Chrome 匯入進行中對話框佈局破損
 
 ### docs/
 
@@ -939,4 +943,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 794 documents -->
+<!-- 798 documents -->

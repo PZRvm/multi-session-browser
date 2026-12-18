@@ -225,6 +225,12 @@ try {
     true,
     '导入选择页的勾选行与按钮须完整落在窗口内'
   )
+  // 布局守卫（2026-12-18）：加载态进度独占一行，不得撑高按钮行或出窗
+  assert.equal(
+    await picker(importProgressLayoutHolds),
+    true,
+    '导入选择页的进度行须独占一行，不得撑高按钮行或出窗'
+  )
   await picker(() => {
     for (const input of document.querySelectorAll('input[type=checkbox]')) {
       if (input.checked !== input.parentElement.textContent.includes('IndexedDB')) input.click()
@@ -250,6 +256,11 @@ try {
     }),
     true,
     '冲突说明不得覆盖摘要，操作按钮须在窗口内'
+  )
+  assert.equal(
+    await picker(importProgressLayoutHolds),
+    true,
+    '冲突页的进度行须独占一行，不得挤压说明区、撑高按钮行或出窗'
   )
   await remote(() => {
     globalThis.testResult = null
@@ -508,6 +519,33 @@ function access(value, blob, bucket) {
       db.close()
     }
   })()
+}
+
+// 在 sheet 页面内执行：往常驻的进度行里临时挂一段最宽文案（英文）量宽度，量完即摘，
+// 不碰 React 持有的节点。它仍是独占整行的单行，落在按钮行之上；按钮行不被撑高、
+// 不出窗，头部说明区没有被挤出内滚。sheet 收窄到 260 后进度文本曾与两枚胶囊同行，
+// 只剩 18px 被折成竖排。
+function importProgressLayoutHolds() {
+  const status = document.querySelector('.picker-import-status')
+  const foot = document.querySelector('.picker-foot')
+  const head = document.querySelector('.picker-head')
+  if (!status || !foot || !head || foot.contains(status)) return false
+  const probe = document.createElement('span')
+  probe.textContent = 'Restoring sites 1234/5678'
+  status.append(probe)
+  const statusRect = status.getBoundingClientRect()
+  const footRect = foot.getBoundingClientRect()
+  const headIntact = head.scrollHeight <= head.clientHeight + 1
+  const singleLine = statusRect.height <= 16
+  probe.remove()
+  return (
+    singleLine &&
+    Math.abs(statusRect.width - footRect.width) <= 1 &&
+    statusRect.bottom <= footRect.top &&
+    footRect.height <= 24 &&
+    footRect.bottom <= innerHeight &&
+    headIntact
+  )
 }
 
 function remote(fn, ...args) {

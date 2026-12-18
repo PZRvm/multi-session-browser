@@ -321,8 +321,9 @@ export interface WorkspacePickerPickPayload {
  * - 提示式（宽 260，内距上 20、左右 20、下 16）：应用图标 64（左上）→ 标题 13/700
  *   （图标下 16）→ 说明 13/400 次级色（标题下 10，行高 17）→ 冲突摘要（说明下 4，
  *   行高 17）→ 区块间距 10 → 附件区（上距 16，内部纵向间距 8，水平居中）→ 胶囊
- *   按钮 24 高（附件下 16）。固定段（内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮
- *   上距 16 + 按钮 24 + 底边距 16，无说明无附件）= 184。
+ *   按钮 24 高（附件下 16）。固定段（内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮上距
+ *   16 + 按钮 24 + 底边距 16，无说明无附件）= 184。导入两形态在附件区与按钮行之间
+ *   多一行常驻的进度占位（行高 15 + 行距 8，加载态才有文字）。
  * - 表单式（宽 400；软件更新 480）：标签右对齐、控件左对齐、按钮右下；控件
  *   统一 24 高，行距 10。
  * 会换行的文案只有两处：导入选择的勾选标签、冲突裁决的说明与摘要。建窗前量不到
@@ -355,8 +356,13 @@ export const SHEET_CHECK_GAP = 8
 /** 勾选框边长与它到标签的间距；标签可用宽 = 内容宽 − 两者 */
 export const SHEET_CHECK_BOX = 14
 export const SHEET_CHECK_LABEL_WIDTH = SHEET_CONTENT_WIDTH - SHEET_CHECK_BOX - 8
-/** 附件区内部纵向间距（.picker-form 的 gap：标签 → 控件 → 勾选列 → 按钮行） */
+/** 附件区内部纵向间距（.picker-form 的 gap：标签 → 控件 → 勾选列 → 进度行 → 按钮行） */
 export const SHEET_FORM_GAP = 8
+/**
+ * 导入进度行行高（.picker-import-status，11px 字）：导入两形态常驻占位，窗口不可调整
+ * 高度，加载态才出现的文字必须在建窗时就留好位置
+ */
+export const SHEET_IMPORT_STATUS_HEIGHT = 15
 /** 「Chrome 配置文件」标签行高（.picker-label，11px 字） */
 export const SHEET_LABEL_HEIGHT = 14
 /** 「未检测到 Chrome」提示行高（.picker-empty，12px 字） */
@@ -423,11 +429,13 @@ export function pickerWindowHeight(
     const attachment = context.chromeDetected
       ? SHEET_LABEL_HEIGHT + SHEET_FORM_GAP + SHEET_CONTROL_HEIGHT + SHEET_FORM_GAP + scopesHeight
       : SHEET_EMPTY_HEIGHT
-    return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + attachment + SHEET_FORM_GAP
+    // 未检测到 Chrome 不会开始导入，不留进度行
+    const progress = context.chromeDetected ? SHEET_FORM_GAP + SHEET_IMPORT_STATUS_HEIGHT : 0
+    return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + attachment + SHEET_FORM_GAP + progress
   }
   if (context.kind === 'chrome-import-conflict') {
     // 说明区 = 基础句 + 逐冲突类型摘要（类数随 chromeConflictScopes 伸缩，缺省一条
-    // 记录摘要 = 旧防御面）；附件区 = 两枚单选
+    // 记录摘要 = 旧防御面）；附件区 = 两枚单选 + 进度行
     const lines = copy.conflictLines?.length ? copy.conflictLines : ['']
     let descLines = estimateTextLines(copy.conflictDesc ?? '', SHEET_CONTENT_WIDTH)
     for (const line of lines) descLines += estimateTextLines(line, SHEET_CONTENT_WIDTH)
@@ -439,6 +447,8 @@ export function pickerWindowHeight(
       SHEET_ATTACH_GAP +
       2 * SHEET_CHECK_HEIGHT +
       SHEET_CHECK_GAP +
+      SHEET_FORM_GAP +
+      SHEET_IMPORT_STATUS_HEIGHT +
       SHEET_FORM_GAP
     )
   }
