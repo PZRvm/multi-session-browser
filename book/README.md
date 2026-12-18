@@ -192,6 +192,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-15-排查轮与官网SEO收尾.md](changelogs/2026-12/2026-12-15-排查轮与官网SEO收尾.md) — 三个 open issue 排查轮（agent 主窗关闭不复现、host-smoke 复跑阻断根因清除、45.3.0 录屏解码复验通过）与官网 SEO 可执行项收尾
 - [2026-12-18-修复页内查找快捷键.md](changelogs/2026-12/2026-12-18-修复页内查找快捷键.md) — 修复单窗格按 Ctrl/Cmd+F 无法打开页内查找，以及查找栏首次打开时输入框未聚焦
 - [2026-12-18-导入加载态进度行破版修复.md](changelogs/2026-12/2026-12-18-导入加载态进度行破版修复.md) — 修复 Chrome 导入加载态进度文本被折成竖排、撑高按钮行并挤出头部，进度行改为常驻独占一行并补 CI 布局守卫
+- [2026-12-18-页内查找释放地址栏焦点.md](changelogs/2026-12/2026-12-18-页内查找释放地址栏焦点.md) — 地址栏聚焦时按 Ctrl/Cmd+F 会让地址栏失焦并打开页内查找
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -944,4 +945,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 799 documents -->
+<!-- 800 documents -->
