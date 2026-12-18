@@ -74,7 +74,7 @@ import {
   type SessionProxyConfig
 } from '../shared/sessions'
 import { getAppDisplayNameForOS } from '../shared/appDisplay'
-import { WINDOW_ID_MAIN, browserViewFallbackBackground } from '../shared/browser'
+import { BROWSER_CHANNELS, WINDOW_ID_MAIN, browserViewFallbackBackground } from '../shared/browser'
 import { chromeOverlaySymbol, themeSolidShell, THEME_TOKENS } from '../shared/themeSystems'
 import type { TFunc } from '../shared/i18n'
 import { NATIVE_EDITING_CHANNELS, type NativeEditCommand } from '../shared/nativeEditing'
@@ -239,6 +239,19 @@ function runNativeEditCommand(command: NativeEditCommand): void {
   else focused[command]()
 }
 
+function openFindForFocusedPage(): void {
+  if (!registry || isUpdatePreparing()) return
+  const page = webContents.getFocusedWebContents()
+  if (!page || page.isDestroyed()) return
+  const owner = BrowserWindow.fromWebContents(page)
+  if (!owner || owner.isDestroyed()) return
+  const windowId = owner === mainWindow ? WINDOW_ID_MAIN : String(owner.id)
+  if (registry.getActiveWebContents(windowId) !== page) return
+  if (registry.getSnapshot(windowId).htmlFullscreen) return
+  owner.webContents.focus()
+  owner.webContents.send(BROWSER_CHANNELS.findRequest)
+}
+
 /**
  * 安装应用菜单（替代 Electron 默认英文菜单；阶段六参数化为 installAppMenu(t)——文案
  * 经 shared/i18n 字典 menu 命名空间取词，语言切换由 onMainLanguageChanged 回调重建，
@@ -309,6 +322,16 @@ function installAppMenu(t: TFunc): void {
             accelerator: process.platform === 'darwin' ? 'CmdOrCtrl+Shift+Z' : 'Ctrl+Y',
             click: () => runNativeEditCommand('redo')
           },
+          // 网页未消费按键时 Electron 才回派给菜单。地址栏等壳层控件仍在 keydown 里开栏。
+          ...(process.platform === 'darwin' ? ['Cmd+F', 'Ctrl+F'] : ['Ctrl+F']).map(
+            (accelerator) => ({
+              label: t('settings.shortcutActions.find'),
+              accelerator,
+              visible: false,
+              acceleratorWorksWhenHidden: true,
+              click: openFindForFocusedPage
+            })
+          ),
           { type: 'separator' },
           { role: 'cut', label: t('menu.cut') },
           { role: 'copy', label: t('menu.copy') },

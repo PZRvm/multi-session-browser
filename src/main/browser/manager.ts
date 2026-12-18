@@ -114,13 +114,6 @@ export type SnapshotListener = (snapshot: BrowserSnapshot) => void
 export type FocusAddressListener = (windowId: string) => void
 
 /**
- * 页面聚焦态 Cmd/Ctrl+F 的查找栏唤起请求（键位 find，见 shared/browserShortcuts）：
- * manager 吞键后上抛，ipc 按来源窗口定向推 find-request 给 shell renderer 开栏
- * （focus-address 同构）
- */
-export type FindRequestListener = (windowId: string) => void
-
-/**
  * found-in-page 计数事件（页内查找引擎回执）：windowId = 发生查找的 Tab 归属宿主
  * 窗口，ipc 据此定向推 find-result；result 载荷见 shared/browser 的 FoundInPageResult
  */
@@ -262,8 +255,6 @@ export interface TabManager {
   onSnapshotChanged: (cb: SnapshotListener) => () => void
   /** 订阅 focus-address 请求（页面侧 Cmd/Ctrl+L、页面侧快捷键新建空 Tab；回调带来源窗口 id），返回退订函数 */
   onFocusAddressRequest: (cb: FocusAddressListener) => () => void
-  /** 订阅 find 请求（页面侧 Cmd/Ctrl+F 唤起 shell 查找栏；回调带来源窗口 id），返回退订函数 */
-  onFindRequest: (cb: FindRequestListener) => () => void
   /** 订阅 found-in-page 计数事件（回调带 Tab 归属窗口 id 与结果载荷），返回退订函数 */
   onFindResult: (cb: FindResultListener) => () => void
 }
@@ -401,18 +392,12 @@ export function createTabManager(
   let disposed = false
   const listeners = new Set<SnapshotListener>()
   const focusListeners = new Set<FocusAddressListener>()
-  const findRequestListeners = new Set<FindRequestListener>()
   const findResultListeners = new Set<FindResultListener>()
   const visitListeners = new Set<VisitListener>()
 
   /** focus-address 请求点：manager 不碰 IPC，ipc.ts 订阅后按来源窗口定向转发 */
   function requestFocusAddress(windowId: string): void {
     for (const cb of focusListeners) cb(windowId)
-  }
-
-  /** find 请求点（页面侧 Cmd/Ctrl+F）：同 focus-address，ipc.ts 订阅后定向转发 */
-  function requestFindBar(windowId: string): void {
-    for (const cb of findRequestListeners) cb(windowId)
   }
 
   /**
@@ -1267,7 +1252,7 @@ export function createTabManager(
     })
 
     // 页面侧快捷键（Chrome 对齐最小集，键位表 shared/browserShortcuts 与 renderer shell 侧共用）：
-    // 命中即吞掉按键防页面默认行为，未命中放行；close-devtools（ESC）仅该 Tab DevTools 已开时吞键。
+    // 查找键先交给网页，未消费时由应用菜单兜底；其余命中键由主进程处理。
     // 原自定义截图快捷键分支（getScreenshotShortcut + matchConfiguredShortcut 命中吞键并
     // 推送 CAPTURE_CHANNELS.request）已随 2026-10-29 截图快捷键退役删除。
     wc.on('before-input-event', (event, input) => {
@@ -1279,8 +1264,7 @@ export function createTabManager(
       if (!action) return
       // 未开 DevTools 时 ESC 原样放行（不吞键，页面自留行为不受影响）
       if (action === 'close-devtools' && !tab.devtoolsOpen) return
-      // HTML 全屏期间查找栏不可达（PRD 3.7.3，Chrome 对齐）：不吞键不唤起，按键留给页面
-      if (action === 'find' && htmlFullscreenByWindow.has(tab.windowId)) return
+      if (action === 'find') return
       event.preventDefault()
       // 页面侧命令的作用域 = 触发页面所在 Tab 的宿主窗口（事件时现读 tab.windowId）
       switch (action) {
@@ -1300,11 +1284,6 @@ export function createTabManager(
           break
         case 'focus-address':
           requestFocusAddress(tab.windowId)
-          break
-        case 'find':
-          // 页面聚焦态 Cmd/Ctrl+F：吞键后唤起该窗口 shell 查找栏（引擎在 find-start 命令，
-          // 此处只做开栏请求；shell 聚焦态不经此路，renderer 本地直接开栏）
-          requestFindBar(tab.windowId)
           break
         case 'toggle-devtools':
           // 页面聚焦态下该 Tab 即其宿主窗口的激活 Tab，开关作用于该窗口激活位
@@ -2175,11 +2154,6 @@ export function createTabManager(
     return () => focusListeners.delete(cb)
   }
 
-  function onFindRequest(cb: FindRequestListener): () => void {
-    findRequestListeners.add(cb)
-    return () => findRequestListeners.delete(cb)
-  }
-
   function onFindResult(cb: FindResultListener): () => void {
     findResultListeners.add(cb)
     return () => findResultListeners.delete(cb)
@@ -2237,7 +2211,6 @@ export function createTabManager(
     getSnapshot,
     onSnapshotChanged,
     onFocusAddressRequest,
-    onFindRequest,
     onFindResult,
     onVisit,
     hasHtmlFullscreen
