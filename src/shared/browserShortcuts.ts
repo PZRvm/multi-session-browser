@@ -14,10 +14,8 @@
 // - Ctrl+Shift+T 恢复已关闭 Tab
 // - 数字键（Cmd/Ctrl+1~9）切 Tab
 //
-// find（Cmd/Ctrl+F 页内查找）2026-09-14 起从原「明确不做」清单解禁（计划：
-// notes/plans/20260914162746-会话网页内查找开发计划.md 2.4 契约点 1）：页面聚焦态经
-// manager before-input-event 唤起 shell 查找栏（find-request 推送），shell 聚焦态由
-// renderer 直接开栏，两侧消费语义见各自实现。
+// find（Cmd/Ctrl+F 页内查找）：网页优先处理，未消费时由应用菜单唤起宿主查找栏；
+// shell 聚焦态由 renderer 直接开栏。
 
 export type BrowserShortcutId =
   | 'reload'

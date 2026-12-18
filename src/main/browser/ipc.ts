@@ -18,7 +18,7 @@ import { handleUpdateMutation } from '../updatePreparation'
 // 增量推送（dragHover 同款定向集合）在此接线（契约见 shared/history.ts）。
 // 页内查找（会话网页内查找开发计划 2.4）：findStart/findStop 命令作用于来源窗口作用域
 // 激活 Tab 的 webContents（text 非空 ≤ FIND_TEXT_MAX 守卫；stop 后 focus 归还页面焦点）；
-// findRequest 推送为 focus-address 同构定向，findResult 按 Tab 归属窗口定向。
+// findRequest 由应用菜单向聚焦网页的宿主窗口推送，findResult 按 Tab 归属窗口定向。
 // 通道名一律取自 shared/browser 的 BROWSER_CHANNELS 与 shared/history 的
 // HISTORY_CHANNELS，禁止手写字符串。
 // 入参先过运行时守卫（shared 中的 payload 类型只是编译期约定，跨 IPC 边界不可信任）。
@@ -342,13 +342,6 @@ export function registerBrowserIpc(
     for (const entry of windows.listForSession(payload.sessionId)) {
       windowForId(entry.windowId)?.webContents.send(HISTORY_CHANNELS.changed, payload)
     }
-  })
-
-  // find-request 桥接：页面聚焦态 Cmd/Ctrl+F 请求唤起来源窗口 shell 查找栏
-  //（registry 接线已含会话归属守卫，此处定向 + 焦点归还见 focusShellAndSend）。
-  // 分栏 2026-12-11：推送载荷增 paneId 推迟到 B3 渲染层接线时同步落，本步只发窗口定向
-  manager.onFindRequest((windowId) => {
-    focusShellAndSend(windowId, BROWSER_CHANNELS.findRequest)
   })
 
   // find-result 桥接：found-in-page 计数按发生查找的 Tab 归属窗口定向推送

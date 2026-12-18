@@ -193,6 +193,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-18-修复页内查找快捷键.md](changelogs/2026-12/2026-12-18-修复页内查找快捷键.md) — 修复单窗格按 Ctrl/Cmd+F 无法打开页内查找，以及查找栏首次打开时输入框未聚焦
 - [2026-12-18-导入加载态进度行破版修复.md](changelogs/2026-12/2026-12-18-导入加载态进度行破版修复.md) — 修复 Chrome 导入加载态进度文本被折成竖排、撑高按钮行并挤出头部，进度行改为常驻独占一行并补 CI 布局守卫
 - [2026-12-18-页内查找释放地址栏焦点.md](changelogs/2026-12/2026-12-18-页内查找释放地址栏焦点.md) — 地址栏聚焦时按 Ctrl/Cmd+F 会让地址栏失焦并打开页内查找
+- [2026-12-19-网页优先处理查找快捷键.md](changelogs/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 网页优先处理 Ctrl/Cmd+F，网页未接管时打开浏览器查找栏
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -635,6 +636,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-15-DevTools视图摘挂失焦终止拖动.md](notes/learn/2026-12/2026-12-15-DevTools视图摘挂失焦终止拖动.md) — 停靠 DevTools 拖动被合成 pointerup 终止的真因是 layout 每次都摘挂视图致失焦，双侧打点加真实鼠标驱动可定位
 - [2026-12-15-search-verification.md](notes/learn/2026-12/2026-12-15-search-verification.md) — 项目路径验证可只在首页输出标签，站点地图发现数和实时抓取结果需独立核对
 - [2026-12-15-版本定级口径以用户判断为准.md](notes/learn/2026-12/2026-12-15-版本定级口径以用户判断为准.md) — 发布版本定 minor 还是 patch 的最终口径由用户判断——功能打磨批次用户可裁决为 patch
+- [2026-12-19-查找快捷键先交给网页.md](notes/learn/2026-12/2026-12-19-查找快捷键先交给网页.md) — Electron 的 before-input-event 发生在 DOM 键盘事件之前，原生菜单可接到网页未消费的查找按键
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
@@ -804,6 +806,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-多语言更新日志.md](notes/summary/2026-12/2026-12-14-多语言更新日志.md) — kit 三语发布 PR 与浏览器按应用语言选取日志的本地验收结果
 - [2026-12-14-查找条悬浮与分栏焦点.md](notes/summary/2026-12/2026-12-14-查找条悬浮与分栏焦点.md) — 查找条改原生子窗悬浮（Chrome 形态）与分栏补齐网页区点击聚焦的功能报告——用户裁决过程、三轮交互修复、验证证据与遗留清单
 - [2026-12-14-确认框免提示与出厂入口.md](notes/summary/2026-12/2026-12-14-确认框免提示与出厂入口.md) — 删除会话与卸载插件确认框加「下次不再提示」、卸载取消不再误报失败、恢复出厂入口去页面化，连同 2026-12 open issue 修复轮的完整报告
+- [2026-12-19-网页优先处理查找快捷键.md](notes/summary/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 查找快捷键先交给网页，普通网页通过原生菜单回退到应用查找
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 - [20261215-seo-geo-baseline-and-acceptance.md](notes/summary/2026-12/20261215-seo-geo-baseline-and-acceptance.md) — 记录 32 条搜索基线、Google 与 Bing 站点验证、7 个网址的索引申请及 AI 和网页搜索复测
@@ -883,6 +886,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-恢复出厂入口去页面化.md](plans/2026-12-14-恢复出厂入口去页面化.md) — 恢复出厂入口去页面化——侧栏「恢复出厂」从导航分类改动作钮，点击直接弹原生确认框，独立版面退役
 - [2026-12-14-确认框下次不再提示.md](plans/2026-12-14-确认框下次不再提示.md) — 删除会话与卸载插件的原生确认框增加「下次不再提示」——L 级，含 Step 0 简报、影响面、契约设计、验收清单与 Todo
 - [2026-12-15-brand-website-seo-geo.md](plans/2026-12-15-brand-website-seo-geo.md) — L 级品牌建设、三语项目官网（oil-ui）、SEO/GEO 优化与 GitHub Pages 部署计划及实时 Todo 清单
+- [2026-12-19-网页优先处理查找快捷键.md](plans/2026-12-19-网页优先处理查找快捷键.md) — 让聚焦的网页优先处理查找快捷键，并通过 Electron 原生菜单为普通网页保留浏览器查找
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -948,4 +952,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 803 documents -->
+<!-- 807 documents -->

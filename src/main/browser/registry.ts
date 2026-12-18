@@ -40,7 +40,6 @@ import { t } from '../i18n'
 import {
   BLANK_URL,
   createTabManager,
-  type FindRequestListener,
   type FindResultListener,
   type FocusAddressListener,
   type SnapshotListener,
@@ -405,7 +404,6 @@ export function createSessionBrowserRegistry(deps: {
     }
   }
   const focusListeners = new Set<FocusAddressListener>()
-  const findRequestListeners = new Set<FindRequestListener>()
   const findResultListeners = new Set<FindResultListener>()
   /**
    * 克隆进行中的会话 id（closeSession 源 → cp 完成 的窗口期，秒级）：期间禁止对其
@@ -613,11 +611,6 @@ export function createSessionBrowserRegistry(deps: {
       // focus-address 只可能来自挂入中的页面（后台 view 收不到键盘输入），守卫见 windowBoundTo
       if (!windowBoundTo(windowId, id)) return
       for (const cb of focusListeners) cb(windowId)
-    })
-    manager.onFindRequest((windowId) => {
-      // find 请求与 focus-address 同规：页面聚焦态按键只可能来自挂入中的页面
-      if (!windowBoundTo(windowId, id)) return
-      for (const cb of findRequestListeners) cb(windowId)
     })
     manager.onFindResult((windowId, result) => {
       // found-in-page 计数只发往发生查找的宿主窗口（同 windowBoundTo 守卫）
@@ -1468,11 +1461,6 @@ export function createSessionBrowserRegistry(deps: {
     scopedManager(windowId)?.detachFromWindow(windowId)
   }
 
-  function onFindRequest(cb: FindRequestListener): () => void {
-    findRequestListeners.add(cb)
-    return () => findRequestListeners.delete(cb)
-  }
-
   function onFindResult(cb: FindResultListener): () => void {
     findResultListeners.add(cb)
     return () => findResultListeners.delete(cb)
@@ -1535,7 +1523,6 @@ export function createSessionBrowserRegistry(deps: {
     onSnapshotChanged,
     onBrowserLifecycle,
     onFocusAddressRequest,
-    onFindRequest,
     onFindResult,
     switchSession,
     destroySession,
