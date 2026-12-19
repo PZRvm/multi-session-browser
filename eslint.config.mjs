@@ -17,6 +17,7 @@ export default defineConfig(
       '.impeccable/**',
       '.oil-ui/**',
       'site/**',
+      'demo/**',
       'marketing/**',
       'book/**'
     ]

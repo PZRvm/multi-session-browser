@@ -25,3 +25,6 @@ resources/native/.browser-corners-*/
 # 官网构建产物与设计过程工作区
 site/dist/
 .oil-ui/
+
+# 官网版式 demo 工作区（设计源，不入库）
+demo/
