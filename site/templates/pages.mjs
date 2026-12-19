@@ -13,11 +13,16 @@ import { esc, routePath } from './layout.mjs'
 const EXT_ICON =
   '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg>'
 
-function pageHead(eyebrow, titleHtml, lead) {
+/* 页头标题按 demo 定稿分两行（.ln 各占一行），中文两行之间不留空格 */
+const twoLine = (a, b) =>
+  `<span class="ln"><i>${esc(a)}</i></span><span class="ln"><i>${esc(b)}</i></span>`
+
+/* id 供所在 section 的 aria-labelledby 引用 */
+function pageHead(id, eyebrow, titleHtml, lead) {
   return `
       <div class="page-head">
         <p class="eyebrow">${eyebrow}</p>
-        <h1 class="h2">${titleHtml}</h1>
+        <h1 class="h2" id="${id}">${titleHtml}</h1>
         <p class="lead lead-left">${lead}</p>
       </div>`
 }
@@ -47,7 +52,7 @@ export function renderDownloadPage({ locale }) {
   return `
   <section class="sec sec-page" aria-labelledby="dl-page-title">
     <div class="wrap">
-      ${pageHead(esc(p.eyebrow), `${esc(p.t1)} ${esc(p.t2)}`, esc(p.lead))}
+      ${pageHead('dl-page-title', esc(p.eyebrow), twoLine(p.t1, p.t2), esc(p.lead))}
       <p class="dl-ver"><span>v${LATEST_VERSION} · ${LATEST_DATE}</span><span class="dot">·</span><a href="${esc(routePath(locale, 'changelog'))}">${esc(p.verNote)}</a><span class="dot">·</span><a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></p>
 
       <div class="dl-list">
@@ -112,7 +117,7 @@ export function renderChangelogPage({ locale, changelogItems }) {
   return `
   <section class="sec sec-page" aria-labelledby="log-page-title">
     <div class="wrap">
-      ${pageHead(esc(head.eyebrow), esc(head.t1), esc(head.lead))}
+      ${pageHead('log-page-title', esc(head.eyebrow), esc(head.t1), esc(head.lead))}
       <div class="log-list">
         ${itemsHtml}
       </div>
@@ -143,7 +148,7 @@ export function renderGuidesIndexPage({ locale, guides }) {
   return `
   <section class="sec sec-page" aria-labelledby="guides-page-title">
     <div class="wrap">
-      ${pageHead(esc(head.eyebrow), `${esc(head.t1a)} ${esc(head.t1b)}`, esc(head.lead))}
+      ${pageHead('guides-page-title', esc(head.eyebrow), twoLine(head.t1a, head.t1b), esc(head.lead))}
       <div class="cap-list cap-list-page">
         ${rowsHtml}
       </div>
@@ -160,11 +165,11 @@ export function renderGuidesIndexPage({ locale, guides }) {
 
 export function render404Page() {
   return `
-  <section class="sec sec-page" aria-labelledby="404-title">
+  <section class="sec sec-page" aria-labelledby="not-found-title">
     <div class="wrap">
       <div class="page-head">
         <p class="eyebrow">HTTP 404</p>
-        <h1 class="h2">Page not found / 页面未找到 / 找不到頁面</h1>
+        <h1 class="h2" id="not-found-title">Page not found / 页面未找到 / 找不到頁面</h1>
         <p class="lead lead-left">The requested URL does not exist under /multi-session-browser/. Choose your language or jump to downloads and guides.</p>
       </div>
       <div class="hero-cta" style="margin-top:26px;">
