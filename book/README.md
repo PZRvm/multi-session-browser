@@ -193,6 +193,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-18-修复页内查找快捷键.md](changelogs/2026-12/2026-12-18-修复页内查找快捷键.md) — 修复单窗格按 Ctrl/Cmd+F 无法打开页内查找，以及查找栏首次打开时输入框未聚焦
 - [2026-12-18-导入加载态进度行破版修复.md](changelogs/2026-12/2026-12-18-导入加载态进度行破版修复.md) — 修复 Chrome 导入加载态进度文本被折成竖排、撑高按钮行并挤出头部，进度行改为常驻独占一行并补 CI 布局守卫
 - [2026-12-18-页内查找释放地址栏焦点.md](changelogs/2026-12/2026-12-18-页内查找释放地址栏焦点.md) — 地址栏聚焦时按 Ctrl/Cmd+F 会让地址栏失焦并打开页内查找
+- [2026-12-19-官网footer精简.md](changelogs/2026-12/2026-12-19-官网footer精简.md) — 官网 footer 移除 llms.txt、llms-full.txt 与 sitemap.xml 三个链接，并清理字典死键
 - [2026-12-19-官网同步1.3.7版本.md](changelogs/2026-12/2026-12-19-官网同步1.3.7版本.md) — 官网最新版本、下载链接、更新日志、三语 README 与营销文案同步到 1.3.7，补上 1.3.3 至 1.3.6
 - [2026-12-19-官网改用分区字格版式并补GEO直答.md](changelogs/2026-12/2026-12-19-官网改用分区字格版式并补GEO直答.md) — 官网按已确认的分区字格版式重做，首页开头直接回答产品是什么、适合谁、如何隔离、怎样下载，AI 阅读索引补齐繁中专题
 - [2026-12-19-官网行内代码与日期对账.md](changelogs/2026-12/2026-12-19-官网行内代码与日期对账.md) — 更新日志页渲染行内代码，专题发布日期与站点修改日期改用独立常量，构建校验增加版本与日期对账
@@ -966,4 +967,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 821 documents -->
+<!-- 822 documents -->

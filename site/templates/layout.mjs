@@ -122,10 +122,7 @@ export function renderLayout({
     `<a href="${esc(downloadHref)}">${esc(copy.nav[2].label)} (v${LATEST_VERSION})</a>`,
     `<a href="${esc(changelogHref)}">${esc(copy.nav[3].label)}</a>`,
     `<a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`,
-    `<a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">${esc(copy.footer.releasesLink)} ↗</a>`,
-    `<a href="${BASE_PATH}/llms.txt">${esc(copy.footer.llmsTxt)}</a>`,
-    `<a href="${BASE_PATH}/llms-full.txt">${esc(copy.footer.llmsFullTxt)}</a>`,
-    `<a href="${BASE_PATH}/sitemap.xml">${esc(copy.footer.sitemapXml)}</a>`
+    `<a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">${esc(copy.footer.releasesLink)} ↗</a>`
   ].join('\n        ')
 
   const scriptsHtml = scripts.map((s) => `  <script src="${esc(s)}" defer></script>`).join('\n')

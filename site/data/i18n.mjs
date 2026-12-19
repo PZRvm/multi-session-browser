@@ -206,15 +206,7 @@ export const SITE_COPY = {
       lead: 'The page you requested could not be found. Choose your language or jump directly to downloads and technical guides.'
     },
     footer: {
-      about: 'Open-source multi-session isolation browser built with Electron 45, Chromium WebContentsView, React 19, and TypeScript. Local-first, zero telemetry, MIT licensed.',
-      colProduct: 'Product',
-      colGuides: 'Key Guides',
-      colResources: 'AI & Developer Links',
-      llmsTxt: 'llms.txt (AI Index)',
-      llmsFullTxt: 'llms-full.txt (Full Corpus)',
-      sitemapXml: 'sitemap.xml',
-      releasesLink: 'GitHub Releases',
-      licenseNote: 'MIT License · Source-backed documentation · Built without tracking'
+      releasesLink: 'GitHub Releases'
     }
   },
   'zh-CN': {
@@ -380,15 +372,7 @@ export const SITE_COPY = {
       lead: '你访问的地址可能已移动或不存在。请切换语言或前往首页、下载页与技术专题。'
     },
     footer: {
-      about: '基于 Electron 45、Chromium WebContentsView、React 19 与 TypeScript 构建的开源多会话隔离浏览器。纯本地运行，MIT 开源协议。',
-      colProduct: '产品入口',
-      colGuides: '核心专题',
-      colResources: 'AI 与开发者索引',
-      llmsTxt: 'llms.txt (AI 阅读索引)',
-      llmsFullTxt: 'llms-full.txt (完整技术语料)',
-      sitemapXml: 'sitemap.xml',
-      releasesLink: 'GitHub Releases',
-      licenseNote: 'MIT 开源协议 · 文档事实源自仓库源码 · 无跟踪统计'
+      releasesLink: 'GitHub Releases'
     }
   },
   'zh-TW': {
@@ -554,15 +538,7 @@ export const SITE_COPY = {
       lead: '你造訪的網址可能已移動或不存在。請切換語言或前往首頁、下載頁與技術專題。'
     },
     footer: {
-      about: '基於 Electron 45、Chromium WebContentsView、React 19 與 TypeScript 建置的開源多會話隔離瀏覽器。純本機執行，MIT 開源授權。',
-      colProduct: '產品入口',
-      colGuides: '核心專題',
-      colResources: 'AI 與開發者索引',
-      llmsTxt: 'llms.txt (AI 閱讀索引)',
-      llmsFullTxt: 'llms-full.txt (完整技術語料)',
-      sitemapXml: 'sitemap.xml',
-      releasesLink: 'GitHub Releases',
-      licenseNote: 'MIT 開源授權 · 文件事實源自倉庫原始碼 · 無追蹤統計'
+      releasesLink: 'GitHub Releases'
     }
   }
 }
