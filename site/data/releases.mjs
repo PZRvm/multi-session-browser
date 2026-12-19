@@ -6,8 +6,8 @@ export const RELEASES_URL = `${REPO_URL}/releases`
 export const LATEST_RELEASE_URL = `${REPO_URL}/releases/latest`
 export const INDEXNOW_KEY = '4f9c2a8e1b7d40369e5c8a2d1f7b3e90'
 
-export const LATEST_VERSION = '1.3.2'
-export const LATEST_DATE = '2026-12-14'
+export const LATEST_VERSION = '1.3.7'
+export const LATEST_DATE = '2026-12-18'
 
 export const RELEASE_ASSETS = [
   {
@@ -81,6 +81,41 @@ export const RELEASE_ASSETS = [
 ]
 
 export const CHANGELOG_VERSIONS = [
+  {
+    version: '1.3.7',
+    date: '2026-12-18',
+    enFile: 'book/changelogs/2026-12/release-notes-v1.3.7.md',
+    zhCnFile: 'book/changelogs/2026-12/zh-CN/release-notes-v1.3.7.md',
+    zhTwFile: 'book/changelogs/2026-12/zh-TW/release-notes-v1.3.7.md'
+  },
+  {
+    version: '1.3.6',
+    date: '2026-12-18',
+    enFile: 'book/changelogs/2026-12/release-notes-v1.3.6.md',
+    zhCnFile: 'book/changelogs/2026-12/zh-CN/release-notes-v1.3.6.md',
+    zhTwFile: 'book/changelogs/2026-12/zh-TW/release-notes-v1.3.6.md'
+  },
+  {
+    version: '1.3.5',
+    date: '2026-12-18',
+    enFile: 'book/changelogs/2026-12/release-notes-v1.3.5.md',
+    zhCnFile: 'book/changelogs/2026-12/zh-CN/release-notes-v1.3.5.md',
+    zhTwFile: 'book/changelogs/2026-12/zh-TW/release-notes-v1.3.5.md'
+  },
+  {
+    version: '1.3.4',
+    date: '2026-12-16',
+    enFile: 'book/changelogs/2026-12/release-notes-v1.3.4.md',
+    zhCnFile: 'book/changelogs/2026-12/zh-CN/release-notes-v1.3.4.md',
+    zhTwFile: 'book/changelogs/2026-12/zh-TW/release-notes-v1.3.4.md'
+  },
+  {
+    version: '1.3.3',
+    date: '2026-12-15',
+    enFile: 'book/changelogs/2026-12/release-notes-v1.3.3.md',
+    zhCnFile: 'book/changelogs/2026-12/zh-CN/release-notes-v1.3.3.md',
+    zhTwFile: 'book/changelogs/2026-12/zh-TW/release-notes-v1.3.3.md'
+  },
   {
     version: '1.3.2',
     date: '2026-12-14',

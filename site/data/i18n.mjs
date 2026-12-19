@@ -309,7 +309,7 @@ export const SITE_COPY = {
         disclosures: [
           'macOS builds (Apple Silicon & Intel) use ad-hoc signing and are not Apple-notarized; Gatekeeper may require right-click Open or System Settings approval on first launch. In-app updates via Sparkle are signed with EdDSA.',
           'Windows x64 NSIS installers are currently unsigned and update via electron-updater.',
-          'Linux builds are not included as prebuilt assets in v1.3.2; run npm run build:linux with Node.js >= 22.12 from source.'
+          `Linux builds are not included as prebuilt assets in v${LATEST_VERSION}; run npm run build:linux with Node.js >= 22.12 from source.`
         ],
         requirements: [
           ['macOS', 'Apple Silicon (arm64) or Intel (x64), macOS 12+ recommended'],
@@ -381,7 +381,7 @@ export const SITE_COPY = {
     },
     changelogPage: {
       seoTitle: 'Changelog — Multi Session Browser Release History',
-      metaDescription: 'Verified release notes for Multi Session Browser (v1.3.2, v1.3.1, v1.3.0, v1.2.0, v1.1.0, v1.0.0) synced directly from repository changelogs.',
+      metaDescription: `Verified release notes for Multi Session Browser (v${LATEST_VERSION} and earlier releases back to v1.0.0) synced directly from repository changelogs.`,
       h1: 'Release Changelog',
       lead: 'Synced from the official repository release notes. Every installer and checksum is published on GitHub Releases.',
       viewOnGithub: 'View release on GitHub'
@@ -690,7 +690,7 @@ export const SITE_COPY = {
         disclosures: [
           'macOS 安装包（Apple Silicon 与 Intel）采用 ad-hoc 签名且未经过 Apple 公证，首次打开可能触发 Gatekeeper 提示（右键打开或在系统设置允许即可）；应用内更新由 Sparkle + EdDSA 验签。',
           'Windows x64 NSIS 安装包目前未购买商业代码签名证书，通过 electron-updater 推送更新。',
-          'v1.3.2 暂未提供 Linux 预编译安装包，Linux 用户可在 Node.js >= 22.12 环境下运行 npm run build:linux 构建。'
+          `v${LATEST_VERSION} 暂未提供 Linux 预编译安装包，Linux 用户可在 Node.js >= 22.12 环境下运行 npm run build:linux 构建。`
         ],
         requirements: [
           ['macOS', 'Apple Silicon (arm64) 或 Intel (x64)，建议 macOS 12+'],
@@ -762,7 +762,7 @@ export const SITE_COPY = {
     },
     changelogPage: {
       seoTitle: '更新日志 — 多会话测试浏览器版本发布记录',
-      metaDescription: '查看多会话测试浏览器（Multi Session Browser）v1.3.2、v1.3.1、v1.3.0、v1.2.0、v1.1.0、v1.0.0 真实更新日志与 Release 链接。',
+      metaDescription: `查看多会话测试浏览器（Multi Session Browser）v${LATEST_VERSION} 及更早版本（最早至 v1.0.0）的真实更新日志与 Release 链接。`,
       h1: '版本更新日志',
       lead: '直接同步自仓库正式版本发布记录（book/changelogs/），与 GitHub Releases 产物保持一致。',
       viewOnGithub: '在 GitHub Releases 查看'
@@ -1071,7 +1071,7 @@ export const SITE_COPY = {
         disclosures: [
           'macOS 安裝檔（Apple Silicon 與 Intel）採用 ad-hoc 簽章且未經 Apple 公證，首次開啟可能觸發 Gatekeeper 提示（右鍵開啟或在系統設定允許即可）；應用程式內更新由 Sparkle + EdDSA 驗簽。',
           'Windows x64 NSIS 安裝檔目前未購買商業程式碼簽章憑證，透過 electron-updater 推送更新。',
-          'v1.3.2 暫未提供 Linux 預編譯安裝檔，Linux 使用者可在 Node.js >= 22.12 環境下執行 npm run build:linux 建置。'
+          `v${LATEST_VERSION} 暫未提供 Linux 預編譯安裝檔，Linux 使用者可在 Node.js >= 22.12 環境下執行 npm run build:linux 建置。`
         ],
         requirements: [
           ['macOS', 'Apple Silicon (arm64) 或 Intel (x64)，建議 macOS 12+'],
@@ -1143,7 +1143,7 @@ export const SITE_COPY = {
     },
     changelogPage: {
       seoTitle: '更新日誌 — 多會話測試瀏覽器版本發布記錄',
-      metaDescription: '查看多會話測試瀏覽器（Multi Session Browser）v1.3.2、v1.3.1、v1.3.0、v1.2.0、v1.1.0、v1.0.0 真實更新日誌與 Release 連結。',
+      metaDescription: `查看多會話測試瀏覽器（Multi Session Browser）v${LATEST_VERSION} 及更早版本（最早至 v1.0.0）的真實更新日誌與 Release 連結。`,
       h1: '版本更新日誌',
       lead: '直接同步自倉庫正式版本發布記錄（book/changelogs/），與 GitHub Releases 產物保持一致。',
       viewOnGithub: '於 GitHub Releases 查看'
