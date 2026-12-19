@@ -193,6 +193,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-18-修复页内查找快捷键.md](changelogs/2026-12/2026-12-18-修复页内查找快捷键.md) — 修复单窗格按 Ctrl/Cmd+F 无法打开页内查找，以及查找栏首次打开时输入框未聚焦
 - [2026-12-18-导入加载态进度行破版修复.md](changelogs/2026-12/2026-12-18-导入加载态进度行破版修复.md) — 修复 Chrome 导入加载态进度文本被折成竖排、撑高按钮行并挤出头部，进度行改为常驻独占一行并补 CI 布局守卫
 - [2026-12-18-页内查找释放地址栏焦点.md](changelogs/2026-12/2026-12-18-页内查找释放地址栏焦点.md) — 地址栏聚焦时按 Ctrl/Cmd+F 会让地址栏失焦并打开页内查找
+- [2026-12-19-官网footer精简.md](changelogs/2026-12/2026-12-19-官网footer精简.md) — 官网 footer 移除 llms.txt、llms-full.txt 与 sitemap.xml 三个链接，并清理字典死键
+- [2026-12-19-官网同步1.3.7版本.md](changelogs/2026-12/2026-12-19-官网同步1.3.7版本.md) — 官网最新版本、下载链接、更新日志、三语 README 与营销文案同步到 1.3.7，补上 1.3.3 至 1.3.6
+- [2026-12-19-官网改用分区字格版式并补GEO直答.md](changelogs/2026-12/2026-12-19-官网改用分区字格版式并补GEO直答.md) — 官网按已确认的分区字格版式重做，首页开头直接回答产品是什么、适合谁、如何隔离、怎样下载，AI 阅读索引补齐繁中专题
+- [2026-12-19-官网行内代码与日期对账.md](changelogs/2026-12/2026-12-19-官网行内代码与日期对账.md) — 更新日志页渲染行内代码，专题发布日期与站点修改日期改用独立常量，构建校验增加版本与日期对账
 - [2026-12-19-网页优先处理查找快捷键.md](changelogs/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 网页优先处理 Ctrl/Cmd+F，网页未接管时打开浏览器查找栏
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
@@ -351,7 +355,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-15-site-search-followup.md](notes/issue/2026-12/2026-12-15-site-search-followup.md) — 官网已验证，Google 站点地图、索引配额、Bing IndexNow 与旧 README 链接仍需复查
 - [2026-12-16-更新准备回归r1打包破损.md](notes/issue/2026-12/2026-12-16-更新准备回归r1打包破损.md) — 发布前更新准备回归 r1.mjs 的 esbuild 打包已破损——electron mock 缺 View 导出，roundedBottomContainer 引入时即断，v1.3.3 是带着它发的
 
-**Resolved (170)**
+**Resolved (172)**
 
 - [20260910192721-阶段1会话持久化审查.md](notes/issue/2026-09/20260910192721-阶段1会话持久化审查.md) — "阶段 1 会话持久化审查清单"
 - [20260911004439-阶段2浏览器内嵌.md](notes/issue/2026-09/20260911004439-阶段2浏览器内嵌.md) — "代码审查：阶段 2 浏览器内嵌（未提交改动 + 未跟踪文件全量）"
@@ -523,6 +527,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-查找卡阴影环带挡住网页点击.md](notes/issue/2026-12/2026-12-14-查找卡阴影环带挡住网页点击.md) — 查找卡子窗比卡片四周各大 24px 的透明环带会吞掉网页点击，查找开着时卡片周边点不到页面；扩展面板的鼠标穿通方案未接入
 - [2026-12-14-查找条悬浮专项未按L级流程执行.md](notes/issue/2026-12/2026-12-14-查找条悬浮专项未按L级流程执行.md) — 查找条悬浮改了共享 IPC/类型契约，按项目分级标准属 L，实际按 M 级口头带过，没写 Step 0、计划和六阶段记录
 - [2026-12-14-确认框免提示审查.md](notes/issue/2026-12/2026-12-14-确认框免提示审查.md) — 确认框「下次不再提示」与恢复出厂去页面化两专项的 Phase 5 审查——0 高 / 2 中 / 4 低，逐项结论与修复轮范围
+- [2026-12-19-官网改版分级补记与上线遗留.md](notes/issue/2026-12/2026-12-19-官网改版分级补记与上线遗留.md) — 官网分区字格改版按 M 级标准衡量，却按用户指示直接修改，没有 Step 0 和六阶段记录；分享预览图与 demo 忽略两项遗留已另有处置
+- [2026-12-19-官网版本同步遗留.md](notes/issue/2026-12/2026-12-19-官网版本同步遗留.md) — 官网同步 1.3.7 时发现的三处遗留：日志页不渲染行内代码、专题发布日期跟着发版日期走、版本号靠手工同步
 
 ### notes/learn/2026-09/
 
@@ -639,7 +645,12 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-15-DevTools视图摘挂失焦终止拖动.md](notes/learn/2026-12/2026-12-15-DevTools视图摘挂失焦终止拖动.md) — 停靠 DevTools 拖动被合成 pointerup 终止的真因是 layout 每次都摘挂视图致失焦，双侧打点加真实鼠标驱动可定位
 - [2026-12-15-search-verification.md](notes/learn/2026-12/2026-12-15-search-verification.md) — 项目路径验证可只在首页输出标签，站点地图发现数和实时抓取结果需独立核对
 - [2026-12-15-版本定级口径以用户判断为准.md](notes/learn/2026-12/2026-12-15-版本定级口径以用户判断为准.md) — 发布版本定 minor 还是 patch 的最终口径由用户判断——功能打磨批次用户可裁决为 patch
+- [2026-12-18-外部CLI无头派发与对比页离线约束.md](notes/learn/2026-12/2026-12-18-外部CLI无头派发与对比页离线约束.md) — 从 ZCode 无头调用 codex 与 agy 的可用命令、隔离办法和额度观察，以及 oil-ui-pro 对比页把普通导航链接当远程资源时的绕法
+- [2026-12-19-SEO-GEO长尾优先落地与agent写文件防损坏.md](notes/learn/2026-12/2026-12-19-SEO-GEO长尾优先落地与agent写文件防损坏.md) — 官网/GitHub SEO/GEO 长尾优先的定案结论、IndexNow 自动 ping 的接法，以及 agent 长中文文本写入的防损坏工作法。
+- [2026-12-19-发版后同步官网版本与离屏截图.md](notes/learn/2026-12/2026-12-19-发版后同步官网版本与离屏截图.md) — 发版后要手改 releases.mjs、README 与营销文案同步版本，网页截图和海报导出可用项目自带的 Electron 离屏完成
+- [2026-12-19-官网v2-type版式落地与SEO验证链.md](notes/learn/2026-12/2026-12-19-官网v2-type版式落地与SEO验证链.md) — 官网 v2-type 版式在 site/ 构建链的落地方式、demo 资产搬运路径与 verify-seo 的语言齐全性校验写法。
 - [2026-12-19-查找快捷键先交给网页.md](notes/learn/2026-12/2026-12-19-查找快捷键先交给网页.md) — Electron 的 before-input-event 发生在 DOM 键盘事件之前，原生菜单可接到网页未消费的查找按键
+- [2026-12-19-生成式拼页要核对脚本清单.md](notes/learn/2026-12/2026-12-19-生成式拼页要核对脚本清单.md) — 用脚本拼多页 HTML 时，无 JS 页面照样「看起来正常」，要 diff 每页的脚本/样式清单，不能只靠截图自查
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
@@ -889,6 +900,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-恢复出厂入口去页面化.md](plans/2026-12-14-恢复出厂入口去页面化.md) — 恢复出厂入口去页面化——侧栏「恢复出厂」从导航分类改动作钮，点击直接弹原生确认框，独立版面退役
 - [2026-12-14-确认框下次不再提示.md](plans/2026-12-14-确认框下次不再提示.md) — 删除会话与卸载插件的原生确认框增加「下次不再提示」——L 级，含 Step 0 简报、影响面、契约设计、验收清单与 Todo
 - [2026-12-15-brand-website-seo-geo.md](plans/2026-12-15-brand-website-seo-geo.md) — L 级品牌建设、三语项目官网（oil-ui）、SEO/GEO 优化与 GitHub Pages 部署计划及实时 Todo 清单
+- [2026-12-19-官网与GitHub的SEO-GEO优化.md](plans/2026-12-19-官网与GitHub的SEO-GEO优化.md) — 长尾优先的 SEO/GEO 补强计划——新增电商划界专题、FAQ 划界条目、IndexNow 自动 ping、og 图重截、demo 忽略、Discussions、分发清单与站长工具动作清单。
 - [2026-12-19-网页优先处理查找快捷键.md](plans/2026-12-19-网页优先处理查找快捷键.md) — 让聚焦的网页优先处理查找快捷键，并通过 Electron 原生菜单为普通网页保留浏览器查找
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
@@ -955,4 +967,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 810 documents -->
+<!-- 822 documents -->

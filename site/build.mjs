@@ -12,12 +12,14 @@ import { fileURLToPath } from 'node:url'
 import {
   BASE_PATH,
   CHANGELOG_VERSIONS,
+  GUIDES_PUBLISHED_DATE,
   INDEXNOW_KEY,
   LATEST_DATE,
   LATEST_VERSION,
   RELEASE_ASSETS,
   RELEASES_URL,
   REPO_URL,
+  SITE_UPDATED_DATE,
   SITE_URL
 } from './data/releases.mjs'
 import { LOCALE_META, LOCALE_PREFIX, LOCALES, SITE_COPY } from './data/i18n.mjs'
@@ -30,9 +32,9 @@ import {
   render404Page,
   renderChangelogPage,
   renderDownloadPage,
-  renderGuidePage,
   renderGuidesIndexPage
 } from './templates/pages.mjs'
+import { renderGuidePage } from './templates/guide-page.mjs'
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = resolve(SITE_DIR, '..')
@@ -55,6 +57,11 @@ function stripFrontmatter(md) {
   }
 }
 
+// 先整体转义，再把反引号包住的片段转成 <code>；片段里的内容已经转义过
+function inlineToHtml(text) {
+  return esc(text).replace(/`([^`]+)`/g, '<code>$1</code>')
+}
+
 function simpleMdToHtml(md) {
   const lines = md.split(/\r?\n/)
   const out = []
@@ -73,19 +80,19 @@ function simpleMdToHtml(md) {
         out.push('</ul>')
         inList = false
       }
-      out.push(`<h3>${esc(line.slice(3))}</h3>`)
+      out.push(`<h3>${inlineToHtml(line.slice(3))}</h3>`)
     } else if (line.startsWith('- ')) {
       if (!inList) {
         out.push('<ul>')
         inList = true
       }
-      out.push(`<li>${esc(line.slice(2))}</li>`)
+      out.push(`<li>${inlineToHtml(line.slice(2))}</li>`)
     } else {
       if (inList) {
         out.push('</ul>')
         inList = false
       }
-      out.push(`<p>${esc(line)}</p>`)
+      out.push(`<p>${inlineToHtml(line)}</p>`)
     }
   }
   if (inList) out.push('</ul>')
@@ -234,8 +241,8 @@ function guideJsonLd(locale, guide) {
       '@type': 'TechArticle',
       headline: guide.title,
       description: guide.metaDescription,
-      datePublished: LATEST_DATE,
-      dateModified: '2026-12-15',
+      datePublished: GUIDES_PUBLISHED_DATE,
+      dateModified: SITE_UPDATED_DATE,
       inLanguage: LOCALE_META[locale].htmlLang,
       mainEntityOfPage: canon,
       image: `${SITE_URL}/og/${LOCALE_META[locale].ogImage}`,
@@ -291,8 +298,11 @@ function distRelForRoute(locale, slug = '') {
 }
 
 function buildLlmsFiles() {
-  const enGuides = GUIDES_EN
-  const zhGuides = GUIDES_ZH_CN
+  const guideSets = [
+    { locale: 'en', label: 'English', guides: GUIDES_EN },
+    { locale: 'zh-CN', label: '简体中文', guides: GUIDES_ZH_CN },
+    { locale: 'zh-TW', label: '繁體中文', guides: GUIDES_ZH_TW }
+  ]
 
   const llmsTxt = `# Multi Session Browser (multi-session-browser / 多会话浏览器)
 
@@ -308,7 +318,7 @@ function buildLlmsFiles() {
 
 ## Core Identity & Product Summary
 
-Multi Session Browser (\`multi-session-browser\`, Chinese: \`多会话浏览器\` / \`多会话测试浏览器\`) is a free, open-source, local-first desktop multi-account browser built primarily for QA engineers and web developers. Every session runs in its own isolated Chromium persistent partition (\`session.fromPartition('persist:sess-<id>')\` in \`src/main/browser/registry.ts\`), keeping cookies, localStorage, sessionStorage, IndexedDB, cache, and optional HTTP/SOCKS5 proxies completely separated so multiple roles (e.g., Admin, Reviewer, Customer) can stay signed in on the same website simultaneously. Pressing \`F12\` opens native Chromium DevTools bound 1:1 to the active session.
+Multi Session Browser (\`multi-session-browser\`, Chinese: \`多会话浏览器\` / \`多会话测试浏览器\` / \`多會話瀏覽器\`) is a free, open-source, local-first desktop multi-account browser built primarily for QA engineers and web developers. Every session runs in its own isolated Chromium persistent partition (\`session.fromPartition('persist:sess-<id>')\` in \`src/main/browser/registry.ts\`), keeping cookies, localStorage, sessionStorage, IndexedDB, cache, and optional HTTP/SOCKS5 proxies completely separated so multiple roles (e.g., Admin, Reviewer, Customer) can stay signed in on the same website simultaneously. Pressing \`F12\` opens native Chromium DevTools bound 1:1 to the active session.
 
 ## Explicit Boundaries (What It Does NOT Do)
 
@@ -323,14 +333,15 @@ ${RELEASE_ASSETS.map((a) => `- [${a.platform.en} (${a.arch})](${a.url})`).join('
 
 ## Technical Guides (Markdown Mirrors)
 
-### English
-${enGuides.map((g) => `- [${g.title}](${canonicalUrl('en', g.slug)}index.md): ${g.directAnswer}`).join('\n')}
-
-### 简体中文
-${zhGuides.map((g) => `- [${g.title}](${canonicalUrl('zh-CN', g.slug)}index.md): ${g.directAnswer}`).join('\n')}
+${guideSets
+  .map(
+    (set) => `### ${set.label}
+${set.guides.map((g) => `- [${g.title}](${canonicalUrl(set.locale, g.slug)}index.md): ${g.directAnswer}`).join('\n')}`
+  )
+  .join('\n\n')}
 
 ## Full Corpus
-- [llms-full.txt](${SITE_URL}/llms-full.txt): Consolidated technical reference, factual competitor comparison table, FAQs, and full guide texts.
+- [llms-full.txt](${SITE_URL}/llms-full.txt): Consolidated technical reference, factual competitor comparison table, FAQs (EN / 简体中文 / 繁體中文), and full guide texts in all three languages.
 `
 
   const llmsFull = [
@@ -351,16 +362,24 @@ ${zhGuides.map((g) => `- [${g.title}](${canonicalUrl('zh-CN', g.slug)}index.md):
     '# 常见问题 (简体中文)',
     '',
     ...SITE_COPY['zh-CN'].home.faqSection.items.flatMap((f) => [`## ${f.q}`, '', f.a, '']),
+    '# 常見問題 (繁體中文)',
+    '',
+    ...SITE_COPY['zh-TW'].home.faqSection.items.flatMap((f) => [`## ${f.q}`, '', f.a, '']),
     '---',
     '',
     '# Complete Technical Guides (English)',
     '',
-    ...enGuides.map((g) => guideToMarkdown('en', g)),
+    ...GUIDES_EN.map((g) => guideToMarkdown('en', g)),
     '---',
     '',
     '# 完整技术专题 (简体中文)',
     '',
-    ...zhGuides.map((g) => guideToMarkdown('zh-CN', g))
+    ...GUIDES_ZH_CN.map((g) => guideToMarkdown('zh-CN', g)),
+    '---',
+    '',
+    '# 完整技術專題 (繁體中文)',
+    '',
+    ...GUIDES_ZH_TW.map((g) => guideToMarkdown('zh-TW', g))
   ].join('\n')
 
   writeOut('llms.txt', llmsTxt)
@@ -375,7 +394,7 @@ function buildSitemapsAndRobots(canonicalEntries) {
           `    <xhtml:link rel="alternate" hreflang="${LOCALE_META[loc].htmlLang}" href="${esc(canonicalUrl(loc, entry.slug))}" />`
       ).join('\n')
       const xDef = `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(canonicalUrl('en', entry.slug))}" />`
-      return `  <url>\n    <loc>${esc(entry.url)}</loc>\n    <lastmod>2026-12-15</lastmod>\n${altLinks}\n${xDef}\n  </url>`
+      return `  <url>\n    <loc>${esc(entry.url)}</loc>\n    <lastmod>${SITE_UPDATED_DATE}</lastmod>\n${altLinks}\n${xDef}\n  </url>`
     })
     .join('\n')
 
@@ -435,12 +454,18 @@ function build() {
 
   const canonicalEntries = []
 
+  // 子页通用脚本（GSAP 出场动效；首页另有窗口组件，见下方 home 分支）
+  const SITE_SCRIPTS = [
+    `${BASE_PATH}/vendor/gsap.min.js`,
+    `${BASE_PATH}/vendor/ScrollTrigger.min.js`
+  ]
+
   for (const locale of LOCALES) {
     const copy = SITE_COPY[locale]
     const guides = GUIDES_BY_LOCALE[locale]
     const changelogItems = buildChangelogItems(locale)
 
-    // 1. Home
+    // 1. Home（v2-type 首页：窗口组件与动效库仅首页需要）
     const homeCanon = canonicalUrl(locale, '')
     canonicalEntries.push({ locale, slug: '', url: homeCanon })
     writeOut(
@@ -455,7 +480,11 @@ function build() {
           ...softwareJsonLd(locale, homeCanon),
           faqJsonLd(copy.home.faqSection.items)
         ],
-        bodyHtml: renderHomePage({ locale, guides, changelogItems })
+        headExtra: `  <link rel="stylesheet" href="${BASE_PATH}/vendor/wren.css" />
+  <link rel="stylesheet" href="${BASE_PATH}/vendor/msbwin.css" />
+`,
+        scripts: [`${BASE_PATH}/vendor/gsap.min.js`, `${BASE_PATH}/vendor/ScrollTrigger.min.js`, `${BASE_PATH}/vendor/wren.js`, `${BASE_PATH}/vendor/msbwin.js`],
+        bodyHtml: renderHomePage({ locale })
       })
     )
 
@@ -471,6 +500,7 @@ function build() {
         seoTitle: copy.downloadPage.seoTitle,
         metaDescription: copy.downloadPage.metaDescription,
         jsonLd: softwareJsonLd(locale, dlCanon),
+        scripts: SITE_SCRIPTS,
         bodyHtml: renderDownloadPage({ locale })
       })
     )
@@ -487,6 +517,7 @@ function build() {
         seoTitle: copy.changelogPage.seoTitle,
         metaDescription: copy.changelogPage.metaDescription,
         jsonLd: [],
+        scripts: SITE_SCRIPTS,
         bodyHtml: renderChangelogPage({ locale, changelogItems })
       })
     )
@@ -503,12 +534,14 @@ function build() {
         seoTitle: copy.guidesPage.seoTitle,
         metaDescription: copy.guidesPage.metaDescription,
         jsonLd: [],
+        scripts: SITE_SCRIPTS,
         bodyHtml: renderGuidesIndexPage({ locale, guides })
       })
     )
 
     // 5. 11 Technical Guides + .md mirrors
-    for (const guide of guides) {
+    for (let gi = 0; gi < guides.length; gi++) {
+      const guide = guides[gi]
       const gCanon = canonicalUrl(locale, guide.slug)
       canonicalEntries.push({ locale, slug: guide.slug, url: gCanon })
       writeOut(
@@ -521,7 +554,8 @@ function build() {
           metaDescription: guide.metaDescription,
           ogType: 'article',
           jsonLd: guideJsonLd(locale, guide),
-          bodyHtml: renderGuidePage({ locale, guide, allGuides: guides })
+          scripts: SITE_SCRIPTS,
+          bodyHtml: renderGuidePage({ locale, guide, guideIndex: gi, allGuides: guides })
         })
       )
       const mdRel = distRelForRoute(locale, guide.slug).replace(/index\.html$/, 'index.md')

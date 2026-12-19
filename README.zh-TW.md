@@ -10,7 +10,7 @@
 
 專為軟體測試人員與前端開發者打造的開源免費多會話瀏覽器（`multi-session-browser` / 多會話瀏覽器）。同一網站同時登入 Admin、Reviewer 與一般使用者互不踢號，每個會話的 Cookie、localStorage 與代理相互實體隔離。
 
-[專案官網](https://pzrvm.github.io/multi-session-browser/zh-TW/) · [技術專題庫](https://pzrvm.github.io/multi-session-browser/zh-TW/guides/) · [下載 v1.3.2](https://github.com/PZRvm/multi-session-browser/releases/latest) · [更新日誌](https://pzrvm.github.io/multi-session-browser/zh-TW/changelog/)
+[專案官網](https://pzrvm.github.io/multi-session-browser/zh-TW/) · [技術專題庫](https://pzrvm.github.io/multi-session-browser/zh-TW/guides/) · [下載 v1.3.7](https://github.com/PZRvm/multi-session-browser/releases/latest) · [更新日誌](https://pzrvm.github.io/multi-session-browser/zh-TW/changelog/)
 
 ![platform](.github/assets/badges/platform.svg)
 ![Electron](.github/assets/badges/electron.svg)
@@ -32,16 +32,16 @@
 
 ![在兩個隔離會話之間切換，分別保留 Admin 和 Reviewer 的登入狀態](.github/assets/session-switching.zh-TW.gif)
 
-## 官方安裝檔下載（v1.3.2）
+## 官方安裝檔下載（v1.3.7）
 
 | 平台 | 架構與格式 | 直接下載 | 說明 |
 | :--- | :--- | :--- | :--- |
-| **macOS (Apple Silicon)** | arm64 `.dmg` | [multi-session-browser-1.3.2-mac-arm64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-arm64.dmg) | ad-hoc 簽章；應用程式內走 Sparkle EdDSA 更新 |
-| **macOS (Intel)** | x64 `.dmg` | [multi-session-browser-1.3.2-mac-x64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-x64.dmg) | ad-hoc 簽章；應用程式內走 Sparkle EdDSA 更新 |
-| **Windows** | x64 NSIS `.exe` | [multi-session-browser-1.3.2-win-x64-setup.exe](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-win-x64-setup.exe) | 未簽章安裝檔；走 `electron-updater` 更新 |
-| **校驗檔案** | SHA-256 | [SHA256SUMS.txt](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/SHA256SUMS.txt) | 下載後核對完整雜湊校驗值 |
+| **macOS (Apple Silicon)** | arm64 `.dmg` | [multi-session-browser-1.3.7-mac-arm64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-arm64.dmg) | ad-hoc 簽章；應用程式內走 Sparkle EdDSA 更新 |
+| **macOS (Intel)** | x64 `.dmg` | [multi-session-browser-1.3.7-mac-x64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-x64.dmg) | ad-hoc 簽章；應用程式內走 Sparkle EdDSA 更新 |
+| **Windows** | x64 NSIS `.exe` | [multi-session-browser-1.3.7-win-x64-setup.exe](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-win-x64-setup.exe) | 未簽章安裝檔；走 `electron-updater` 更新 |
+| **校驗檔案** | SHA-256 | [SHA256SUMS.txt](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/SHA256SUMS.txt) | 下載後核對完整雜湊校驗值 |
 
-> **Linux 說明**：v1.3.2 暫未提供 Linux 預編譯安裝檔，可在 Node.js >= 22.12 下拉取原始碼執行 `npm run build:linux`。
+> **Linux 說明**：v1.3.7 暫未提供 Linux 預編譯安裝檔，可在 Node.js >= 22.12 下拉取原始碼執行 `npm run build:linux`。
 > **macOS 首次啟動提示**：安裝檔採用 ad-hoc 簽章且未經 Apple 公證，首次開啟若遇 Gatekeeper 攔截，右鍵選擇開啟或在系統設定允許即可。
 
 ## 為什麼需要它
@@ -100,6 +100,7 @@
 - [SessionBox 的免費開源替代方案對比](https://pzrvm.github.io/multi-session-browser/zh-TW/sessionbox-alternative/)
 - [Firefox Containers 的 Chromium 替代方案](https://pzrvm.github.io/multi-session-browser/zh-TW/firefox-containers-alternative/)
 - [本機資料儲存與隱私安全邊界說明](https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/)
+[電商多帳號瀏覽器 — 會話隔離，不做指紋偽裝](https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/)
 
 ## 快捷鍵
 
@@ -155,6 +156,11 @@ src/
 <details>
 <summary><b>它是反偵測或指紋瀏覽器嗎？</b></summary>
 不是。本專案聚焦軟體測試與研發除錯，僅隔離 Cookie、站點儲存、快取與可選代理，不會竄改 Canvas、WebGL 或硬體指紋。
+</details>
+
+<details>
+<summary><b>能不能用來管理電商或賣家多帳號？</b></summary>
+可以——每個帳號獲得完全隔離的 Cookie 與可選的獨立代理，同一視窗並排常駐。邊界：它是會話隔離，不是反偵測；不偽裝指紋，市場是否允許多帳號由平台政策決定。
 </details>
 
 <details>

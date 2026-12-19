@@ -1,172 +1,183 @@
+/* Multi Session Browser — 官网脚本
+   语言下拉框跳转、通用出场动效、首页「一扇窗裂成三扇」滚动叙事与首屏入场。
+   依赖 gsap / ScrollTrigger 与 vendor/msbwin、wren（仅首页）。
+   无脚本与减少动态效果时，页面按 CSS 默认的结尾静止画面直接可读。 */
 (function () {
-  var root = document.documentElement;
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  'use strict'
 
-  // 1. Theme switcher (light / dark)
-  var themeBtn = document.querySelector('[data-theme-toggle]');
-  function updateThemeButton() {
-    if (!themeBtn) return;
-    var current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    themeBtn.setAttribute('aria-pressed', current === 'dark' ? 'true' : 'false');
-  }
-  updateThemeButton();
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem('msb-site-theme', next);
-      } catch (e) {}
-      updateThemeButton();
-    });
+  var $ = function (s, r) { return (r || document).querySelector(s) }
+  var $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)) }
+
+  /* ---------- 语言下拉框：change 即跳转对应语言的同页 URL ---------- */
+  var langSel = $('.lang-select')
+  if (langSel) {
+    langSel.addEventListener('change', function () {
+      if (langSel.value) window.location.href = langSel.value
+    })
   }
 
-  // 2. Mobile drawer with background scroll lock, Escape, transitionend & focus return
-  var menuBtn = document.querySelector('[data-menu-toggle]');
-  var drawer = document.querySelector('[data-mobile-drawer]');
-  var lastTrigger = null;
+  /* ---------- 锚点平滑滚动（scroll-behavior 全局 smooth 会破 pin 测量） ---------- */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]')
+    if (!a) return
+    var hash = a.getAttribute('href')
+    if (!hash || hash.length < 2) return
+    var el = document.querySelector(hash)
+    if (!el) return
+    e.preventDefault()
+    el.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' })
+    history.pushState(null, '', hash)
+  })
 
-  function openDrawer() {
-    if (!drawer || !menuBtn) return;
-    lastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : menuBtn;
-    drawer.hidden = false;
-    drawer.offsetHeight;
-    drawer.classList.add('is-open');
-    document.body.classList.add('nav-open');
-    menuBtn.setAttribute('aria-expanded', 'true');
-    var firstLink = drawer.querySelector('a');
-    if (firstLink) firstLink.focus();
-  }
+  /* ---------- 通用出场（无 gsap 时跳过；内容默认可见） ---------- */
+  if (!window.gsap || !window.ScrollTrigger) return
 
-  function closeDrawer() {
-    if (!drawer || !menuBtn || !drawer.classList.contains('is-open')) return;
-    drawer.classList.remove('is-open');
-    document.body.classList.remove('nav-open');
-    menuBtn.setAttribute('aria-expanded', 'false');
-    var finished = false;
-    function finish() {
-      if (finished) return;
-      finished = true;
-      drawer.removeEventListener('transitionend', onEnd);
-      if (!drawer.classList.contains('is-open')) {
-        drawer.hidden = true;
-      }
-      if (lastTrigger && typeof lastTrigger.focus === 'function') {
-        lastTrigger.focus();
-      }
+  gsap.registerPlugin(ScrollTrigger)
+  var mm = gsap.matchMedia()
+
+  mm.add('(prefers-reduced-motion: no-preference)', function () {
+    $$('.sec-head, .band-inner, .cta-inner, .page-head').forEach(function (head) {
+      var parts = $$('.eyebrow, .ln > i, p', head)
+      if (!parts.length) return
+      gsap.from(parts, {
+        y: 26,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.09,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: head, start: 'top 88%', once: true }
+      })
+    })
+
+    gsap.from('.cap-row', {
+      x: 20,
+      opacity: 0,
+      duration: 0.55,
+      stagger: 0.08,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: '.cap-list', start: 'top 86%', once: true }
+    })
+
+    gsap.from('.iso-col', {
+      y: 30,
+      opacity: 0,
+      duration: 0.75,
+        stagger: 0.08,
+      ease: 'back.out(1.3)',
+      scrollTrigger: { trigger: '.iso', start: 'top 86%', once: true }
+    })
+
+    gsap.from('.code-line', {
+      y: 18,
+      opacity: 0,
+      duration: 0.6,
+      scrollTrigger: { trigger: '.code-line', start: 'top 90%', once: true }
+    })
+
+    gsap.from('.shot img', {
+      clipPath: 'inset(0 0 100% 0)',
+      scale: 1.06,
+      duration: 1.05,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: '.shot', start: 'top 82%', once: true }
+    })
+
+    gsap.from('.steps li', {
+      x: 18,
+      opacity: 0,
+      duration: 0.55,
+      stagger: 0.09,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: '.steps', start: 'top 84%', once: true }
+    })
+
+    gsap.from('.dl-row', {
+      y: 22,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.07,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: '.dl-list', start: 'top 86%', once: true }
+    })
+
+    gsap.from('.log-ver', {
+      y: 22,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.08,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: '.log-list', start: 'top 86%', once: true }
+    })
+  })
+
+  /* ---------- 首页专属：首屏入场 + 一扇窗裂成三扇 ---------- */
+  if (!$('.story')) return
+
+  var endOf = function (sel) {
+    var el = $(sel)
+    if (!el) return { x: 0, y: 0, s: 1 }
+    var cs = getComputedStyle(el)
+    return {
+      x: parseFloat(cs.getPropertyValue('--x')) || 0,
+      y: parseFloat(cs.getPropertyValue('--y')) || 0,
+      s: parseFloat(cs.getPropertyValue('--s')) || 1
     }
-    function onEnd(ev) {
-      if (ev.target === drawer && ev.propertyName === 'opacity') {
-        finish();
-      }
-    }
-    drawer.addEventListener('transitionend', onEnd);
-    setTimeout(finish, 260);
   }
 
-  if (menuBtn && drawer) {
-    menuBtn.addEventListener('click', function () {
-      if (drawer.classList.contains('is-open')) {
-        closeDrawer();
-      } else {
-        openDrawer();
-      }
-    });
-    drawer.addEventListener('click', function (ev) {
-      if (ev.target instanceof Element && ev.target.closest('a')) {
-        closeDrawer();
-      }
-    });
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && drawer.classList.contains('is-open')) {
-        closeDrawer();
-      }
-    });
-  }
+  function setupStory() {
+    var caps = gsap.utils.toArray('.story-cap')
+    var end = ['.stw-a', '.stw-b', '.stw-c'].map(endOf)
+    var narrow = window.matchMedia('(max-width: 900px)').matches
+    var flyB = narrow ? 180 : 320
+    var flyC = narrow ? -120 : -320
+    gsap.set('.stw-a', { x: 0, y: 0, rotation: 0, scale: 1 })
+    gsap.set(['.stw-b', '.stw-c'], { x: 0, y: 0, rotation: 0, scale: 1, opacity: 0 })
+    gsap.set('.story-tag', { opacity: 0, y: 8 })
+    gsap.set(caps, { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 })
+    gsap.set(caps[0], { opacity: 1 })
 
-  // 3. Interactive Product Showcase tabs
-  var tabButtons = document.querySelectorAll('[data-showcase-tab]');
-  var panels = document.querySelectorAll('[data-showcase-panel]');
-  var statusEl = document.querySelector('[data-showcase-status]');
-  if (tabButtons.length && panels.length) {
-    tabButtons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var target = btn.getAttribute('data-showcase-tab');
-        tabButtons.forEach(function (b) {
-          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-        });
-        panels.forEach(function (p) {
-          var active = p.getAttribute('data-showcase-panel') === target;
-          p.hidden = !active;
-        });
-        if (statusEl && btn.getAttribute('data-partition')) {
-          statusEl.textContent = btn.getAttribute('data-partition');
+    var tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '.story',
+        start: 'top top',
+        end: '+=230%',
+        pin: true,
+        scrub: 0.8,
+        anticipatePin: 1
+      }
+    })
+
+    tl.to('.stw-b', { x: flyB, y: -8, scale: 0.84, rotation: 1.6, opacity: 1, duration: 1, ease: 'power2.out' }, 0)
+      .to(caps[0], { opacity: 0, y: -8, duration: 0.2 }, 0.45)
+      .to(caps[1], { opacity: 1, y: 0, duration: 0.25 }, 0.75)
+      .to({}, { duration: 0.35 })
+      .to('.stw-c', { x: flyC, y: -4, scale: 0.8, rotation: -1.6, opacity: 1, duration: 1, ease: 'power2.out' })
+      .to(caps[1], { opacity: 0, y: -8, duration: 0.2 }, '-=0.55')
+      .to(caps[2], { opacity: 1, y: 0, duration: 0.25 }, '-=0.25')
+      .to({}, { duration: 0.35 })
+      .to(
+        ['.stw-a', '.stw-b', '.stw-c'],
+        {
+          x: function (i) { return end[i].x },
+          y: function (i) { return end[i].y },
+          scale: function (i) { return end[i].s },
+          rotation: 0,
+          duration: 1,
+          ease: 'power2.inOut'
         }
-      });
-    });
+      )
+    tl.to('.story-tag', { opacity: 1, y: 0, duration: 0.4, stagger: 0.08 }, '-=0.3')
+    tl.to({}, { duration: 0.5 })
   }
 
-  // 4. Platform-aware Download CTA highlight
-  var ua = navigator.userAgent || '';
-  var recKey = null;
-  if (/Windows/i.test(ua)) {
-    recKey = 'win-x64';
-  } else if (/Mac/i.test(ua)) {
-    recKey = 'mac-arm64';
-  }
-  if (recKey) {
-    var rows = document.querySelectorAll('[data-download-key]');
-    rows.forEach(function (row) {
-      if (row.getAttribute('data-download-key') === recKey) {
-        row.classList.add('is-recommended');
-      }
-    });
-  }
+  mm.add('(prefers-reduced-motion: no-preference)', function () {
+    gsap
+      .timeline({ defaults: { ease: 'power3.out' } })
+      .from('.cell-word', { yPercent: 118, duration: 0.9, stagger: 0.1 })
+      .from('.cell-meta', { opacity: 0, y: -8, duration: 0.5, stagger: 0.07 }, '-=0.55')
+      .from(['.hero-copy', '.hero-cta'], { y: 16, opacity: 0, duration: 0.6, stagger: 0.08 }, '-=0.4')
 
-  // 5. Scroll-driven isolation stage scrubbing (synchronous, zero CSS transition conflict)
-  var stage = document.getElementById('isolation-stage');
-  var lanes = stage ? stage.querySelectorAll('.partition-lane') : [];
-  var routerBar = stage ? stage.querySelector('[data-router-bar]') : null;
-  var routerSteps = stage ? stage.querySelectorAll('[data-router-step]') : [];
-  if (stage && lanes.length && !reducedMotion.matches) {
-    var ticking = false;
-    function updateStage() {
-      ticking = false;
-      var rect = stage.getBoundingClientRect();
-      var vh = window.innerHeight || 900;
-      var progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.85 + rect.height)));
-      if (routerBar) {
-        var scaleVal = 0.25 + progress * 0.75;
-        routerBar.style.transform = 'scaleX(' + scaleVal.toFixed(3) + ')';
-      }
-      var activeStep = progress < 0.36 ? 0 : progress < 0.68 ? 1 : 2;
-      routerSteps.forEach(function (step, idx) {
-        if (idx <= activeStep) step.classList.add('is-active');
-        else step.classList.remove('is-active');
-      });
-      if (window.innerWidth <= 1024) {
-        lanes.forEach(function (lane) {
-          lane.style.transform = '';
-          lane.style.opacity = '';
-        });
-        return;
-      }
-      var offset = (0.5 - progress) * 20;
-      lanes.forEach(function (lane, i) {
-        var factor = i === 0 ? 0.5 : i === 1 ? -0.9 : 1.1;
-        lane.style.transform = 'translate3d(0, ' + (offset * factor).toFixed(1) + 'px, 0)';
-      });
-    }
-    window.addEventListener(
-      'scroll',
-      function () {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(updateStage);
-        }
-      },
-      { passive: true }
-    );
-    updateStage();
-  }
-})();
+    setupStory()
+  })
+})()

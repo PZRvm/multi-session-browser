@@ -6,6 +6,7 @@ import {
   SITE_URL
 } from '../data/releases.mjs'
 import { LOCALE_META, LOCALE_PREFIX, LOCALES, SITE_COPY } from '../data/i18n.mjs'
+import { HOME_V2 } from '../data/home-copy.mjs'
 
 export function esc(str) {
   return String(str)
@@ -17,16 +18,38 @@ export function esc(str) {
 }
 
 export function routePath(locale, slug = '') {
-  const prefix = LOCALE_PREFIX[locale]
-  const cleanSlug = slug ? `/${slug.replace(/^\/|\/$/g, '')}/` : '/'
-  return `${BASE_PATH}${prefix}${cleanSlug}`
+  return `${BASE_PATH}${localePath(locale, slug)}`
 }
 
 export function canonicalUrl(locale, slug = '') {
+  return `${SITE_URL}${localePath(locale, slug)}`
+}
+
+function localePath(locale, slug = '') {
   const prefix = LOCALE_PREFIX[locale]
   const cleanSlug = slug ? `/${slug.replace(/^\/|\/$/g, '')}/` : '/'
-  return `${SITE_URL}${prefix}${cleanSlug}`
+  return `${prefix}${cleanSlug}`
 }
+
+/* 线性图标：24 栅格，1.75 描边，圆头；i-logo 为单色品牌图标（三扇叠窗，
+   实心窗体互相遮挡、屏幕区挖空，currentColor 上色，页脚白色）。 */
+const ICON_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>`
 
 export function renderLayout({
   locale,
@@ -37,9 +60,12 @@ export function renderLayout({
   ogType = 'website',
   jsonLd = [],
   includeNoIndex = false,
+  headExtra = '',
+  scripts = [],
   bodyHtml
 }) {
   const copy = SITE_COPY[locale]
+  const v2 = HOME_V2[locale]
   const meta = LOCALE_META[locale]
   const canon = canonicalUrl(locale, slug)
   const verification =
@@ -68,42 +94,38 @@ export function renderLayout({
     .map((item) => {
       const href = routePath(locale, item.slug)
       const current = activeNav === item.key ? ' aria-current="page"' : ''
-      return `<li><a href="${esc(href)}"${current}>${esc(item.label)}</a></li>`
+      return `<a class="site-nav-link" href="${esc(href)}"${current}>${esc(item.label)}</a>`
     })
     .join('')
 
-  const langSwitchHtml = LOCALES.map((loc) => {
-    const href = routePath(loc, slug)
-    const current = loc === locale ? ' aria-current="true"' : ''
-    return `<a href="${esc(href)}" hreflang="${LOCALE_META[loc].htmlLang}" lang="${LOCALE_META[loc].htmlLang}"${current}>${esc(LOCALE_META[loc].label)}</a>`
-  }).join('')
+  /* 语言切换：原生 select（demo 已确认形态），change 由 app.js 跳转对应语言 URL；
+     无 JS 时由 noscript 里的三个文字链接兜底（可被搜索引擎抓取）。 */
+  const langOptions = LOCALES.map((loc) => {
+    const href = canonicalUrl(loc, slug)
+    const selected = loc === locale ? ' selected' : ''
+    return `        <option value="${esc(href)}" lang="${LOCALE_META[loc].htmlLang}"${selected}>${esc(LOCALE_META[loc].label)}</option>`
+  }).join('\n')
+
+  const langNoscript = LOCALES.map(
+    (loc) =>
+      `<a href="${esc(canonicalUrl(loc, slug))}" hreflang="${LOCALE_META[loc].htmlLang}">${esc(LOCALE_META[loc].short)}</a>`
+  ).join(' · ')
 
   const homeHref = routePath(locale, '')
   const downloadHref = routePath(locale, 'download')
   const changelogHref = routePath(locale, 'changelog')
   const guidesHref = routePath(locale, 'guides')
 
-  const keyGuides =
-    locale === 'en'
-      ? [
-          ['multi-session-browser', 'What Is a Multi-Session Browser?'],
-          ['session-isolation', 'How Session Isolation Works'],
-          ['qa-testing-browser', 'QA Multi-Account Testing'],
-          ['sessionbox-alternative', 'SessionBox Alternative']
-        ]
-      : locale === 'zh-CN'
-        ? [
-            ['multi-session-browser', '什么是多会话浏览器'],
-            ['session-isolation', '会话隔离工作原理'],
-            ['qa-testing-browser', '软件测试多账号指南'],
-            ['sessionbox-alternative', 'SessionBox 免费开源替代']
-          ]
-        : [
-            ['multi-session-browser', '什麼是多會話瀏覽器'],
-            ['session-isolation', '會話隔離工作原理'],
-            ['qa-testing-browser', '軟體測試多帳號指南'],
-            ['sessionbox-alternative', 'SessionBox 免費開源替代']
-          ]
+  const footerNav = [
+    `<a href="${esc(homeHref)}">${esc(copy.nav[0].label)}</a>`,
+    `<a href="${esc(guidesHref)}">${esc(copy.nav[1].label)}</a>`,
+    `<a href="${esc(downloadHref)}">${esc(copy.nav[2].label)} (v${LATEST_VERSION})</a>`,
+    `<a href="${esc(changelogHref)}">${esc(copy.nav[3].label)}</a>`,
+    `<a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`,
+    `<a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">${esc(copy.footer.releasesLink)} ↗</a>`
+  ].join('\n        ')
+
+  const scriptsHtml = scripts.map((s) => `  <script src="${esc(s)}" defer></script>`).join('\n')
 
   return `<!doctype html>
 <html lang="${meta.htmlLang}">
@@ -132,114 +154,54 @@ ${xDefaultLink}
   <link rel="icon" type="image/png" sizes="32x32" href="${BASE_PATH}/assets/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="${BASE_PATH}/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="${BASE_PATH}/styles.css" />
-  <script>
+${headExtra}  <script>
     (function () {
-      document.documentElement.classList.add('js');
       try {
-        var saved = localStorage.getItem('msb-site-theme');
-        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.classList.add('js');
       } catch (e) {}
     })();
   </script>
 ${ldScripts}
 </head>
 <body>
-  <a class="skip-link" href="#main-content">${esc(copy.skipToContent)}</a>
-  <header class="site-header">
-    <div class="container nav-inner">
+${ICON_DEFS}
+  <a class="sr" href="#main">${esc(copy.skipToContent)}</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
       <a class="brand" href="${esc(homeHref)}">
-        <img src="${BASE_PATH}/assets/logo.png" alt="${esc(copy.brandName)} logo" width="28" height="28" />
-        <span>${esc(copy.brandName)}</span>
+        <img src="${BASE_PATH}/assets/logo-transparent.png" alt="${esc(copy.brandName)} logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
       </a>
-      <nav aria-label="Main navigation">
-        <ul class="nav-links">
-          ${navItemsHtml}
-          <li><a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-        </ul>
+      <nav class="site-nav" aria-label="Primary">
+        ${navItemsHtml}
       </nav>
-      <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          ${langSwitchHtml}
-        </div>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="${esc(copy.themeToggleLabel)}" title="${esc(copy.themeToggleLabel)}" aria-pressed="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="${esc(copy.menuToggleLabel)}" aria-expanded="false" aria-controls="mobile-nav-drawer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </button>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+${langOptions}
+        </select>
+        <noscript><div class="lang-links">${langNoscript}</div></noscript>
       </div>
     </div>
   </header>
 
-  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
-    <ul class="mobile-drawer-nav">
-      ${navItemsHtml}
-      <li><a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-    </ul>
-    <div class="mobile-drawer-langs" aria-label="Language switcher">
-      ${langSwitchHtml}
-    </div>
-  </div>
-
-  <main id="main-content">
+  <main id="main">
     ${bodyHtml}
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="brand" style="margin-bottom: 10px;">
-            <img src="${BASE_PATH}/assets/logo.png" alt="${esc(copy.brandName)} logo" width="24" height="24" />
-            <span>Multi Session Browser</span>
-          </div>
-          <p style="margin: 0; max-width: 340px;">${esc(copy.footer.about)}</p>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">${esc(copy.footer.colProduct)}</p>
-          <ul>
-            <li><a href="${esc(homeHref)}">${esc(copy.nav[0].label)}</a></li>
-            <li><a href="${esc(downloadHref)}">${esc(copy.nav[2].label)} (v${LATEST_VERSION})</a></li>
-            <li><a href="${esc(changelogHref)}">${esc(copy.nav[3].label)}</a></li>
-            <li><a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">${esc(copy.footer.releasesLink)} ↗</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">${esc(copy.footer.colGuides)}</p>
-          <ul>
-            ${keyGuides
-              .map(
-                ([gSlug, gTitle]) =>
-                  `<li><a href="${esc(routePath(locale, gSlug))}">${esc(gTitle)}</a></li>`
-              )
-              .join('')}
-            <li><a href="${esc(guidesHref)}">${esc(copy.nav[1].label)} →</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">${esc(copy.footer.colResources)}</p>
-          <ul>
-            <li><a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
-            <li><a href="${BASE_PATH}/llms.txt">${esc(copy.footer.llmsTxt)}</a></li>
-            <li><a href="${BASE_PATH}/llms-full.txt">${esc(copy.footer.llmsFullTxt)}</a></li>
-            <li><a href="${BASE_PATH}/sitemap.xml">${esc(copy.footer.sitemapXml)}</a></li>
-          </ul>
-        </div>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        ${footerNav}
+        </nav>
       </div>
-      <div class="footer-bottom">
-        <span>${esc(copy.brandName)} · multi-session-browser · Multi Session Browser</span>
-        <span>${esc(copy.footer.licenseNote)}</span>
-      </div>
+      <p class="footer-note">${esc(v2.footNote)}</p>
+      <p class="footer-note footer-note-2">${esc(copy.brandName)} · multi-session-browser · Multi Session Browser</p>
     </div>
   </footer>
+  ${scriptsHtml}
   <script src="${BASE_PATH}/app.js" defer></script>
 </body>
 </html>

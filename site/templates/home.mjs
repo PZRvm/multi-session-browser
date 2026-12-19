@@ -1,258 +1,237 @@
-import { BASE_PATH, LATEST_RELEASE_URL, RELEASE_ASSETS, REPO_URL } from '../data/releases.mjs'
+import { BASE_PATH, LATEST_RELEASE_URL, LATEST_VERSION, RELEASE_ASSETS, REPO_URL } from '../data/releases.mjs'
 import { LOCALE_META, SITE_COPY } from '../data/i18n.mjs'
-import { esc, routePath } from './layout.mjs'
+import { HOME_V2 } from '../data/home-copy.mjs'
+import { esc } from './layout.mjs'
 
-export function renderHomePage({ locale, guides, changelogItems }) {
+/* v2-type 分区字格首页（demo/v2-type/index.html 已确认版式的静态落地）。
+   窗口来自 vendor/msbwin + wren（客户端渲染的装饰性组件，字格 aria-hidden，
+   SEO 承载在 sr h1、GEO 直答与各区块的静态文字里）。 */
+export function renderHomePage({ locale }) {
   const copy = SITE_COPY[locale]
+  const v2 = HOME_V2[locale]
   const h = copy.home
   const meta = LOCALE_META[locale]
+  const shotMain = `hero-preview.${meta.demoLang}.png`
 
-  const tabsHtml = h.showcase.tabs
-    .map(
-      (tab, idx) =>
-        `<button type="button" class="switcher-tab" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-showcase-tab="${esc(tab.id)}" data-partition="${esc(tab.partition)}">${esc(tab.label)}</button>`
-    )
-    .join('')
-
-  const panelsHtml = h.showcase.tabs
-    .map((tab, idx) => {
-      const loadingAttr = idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'
-      const hiddenAttr = idx === 0 ? '' : ' hidden'
-      return `<div class="showcase-panel" role="tabpanel" data-showcase-panel="${esc(tab.id)}"${hiddenAttr}>
-        <img src="${BASE_PATH}/assets/demo/${esc(tab.img)}" alt="${esc(tab.alt)}" width="1120" height="680" ${loadingAttr} />
-        <div class="showcase-caption">
-          <strong>${esc(tab.captionTitle)}</strong>
-          <span>${esc(tab.captionText)}</span>
-        </div>
-      </div>`
-    })
-    .join('')
-
-  const demoGif = `session-switching.${meta.demoLang}.webp`
-  const demoGifFallback = `session-switching.${meta.demoLang}.gif`
-  const signinImg = `signin-session.${meta.demoLang}.webp`
-
-  const lanesHtml = h.isolationSection.lanes
-    .map(
-      (lane, idx) => `<article class="partition-lane lane-${idx + 1}" data-lane-index="${idx}">
-        <p class="partition-id">${esc(lane.id)}</p>
-        <h3 class="partition-role">${esc(lane.role)}</h3>
-        <ul class="partition-kv">
-          ${lane.items.map(([k, v]) => `<li><span>${esc(k)}</span><code>${esc(v)}</code></li>`).join('')}
-        </ul>
-      </article>`
-    )
-    .join('')
-
-  const capabilitiesHtml = h.capabilitiesSection.items
-    .slice(0, 4)
-    .map(
-      (item) => `<article class="cap-cell">
-        <p class="feature-row-label">${esc(item.label)}</p>
-        <h3>${esc(item.title)}</h3>
-        <p>${esc(item.body)}</p>
-      </article>`
-    )
-    .join('')
-
-  const scenariosHtml = h.scenariosSection.items
-    .map(
-      (item, idx) => `<li class="step-item">
-        <span class="step-num">${idx + 1}</span>
-        <div>
-          <h3>${esc(item.title)}</h3>
-          <p>${esc(item.body)}</p>
-        </div>
-      </li>`
-    )
-    .join('')
-
-  const tableRowsHtml = h.comparisonSection.rows
-    .map(
-      (row) => `<tr${row.highlight ? ' class="row-highlight"' : ''}>
-        ${row.cells
-          .map((cell, ci) => `<td>${ci === 0 ? `<strong>${esc(cell)}</strong>` : esc(cell)}</td>`)
-          .join('')}
-      </tr>`
-    )
-    .join('')
-
-  const downloadsHtml = RELEASE_ASSETS.map((asset, idx) => {
-    const isPrimary = idx === 0
-    return `<div class="download-row" data-download-key="${esc(asset.key)}">
-      <div>
-        <div class="download-name">
-          <span>${esc(asset.platform[locale])}</span>
-          ${isPrimary ? `<span class="download-badge">${esc(h.downloadSection.recommendedBadge)}</span>` : ''}
-        </div>
-        <div class="download-sub">${esc(asset.note[locale])}</div>
-      </div>
-      <div class="download-meta">${esc(asset.arch)} · ${esc(asset.size)}</div>
-      <div>
-        <a class="btn ${asset.key === 'sha256' ? 'btn-secondary' : 'btn-primary'} btn-sm" href="${esc(asset.url)}" rel="noopener noreferrer">${esc(h.downloadSection.downloadBtn)}</a>
-      </div>
+  const typeGrid = `
+    <div class="type-grid">
+      <article class="cell cell-a" aria-hidden="true">
+        <header class="cell-meta"><span class="mono">01 · persist:sess-&lt;id&gt;</span><span class="mono cell-note">${esc(v2.hero.cells.a.note)}</span></header>
+        <p class="cell-word">${esc(v2.hero.cells.a.word)}</p>
+      </article>
+      <article class="cell cell-b cell-dark" aria-hidden="true">
+        <header class="cell-meta"><span class="mono">02 · persist:sess-admin</span><span class="mono cell-state"><i class="sdot on"></i>${esc(v2.hero.cells.b.state)}</span></header>
+        <p class="cell-word">${esc(v2.hero.cells.b.word)}</p>
+        <div class="cell-win"><div class="msbwin-slot" data-window="main" data-session="admin" data-size="md"></div></div>
+      </article>
+      <article class="cell cell-c" aria-hidden="true">
+        <header class="cell-meta"><span class="mono">03 · persist:sess-reviewer</span><span class="mono cell-state"><i class="sdot on"></i>${esc(v2.hero.cells.c.state)}</span></header>
+        <p class="cell-word">${esc(v2.hero.cells.c.word)}</p>
+        <div class="cell-win"><div class="msbwin-slot" data-window="main" data-session="reviewer" data-size="md"></div></div>
+      </article>
+      <article class="cell cell-d cell-dark cell-bleed" aria-hidden="true">
+        <header class="cell-meta"><span class="mono">04 · persist:sess-2</span><span class="mono cell-state"><i class="sdot off"></i>${esc(v2.hero.cells.d.state)}</span></header>
+        <p class="cell-word">${esc(v2.hero.cells.d.word)}</p>
+        <div class="cell-win"><div class="msbwin-slot" data-window="main" data-session="new" data-size="md"></div></div>
+      </article>
     </div>`
-  }).join('')
 
-  const faqHtml = h.faqSection.items
-    .map(
-      (item, idx) => `<details class="faq-item"${idx === 0 ? ' open' : ''}>
-        <summary>${esc(item.q)}</summary>
-        <div class="faq-answer">${esc(item.a)}</div>
-      </details>`
-    )
-    .join('')
-
-  const guidesPreviewHtml = guides
-    .slice(0, 6)
-    .map(
-      (g) => `<div class="guide-link-row">
-        <a href="${esc(routePath(locale, g.slug))}">${esc(g.title)}</a>
-        <p>${esc(g.metaDescription)}</p>
-      </div>`
-    )
-    .join('')
-
-  const changelogPreviewHtml = changelogItems
-    .slice(0, 3)
-    .map(
-      (c) => `<article class="changelog-entry">
-        <h3>v${esc(c.version)} <span style="font-size:14px;font-weight:500;color:var(--ink-3);">${esc(c.date)}</span></h3>
-        <p style="margin:0;color:var(--ink-2);">${esc(c.summaryText)}</p>
-      </article>`
-    )
-    .join('')
-
-  const routerLabels =
-    locale === 'en'
-      ? ['01 Request & Session ID', '02 session.fromPartition()', '03 Isolated Silos Active']
-      : locale === 'zh-CN'
-        ? ['01 请求到达会话', '02 分配 persist:sess-<id>', '03 三路分区并行隔离']
-        : ['01 請求到達會話', '02 分配 persist:sess-<id>', '03 三路分區平行隔離']
-
-  const migrationSliceNote =
-    locale === 'en'
-      ? 'Opening the same URL in Session 2 starts with zero inherited cookies.'
-      : locale === 'zh-CN'
-        ? '在会话 2 打开相同测试网址，默认呈现零继承Cookie 的纯净未登录态。'
-        : '於會話 2 開啟相同測試網址，預設呈現零繼承 Cookie 的純淨未登入狀態。'
-
-  return `
-  <section class="hero">
-    <div class="container">
-      <div class="hero-header">
-        <h1 class="hero-title">${esc(h.heroTitlePre)}<span class="accent">${esc(h.heroTitleAccent)}</span>${esc(h.heroTitlePost)}</h1>
-        <p class="hero-subtitle">${esc(h.heroSubtitle)}</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="${esc(routePath(locale, 'download'))}">${esc(h.ctaPrimary)}</a>
-          <a class="btn btn-secondary" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${esc(h.ctaSecondary)} ↗</a>
-        </div>
-        <ul class="hero-meta" aria-label="Platform and license">
-          ${h.heroMeta.map((m) => `<li>${esc(m)}</li>`).join('')}
-        </ul>
+  const storyHtml = `
+  <section class="story" aria-labelledby="story-title">
+    <div class="story-stage">
+      <div class="sec-head">
+        <p class="eyebrow">${esc(v2.story.eyebrow)}</p>
+        <h2 class="h2" id="story-title">
+          <span class="ln"><i>${esc(v2.story.t1)}</i></span>
+          <span class="ln"><i>${esc(v2.story.t2)}</i></span>
+        </h2>
       </div>
 
-      <div class="showcase">
-        <div class="showcase-toolbar">
-          <div class="switcher-tabs" role="tablist" aria-label="Product workspace states">
-            ${tabsHtml}
-          </div>
-          <div class="showcase-status">
-            <span>${esc(h.showcase.statusPrefix)}</span>
-            <span data-showcase-status>${esc(h.showcase.tabs[0].partition)}</span>
-          </div>
+      <div class="story-board">
+        <div class="stw stw-a" aria-label="${esc(v2.iso.cols[0].name)} ${esc(v2.iso.cols[0].state)}">
+          <div class="msbwin-slot" data-window="main" data-session="admin" data-size="lg"></div>
         </div>
-        <div class="showcase-frame">
-          ${panelsHtml}
+        <div class="stw stw-b" aria-label="${esc(v2.iso.cols[1].name)} ${esc(v2.iso.cols[1].state)}">
+          <div class="msbwin-slot" data-window="main" data-session="reviewer" data-size="lg"></div>
         </div>
+        <div class="stw stw-c" aria-label="${esc(v2.iso.cols[2].name)} ${esc(v2.iso.cols[2].state)}">
+          <div class="msbwin-slot" data-window="main" data-session="new" data-size="lg"></div>
+        </div>
+        <span class="story-tag tag-a" aria-hidden="true">persist:sess-admin</span>
+        <span class="story-tag tag-b" aria-hidden="true">persist:sess-reviewer</span>
+        <span class="story-tag tag-c" aria-hidden="true">persist:sess-2</span>
+      </div>
+
+      <div class="story-caps">
+        ${v2.story.caps.map((capText) => `<p class="story-cap">${esc(capText)}</p>`).join('\n        ')}
       </div>
     </div>
-  </section>
+  </section>`
 
-  <section id="demo" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-title">${esc(h.demoSection.title)}</h2>
-        <p class="section-desc">${esc(h.demoSection.desc)}</p>
+  const isoHtml = `
+  <section class="sec sec-black iso-sec" aria-labelledby="iso-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">${esc(v2.iso.eyebrow)}</p>
+        <h2 class="h2" id="iso-title">
+          <span class="ln"><i>${esc(v2.iso.t1)}</i></span>
+          <span class="ln"><i>${esc(v2.iso.t2)}</i></span>
+        </h2>
+        <p class="lead lead-left">${esc(v2.iso.lead)}</p>
       </div>
-      <div class="split-band">
-        <div class="split-media">
-          <picture>
-            <source srcset="${BASE_PATH}/assets/demo/${esc(demoGif)}" type="image/webp" />
-            <img src="${BASE_PATH}/assets/demo/${esc(demoGifFallback)}" alt="${esc(h.demoSection.gifAlt)}" width="1120" height="680" />
-          </picture>
-        </div>
-        <ol class="step-list">
-          ${h.demoSection.steps
+
+      <div class="iso">
+        ${v2.iso.cols
+          .map(
+            (col, idx) => `<article class="iso-col">
+          <div class="iso-top">
+            <span class="big-av av-${['a', 'r', 'n'][idx]}" aria-hidden="true">${['A', 'R', '+'][idx]}</span>
+            <h3 class="iso-name">${esc(col.name)}<small>${esc(col.state)}</small></h3>
+          </div>
+          <span class="iso-part">${esc(col.part)}</span>
+          <ul>
+            ${col.rows.map(([k, val]) => `<li><span>${esc(k)}</span><code>${esc(val)}</code></li>`).join('\n            ')}
+          </ul>
+        </article>`
+          )
+          .join('\n        ')}
+      </div>
+
+      <p class="code-line"><code>session.fromPartition('persist:sess-&lt;id&gt;')</code></p>
+    </div>
+  </section>`
+
+  const featHtml = `
+  <section class="sec" aria-labelledby="feat-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">${esc(v2.feat.eyebrow)}</p>
+        <h2 class="h2" id="feat-title">
+          <span class="ln"><i>${esc(v2.feat.t1)}</i></span>
+          <span class="ln"><i>${esc(v2.feat.t2)}</i></span>
+        </h2>
+      </div>
+
+      <ol class="cap-list">
+        ${v2.feat.rows
+          .map(
+            (row, idx) => `<li class="cap-row">
+          <span class="cap-num" aria-hidden="true">0${idx + 1}</span>
+          <div class="cap-main">
+            <h3>${esc(row.t)}</h3>
+            <p>${esc(row.p)}</p>
+          </div>
+          <span class="cap-src" aria-hidden="true">${esc(row.src)}</span>
+        </li>`
+          )
+          .join('\n        ')}
+      </ol>
+    </div>
+  </section>`
+
+  const demoHtml = `
+  <section class="sec sec-soft" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">${esc(v2.demo.eyebrow)}</p>
+        <h2 class="h2" id="demo-title"><span class="ln"><i>${esc(v2.demo.t1)}</i></span></h2>
+      </div>
+
+      <div class="demo-grid">
+        <figure class="shot-fig" style="margin:0">
+          <div class="shot"><img src="${BASE_PATH}/assets/demo/${esc(shotMain)}" alt="${esc(v2.demo.cap)}" width="1120" height="680" loading="lazy" /></div>
+          <figcaption class="shot-cap">${esc(v2.demo.cap)}</figcaption>
+        </figure>
+        <ol class="steps">
+          ${v2.demo.steps
             .map(
-              (s, i) => `<li class="step-item">
-                <span class="step-num">${i + 1}</span>
-                <div>
-                  <h3>${esc(s.title)}</h3>
-                  <p>${esc(s.body)}</p>
-                </div>
-              </li>`
+              (s) => `<li>
+            <h3>${esc(s.t)}</h3>
+            <p>${esc(s.p)}</p>
+          </li>`
             )
-            .join('')}
+            .join('\n          ')}
         </ol>
       </div>
     </div>
-  </section>
+  </section>`
 
-  <section id="isolation" class="section">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">${esc(h.isolationSection.kicker)}</p>
-        <h2 class="section-title">${esc(h.isolationSection.title)}</h2>
-        <p class="section-desc">${esc(h.isolationSection.desc)}</p>
+  const bandHtml = `
+  <section class="band" aria-labelledby="band-title">
+    <div class="band-inner">
+      <h2 class="h2 giant" id="band-title">
+        <span class="ln"><i>${esc(v2.band.t1)}</i></span>
+        <span class="ln ln-bleed"><i>${esc(v2.band.t2)}</i></span>
+      </h2>
+      <p>${esc(v2.band.p)}</p>
+    </div>
+  </section>`
+
+  const dlRowsHtml = RELEASE_ASSETS.map((asset) => {
+    const iconId = asset.key === 'win-x64' ? 'i-win' : asset.key === 'sha256' ? 'i-file' : 'i-laptop'
+    const fill = asset.key === 'win-x64' ? ' fill="currentColor" stroke="none"' : ''
+    return `<div class="dl-row">
+          <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${fill}><use href="#${iconId}"/></svg><span>${esc(asset.platform[locale])}<small>${esc(asset.note[locale])}</small></span></span>
+          <span class="meta">${esc(asset.arch)} · ${esc(asset.size)}</span>
+          <a class="btn btn-sm${asset.key === 'sha256' ? ' btn-ghosty' : ''}" href="${esc(asset.url)}" rel="noopener noreferrer">${esc(asset.key === 'sha256' ? v2.dl.viewBtn : v2.dl.btn)}</a>
+        </div>`
+  }).join('\n        ')
+
+  const dlHtml = `
+  <section class="sec" id="download" aria-labelledby="dl-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">${esc(v2.dl.eyebrow)} · v${LATEST_VERSION}</p>
+        <h2 class="h2" id="dl-title">
+          <span class="ln"><i>${esc(v2.dl.t1)}</i></span>
+          <span class="ln"><i>${esc(v2.dl.t2)}</i></span>
+        </h2>
+        <p class="lead lead-left">${esc(v2.dl.lead)}</p>
       </div>
-      <div id="isolation-stage" class="isolation-stage">
-        <div class="isolation-router" aria-hidden="true">
-          <div class="isolation-router-labels">
-            ${routerLabels.map((lbl, idx) => `<span data-router-step="${idx}">${esc(lbl)}</span>`).join('')}
-          </div>
-          <div class="isolation-router-track">
-            <div class="isolation-router-bar" data-router-bar></div>
-          </div>
-        </div>
-        <div class="partition-track">
-          ${lanesHtml}
-        </div>
-        <p class="arch-note">${esc(h.isolationSection.archNote)}</p>
+
+      <div class="dl-list">
+        ${dlRowsHtml}
+      </div>
+
+      <div class="dl-foot">
+        <h3>${esc(v2.dl.notesTitle)}</h3>
+        <ul class="notes">
+          ${v2.dl.notes.map((n) => `<li>${esc(n)}</li>`).join('\n          ')}
+        </ul>
+        <p class="req">
+          ${v2.dl.req.map((r) => `<span>${esc(r)}</span>`).join('\n          ')}
+        </p>
       </div>
     </div>
-  </section>
+  </section>`
 
-  <section id="features" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-title">${esc(h.capabilitiesSection.title)}</h2>
-        <p class="section-desc">${esc(h.capabilitiesSection.desc)}</p>
+  const faqHtml = `
+  <section class="sec" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">${esc(h.faqSection.kicker)}</p>
+        <h2 class="h2" id="faq-title">${esc(h.faqSection.title)}</h2>
       </div>
-      <div class="cap-grid">
-        ${capabilitiesHtml}
-      </div>
-      <div class="split-band split-band-reverse" style="margin-top:44px;padding-top:40px;border-top:1px solid var(--line);">
-        <div>
-          <h2 class="section-title" style="font-size:clamp(1.35rem,2.4vw,1.85rem);margin-bottom:20px;">${esc(h.scenariosSection.title)}</h2>
-          <ol class="step-list">
-            ${scenariosHtml}
-          </ol>
-        </div>
-        <figure class="split-media" style="margin:0;">
-          <img src="${BASE_PATH}/assets/demo/${esc(signinImg)}" alt="${esc(migrationSliceNote)}" width="1120" height="680" />
-          <figcaption class="showcase-caption"><span>${esc(migrationSliceNote)}</span></figcaption>
-        </figure>
+      <div class="faq-list faq-list-home">
+        ${h.faqSection.items
+          .map(
+            (item, idx) => `<details class="faq-item"${idx === 0 ? ' open' : ''}>
+          <summary>${esc(item.q)}</summary>
+          <div class="faq-answer">${esc(item.a)}</div>
+        </details>`
+          )
+          .join('\n        ')}
       </div>
     </div>
-  </section>
+  </section>`
 
-  <section id="comparison" class="section">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">${esc(h.comparisonSection.kicker)}</p>
-        <h2 class="section-title">${esc(h.comparisonSection.title)}</h2>
-        <p class="section-desc">${esc(h.comparisonSection.desc)}</p>
+  const compHtml = `
+  <section class="sec sec-soft" id="comparison" aria-labelledby="comp-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">${esc(h.comparisonSection.kicker)}</p>
+        <h2 class="h2" id="comp-title">${esc(h.comparisonSection.title)}</h2>
+        <p class="lead lead-left">${esc(h.comparisonSection.desc)}</p>
       </div>
       <div class="table-wrap">
         <table>
@@ -260,105 +239,74 @@ export function renderHomePage({ locale, guides, changelogItems }) {
             <tr>${h.comparisonSection.headers.map((col) => `<th>${esc(col)}</th>`).join('')}</tr>
           </thead>
           <tbody>
-            ${tableRowsHtml}
+            ${h.comparisonSection.rows
+              .map(
+                (row) => `<tr${row.highlight ? ' class="row-highlight"' : ''}>
+              ${row.cells.map((cellTxt, ci) => `<td>${ci === 0 ? `<strong>${esc(cellTxt)}</strong>` : esc(cellTxt)}</td>`).join('')}
+            </tr>`
+              )
+              .join('\n            ')}
           </tbody>
         </table>
       </div>
     </div>
-  </section>
+  </section>`
 
-  <section id="download" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">${esc(h.downloadSection.kicker)}</p>
-        <h2 class="section-title">${esc(h.downloadSection.title)}</h2>
-        <p class="section-desc">${esc(h.downloadSection.desc)}</p>
+  const ctaHtml = `
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="cta-inner">
+      <h2 class="h2 giant" id="cta-title">
+        <span class="ln"><i>${esc(v2.cta.t1)}</i></span>
+        <span class="ln ln-bleed"><i>${esc(v2.cta.t2)}</i></span>
+      </h2>
+      <p>${esc(v2.cta.p)}</p>
+      <div class="hero-cta">
+        <a class="btn btn-white" href="${LATEST_RELEASE_URL}" target="_blank" rel="noopener noreferrer">${esc(v2.cta.download)}</a>
+        <a class="btn-link" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">
+          <span>${esc(v2.cta.github)}</span>
+          <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg>
+        </a>
       </div>
-      <div class="download-table-list">
-        ${downloadsHtml}
+    </div>
+  </section>`
+
+  return `
+  <section class="hero" aria-label="${esc(v2.hero.sr)}">
+    <h1 class="sr">${esc(v2.hero.sr)}</h1>
+
+    ${typeGrid}
+
+    <div class="hero-foot">
+      <div class="hero-copy">
+        <p class="hero-sub">${esc(v2.hero.sub)}</p>
+        <p class="hero-meta">${esc(v2.hero.meta)}</p>
       </div>
-      <div class="disclosure-box">
-        <strong>${esc(h.downloadSection.disclosuresTitle)}</strong>
-        <ul style="margin:8px 0 0;padding-left:20px;">
-          ${h.downloadSection.disclosures.map((d) => `<li>${esc(d)}</li>`).join('')}
-        </ul>
-      </div>
-      <div class="table-wrap" style="margin-top:18px;">
-        <table>
-          <tbody>
-            ${h.downloadSection.requirements
-              .map(([k, v]) => `<tr><th style="width:180px;">${esc(k)}</th><td>${esc(v)}</td></tr>`)
-              .join('')}
-          </tbody>
-        </table>
+      <div class="hero-cta">
+        <a class="btn" href="#download">${esc(v2.hero.ctaPrimary)}</a>
+        <a class="btn-link" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">
+          <span>${esc(v2.hero.ctaSecondary)}</span>
+          <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg>
+        </a>
       </div>
     </div>
   </section>
 
-  <section id="privacy" class="section">
-    <div class="container editorial-split">
-      <div>
-        <h2 class="section-title">${esc(h.privacySection.title)}</h2>
-        <p class="section-desc">${esc(h.privacySection.desc)}</p>
-      </div>
-      <ul class="privacy-list">
-        ${h.privacySection.points.map((p) => `<li>${esc(p)}</li>`).join('')}
-      </ul>
-    </div>
-  </section>
+${storyHtml}
 
-  <section id="faq" class="section section-alt">
-    <div class="container editorial-split">
-      <div>
-        <h2 class="section-title">${esc(h.faqSection.title)}</h2>
-      </div>
-      <div class="faq-list">
-        ${faqHtml}
-      </div>
-    </div>
-  </section>
+${isoHtml}
 
-  <section id="guides" class="section">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">${esc(h.guidesPreview.kicker)}</p>
-        <h2 class="section-title">${esc(h.guidesPreview.title)}</h2>
-        <p class="section-desc">${esc(h.guidesPreview.desc)}</p>
-      </div>
-      <div class="guides-list">
-        ${guidesPreviewHtml}
-      </div>
-      <p style="margin-top:24px;">
-        <a class="btn btn-secondary" href="${esc(routePath(locale, 'guides'))}">${esc(h.guidesPreview.viewAll)} →</a>
-      </p>
-    </div>
-  </section>
+${featHtml}
 
-  <section id="changelog" class="section section-alt">
-    <div class="container editorial-split">
-      <div>
-        <h2 class="section-title">${esc(h.changelogPreview.title)}</h2>
-        <p style="margin-top:16px;">
-          <a class="btn btn-secondary btn-sm" href="${esc(routePath(locale, 'changelog'))}">${esc(h.changelogPreview.viewAll)} →</a>
-        </p>
-      </div>
-      <div>
-        ${changelogPreviewHtml}
-      </div>
-    </div>
-  </section>
+${demoHtml}
 
-  <section class="section">
-    <div class="container editorial-cta">
-      <div>
-        <h2 class="section-title">${esc(h.ctaBanner.title)}</h2>
-        <p class="section-desc">${esc(h.ctaBanner.desc)}</p>
-      </div>
-      <div class="hero-actions" style="margin-top:0;justify-content:flex-end;">
-        <a class="btn btn-primary" href="${LATEST_RELEASE_URL}" target="_blank" rel="noopener noreferrer">${esc(h.ctaBanner.btnDownload)} ↗</a>
-        <a class="btn btn-secondary" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${esc(h.ctaBanner.btnRepo)} ↗</a>
-      </div>
-    </div>
-  </section>
+${bandHtml}
+
+${dlHtml}
+
+${faqHtml}
+
+${compHtml}
+
+${ctaHtml}
   `
 }

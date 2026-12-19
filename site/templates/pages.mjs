@@ -1,65 +1,85 @@
 import {
   BASE_PATH,
-  LATEST_RELEASE_URL,
   LATEST_VERSION,
+  LATEST_DATE,
   RELEASE_ASSETS,
   RELEASES_URL,
   REPO_URL
 } from '../data/releases.mjs'
 import { LOCALE_META, LOCALES, SITE_COPY } from '../data/i18n.mjs'
+import { HOME_V2 } from '../data/home-copy.mjs'
 import { esc, routePath } from './layout.mjs'
+
+const EXT_ICON =
+  '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg>'
+
+/* 页头标题按 demo 定稿分两行（.ln 各占一行），中文两行之间不留空格 */
+const twoLine = (a, b) =>
+  `<span class="ln"><i>${esc(a)}</i></span><span class="ln"><i>${esc(b)}</i></span>`
+
+/* id 供所在 section 的 aria-labelledby 引用 */
+function pageHead(id, eyebrow, titleHtml, lead) {
+  return `
+      <div class="page-head">
+        <p class="eyebrow">${eyebrow}</p>
+        <h1 class="h2" id="${id}">${titleHtml}</h1>
+        <p class="lead lead-left">${lead}</p>
+      </div>`
+}
+
+export function dlRowsHtml(locale, v2) {
+  return RELEASE_ASSETS.map((asset) => {
+    const iconId = asset.key === 'win-x64' ? 'i-win' : asset.key === 'sha256' ? 'i-file' : 'i-laptop'
+    const btnLabel = asset.key === 'sha256' ? v2.dl.viewBtn : v2.dl.btn
+    return `<div class="dl-row">
+          <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#${iconId}"/></svg><span>${esc(asset.platform[locale])}<small>${esc(asset.note[locale])}</small></span></span>
+          <span class="meta">${esc(asset.arch)} · ${esc(asset.size)}</span>
+          <a class="btn btn-sm${asset.key === 'sha256' ? ' btn-ghosty' : ''}" href="${esc(asset.url)}" rel="noopener noreferrer">${esc(btnLabel)}</a>
+        </div>`
+  }).join('\n        ')
+}
 
 export function renderDownloadPage({ locale }) {
   const copy = SITE_COPY[locale]
   const d = copy.downloadPage
-  const ds = copy.home.downloadSection
+  const v2 = HOME_V2[locale]
+  const p = v2.downloadPageHead
 
-  const downloadsHtml = RELEASE_ASSETS.map((asset, idx) => {
-    const isPrimary = idx === 0
-    return `<div class="download-row" data-download-key="${esc(asset.key)}">
-      <div>
-        <div class="download-name">
-          <span>${esc(asset.platform[locale])}</span>
-          ${isPrimary ? `<span class="download-badge">${esc(ds.recommendedBadge)}</span>` : ''}
-        </div>
-        <div class="download-sub">${esc(asset.note[locale])}</div>
-      </div>
-      <div class="download-meta">${esc(asset.arch)} · ${esc(asset.size)}</div>
-      <div>
-        <a class="btn ${asset.key === 'sha256' ? 'btn-secondary' : 'btn-primary'} btn-sm" href="${esc(asset.url)}" rel="noopener noreferrer">${esc(ds.downloadBtn)}</a>
-      </div>
-    </div>`
-  }).join('')
+  const reqHtml = d.requirements
+    .map(([k, v]) => `<span>${esc(k)}：${esc(v)}</span>`)
+    .join('\n          ')
 
   return `
-  <section class="section" style="border-top:0;">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">GitHub Releases · v${LATEST_VERSION}</p>
-        <h1 class="section-title">${esc(d.h1)}</h1>
-        <p class="section-desc">${esc(d.lead)}</p>
+  <section class="sec sec-page" aria-labelledby="dl-page-title">
+    <div class="wrap">
+      ${pageHead('dl-page-title', esc(p.eyebrow), twoLine(p.t1, p.t2), esc(p.lead))}
+      <p class="dl-ver"><span>v${LATEST_VERSION} · ${LATEST_DATE}</span><span class="dot">·</span><a href="${esc(routePath(locale, 'changelog'))}">${esc(p.verNote)}</a><span class="dot">·</span><a href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></p>
+
+      <div class="dl-list">
+        ${dlRowsHtml(locale, v2)}
       </div>
-      <div class="download-table-list">
-        ${downloadsHtml}
-      </div>
-      <div class="disclosure-box">
-        <strong>${esc(ds.disclosuresTitle)}</strong>
-        <ul style="margin:8px 0 0;padding-left:20px;">
-          ${ds.disclosures.map((x) => `<li>${esc(x)}</li>`).join('')}
+
+      <div class="dl-foot">
+        <h2>${esc(v2.dl.notesTitle)}</h2>
+        <ul class="notes">
+          ${v2.dl.notes.map((n) => `<li>${esc(n)}</li>`).join('\n          ')}
         </ul>
+        <p class="req">
+          ${reqHtml}
+        </p>
       </div>
-      <div class="table-wrap" style="margin-top:18px;">
-        <table>
-          <tbody>
-            ${ds.requirements
-              .map(([k, v]) => `<tr><th style="width:180px;">${esc(k)}</th><td>${esc(v)}</td></tr>`)
-              .join('')}
-          </tbody>
-        </table>
+
+      <div class="guides-start">
+        <div>
+          <h2>${esc(p.allName)}</h2>
+          <p>${esc(p.allNote)}</p>
+        </div>
+        <a class="btn btn-sm" href="${RELEASES_URL}" target="_blank" rel="noopener noreferrer">${esc(p.allBtn)}</a>
       </div>
-      <div style="margin-top:36px;">
-        <h2 style="margin:0 0 8px;font-size:22px;">${esc(d.sourceTitle)}</h2>
-        <p style="margin:0;color:var(--ink-2);">${esc(d.sourceNote)}</p>
+
+      <div class="dl-foot dl-foot-extra">
+        <h2>${esc(d.sourceTitle)}</h2>
+        <p class="notes-line">${esc(d.sourceNote)}</p>
         <pre class="code-block"><code>git clone ${REPO_URL}.git
 cd multi-session-browser
 npm install
@@ -70,206 +90,95 @@ npm run build:win    # Windows x64 NSIS
 npm run build:linux  # Linux</code></pre>
       </div>
     </div>
-  </section>
-  `
+  </section>`
 }
 
 export function renderChangelogPage({ locale, changelogItems }) {
   const copy = SITE_COPY[locale]
   const c = copy.changelogPage
+  const v2 = HOME_V2[locale]
+  const head = v2.changelogPageHead
 
   const itemsHtml = changelogItems
     .map(
-      (item) => `<article class="changelog-entry">
-        <h2>v${esc(item.version)} <span style="font-size:14px;font-weight:500;color:var(--ink-3);">${esc(item.date)}</span></h2>
-        ${item.bodyHtml}
-        <p style="margin-top:10px;font-size:13.5px;">
-          <a href="${RELEASES_URL}/tag/v${esc(item.version)}" target="_blank" rel="noopener noreferrer">${esc(c.viewOnGithub)} ↗</a>
-        </p>
+      (item) => `<article class="log-ver">
+        <header class="log-head">
+          <h2 class="log-num">v${esc(item.version)}</h2>
+          <span class="log-date">${esc(item.date)}</span>
+          <a class="log-gh" href="${RELEASES_URL}/tag/v${esc(item.version)}" target="_blank" rel="noopener noreferrer">${EXT_ICON}<span class="mono">v${esc(item.version)}</span></a>
+        </header>
+        <div class="log-body">
+          ${item.bodyHtml}
+        </div>
       </article>`
     )
-    .join('')
+    .join('\n      ')
 
   return `
-  <section class="section" style="border-top:0;">
-    <div class="container-narrow">
-      <div class="section-head">
-        <p class="section-kicker">Releases</p>
-        <h1 class="section-title">${esc(c.h1)}</h1>
-        <p class="section-desc">${esc(c.lead)}</p>
+  <section class="sec sec-page" aria-labelledby="log-page-title">
+    <div class="wrap">
+      ${pageHead('log-page-title', esc(head.eyebrow), esc(head.t1), esc(head.lead))}
+      <div class="log-list">
+        ${itemsHtml}
       </div>
-      ${itemsHtml}
     </div>
-  </section>
-  `
+  </section>`
 }
 
 export function renderGuidesIndexPage({ locale, guides }) {
   const copy = SITE_COPY[locale]
+  const v2 = HOME_V2[locale]
   const g = copy.guidesPage
+  const head = v2.guidesPageHead
+  const firstGuide = guides[0]
+
+  const rowsHtml = guides
+    .map(
+      (item, idx) => `<a class="cap-row cap-row-link" href="${esc(routePath(locale, item.slug))}">
+        <span class="cap-num" aria-hidden="true">0${idx + 1}</span>
+        <div class="cap-main">
+          <h2>${esc(item.title)}</h2>
+          <p>${esc(item.metaDescription)}</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/${esc(item.slug)}/</span>${EXT_ICON}</span>
+      </a>`
+    )
+    .join('\n      ')
 
   return `
-  <section class="section" style="border-top:0;">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">Knowledge Base</p>
-        <h1 class="section-title">${esc(g.h1)}</h1>
-        <p class="section-desc">${esc(g.lead)}</p>
+  <section class="sec sec-page" aria-labelledby="guides-page-title">
+    <div class="wrap">
+      ${pageHead('guides-page-title', esc(head.eyebrow), twoLine(head.t1a, head.t1b), esc(head.lead))}
+      <div class="cap-list cap-list-page">
+        ${rowsHtml}
       </div>
-      <div class="guides-list">
-        ${guides
-          .map(
-            (item) => `<article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="${esc(routePath(locale, item.slug))}">${esc(item.title)}</a></h2>
-              <p>${esc(item.metaDescription)}</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="${esc(routePath(locale, item.slug))}index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article>`
-          )
-          .join('')}
+      <div class="guides-start">
+        <div>
+          <h2>${esc(head.startT)}</h2>
+          <p>${esc(head.startP)}</p>
+        </div>
+        <a class="btn btn-sm" href="${esc(routePath(locale, firstGuide.slug))}">${esc(head.startBtn)}</a>
       </div>
     </div>
-  </section>
-  `
-}
-
-export function renderGuidePage({ locale, guide, allGuides }) {
-  const copy = SITE_COPY[locale]
-  const ui = copy.guideUi
-  const homeHref = routePath(locale, '')
-  const guidesHref = routePath(locale, 'guides')
-  const mdHref = `${routePath(locale, guide.slug)}index.md`
-
-  const related = (guide.relatedSlugs || [])
-    .map((s) => allGuides.find((x) => x.slug === s))
-    .filter(Boolean)
-
-  return `
-  <article>
-    <div class="container-narrow">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="${esc(homeHref)}">${esc(ui.homeCrumb)}</a>
-        <span aria-hidden="true">/</span>
-        <a href="${esc(guidesHref)}">${esc(ui.guidesCrumb)}</a>
-        <span aria-hidden="true">/</span>
-        <span>${esc(guide.title)}</span>
-      </nav>
-
-      <header class="article-header">
-        <h1>${esc(guide.title)}</h1>
-        <div class="article-meta">
-          <span>Multi Session Browser (multi-session-browser)</span>
-          <span>·</span>
-          <span>${esc(ui.updatedLabel)}: 2026-12-15</span>
-          <span>·</span>
-          <a href="${esc(mdHref)}">${esc(ui.markdownLabel)}</a>
-          <span>·</span>
-          <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${esc(ui.sourceLabel)} ↗</a>
-        </div>
-        <div class="direct-answer">
-          ${esc(guide.directAnswer)}
-        </div>
-      </header>
-
-      <div class="article-body">
-        <p>${esc(guide.heroSummary)}</p>
-
-        <figure class="article-figure">
-          <img src="${BASE_PATH}/assets/demo/${esc(guide.screenshot.file)}" alt="${esc(guide.screenshot.alt)}" width="1120" height="680" loading="lazy" />
-          <figcaption>${esc(guide.screenshot.caption)}</figcaption>
-        </figure>
-
-        ${guide.sections
-          .map(
-            (sec) => `<h2>${esc(sec.heading)}</h2>
-            ${sec.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}`
-          )
-          .join('')}
-
-        <h2>${esc(ui.stepsTitle)}</h2>
-        <ol>
-          ${guide.steps.map((step) => `<li>${esc(step)}</li>`).join('')}
-        </ol>
-
-        <h2>${esc(ui.capsTitle)}</h2>
-        <ul>
-          ${guide.capabilities.map((cap) => `<li>${esc(cap)}</li>`).join('')}
-        </ul>
-
-        <h2>${esc(ui.limitsTitle)}</h2>
-        <ul>
-          ${guide.limitations.map((lim) => `<li>${esc(lim)}</li>`).join('')}
-        </ul>
-
-        <h2>${esc(ui.faqTitle)}</h2>
-        <div class="faq-list" style="margin-bottom:28px;">
-          ${guide.faq
-            .map(
-              (item, idx) => `<details class="faq-item"${idx === 0 ? ' open' : ''}>
-                <summary>${esc(item.q)}</summary>
-                <div class="faq-answer">${esc(item.a)}</div>
-              </details>`
-            )
-            .join('')}
-        </div>
-
-        <h2>${esc(ui.refsTitle)}</h2>
-        <ul>
-          ${guide.sourceRefs
-            .map(
-              (ref) =>
-                `<li><a href="${REPO_URL}/blob/main/${esc(ref.path)}" target="_blank" rel="noopener noreferrer"><code>${esc(ref.path)}</code></a> — ${esc(ref.label)}</li>`
-            )
-            .join('')}
-        </ul>
-
-        ${
-          related.length
-            ? `<h2>${esc(ui.relatedTitle)}</h2>
-               <ul>
-                 ${related
-                   .map(
-                     (r) =>
-                       `<li><a href="${esc(routePath(locale, r.slug))}">${esc(r.title)}</a> — ${esc(r.metaDescription)}</li>`
-                   )
-                   .join('')}
-               </ul>`
-            : ''
-        }
-
-        <div class="disclosure-box" style="margin-top:32px;">
-          <strong>${esc(ui.ctaTitle)}</strong>
-          <p style="margin:6px 0 14px;">${esc(ui.ctaDesc)}</p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a class="btn btn-primary btn-sm" href="${esc(routePath(locale, 'download'))}">${esc(copy.home.ctaPrimary)}</a>
-            <a class="btn btn-secondary btn-sm" href="${LATEST_RELEASE_URL}" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </article>
-  `
+  </section>`
 }
 
 export function render404Page() {
   return `
-  <section class="section" style="border-top:0;">
-    <div class="container-narrow" style="text-align:center;">
-      <p class="section-kicker">HTTP 404</p>
-      <h1 class="section-title">Page Not Found / 页面未找到 / 找不到頁面</h1>
-      <p class="section-desc" style="margin-inline:auto;">
-        The requested URL does not exist under <code>/multi-session-browser/</code>. Choose your language or explore the guides below.
-      </p>
-      <div class="hero-actions" style="margin-top:24px;">
+  <section class="sec sec-page" aria-labelledby="not-found-title">
+    <div class="wrap">
+      <div class="page-head">
+        <p class="eyebrow">HTTP 404</p>
+        <h1 class="h2" id="not-found-title">Page not found / 页面未找到 / 找不到頁面</h1>
+        <p class="lead lead-left">The requested URL does not exist under /multi-session-browser/. Choose your language or jump to downloads and guides.</p>
+      </div>
+      <div class="hero-cta" style="margin-top:26px;">
         ${LOCALES.map(
-          (loc) =>
-            `<a class="btn btn-primary btn-sm" href="${esc(routePath(loc, ''))}">${esc(LOCALE_META[loc].label)}</a>`
-        ).join('')}
-        <a class="btn btn-secondary btn-sm" href="${esc(routePath('en', 'guides'))}">Technical Guides</a>
-        <a class="btn btn-secondary btn-sm" href="${esc(routePath('en', 'download'))}">Download v${LATEST_VERSION}</a>
+          (loc) => `<a class="btn btn-sm" href="${esc(routePath(loc, ''))}">${esc(LOCALE_META[loc].label)}</a>`
+        ).join('\n        ')}
+        <a class="btn btn-sm btn-ghosty" href="${esc(routePath('en', 'guides'))}">Technical Guides</a>
+        <a class="btn btn-sm btn-ghosty" href="${esc(routePath('en', 'download'))}">Download v${LATEST_VERSION}</a>
       </div>
     </div>
-  </section>
-  `
+  </section>`
 }
