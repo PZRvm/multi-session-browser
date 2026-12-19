@@ -29,266 +29,391 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/multi-session-browser/assets/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/multi-session-browser/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="/multi-session-browser/styles.css" />
+  <link rel="stylesheet" href="/multi-session-browser/vendor/wren.css" />
+  <link rel="stylesheet" href="/multi-session-browser/vendor/msbwin.css" />
   <script>
     (function () {
-      document.documentElement.classList.add('js');
       try {
-        var saved = localStorage.getItem('msb-site-theme');
-        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.classList.add('js');
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","Multi Session Browser","多会话浏览器","多会话测试浏览器","多會話瀏覽器"],"applicationCategory":"DeveloperApplication","applicationSubCategory":"QA Testing Browser","operatingSystem":"macOS, Windows","softwareVersion":"1.3.2","datePublished":"2026-12-14","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"url":"https://pzrvm.github.io/multi-session-browser/","downloadUrl":"https://github.com/PZRvm/multi-session-browser/releases/latest","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png","description":"Open-source Electron & Chromium multi-session browser (多会话浏览器) for QA testing & developers. Isolated cookies, localStorage, proxies, split panes, and F12 session-bound DevTools.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"}}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"multi-session-browser","codeRepository":"https://github.com/PZRvm/multi-session-browser","programmingLanguage":["TypeScript","JavaScript"],"runtimePlatform":"Electron 45 / Chromium","license":"https://opensource.org/licenses/MIT","version":"1.3.2"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","Multi Session Browser","多会话浏览器","多会话测试浏览器","多會話瀏覽器"],"applicationCategory":"DeveloperApplication","applicationSubCategory":"QA Testing Browser","operatingSystem":"macOS, Windows","softwareVersion":"1.3.7","datePublished":"2026-12-18","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"url":"https://pzrvm.github.io/multi-session-browser/","downloadUrl":"https://github.com/PZRvm/multi-session-browser/releases/latest","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png","description":"Open-source Electron & Chromium multi-session browser (多会话浏览器) for QA testing & developers. Isolated cookies, localStorage, proxies, split panes, and F12 session-bound DevTools.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"multi-session-browser","codeRepository":"https://github.com/PZRvm/multi-session-browser","programmingLanguage":["TypeScript","JavaScript"],"runtimePlatform":"Electron 45 / Chromium","license":"https://opensource.org/licenses/MIT","version":"1.3.7"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Multi Session Browser an anti-detect or fingerprint spoofing browser?","acceptedAnswer":{"@type":"Answer","text":"No. Multi Session Browser isolates cookies, localStorage, IndexedDB, cache, and optional per-session proxies for QA testing and development. It does not spoof Canvas, WebGL, fonts, or hardware fingerprints."}},{"@type":"Question","name":"How is it different from Incognito or Chrome Profiles?","acceptedAnswer":{"@type":"Answer","text":"Incognito windows share one incognito jar and wipe everything on close. Chrome Profiles force separate full browser windows with heavy switching. Multi Session Browser keeps every persistent session in a single focused sidebar with instant switching, 1–4 pane split view, and session-bound F12 DevTools."}},{"@type":"Question","name":"Are logins preserved after restarting the app?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each session uses a persistent Chromium partition (persist:sess-\u003cid>), and open tabs, active sessions, workspaces, and split layouts are restored automatically on relaunch."}},{"@type":"Question","name":"Can I assign a different proxy to each test account?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each session supports its own HTTP or SOCKS5 proxy (with optional username/password auth) and a built-in one-click exit-IP verification check."}},{"@type":"Question","name":"Is it completely free and open source?","acceptedAnswer":{"@type":"Answer","text":"Yes. Licensed under the MIT License with full source code on GitHub (PZRvm/multi-session-browser). No account limits, no paywalls, and no subscription tiers."}}]}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="site-header">
-    <div class="container nav-inner">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>
+  <a class="sr" href="#main">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
       <a class="brand" href="/multi-session-browser/">
-        <img src="/multi-session-browser/assets/logo.png" alt="Multi Session Browser logo" width="28" height="28" />
+        <img src="/multi-session-browser/assets/logo-transparent.png" alt="Multi Session Browser logo" width="28" height="28" />
         <span>Multi Session Browser</span>
       </a>
-      <nav aria-label="Main navigation">
-        <ul class="nav-links">
-          <li><a href="/multi-session-browser/" aria-current="page">Overview</a></li><li><a href="/multi-session-browser/guides/">Technical Guides</a></li><li><a href="/multi-session-browser/download/">Download</a></li><li><a href="/multi-session-browser/changelog/">Changelog</a></li>
-          <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-        </ul>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav-link" href="/multi-session-browser/" aria-current="page">Overview</a><a class="site-nav-link" href="/multi-session-browser/guides/">Technical Guides</a><a class="site-nav-link" href="/multi-session-browser/download/">Download</a><a class="site-nav-link" href="/multi-session-browser/changelog/">Changelog</a>
       </nav>
-      <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <a href="/multi-session-browser/" hreflang="en" lang="en" aria-current="true">English</a><a href="/multi-session-browser/zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
-        </div>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle light or dark theme" title="Toggle light or dark theme" aria-pressed="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </button>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+        <option value="https://pzrvm.github.io/multi-session-browser/" lang="en" selected>English</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-CN/" lang="zh-CN">简体中文</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-TW/" lang="zh-TW">繁體中文</option>
+        </select>
+        <noscript><div class="lang-links"><a href="https://pzrvm.github.io/multi-session-browser/" hreflang="en">EN</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-CN/" hreflang="zh-CN">简中</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-TW/" hreflang="zh-TW">繁中</a></div></noscript>
       </div>
     </div>
   </header>
 
-  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
-    <ul class="mobile-drawer-nav">
-      <li><a href="/multi-session-browser/" aria-current="page">Overview</a></li><li><a href="/multi-session-browser/guides/">Technical Guides</a></li><li><a href="/multi-session-browser/download/">Download</a></li><li><a href="/multi-session-browser/changelog/">Changelog</a></li>
-      <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-    </ul>
-    <div class="mobile-drawer-langs" aria-label="Language switcher">
-      <a href="/multi-session-browser/" hreflang="en" lang="en" aria-current="true">English</a><a href="/multi-session-browser/zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
-    </div>
-  </div>
-
-  <main id="main-content">
+  <main id="main">
     
-  <section class="hero">
-    <div class="container">
-      <div class="hero-header">
-        <h1 class="hero-title">Every account in its <span class="accent">own world</span>.</h1>
-        <p class="hero-subtitle">Give every test account its own isolated Chromium storage partition. Keep Admin, Reviewer, and Customer signed in on the same site—with F12 bound 1:1 to the active session.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/multi-session-browser/download/">Download v1.3.2</a>
-          <a class="btn btn-secondary" href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">Star on GitHub ↗</a>
-        </div>
-        <ul class="hero-meta" aria-label="Platform and license">
-          <li>MIT Open Source</li><li>Electron 45 · Chromium</li><li>macOS &amp; Windows</li><li>100% Local Storage</li>
-        </ul>
-      </div>
+  <section class="hero" aria-label="Every account in its own browser.">
+    <h1 class="sr">Every account in its own browser.</h1>
 
-      <div class="showcase">
-        <div class="showcase-toolbar">
-          <div class="switcher-tabs" role="tablist" aria-label="Product workspace states">
-            <button type="button" class="switcher-tab" role="tab" aria-selected="true" data-showcase-tab="reviewer" data-partition="persist:sess-reviewer · isolated cookies &amp; localStorage">Reviewer Signed In</button><button type="button" class="switcher-tab" role="tab" aria-selected="false" data-showcase-tab="admin" data-partition="persist:sess-admin · isolated cookies &amp; localStorage">Admin Signed In</button><button type="button" class="switcher-tab" role="tab" aria-selected="false" data-showcase-tab="signin" data-partition="persist:sess-2 · zero inherited cookies">Clean Second Session</button><button type="button" class="switcher-tab" role="tab" aria-selected="false" data-showcase-tab="animated" data-partition="Live workflow · Admin ↔ Reviewer session switching">Full Switching Demo</button>
-          </div>
-          <div class="showcase-status">
-            <span>Active partition:</span>
-            <span data-showcase-status>persist:sess-reviewer · isolated cookies &amp; localStorage</span>
-          </div>
-        </div>
-        <div class="showcase-frame">
-          <div class="showcase-panel" role="tabpanel" data-showcase-panel="reviewer">
-        <img src="/multi-session-browser/assets/demo/reviewer-session.en-US.webp" alt="Multi Session Browser with Admin and Reviewer sessions in the left sidebar and Reviewer signed in" width="1120" height="680" fetchpriority="high" />
-        <div class="showcase-caption">
-          <strong>Reviewer stays signed in independently</strong>
-          <span>Switching back to Admin keeps both accounts active with zero cookie bleed.</span>
-        </div>
-      </div><div class="showcase-panel" role="tabpanel" data-showcase-panel="admin" hidden>
-        <img src="/multi-session-browser/assets/demo/admin-session.en-US.webp" alt="Multi Session Browser showing Admin signed in on QA Sandbox while Reviewer session remains separate" width="1120" height="680" loading="lazy" />
-        <div class="showcase-caption">
-          <strong>Admin stays authenticated in its own partition</strong>
-          <span>Each session maps to its own Partitions/sess-&lt;id&gt; directory on disk.</span>
-        </div>
-      </div><div class="showcase-panel" role="tabpanel" data-showcase-panel="signin" hidden>
-        <img src="/multi-session-browser/assets/demo/signin-session.en-US.webp" alt="Second session opening the same URL and seeing a fresh login screen instead of inheriting Admin cookies" width="1120" height="680" loading="lazy" />
-        <div class="showcase-caption">
-          <strong>Same URL, clean unauthenticated state</strong>
-          <span>Opening the test site in a new session never leaks cookies from Session 1.</span>
-        </div>
-      </div><div class="showcase-panel" role="tabpanel" data-showcase-panel="animated" hidden>
-        <img src="/multi-session-browser/assets/demo/session-switching.en-US.webp" alt="Animated demonstration of creating a new session, logging in as Reviewer, and switching between Admin and Reviewer" width="1120" height="680" loading="lazy" />
-        <div class="showcase-caption">
-          <strong>End-to-end session switching recording</strong>
-          <span>Captured from the real desktop app running against a local QA sandbox.</span>
-        </div>
+    
+    <div class="type-grid">
+      <article class="cell cell-a" aria-hidden="true">
+        <header class="cell-meta"><span class="mono">01 · persist:sess-&lt;id&gt;</span><span class="mono cell-note">one partition per account</span></header>
+        <p class="cell-word">Every</p>
+      </article>
+      <article class="cell cell-b cell-dark" aria-hidden="true">
+        <header class="cell-meta"><span class="mono">02 · persist:sess-admin</span><span class="mono cell-state"><i class="sdot on"></i>signed in</span></header>
+        <p class="cell-word">account</p>
+        <div class="cell-win"><div class="msbwin-slot" data-window="main" data-session="admin" data-size="md"></div></div>
+      </article>
+      <article class="cell cell-c" aria-hidden="true">
+        <header class="cell-meta"><span class="mono">03 · persist:sess-reviewer</span><span class="mono cell-state"><i class="sdot on"></i>signed in</span></header>
+        <p class="cell-word">in its own</p>
+        <div class="cell-win"><div class="msbwin-slot" data-window="main" data-session="reviewer" data-size="md"></div></div>
+      </article>
+      <article class="cell cell-d cell-dark cell-bleed" aria-hidden="true">
+        <header class="cell-meta"><span class="mono">04 · persist:sess-2</span><span class="mono cell-state"><i class="sdot off"></i>signed out</span></header>
+        <p class="cell-word">browser.</p>
+        <div class="cell-win"><div class="msbwin-slot" data-window="main" data-session="new" data-size="md"></div></div>
+      </article>
+    </div>
+
+    <div class="hero-foot">
+      <div class="hero-copy">
+        <p class="hero-sub">Multi Session Browser is a free, open-source desktop browser for QA engineers and web developers. Every session runs in its own isolated Chromium partition — cookies, storage, proxy and DevTools — so multiple accounts stay signed in on the same site. Free installers for macOS (Apple Silicon &amp; Intel) and Windows ship on GitHub Releases.</p>
+        <p class="hero-meta">Free &amp; open source · MIT · 100% local · Zero telemetry</p>
       </div>
-        </div>
+      <div class="hero-cta">
+        <a class="btn" href="#download">Download for macOS &amp; Windows</a>
+        <a class="btn-link" href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">
+          <span>View on GitHub</span>
+          <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg>
+        </a>
       </div>
     </div>
   </section>
 
-  <section id="demo" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-title">See Admin and Reviewer stay signed in on the same site</h2>
-        <p class="section-desc">No incognito juggling, no clearing site data, and no second browser binary. Create a session in the sidebar, sign in, and switch back with one click.</p>
+
+  <section class="story" aria-labelledby="story-title">
+    <div class="story-stage">
+      <div class="sec-head">
+        <p class="eyebrow">How it works</p>
+        <h2 class="h2" id="story-title">
+          <span class="ln"><i>One site. Three sessions.</i></span>
+          <span class="ln"><i>Nobody gets kicked out.</i></span>
+        </h2>
       </div>
-      <div class="split-band">
-        <div class="split-media">
-          <picture>
-            <source srcset="/multi-session-browser/assets/demo/session-switching.en-US.webp" type="image/webp" />
-            <img src="/multi-session-browser/assets/demo/session-switching.en-US.gif" alt="Real screen recording of Multi Session Browser switching between Admin and Reviewer sessions" width="1120" height="680" />
-          </picture>
+
+      <div class="story-board">
+        <div class="stw stw-a" aria-label="Admin Signed in">
+          <div class="msbwin-slot" data-window="main" data-session="admin" data-size="lg"></div>
         </div>
-        <ol class="step-list">
-          <li class="step-item">
-                <span class="step-num">1</span>
-                <div>
-                  <h3>1. Sign in as Admin in Session 1</h3>
-                  <p>Session 1 writes its auth cookies and localStorage into persist:sess-1.</p>
-                </div>
-              </li><li class="step-item">
-                <span class="step-num">2</span>
-                <div>
-                  <h3>2. Add Session 2 and open the same URL</h3>
-                  <p>Session 2 sees the fresh login page—nothing bleeds across from Admin.</p>
-                </div>
-              </li><li class="step-item">
-                <span class="step-num">3</span>
-                <div>
-                  <h3>3. Sign in as Reviewer and press F12</h3>
-                  <p>Switch between Admin and Reviewer anytime. F12 opens DevTools bound strictly to the visible session.</p>
-                </div>
-              </li>
+        <div class="stw stw-b" aria-label="Reviewer Signed in">
+          <div class="msbwin-slot" data-window="main" data-session="reviewer" data-size="lg"></div>
+        </div>
+        <div class="stw stw-c" aria-label="New session Signed out">
+          <div class="msbwin-slot" data-window="main" data-session="new" data-size="lg"></div>
+        </div>
+        <span class="story-tag tag-a" aria-hidden="true">persist:sess-admin</span>
+        <span class="story-tag tag-b" aria-hidden="true">persist:sess-reviewer</span>
+        <span class="story-tag tag-c" aria-hidden="true">persist:sess-2</span>
+      </div>
+
+      <div class="story-caps">
+        <p class="story-cap">Admin signs in. Cookies and tokens land in one partition.</p>
+        <p class="story-cap">Add a session. Reviewer signs in on the same URL — Admin stays signed in.</p>
+        <p class="story-cap">Add another. It opens clean, with none of their cookies. Switch between them in one click.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="sec sec-black iso-sec" aria-labelledby="iso-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">Isolation</p>
+        <h2 class="h2" id="iso-title">
+          <span class="ln"><i>Isolated at the</i></span>
+          <span class="ln"><i>Chromium partition.</i></span>
+        </h2>
+        <p class="lead lead-left">No injected scripts, no fragile tab wrappers. The main process binds every session to a persistent partition, so cookies, storage, proxy and DevTools stay apart at the storage layer. Standard Chromium — no fingerprint spoofing.</p>
+      </div>
+
+      <div class="iso">
+        <article class="iso-col">
+          <div class="iso-top">
+            <span class="big-av av-a" aria-hidden="true">A</span>
+            <h3 class="iso-name">Admin<small>Signed in</small></h3>
+          </div>
+          <span class="iso-part">persist:sess-admin</span>
+          <ul>
+            <li><span>Cookies &amp; auth</span><code>Its own SQLite store</code></li>
+            <li><span>Web storage</span><code>Own localStorage &amp; IndexedDB</code></li>
+            <li><span>Network</span><code>Direct, or its own HTTP / SOCKS5 proxy</code></li>
+            <li><span>DevTools (F12)</span><code>Bound to this session</code></li>
+          </ul>
+        </article>
+        <article class="iso-col">
+          <div class="iso-top">
+            <span class="big-av av-r" aria-hidden="true">R</span>
+            <h3 class="iso-name">Reviewer<small>Signed in</small></h3>
+          </div>
+          <span class="iso-part">persist:sess-reviewer</span>
+          <ul>
+            <li><span>Cookies &amp; auth</span><code>Zero overlap with Admin</code></li>
+            <li><span>Web storage</span><code>Own localStorage &amp; IndexedDB</code></li>
+            <li><span>Network</span><code>Its own exit IP</code></li>
+            <li><span>DevTools (F12)</span><code>Bound to this session</code></li>
+          </ul>
+        </article>
+        <article class="iso-col">
+          <div class="iso-top">
+            <span class="big-av av-n" aria-hidden="true">+</span>
+            <h3 class="iso-name">New session<small>Signed out</small></h3>
+          </div>
+          <span class="iso-part">persist:sess-2</span>
+          <ul>
+            <li><span>Cookies &amp; auth</span><code>Starts clean, or import from Chrome</code></li>
+            <li><span>Web storage</span><code>Restored after restart</code></li>
+            <li><span>Layout</span><code>Up to 4 split panes</code></li>
+            <li><span>DevTools (F12)</span><code>Remembers size and position</code></li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="code-line"><code>session.fromPartition('persist:sess-&lt;id&gt;')</code></p>
+    </div>
+  </section>
+
+
+  <section class="sec" aria-labelledby="feat-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">Built for testers</p>
+        <h2 class="h2" id="feat-title">
+          <span class="ln"><i>Everything a multi-role</i></span>
+          <span class="ln"><i>test run needs.</i></span>
+        </h2>
+      </div>
+
+      <ol class="cap-list">
+        <li class="cap-row">
+          <span class="cap-num" aria-hidden="true">01</span>
+          <div class="cap-main">
+            <h3>DevTools, bound to the session.</h3>
+            <p>Press F12 to open Elements, Console, Network and Application for the session you are looking at. Esc closes it.</p>
+          </div>
+          <span class="cap-src" aria-hidden="true">src/main/browser/devtools.ts</span>
+        </li>
+        <li class="cap-row">
+          <span class="cap-num" aria-hidden="true">02</span>
+          <div class="cap-main">
+            <h3>Split view, 1 to 4 panes.</h3>
+            <p>Side by side, stacked, or a 2×2 grid. Drag a tab out into its own window, or merge it back.</p>
+          </div>
+          <span class="cap-src" aria-hidden="true">src/main/browser/splitPicker.ts</span>
+        </li>
+        <li class="cap-row">
+          <span class="cap-num" aria-hidden="true">03</span>
+          <div class="cap-main">
+            <h3>A proxy for every account.</h3>
+            <p>HTTP or SOCKS5 with authentication, configured per session, plus a built-in exit-IP check.</p>
+          </div>
+          <span class="cap-src" aria-hidden="true">src/main/browser/proxy.ts</span>
+        </li>
+        <li class="cap-row">
+          <span class="cap-num" aria-hidden="true">04</span>
+          <div class="cap-main">
+            <h3>Import from Chrome.</h3>
+            <p>Bring history, cookies, localStorage and IndexedDB snapshots from a local Chrome profile. Preview first, then import.</p>
+          </div>
+          <span class="cap-src" aria-hidden="true">src/main/browser/chromeImport/</span>
+        </li>
+        <li class="cap-row">
+          <span class="cap-num" aria-hidden="true">05</span>
+          <div class="cap-main">
+            <h3>Extensions, screenshots, recordings.</h3>
+            <p>Install once, run isolated per session. Capture evidence with the built-in screenshot editor and recorder.</p>
+          </div>
+          <span class="cap-src" aria-hidden="true">src/main/browser/extensions/</span>
+        </li>
+        <li class="cap-row">
+          <span class="cap-num" aria-hidden="true">06</span>
+          <div class="cap-main">
+            <h3>Survives restarts.</h3>
+            <p>Sessions, workspaces, tabs and split layouts are written atomically and restored on relaunch.</p>
+          </div>
+          <span class="cap-src" aria-hidden="true">sessions.json · atomic write</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+
+  <section class="sec sec-soft" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">Real app, real screenshots</p>
+        <h2 class="h2" id="demo-title"><span class="ln"><i>See it in the real app.</i></span></h2>
+      </div>
+
+      <div class="demo-grid">
+        <figure class="shot-fig" style="margin:0">
+          <div class="shot"><img src="/multi-session-browser/assets/demo/hero-preview.en-US.png" alt="Captured from the real desktop app: Admin and Reviewer stay signed in to the same site in parallel sessions." width="1120" height="680" loading="lazy" /></div>
+          <figcaption class="shot-cap">Captured from the real desktop app: Admin and Reviewer stay signed in to the same site in parallel sessions.</figcaption>
+        </figure>
+        <ol class="steps">
+          <li>
+            <h3>Sign in as Admin in session 1</h3>
+            <p>Its auth cookies and localStorage go to persist:sess-1.</p>
+          </li>
+          <li>
+            <h3>Add session 2, open the same URL</h3>
+            <p>It shows the sign-in page. Nothing carries over from Admin.</p>
+          </li>
+          <li>
+            <h3>Sign in as Reviewer, press F12</h3>
+            <p>Switch any time. F12 opens DevTools bound to the visible session.</p>
+          </li>
         </ol>
       </div>
     </div>
   </section>
 
-  <section id="isolation" class="section">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">Architecture · session.fromPartition</p>
-        <h2 class="section-title">How per-session isolation actually works</h2>
-        <p class="section-desc">Instead of injecting fragile tab JavaScript wrappers, the main process binds every session to a dedicated Electron persistent partition and renders pages inside WebContentsView panes.</p>
+
+  <section class="band" aria-labelledby="band-title">
+    <div class="band-inner">
+      <h2 class="h2 giant" id="band-title">
+        <span class="ln"><i>100% local. No account.</i></span>
+        <span class="ln ln-bleed"><i>Zero telemetry.</i></span>
+      </h2>
+      <p>Partitions live under your user data folder and never leave your machine. The app never asks you to register and ships no analytics SDKs.</p>
+    </div>
+  </section>
+
+
+  <section class="sec" id="download" aria-labelledby="dl-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">Download · v1.3.7</p>
+        <h2 class="h2" id="dl-title">
+          <span class="ln"><i>Free. Open source.</i></span>
+          <span class="ln"><i>Ready when you are.</i></span>
+        </h2>
+        <p class="lead lead-left">Installers come from GitHub Releases with SHA-256 checksums. Linux users can build from source.</p>
       </div>
-      <div id="isolation-stage" class="isolation-stage">
-        <div class="isolation-router" aria-hidden="true">
-          <div class="isolation-router-labels">
-            <span data-router-step="0">01 Request &amp; Session ID</span><span data-router-step="1">02 session.fromPartition()</span><span data-router-step="2">03 Isolated Silos Active</span>
-          </div>
-          <div class="isolation-router-track">
-            <div class="isolation-router-bar" data-router-bar></div>
-          </div>
+
+      <div class="dl-list">
+        <div class="dl-row">
+          <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-laptop"/></svg><span>macOS (Apple Silicon)<small>M1 / M2 / M3 / M4 Macs · ad-hoc signed · Sparkle EdDSA updates</small></span></span>
+          <span class="meta">arm64 · DMG · 134 MB</span>
+          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-arm64.dmg" rel="noopener noreferrer">Download</a>
         </div>
-        <div class="partition-track">
-          <article class="partition-lane lane-1" data-lane-index="0">
-        <p class="partition-id">persist:sess-admin</p>
-        <h3 class="partition-role">Session: Admin</h3>
-        <ul class="partition-kv">
-          <li><span>Cookies &amp; Auth</span><code>Isolated SQLite store</code></li><li><span>Web Storage</span><code>Separate localStorage &amp; IndexedDB</code></li><li><span>Network Proxy</span><code>Direct or dedicated SOCKS5/HTTP</code></li><li><span>DevTools (F12)</span><code>Bound to Admin webContents</code></li>
-        </ul>
-      </article><article class="partition-lane lane-2" data-lane-index="1">
-        <p class="partition-id">persist:sess-reviewer</p>
-        <h3 class="partition-role">Session: Reviewer</h3>
-        <ul class="partition-kv">
-          <li><span>Cookies &amp; Auth</span><code>Zero overlap with Admin</code></li><li><span>Web Storage</span><code>Separate localStorage &amp; IndexedDB</code></li><li><span>Network Proxy</span><code>Independent exit IP rule</code></li><li><span>DevTools (F12)</span><code>Bound to Reviewer webContents</code></li>
-        </ul>
-      </article><article class="partition-lane lane-3" data-lane-index="2">
-        <p class="partition-id">persist:sess-staging</p>
-        <h3 class="partition-role">Session: Staging / Customer</h3>
-        <ul class="partition-kv">
-          <li><span>Cookies &amp; Auth</span><code>Imported Chrome profile or clean</code></li><li><span>Web Storage</span><code>Persisted across restarts</code></li><li><span>Split View</span><code>Up to 4 panes per window</code></li><li><span>DevTools (F12)</span><code>Remembers floating window bounds</code></li>
-        </ul>
-      </article>
+        <div class="dl-row">
+          <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-laptop"/></svg><span>macOS (Intel)<small>Intel Macs · ad-hoc signed · Sparkle EdDSA updates</small></span></span>
+          <span class="meta">x64 · DMG · 140 MB</span>
+          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-x64.dmg" rel="noopener noreferrer">Download</a>
         </div>
-        <p class="arch-note">Source truth: src/main/browser/registry.ts enforces persist:sess-&lt;id&gt; via session.fromPartition(), while src/main/store.ts atomically persists sessions, workspaces, tabs, and split layouts to sessions.json.</p>
+        <div class="dl-row">
+          <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" fill="currentColor" stroke="none"><use href="#i-win"/></svg><span>Windows (64-bit)<small>Windows 10 / 11 x64 · unsigned NSIS installer · electron-updater</small></span></span>
+          <span class="meta">x64 · NSIS Setup · 120 MB</span>
+          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-win-x64-setup.exe" rel="noopener noreferrer">Download</a>
+        </div>
+        <div class="dl-row">
+          <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-file"/></svg><span>SHA-256 Checksums<small>Verify installer integrity after download</small></span></span>
+          <span class="meta">SHA256SUMS.txt · 1.5 KB</span>
+          <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/SHA256SUMS.txt" rel="noopener noreferrer">View file</a>
+        </div>
+      </div>
+
+      <div class="dl-foot">
+        <h3>Worth knowing before you install</h3>
+        <ul class="notes">
+          <li>macOS builds are ad-hoc signed and not notarized. Gatekeeper may ask you to right-click and choose Open the first time. In-app updates are signed with EdDSA via Sparkle.</li>
+          <li>Windows installers are currently unsigned and update through electron-updater.</li>
+          <li>No prebuilt Linux package ships with v1.3.7. Run npm run build:linux with Node.js &gt;= 22.12 to build from source.</li>
+          <li>Per-session proxy credentials are stored in plain JSON on your disk, inside sessions.json.</li>
+        </ul>
+        <p class="req">
+          <span>macOS 12 or later (Apple Silicon &amp; Intel)</span>
+          <span>Windows 10 / 11, 64-bit</span>
+          <span>Build from source: Node.js &gt;= 22.12</span>
+        </p>
       </div>
     </div>
   </section>
 
-  <section id="features" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-title">Built around QA testing and multi-role debugging</h2>
-        <p class="section-desc">Every capability below maps directly to verified modules in the repository—no exaggerated claims.</p>
+
+  <section class="sec" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">FAQ</p>
+        <h2 class="h2" id="faq-title">Frequently asked questions</h2>
       </div>
-      <div class="cap-grid">
-        <article class="cap-cell">
-        <p class="feature-row-label">01 · Isolation</p>
-        <h3>Physical Partition Isolation per Session</h3>
-        <p>Cookies, localStorage, sessionStorage, IndexedDB, cache, and service workers are isolated at the Chromium partition boundary. Sessions can be created, renamed inline, cloned, dragged to reorder, and grouped by Workspace.</p>
-      </article><article class="cap-cell">
-        <p class="feature-row-label">02 · Debugging</p>
-        <h3>F12 Session-Bound Native DevTools</h3>
-        <p>Press F12 to inspect Elements, Console, Network, and Application storage for the active session pane, and Esc to close. Floating DevTools hide when switching away and restore cleanly when returning, preserving window bounds per session.</p>
-      </article><article class="cap-cell">
-        <p class="feature-row-label">03 · Split View</p>
-        <h3>1–4 Pane In-Session Split View &amp; Detached Windows</h3>
-        <p>Split the browsing area horizontally, vertically, or into a 2×2 quad grid inside any session, drag tabs into pane drop zones, or tear tabs into independent windows and merge them back.</p>
-      </article><article class="cap-cell">
-        <p class="feature-row-label">04 · Network</p>
-        <h3>Per-Session HTTP / SOCKS5 Proxy &amp; Exit-IP Check</h3>
-        <p>Assign distinct HTTP or SOCKS5 proxies with username/password authentication per session, verify the real exit IP inside that partition, and override extension proxy conflicts safely.</p>
-      </article>
-      </div>
-      <div class="split-band split-band-reverse" style="margin-top:44px;padding-top:40px;border-top:1px solid var(--line);">
-        <div>
-          <h2 class="section-title" style="font-size:clamp(1.35rem,2.4vw,1.85rem);margin-bottom:20px;">Where QA engineers and developers save hours every week</h2>
-          <ol class="step-list">
-            <li class="step-item">
-        <span class="step-num">1</span>
-        <div>
-          <h3>Test Admin, Reviewer, and Standard User simultaneously</h3>
-          <p>Submit an approval request as User A, inspect the review queue as Reviewer B, and audit permission logs as Admin C without ever logging out or spawning separate Chrome user-data directories.</p>
-        </div>
-      </li><li class="step-item">
-        <span class="step-num">2</span>
-        <div>
-          <h3>Debug OAuth, CSRF, WebSockets, and multi-tenant APIs</h3>
-          <p>Keep staging, local localhost, and role-specific cookies separated while firing real-time requests in parallel panes and inspecting isolated Network/Application panels via F12.</p>
-        </div>
-      </li><li class="step-item">
-        <span class="step-num">3</span>
-        <div>
-          <h3>Compare side-by-side states and capture clean evidence</h3>
-          <p>Use 2-pane or 4-pane split view to watch real-time sync between two accounts, then trigger the built-in screenshot editor or screen recorder to save evidence straight to disk.</p>
-        </div>
-      </li>
-          </ol>
-        </div>
-        <figure class="split-media" style="margin:0;">
-          <img src="/multi-session-browser/assets/demo/signin-session.en-US.webp" alt="Opening the same URL in Session 2 starts with zero inherited cookies." width="1120" height="680" />
-          <figcaption class="showcase-caption"><span>Opening the same URL in Session 2 starts with zero inherited cookies.</span></figcaption>
-        </figure>
+      <div class="faq-list faq-list-home">
+        <details class="faq-item" open>
+          <summary>Is Multi Session Browser an anti-detect or fingerprint spoofing browser?</summary>
+          <div class="faq-answer">No. Multi Session Browser isolates cookies, localStorage, IndexedDB, cache, and optional per-session proxies for QA testing and development. It does not spoof Canvas, WebGL, fonts, or hardware fingerprints.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How is it different from Incognito or Chrome Profiles?</summary>
+          <div class="faq-answer">Incognito windows share one incognito jar and wipe everything on close. Chrome Profiles force separate full browser windows with heavy switching. Multi Session Browser keeps every persistent session in a single focused sidebar with instant switching, 1–4 pane split view, and session-bound F12 DevTools.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Are logins preserved after restarting the app?</summary>
+          <div class="faq-answer">Yes. Each session uses a persistent Chromium partition (persist:sess-&lt;id&gt;), and open tabs, active sessions, workspaces, and split layouts are restored automatically on relaunch.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I assign a different proxy to each test account?</summary>
+          <div class="faq-answer">Yes. Each session supports its own HTTP or SOCKS5 proxy (with optional username/password auth) and a built-in one-click exit-IP verification check.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Is it completely free and open source?</summary>
+          <div class="faq-answer">Yes. Licensed under the MIT License with full source code on GitHub (PZRvm/multi-session-browser). No account limits, no paywalls, and no subscription tiers.</div>
+        </details>
       </div>
     </div>
   </section>
 
-  <section id="comparison" class="section">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">Factual Comparison</p>
-        <h2 class="section-title">How Multi Session Browser compares to alternatives</h2>
-        <p class="section-desc">Every cell reflects verified technical architecture and publicly documented pricing/capabilities. Multi Session Browser is NOT an anti-detect fingerprint browser.</p>
+
+  <section class="sec sec-soft" id="comparison" aria-labelledby="comp-title">
+    <div class="wrap">
+      <div class="sec-head sec-head-left">
+        <p class="eyebrow">Factual Comparison</p>
+        <h2 class="h2" id="comp-title">How Multi Session Browser compares to alternatives</h2>
+        <p class="lead lead-left">Every cell reflects verified technical architecture and publicly documented pricing/capabilities. Multi Session Browser is NOT an anti-detect fingerprint browser.</p>
       </div>
       <div class="table-wrap">
         <table>
@@ -297,250 +422,73 @@
           </thead>
           <tbody>
             <tr class="row-highlight">
-        <td><strong>Multi Session Browser (PZRvm)</strong></td><td>Chromium persist:sess-&lt;id&gt; partitions + 1–4 pane split view</td><td>F12 bound 1:1 to active session</td><td>No (honest standard Chromium)</td><td>100% Free · MIT Open Source</td><td>QA testing, multi-role workflows, frontend debugging</td>
-      </tr><tr>
-        <td><strong>Plain Browser / Incognito</strong></td><td>Shared across tabs; incognito loses state on close</td><td>Window-level only</td><td>No</td><td>Free (built-in)</td><td>Single-account quick checks</td>
-      </tr><tr>
-        <td><strong>Chrome Multiple Profiles</strong></td><td>Separate OS windows per profile; heavy switching</td><td>Open manually per window</td><td>No</td><td>Free (built-in)</td><td>Separated personal vs. work environments</td>
-      </tr><tr>
-        <td><strong>Firefox Multi-Account Containers</strong></td><td>Per-container cookie jars inside Firefox</td><td>Standard Firefox DevTools</td><td>No</td><td>Free · Open Source (Mozilla)</td><td>Casual multi-login inside Firefox</td>
-      </tr><tr>
-        <td><strong>SessionBox (One)</strong></td><td>Tab/app session containers &amp; proxy routing</td><td>Host browser DevTools</td><td>Limited / basic</td><td>Freemium · Paid ~$12–$60+/mo</td><td>Extension-centric commercial multi-login</td>
-      </tr><tr>
-        <td><strong>GoLogin / Multilogin</strong></td><td>Cloud/local profiles with custom browser cores</td><td>Standard / automation APIs</td><td>Yes (Canvas, WebGL, hardware spoofing)</td><td>Commercial · ~$9–$200+/mo</td><td>Ad accounts, scraping &amp; anti-detect evasion</td>
-      </tr>
+              <td><strong>Multi Session Browser (PZRvm)</strong></td><td>Chromium persist:sess-&lt;id&gt; partitions + 1–4 pane split view</td><td>F12 bound 1:1 to active session</td><td>No (honest standard Chromium)</td><td>100% Free · MIT Open Source</td><td>QA testing, multi-role workflows, frontend debugging</td>
+            </tr>
+            <tr>
+              <td><strong>Plain Browser / Incognito</strong></td><td>Shared across tabs; incognito loses state on close</td><td>Window-level only</td><td>No</td><td>Free (built-in)</td><td>Single-account quick checks</td>
+            </tr>
+            <tr>
+              <td><strong>Chrome Multiple Profiles</strong></td><td>Separate OS windows per profile; heavy switching</td><td>Open manually per window</td><td>No</td><td>Free (built-in)</td><td>Separated personal vs. work environments</td>
+            </tr>
+            <tr>
+              <td><strong>Firefox Multi-Account Containers</strong></td><td>Per-container cookie jars inside Firefox</td><td>Standard Firefox DevTools</td><td>No</td><td>Free · Open Source (Mozilla)</td><td>Casual multi-login inside Firefox</td>
+            </tr>
+            <tr>
+              <td><strong>SessionBox (One)</strong></td><td>Tab/app session containers &amp; proxy routing</td><td>Host browser DevTools</td><td>Limited / basic</td><td>Freemium · Paid ~$12–$60+/mo</td><td>Extension-centric commercial multi-login</td>
+            </tr>
+            <tr>
+              <td><strong>GoLogin / Multilogin</strong></td><td>Cloud/local profiles with custom browser cores</td><td>Standard / automation APIs</td><td>Yes (Canvas, WebGL, hardware spoofing)</td><td>Commercial · ~$9–$200+/mo</td><td>Ad accounts, scraping &amp; anti-detect evasion</td>
+            </tr>
           </tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <section id="download" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">Release v1.3.2</p>
-        <h2 class="section-title">Download &amp; Platform Requirements</h2>
-        <p class="section-desc">Official prebuilt installers are published via GitHub Releases with SHA-256 checksums. Linux users can build directly from source.</p>
-      </div>
-      <div class="download-table-list">
-        <div class="download-row" data-download-key="mac-arm64">
-      <div>
-        <div class="download-name">
-          <span>macOS (Apple Silicon)</span>
-          <span class="download-badge">Recommended for your OS</span>
-        </div>
-        <div class="download-sub">M1 / M2 / M3 / M4 Macs · ad-hoc signed · Sparkle EdDSA updates</div>
-      </div>
-      <div class="download-meta">arm64 · DMG · 134 MB</div>
-      <div>
-        <a class="btn btn-primary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-arm64.dmg" rel="noopener noreferrer">Download</a>
-      </div>
-    </div><div class="download-row" data-download-key="mac-x64">
-      <div>
-        <div class="download-name">
-          <span>macOS (Intel)</span>
-          
-        </div>
-        <div class="download-sub">Intel Macs · ad-hoc signed · Sparkle EdDSA updates</div>
-      </div>
-      <div class="download-meta">x64 · DMG · 140 MB</div>
-      <div>
-        <a class="btn btn-primary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-x64.dmg" rel="noopener noreferrer">Download</a>
-      </div>
-    </div><div class="download-row" data-download-key="win-x64">
-      <div>
-        <div class="download-name">
-          <span>Windows (64-bit)</span>
-          
-        </div>
-        <div class="download-sub">Windows 10 / 11 x64 · unsigned NSIS installer · electron-updater</div>
-      </div>
-      <div class="download-meta">x64 · NSIS Setup · 120 MB</div>
-      <div>
-        <a class="btn btn-primary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-win-x64-setup.exe" rel="noopener noreferrer">Download</a>
-      </div>
-    </div><div class="download-row" data-download-key="sha256">
-      <div>
-        <div class="download-name">
-          <span>SHA-256 Checksums</span>
-          
-        </div>
-        <div class="download-sub">Verify installer integrity after download</div>
-      </div>
-      <div class="download-meta">SHA256SUMS.txt · 1.5 KB</div>
-      <div>
-        <a class="btn btn-secondary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/SHA256SUMS.txt" rel="noopener noreferrer">Download</a>
-      </div>
-    </div>
-      </div>
-      <div class="disclosure-box">
-        <strong>Honest Platform &amp; Signing Notes</strong>
-        <ul style="margin:8px 0 0;padding-left:20px;">
-          <li>macOS builds (Apple Silicon &amp; Intel) use ad-hoc signing and are not Apple-notarized; Gatekeeper may require right-click Open or System Settings approval on first launch. In-app updates via Sparkle are signed with EdDSA.</li><li>Windows x64 NSIS installers are currently unsigned and update via electron-updater.</li><li>Linux builds are not included as prebuilt assets in v1.3.2; run npm run build:linux with Node.js &gt;= 22.12 from source.</li>
-        </ul>
-      </div>
-      <div class="table-wrap" style="margin-top:18px;">
-        <table>
-          <tbody>
-            <tr><th style="width:180px;">macOS</th><td>Apple Silicon (arm64) or Intel (x64), macOS 12+ recommended</td></tr><tr><th style="width:180px;">Windows</th><td>Windows 10 / 11 (x64)</td></tr><tr><th style="width:180px;">Source Build</th><td>Node.js &gt;= 22.12, npm, Xcode CLT on macOS (for native corner bridge)</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 
-  <section id="privacy" class="section">
-    <div class="container editorial-split">
-      <div>
-        <h2 class="section-title">Local-first storage with zero telemetry</h2>
-        <p class="section-desc">Multi Session Browser runs 100% locally on your machine. It never requires user registration, never syncs cookies to third-party servers, and includes no analytics SDKs.</p>
-      </div>
-      <ul class="privacy-list">
-        <li>Session partitions live in Electron userData under Partitions/sess-&lt;id&gt;.</li><li>Session metadata, workspaces, tab lists, and split layouts are saved atomically in sessions.json.</li><li>Transparency note: per-session HTTP/SOCKS5 proxy credentials are stored locally in plain JSON inside sessions.json (documented in PRODUCT.md), and Chrome cookie decryption on macOS requires Keychain authorization.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="faq" class="section section-alt">
-    <div class="container editorial-split">
-      <div>
-        <h2 class="section-title">Frequently asked questions</h2>
-      </div>
-      <div class="faq-list">
-        <details class="faq-item" open>
-        <summary>Is Multi Session Browser an anti-detect or fingerprint spoofing browser?</summary>
-        <div class="faq-answer">No. Multi Session Browser isolates cookies, localStorage, IndexedDB, cache, and optional per-session proxies for QA testing and development. It does not spoof Canvas, WebGL, fonts, or hardware fingerprints.</div>
-      </details><details class="faq-item">
-        <summary>How is it different from Incognito or Chrome Profiles?</summary>
-        <div class="faq-answer">Incognito windows share one incognito jar and wipe everything on close. Chrome Profiles force separate full browser windows with heavy switching. Multi Session Browser keeps every persistent session in a single focused sidebar with instant switching, 1–4 pane split view, and session-bound F12 DevTools.</div>
-      </details><details class="faq-item">
-        <summary>Are logins preserved after restarting the app?</summary>
-        <div class="faq-answer">Yes. Each session uses a persistent Chromium partition (persist:sess-&lt;id&gt;), and open tabs, active sessions, workspaces, and split layouts are restored automatically on relaunch.</div>
-      </details><details class="faq-item">
-        <summary>Can I assign a different proxy to each test account?</summary>
-        <div class="faq-answer">Yes. Each session supports its own HTTP or SOCKS5 proxy (with optional username/password auth) and a built-in one-click exit-IP verification check.</div>
-      </details><details class="faq-item">
-        <summary>Is it completely free and open source?</summary>
-        <div class="faq-answer">Yes. Licensed under the MIT License with full source code on GitHub (PZRvm/multi-session-browser). No account limits, no paywalls, and no subscription tiers.</div>
-      </details>
-      </div>
-    </div>
-  </section>
-
-  <section id="guides" class="section">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">Technical Guides &amp; GEO Knowledge Base</p>
-        <h2 class="section-title">Deep-dive guides for QA teams and developers</h2>
-        <p class="section-desc">Every technical topic includes step-by-step workflows, source architecture references, and a clean Markdown mirror.</p>
-      </div>
-      <div class="guides-list">
-        <div class="guide-link-row">
-        <a href="/multi-session-browser/multi-session-browser/">What Is a Multi-Session Browser?</a>
-        <p>Learn what a multi-session browser is, how Electron persistent partitions isolate cookies and storage per session, and how QA engineers test parallel accounts.</p>
-      </div><div class="guide-link-row">
-        <a href="/multi-session-browser/multi-account-browser/">How to Log Into Multiple Accounts on the Same Website Simultaneously</a>
-        <p>Step-by-step guide to staying signed into multiple accounts on the same website at the same time without kicking accounts out or clearing cookies.</p>
-      </div><div class="guide-link-row">
-        <a href="/multi-session-browser/session-isolation/">How Browser Session Isolation Works</a>
-        <p>Technical deep dive into Chromium partition isolation using Electron session.fromPartition, WebContentsView, per-session proxies, and atomic state persistence.</p>
-      </div><div class="guide-link-row">
-        <a href="/multi-session-browser/cookie-isolation/">How to Isolate Cookies, localStorage, and IndexedDB Across Accounts</a>
-        <p>Prevent cross-account cookie overwrite and localStorage pollution during web testing by isolating HttpOnly cookies, tokens, and IndexedDB per session.</p>
-      </div><div class="guide-link-row">
-        <a href="/multi-session-browser/qa-testing-browser/">Multi-Account QA Testing Workflow &amp; Bug Evidence Capture</a>
-        <p>How QA engineers use Multi Session Browser for exploratory testing, concurrent role checks, per-session proxy routing, and instant screenshot/recording evidence.</p>
-      </div><div class="guide-link-row">
-        <a href="/multi-session-browser/multi-role-testing/">Test Admin, Reviewer, and User Roles Side by Side</a>
-        <p>Test role-based access control (RBAC), approval workflows, and live multi-user interactions simultaneously using isolated sessions, detached windows, and split view.</p>
-      </div>
-      </div>
-      <p style="margin-top:24px;">
-        <a class="btn btn-secondary" href="/multi-session-browser/guides/">Browse all 11 technical guides →</a>
-      </p>
-    </div>
-  </section>
-
-  <section id="changelog" class="section section-alt">
-    <div class="container editorial-split">
-      <div>
-        <h2 class="section-title">Recent updates</h2>
-        <p style="margin-top:16px;">
-          <a class="btn btn-secondary btn-sm" href="/multi-session-browser/changelog/">View full changelog →</a>
-        </p>
-      </div>
-      <div>
-        <article class="changelog-entry">
-        <h3>v1.3.2 <span style="font-size:14px;font-weight:500;color:var(--ink-3);">2026-12-14</span></h3>
-        <p style="margin:0;color:var(--ink-2);">Multi Session Browser 1.3.2 adds &quot;don&#39;t ask again&quot; confirmations, streamlines factory reset, and restores reload/stop controls</p>
-      </article><article class="changelog-entry">
-        <h3>v1.3.1 <span style="font-size:14px;font-weight:500;color:var(--ink-3);">2026-12-14</span></h3>
-        <p style="margin:0;color:var(--ink-2);">Multi Session Browser 1.3.1 refines split-pane focus and makes the find bar float like Chrome</p>
-      </article><article class="changelog-entry">
-        <h3>v1.3.0 <span style="font-size:14px;font-weight:500;color:var(--ink-3);">2026-12-14</span></h3>
-        <p style="margin:0;color:var(--ink-2);">Multi Session Browser 1.3.0 shows release notes in the language selected in the app</p>
-      </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container editorial-cta">
-      <div>
-        <h2 class="section-title">Ready to stop clearing cookies between test accounts?</h2>
-        <p class="section-desc">Download the latest release, explore the MIT source code, or star the repository on GitHub.</p>
-      </div>
-      <div class="hero-actions" style="margin-top:0;justify-content:flex-end;">
-        <a class="btn btn-primary" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">Download v1.3.2 ↗</a>
-        <a class="btn btn-secondary" href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">Open GitHub Repository ↗</a>
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="cta-inner">
+      <h2 class="h2 giant" id="cta-title">
+        <span class="ln"><i>Stop clearing cookies</i></span>
+        <span class="ln ln-bleed"><i>between test accounts.</i></span>
+      </h2>
+      <p>Download the latest release, or read the source and star it on GitHub.</p>
+      <div class="hero-cta">
+        <a class="btn btn-white" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">Get the latest release</a>
+        <a class="btn-link" href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">
+          <span>Star on GitHub</span>
+          <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg>
+        </a>
       </div>
     </div>
   </section>
   
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="brand" style="margin-bottom: 10px;">
-            <img src="/multi-session-browser/assets/logo.png" alt="Multi Session Browser logo" width="24" height="24" />
-            <span>Multi Session Browser</span>
-          </div>
-          <p style="margin: 0; max-width: 340px;">Open-source multi-session isolation browser built with Electron 45, Chromium WebContentsView, React 19, and TypeScript. Local-first, zero telemetry, MIT licensed.</p>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">Product</p>
-          <ul>
-            <li><a href="/multi-session-browser/">Overview</a></li>
-            <li><a href="/multi-session-browser/download/">Download (v1.3.2)</a></li>
-            <li><a href="/multi-session-browser/changelog/">Changelog</a></li>
-            <li><a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">Key Guides</p>
-          <ul>
-            <li><a href="/multi-session-browser/multi-session-browser/">What Is a Multi-Session Browser?</a></li><li><a href="/multi-session-browser/session-isolation/">How Session Isolation Works</a></li><li><a href="/multi-session-browser/qa-testing-browser/">QA Multi-Account Testing</a></li><li><a href="/multi-session-browser/sessionbox-alternative/">SessionBox Alternative</a></li>
-            <li><a href="/multi-session-browser/guides/">Technical Guides →</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">AI &amp; Developer Links</p>
-          <ul>
-            <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
-            <li><a href="/multi-session-browser/llms.txt">llms.txt (AI Index)</a></li>
-            <li><a href="/multi-session-browser/llms-full.txt">llms-full.txt (Full Corpus)</a></li>
-            <li><a href="/multi-session-browser/sitemap.xml">sitemap.xml</a></li>
-          </ul>
-        </div>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        <a href="/multi-session-browser/">Overview</a>
+        <a href="/multi-session-browser/guides/">Technical Guides</a>
+        <a href="/multi-session-browser/download/">Download (v1.3.7)</a>
+        <a href="/multi-session-browser/changelog/">Changelog</a>
+        <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        <a href="/multi-session-browser/llms.txt">llms.txt (AI Index)</a>
+        <a href="/multi-session-browser/llms-full.txt">llms-full.txt (Full Corpus)</a>
+        <a href="/multi-session-browser/sitemap.xml">sitemap.xml</a>
+        </nav>
       </div>
-      <div class="footer-bottom">
-        <span>Multi Session Browser · multi-session-browser · Multi Session Browser</span>
-        <span>MIT License · Source-backed documentation · Built without tracking</span>
-      </div>
+      <p class="footer-note">Open source under the MIT License. Not an anti-detect browser: accounts are isolated for testing and debugging.</p>
+      <p class="footer-note footer-note-2">Multi Session Browser · multi-session-browser · Multi Session Browser</p>
     </div>
   </footer>
+    <script src="/multi-session-browser/vendor/gsap.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/wren.js" defer></script>
+  <script src="/multi-session-browser/vendor/msbwin.js" defer></script>
   <script src="/multi-session-browser/app.js" defer></script>
 </body>
 </html>

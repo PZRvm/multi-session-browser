@@ -6,13 +6,13 @@
 - **Simplified Chinese Website**: https://pzrvm.github.io/multi-session-browser/zh-CN/
 - **Traditional Chinese Website**: https://pzrvm.github.io/multi-session-browser/zh-TW/
 - **GitHub Repository**: https://github.com/PZRvm/multi-session-browser
-- **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+- **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
 - **License**: MIT License
 - **Tech Stack**: Electron 45, Chromium WebContentsView, React 19, Ant Design 6, Zustand 5, TypeScript 5.9
 
 ## Core Identity & Product Summary
 
-Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / `多会话测试浏览器`) is a free, open-source, local-first desktop multi-account browser built primarily for QA engineers and web developers. Every session runs in its own isolated Chromium persistent partition (`session.fromPartition('persist:sess-<id>')` in `src/main/browser/registry.ts`), keeping cookies, localStorage, sessionStorage, IndexedDB, cache, and optional HTTP/SOCKS5 proxies completely separated so multiple roles (e.g., Admin, Reviewer, Customer) can stay signed in on the same website simultaneously. Pressing `F12` opens native Chromium DevTools bound 1:1 to the active session.
+Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / `多会话测试浏览器` / `多會話瀏覽器`) is a free, open-source, local-first desktop multi-account browser built primarily for QA engineers and web developers. Every session runs in its own isolated Chromium persistent partition (`session.fromPartition('persist:sess-<id>')` in `src/main/browser/registry.ts`), keeping cookies, localStorage, sessionStorage, IndexedDB, cache, and optional HTTP/SOCKS5 proxies completely separated so multiple roles (e.g., Admin, Reviewer, Customer) can stay signed in on the same website simultaneously. Pressing `F12` opens native Chromium DevTools bound 1:1 to the active session.
 
 ## Explicit Boundaries (What It Does NOT Do)
 
@@ -21,12 +21,12 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - **Platform binaries**: Prebuilt installers ship for macOS (Apple Silicon arm64 & Intel x64, ad-hoc signed, Sparkle EdDSA updates) and Windows (x64 NSIS, unsigned, electron-updater). Linux requires building from source (`npm run build:linux`).
 - **Proxy credentials note**: Per-session proxy credentials are stored locally in plain JSON inside `sessions.json`.
 
-## Core Downloads (v1.3.2)
+## Core Downloads (v1.3.7)
 
-- [macOS (Apple Silicon) (arm64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-arm64.dmg)
-- [macOS (Intel) (x64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-x64.dmg)
-- [Windows (64-bit) (x64 · NSIS Setup)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-win-x64-setup.exe)
-- [SHA-256 Checksums (SHA256SUMS.txt)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/SHA256SUMS.txt)
+- [macOS (Apple Silicon) (arm64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-arm64.dmg)
+- [macOS (Intel) (x64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-x64.dmg)
+- [Windows (64-bit) (x64 · NSIS Setup)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-win-x64-setup.exe)
+- [SHA-256 Checksums (SHA256SUMS.txt)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/SHA256SUMS.txt)
 
 ## Technical Guides (Markdown Mirrors)
 
@@ -56,5 +56,18 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - [前端开发与多用户调试实践：F12 专属 DevTools 与分栏联调](https://pzrvm.github.io/multi-session-browser/zh-CN/developer-testing/index.md): 前端开发在联调多租户权限、OAuth 回跳、CSRF 校验或 WebSocket 双端推送时，可以利用多会话测试浏览器在同一工作台打开多个本地开发身份，通过 F12 一键唤起绑定当前会话的原生 DevTools 并自动记忆浮动窗几何状态。
 - [多会话浏览器的数据存储位置、隐私保护与安全边界说明](https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/index.md): 多会话测试浏览器坚持 100% 本地优先架构：所有会话 Cookie、缓存、历史记录与配置文件都只存储在你电脑本地的 Electron userData 目录中，无注册账号、无云同步、无埋点遥测；删除会话会彻底清除对应分区目录。
 
+### 繁體中文
+- [什麼是多會話瀏覽器？原理、架構與測試價值解析](https://pzrvm.github.io/multi-session-browser/zh-TW/multi-session-browser/index.md): 多會話瀏覽器（Multi Session Browser）是一種在單一桌面應用程式內為每個會話配置獨立 Cookie、localStorage、IndexedDB、快取與網路代理的專用瀏覽器，讓同一網站上的多個帳號能夠長期同時保持登入狀態而不互相擠下線。
+- [如何在一個瀏覽器中同時登入同一網站的多個帳號？](https://pzrvm.github.io/multi-session-browser/zh-TW/multi-account-browser/index.md): 想在一個瀏覽器裡同時登入同一網站的多個帳號，必須讓每個帳號擁有獨立的 Chromium 儲存分區，而不是共用普通分頁。使用多會話測試瀏覽器，只需在左側欄新建對應數量的會話即可同時保持多帳號長期在線。
+- [瀏覽器會話隔離的工作原理：Electron 分區與視圖模型](https://pzrvm.github.io/multi-session-browser/zh-TW/session-isolation/index.md): 瀏覽器會話隔離的底層關鍵在於由主處理程序為每個會話分配獨立的 Electron 持久化分區（persist:sess-<id>），並由 WebContentsView 承載網頁渲染，在 Chromium 儲存與網路層實現原生隔離，而非脆弱的 JS 注入劫持。
+- [如何徹底隔離不同帳號的 Cookie、localStorage 與 IndexedDB？](https://pzrvm.github.io/multi-session-browser/zh-TW/cookie-isolation/index.md): 現代 Web 應用同時依賴 HttpOnly Cookie、localStorage 中的 Token 與 IndexedDB 本機快取，單一清理或僅靠 JS 隔離必定漏網。最可靠的方法是在獨立 Chromium 分區中執行每個帳號，使三類儲存從實體目錄層面徹底隔離。
+- [軟體測試人員（QA）如何高效進行多帳號併發測試？](https://pzrvm.github.io/multi-session-browser/zh-TW/qa-testing-browser/index.md): 軟體測試人員可利用多會話測試瀏覽器將不同測試環境與帳號依工作區分組，在單一視窗內平行掛起多個帳號，藉助單會話 HTTP/SOCKS5 代理驗證地域或白名單規則，並用 F12 DevTools、截圖編輯器與錄屏快速沉澱缺陷證據。
+- [如何同時測試管理員、審核員與一般使用者等多角色權限？](https://pzrvm.github.io/multi-session-browser/zh-TW/multi-role-testing/index.md): 要同時測試管理員、審核員與一般使用者角色，只需在多會話測試瀏覽器中為每個角色建立獨立會話並維持登入態；如需同屏對照兩個不同帳號的介面變化，可把其中一個會話分頁拖出為獨立視窗並排檢視。
+- [SessionBox 免費開源替代方案——Multi Session Browser 全面對比](https://pzrvm.github.io/multi-session-browser/zh-TW/sessionbox-alternative/index.md): 如果你在尋找免費開源的 SessionBox 替代品，Multi Session Browser 提供了無會話數量限制的 Chromium 實體分區隔離、純本機資料持久化、單會話代理、1–4 窗格分欄以及 F12 專屬 DevTools——MIT 開源授權，無需任何訂閱費用。
+- [Firefox Containers 替代方案：基於 Chromium 核心的多會話桌面工作台](https://pzrvm.github.io/multi-session-browser/zh-TW/firefox-containers-alternative/index.md): Multi Session Browser 為習慣 Firefox Multi-Account Containers（多帳號容器）的測試與開發人員提供了基於 Chromium（Electron 45）的獨立桌面替代方案，補充了工作區分組、單會話代理、1–4 窗格分欄與 Chrome 登入態匯入能力。
+- [瀏覽器設定檔（Profile）與獨立會話、工作區管理對比](https://pzrvm.github.io/multi-session-browser/zh-TW/browser-profile-management/index.md): Chrome 多使用者設定檔會把每個帳號拆成獨立桌面視窗，於多角色測試時導致視窗氾濫與切換低效；而 Multi Session Browser 將每個實體隔離分區抽象為輕量會話，並支援依工作區分類過濾，同時具備單視窗集中管理與按需拖出獨立視窗的靈活性。
+- [前端開發與多使用者除錯實踐：F12 專屬 DevTools 與分欄串接](https://pzrvm.github.io/multi-session-browser/zh-TW/developer-testing/index.md): 前端開發於串接多租戶權限、OAuth 回跳、CSRF 校驗或 WebSocket 雙端推播時，可利用多會話測試瀏覽器在同一工作台開啟多個本機開發身份，透過 F12 一鍵喚起綁定目前會話的原生 DevTools 並自動記憶浮動視窗幾何狀態。
+- [多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明](https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/index.md): 多會話測試瀏覽器堅持 100% 本機優先架構：所有會話 Cookie、快取、歷史記錄與設定檔都只儲存在你電腦本機的 Electron userData 目錄中，無註冊帳號、無雲端同步、無埋點遙測；刪除會話會徹底清除對應分區目錄。
+
 ## Full Corpus
-- [llms-full.txt](https://pzrvm.github.io/multi-session-browser/llms-full.txt): Consolidated technical reference, factual competitor comparison table, FAQs, and full guide texts.
+- [llms-full.txt](https://pzrvm.github.io/multi-session-browser/llms-full.txt): Consolidated technical reference, factual competitor comparison table, FAQs (EN / 简体中文 / 繁體中文), and full guide texts in all three languages.

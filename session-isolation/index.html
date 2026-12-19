@@ -29,68 +29,60 @@
   <link rel="stylesheet" href="/multi-session-browser/styles.css" />
   <script>
     (function () {
-      document.documentElement.classList.add('js');
       try {
-        var saved = localStorage.getItem('msb-site-theme');
-        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.classList.add('js');
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How Browser Session Isolation Works","description":"Technical deep dive into Chromium partition isolation using Electron session.fromPartition, WebContentsView, per-session proxies, and atomic state persistence.","datePublished":"2026-12-14","dateModified":"2026-12-15","inLanguage":"en","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/session-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How Browser Session Isolation Works","description":"Technical deep dive into Chromium partition isolation using Electron session.fromPartition, WebContentsView, per-session proxies, and atomic state persistence.","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"en","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/session-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pzrvm.github.io/multi-session-browser/"},{"@type":"ListItem","position":2,"name":"Technical Guides","item":"https://pzrvm.github.io/multi-session-browser/guides/"},{"@type":"ListItem","position":3,"name":"How Browser Session Isolation Works","item":"https://pzrvm.github.io/multi-session-browser/session-isolation/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does Multi Session Browser use WebContentsView instead of BrowserView or iframe?","acceptedAnswer":{"@type":"Answer","text":"BrowserView is deprecated in modern Electron, and iframes suffer from X-Frame-Options/CSP blocks and shared session jars. WebContentsView is Electron 45’s native multi-pane view primitive."}},{"@type":"Question","name":"Can two sessions accidentally share a Service Worker?","acceptedAnswer":{"@type":"Answer","text":"No. Service Workers are scoped inside each Electron Session partition, so Session A’s Service Worker never intercepts requests from Session B."}}]}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="site-header">
-    <div class="container nav-inner">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>
+  <a class="sr" href="#main">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
       <a class="brand" href="/multi-session-browser/">
-        <img src="/multi-session-browser/assets/logo.png" alt="Multi Session Browser logo" width="28" height="28" />
+        <img src="/multi-session-browser/assets/logo-transparent.png" alt="Multi Session Browser logo" width="28" height="28" />
         <span>Multi Session Browser</span>
       </a>
-      <nav aria-label="Main navigation">
-        <ul class="nav-links">
-          <li><a href="/multi-session-browser/">Overview</a></li><li><a href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a></li><li><a href="/multi-session-browser/download/">Download</a></li><li><a href="/multi-session-browser/changelog/">Changelog</a></li>
-          <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-        </ul>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav-link" href="/multi-session-browser/">Overview</a><a class="site-nav-link" href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a><a class="site-nav-link" href="/multi-session-browser/download/">Download</a><a class="site-nav-link" href="/multi-session-browser/changelog/">Changelog</a>
       </nav>
-      <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <a href="/multi-session-browser/session-isolation/" hreflang="en" lang="en" aria-current="true">English</a><a href="/multi-session-browser/zh-CN/session-isolation/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/session-isolation/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
-        </div>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle light or dark theme" title="Toggle light or dark theme" aria-pressed="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </button>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+        <option value="https://pzrvm.github.io/multi-session-browser/session-isolation/" lang="en" selected>English</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/" lang="zh-CN">简体中文</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-TW/session-isolation/" lang="zh-TW">繁體中文</option>
+        </select>
+        <noscript><div class="lang-links"><a href="https://pzrvm.github.io/multi-session-browser/session-isolation/" hreflang="en">EN</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/" hreflang="zh-CN">简中</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-TW/session-isolation/" hreflang="zh-TW">繁中</a></div></noscript>
       </div>
     </div>
   </header>
 
-  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
-    <ul class="mobile-drawer-nav">
-      <li><a href="/multi-session-browser/">Overview</a></li><li><a href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a></li><li><a href="/multi-session-browser/download/">Download</a></li><li><a href="/multi-session-browser/changelog/">Changelog</a></li>
-      <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-    </ul>
-    <div class="mobile-drawer-langs" aria-label="Language switcher">
-      <a href="/multi-session-browser/session-isolation/" hreflang="en" lang="en" aria-current="true">English</a><a href="/multi-session-browser/zh-CN/session-isolation/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/session-isolation/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
-    </div>
-  </div>
-
-  <main id="main-content">
+  <main id="main">
     
-  <article>
-    <div class="container-narrow">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
+  <article class="sec sec-page">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
         <a href="/multi-session-browser/">Home</a>
         <span aria-hidden="true">/</span>
         <a href="/multi-session-browser/guides/">Technical Guides</a>
@@ -98,126 +90,111 @@
         <span>How Browser Session Isolation Works</span>
       </nav>
 
-      <header class="article-header">
-        <h1>How Browser Session Isolation Works</h1>
-        <div class="article-meta">
-          <span>Multi Session Browser (multi-session-browser)</span>
-          <span>·</span>
-          <span>Updated: 2026-12-15</span>
-          <span>·</span>
-          <a href="/multi-session-browser/session-isolation/index.md">Read raw Markdown</a>
-          <span>·</span>
-          <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">Open source on GitHub ↗</a>
-        </div>
-        <div class="direct-answer">
-          Browser session isolation works by giving every session a separate Chromium storage partition (persist:sess-&lt;id&gt;) in the Electron main process, rather than patching document.cookie in JavaScript. Each partition maintains independent SQLite cookie stores, caches, service workers, and network proxy stacks.
-        </div>
-      </header>
+      <div class="page-head">
+        <p class="eyebrow">Technical Guides · 03</p>
+        <h1 class="h2">How Browser Session Isolation Works</h1>
+        <p class="article-meta-line mono">Updated: 2026-12-19 · <a href="/multi-session-browser/session-isolation/index.md">Read raw Markdown</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">Open source on GitHub <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="lead lead-left">Browser session isolation works by giving every session a separate Chromium storage partition (persist:sess-&lt;id&gt;) in the Electron main process, rather than patching document.cookie in JavaScript. Each partition maintains independent SQLite cookie stores, caches, service workers, and network proxy stacks.</p>
+      </div>
 
       <div class="article-body">
         <p>JavaScript-level tab isolation can leak through SharedWorkers, Service Workers, IndexedDB, or HttpOnly cookies. Native Chromium partitions isolate everything below the renderer layer.</p>
 
         <figure class="article-figure">
-          <img src="/multi-session-browser/assets/demo/admin-session.en-US.webp" alt="Admin session active in isolated Chromium partition persist:sess-1" width="1120" height="680" loading="lazy" />
-          <figcaption>Each session row in the sidebar binds directly to a separate WebContentsView and partition.</figcaption>
+          <div class="shot"><img src="/multi-session-browser/assets/demo/admin-session.en-US.webp" alt="Admin session active in isolated Chromium partition persist:sess-1" width="1120" height="680" loading="lazy" /></div>
+          <figcaption class="shot-cap">Each session row in the sidebar binds directly to a separate WebContentsView and partition.</figcaption>
         </figure>
 
         <h2>Why partition-level isolation beats JS cookie wrappers</h2>
-            <p>Browser extensions that emulate multi-login by rewriting document.cookie cannot cleanly intercept HttpOnly cookies without fragile header mutation, and often share IndexedDB, BroadcastChannel, or Service Worker scopes across tabs.</p><p>In Multi Session Browser, registry.ts maps each validated session ID to session.fromPartition(&quot;persist:sess-&quot; + id). Chromium itself isolates the entire storage tree under &lt;userData&gt;/Partitions/sess-&lt;id&gt;.</p><h2>Process boundaries: Main, Preload, Renderer, and WebContentsView</h2>
-            <p>The React 19 UI renders only the chrome (sidebar, workspace picker, tab strip, omnibox) and communicates through a strict contextBridge (src/preload/). Web pages never run inside the renderer DOM—they mount in main-process-managed WebContentsView instances.</p><p>When you permanently delete a session, the main process closes views, retires extension sessions, clears registry references, and wipes the partition directory so no stale data lingers.</p>
+        <p>Browser extensions that emulate multi-login by rewriting document.cookie cannot cleanly intercept HttpOnly cookies without fragile header mutation, and often share IndexedDB, BroadcastChannel, or Service Worker scopes across tabs.</p>
+        <p>In Multi Session Browser, registry.ts maps each validated session ID to session.fromPartition(&quot;persist:sess-&quot; + id). Chromium itself isolates the entire storage tree under &lt;userData&gt;/Partitions/sess-&lt;id&gt;.</p>
+        <h2>Process boundaries: Main, Preload, Renderer, and WebContentsView</h2>
+        <p>The React 19 UI renders only the chrome (sidebar, workspace picker, tab strip, omnibox) and communicates through a strict contextBridge (src/preload/). Web pages never run inside the renderer DOM—they mount in main-process-managed WebContentsView instances.</p>
+        <p>When you permanently delete a session, the main process closes views, retires extension sessions, clears registry references, and wipes the partition directory so no stale data lingers.</p>
 
         <h2>Step-by-step workflow</h2>
-        <ol>
-          <li>Main process validates session IDs and derives partition string persist:sess-&lt;id&gt;.</li><li>TabManager lazily creates WebContentsView panes bound to that partition.</li><li>SessionProxyEngine applies session-specific proxyRules (prioritizing manual proxy over extensions).</li><li>store.mutateSnapshot atomically writes sessions, tabs, workspaces, and split trees to sessions.json.</li>
+        <ol class="steps">
+          <li>Main process validates session IDs and derives partition string persist:sess-&lt;id&gt;.</li>
+          <li>TabManager lazily creates WebContentsView panes bound to that partition.</li>
+          <li>SessionProxyEngine applies session-specific proxyRules (prioritizing manual proxy over extensions).</li>
+          <li>store.mutateSnapshot atomically writes sessions, tabs, workspaces, and split trees to sessions.json.</li>
         </ol>
 
         <h2>Real capabilities used</h2>
-        <ul>
-          <li>True Chromium partition isolation for HttpOnly cookies, Cache, IndexedDB, and Workers</li><li>Strict renderer isolation (no Node/Electron access in UI or web pages)</li><li>Clean session teardown and partition directory cleanup on deletion</li><li>Resilient schema migration (v1 through v6) with downgrade protection</li>
+        <ul class="notes">
+          <li>True Chromium partition isolation for HttpOnly cookies, Cache, IndexedDB, and Workers</li>
+          <li>Strict renderer isolation (no Node/Electron access in UI or web pages)</li>
+          <li>Clean session teardown and partition directory cleanup on deletion</li>
+          <li>Resilient schema migration (v1 through v6) with downgrade protection</li>
         </ul>
 
         <h2>Scope &amp; honest limitations</h2>
-        <ul>
-          <li>Session isolation separates storage and network proxy configuration, not OS hardware metrics or GPU/Canvas rendering.</li><li>Extension runtime state is isolated per session partition, while installed extension packages are managed globally.</li>
+        <ul class="notes">
+          <li>Session isolation separates storage and network proxy configuration, not OS hardware metrics or GPU/Canvas rendering.</li>
+          <li>Extension runtime state is isolated per session partition, while installed extension packages are managed globally.</li>
         </ul>
 
         <h2>Frequently asked questions</h2>
-        <div class="faq-list" style="margin-bottom:28px;">
+        <div class="faq-list">
           <details class="faq-item" open>
-                <summary>Why does Multi Session Browser use WebContentsView instead of BrowserView or iframe?</summary>
-                <div class="faq-answer">BrowserView is deprecated in modern Electron, and iframes suffer from X-Frame-Options/CSP blocks and shared session jars. WebContentsView is Electron 45’s native multi-pane view primitive.</div>
-              </details><details class="faq-item">
-                <summary>Can two sessions accidentally share a Service Worker?</summary>
-                <div class="faq-answer">No. Service Workers are scoped inside each Electron Session partition, so Session A’s Service Worker never intercepts requests from Session B.</div>
-              </details>
+          <summary>Why does Multi Session Browser use WebContentsView instead of BrowserView or iframe?</summary>
+          <div class="faq-answer">BrowserView is deprecated in modern Electron, and iframes suffer from X-Frame-Options/CSP blocks and shared session jars. WebContentsView is Electron 45’s native multi-pane view primitive.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can two sessions accidentally share a Service Worker?</summary>
+          <div class="faq-answer">No. Service Workers are scoped inside each Electron Session partition, so Session A’s Service Worker never intercepts requests from Session B.</div>
+        </details>
         </div>
 
         <h2>Source code &amp; documentation references</h2>
+        <ul class="refs">
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/registry.ts</code></a> — src/main/browser/registry.ts</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/manager.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/manager.ts</code></a> — src/main/browser/manager.ts</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/book/guidelines/architecture.md" target="_blank" rel="noopener noreferrer"><code>book/guidelines/architecture.md</code></a> — book/guidelines/architecture.md</li>
+        </ul>
+        
+        <h2>Related technical guides</h2>
         <ul>
-          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/registry.ts</code></a> — src/main/browser/registry.ts</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/manager.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/manager.ts</code></a> — src/main/browser/manager.ts</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/book/guidelines/architecture.md" target="_blank" rel="noopener noreferrer"><code>book/guidelines/architecture.md</code></a> — book/guidelines/architecture.md</li>
+          <li><a href="/multi-session-browser/cookie-isolation/">How to Isolate Cookies, localStorage, and IndexedDB Across Accounts</a> — Prevent cross-account cookie overwrite and localStorage pollution during web testing by isolating HttpOnly cookies, tokens, and IndexedDB per session.</li>
+          <li><a href="/multi-session-browser/privacy-and-data-isolation/">Local-First Data Storage, Privacy &amp; Security Boundaries</a> — Transparent breakdown of how Multi Session Browser stores sessions, cookies, proxies, and history locally on disk—with zero telemetry and clear security boundaries.</li>
+          <li><a href="/multi-session-browser/developer-testing/">Frontend Development &amp; Multi-User Debugging Practice</a> — Debug OAuth, CSRF, WebSockets, localStorage, and multi-tenant APIs across concurrent users with F12 session-bound DevTools and 1–4 pane split view.</li>
         </ul>
 
-        <h2>Related technical guides</h2>
-               <ul>
-                 <li><a href="/multi-session-browser/cookie-isolation/">How to Isolate Cookies, localStorage, and IndexedDB Across Accounts</a> — Prevent cross-account cookie overwrite and localStorage pollution during web testing by isolating HttpOnly cookies, tokens, and IndexedDB per session.</li><li><a href="/multi-session-browser/privacy-and-data-isolation/">Local-First Data Storage, Privacy &amp; Security Boundaries</a> — Transparent breakdown of how Multi Session Browser stores sessions, cookies, proxies, and history locally on disk—with zero telemetry and clear security boundaries.</li><li><a href="/multi-session-browser/developer-testing/">Frontend Development &amp; Multi-User Debugging Practice</a> — Debug OAuth, CSRF, WebSockets, localStorage, and multi-tenant APIs across concurrent users with F12 session-bound DevTools and 1–4 pane split view.</li>
-               </ul>
-
-        <div class="disclosure-box" style="margin-top:32px;">
+        <div class="guide-cta">
           <strong>Try this workflow locally</strong>
-          <p style="margin:6px 0 14px;">Download Multi Session Browser v1.3.2 (MIT open source) for macOS or Windows.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a class="btn btn-primary btn-sm" href="/multi-session-browser/download/">Download v1.3.2</a>
-            <a class="btn btn-secondary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+          <p>Download Multi Session Browser v1.3.7 (MIT open source) for macOS or Windows.</p>
+          <div class="hero-cta">
+            <a class="btn btn-sm" href="/multi-session-browser/download/">Get the latest release</a>
+            <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
         </div>
       </div>
     </div>
   </article>
-  
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="brand" style="margin-bottom: 10px;">
-            <img src="/multi-session-browser/assets/logo.png" alt="Multi Session Browser logo" width="24" height="24" />
-            <span>Multi Session Browser</span>
-          </div>
-          <p style="margin: 0; max-width: 340px;">Open-source multi-session isolation browser built with Electron 45, Chromium WebContentsView, React 19, and TypeScript. Local-first, zero telemetry, MIT licensed.</p>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">Product</p>
-          <ul>
-            <li><a href="/multi-session-browser/">Overview</a></li>
-            <li><a href="/multi-session-browser/download/">Download (v1.3.2)</a></li>
-            <li><a href="/multi-session-browser/changelog/">Changelog</a></li>
-            <li><a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">Key Guides</p>
-          <ul>
-            <li><a href="/multi-session-browser/multi-session-browser/">What Is a Multi-Session Browser?</a></li><li><a href="/multi-session-browser/session-isolation/">How Session Isolation Works</a></li><li><a href="/multi-session-browser/qa-testing-browser/">QA Multi-Account Testing</a></li><li><a href="/multi-session-browser/sessionbox-alternative/">SessionBox Alternative</a></li>
-            <li><a href="/multi-session-browser/guides/">Technical Guides →</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">AI &amp; Developer Links</p>
-          <ul>
-            <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
-            <li><a href="/multi-session-browser/llms.txt">llms.txt (AI Index)</a></li>
-            <li><a href="/multi-session-browser/llms-full.txt">llms-full.txt (Full Corpus)</a></li>
-            <li><a href="/multi-session-browser/sitemap.xml">sitemap.xml</a></li>
-          </ul>
-        </div>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        <a href="/multi-session-browser/">Overview</a>
+        <a href="/multi-session-browser/guides/">Technical Guides</a>
+        <a href="/multi-session-browser/download/">Download (v1.3.7)</a>
+        <a href="/multi-session-browser/changelog/">Changelog</a>
+        <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        <a href="/multi-session-browser/llms.txt">llms.txt (AI Index)</a>
+        <a href="/multi-session-browser/llms-full.txt">llms-full.txt (Full Corpus)</a>
+        <a href="/multi-session-browser/sitemap.xml">sitemap.xml</a>
+        </nav>
       </div>
-      <div class="footer-bottom">
-        <span>Multi Session Browser · multi-session-browser · Multi Session Browser</span>
-        <span>MIT License · Source-backed documentation · Built without tracking</span>
-      </div>
+      <p class="footer-note">Open source under the MIT License. Not an anti-detect browser: accounts are isolated for testing and debugging.</p>
+      <p class="footer-note footer-note-2">Multi Session Browser · multi-session-browser · Multi Session Browser</p>
     </div>
   </footer>
+    <script src="/multi-session-browser/vendor/gsap.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/ScrollTrigger.min.js" defer></script>
   <script src="/multi-session-browser/app.js" defer></script>
 </body>
 </html>

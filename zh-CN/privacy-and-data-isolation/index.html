@@ -29,68 +29,60 @@
   <link rel="stylesheet" href="/multi-session-browser/styles.css" />
   <script>
     (function () {
-      document.documentElement.classList.add('js');
       try {
-        var saved = localStorage.getItem('msb-site-theme');
-        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.classList.add('js');
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"多会话浏览器的数据存储位置、隐私保护与安全边界说明","description":"详尽说明多会话测试浏览器的本地磁盘存储路径、原子写入与降级保护、无遥测声明，以及代理凭据存储和平台签名等透明安全边界。","datePublished":"2026-12-14","dateModified":"2026-12-15","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"多会话浏览器的数据存储位置、隐私保护与安全边界说明","description":"详尽说明多会话测试浏览器的本地磁盘存储路径、原子写入与降级保护、无遥测声明，以及代理凭据存储和平台签名等透明安全边界。","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/"},{"@type":"ListItem","position":2,"name":"技术专题","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/guides/"},{"@type":"ListItem","position":3,"name":"多会话浏览器的数据存储位置、隐私保护与安全边界说明","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"使用过程中软件会向第三方服务器上传 Cookie 或访问历史吗？","acceptedAnswer":{"@type":"Answer","text":"绝对不会。软件除向 GitHub Releases 检查更新（可在构建期关闭）以及用户主动在测试会话中访问的目标网站外，没有任何数据上报行为。"}},{"@type":"Question","name":"为什么删除会话与卸载插件弹窗勾选「下次不再提示」后在设置里找不到开关？","acceptedAnswer":{"@type":"Answer","text":"按 v1.3.2 极简设置设计，恢复这些确认提示统一收口在「恢复出厂设置」操作中，减少多余配置行。"}}]}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">跳到正文</a>
-  <header class="site-header">
-    <div class="container nav-inner">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>
+  <a class="sr" href="#main">跳到正文</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
       <a class="brand" href="/multi-session-browser/zh-CN/">
-        <img src="/multi-session-browser/assets/logo.png" alt="多会话测试浏览器 logo" width="28" height="28" />
-        <span>多会话测试浏览器</span>
+        <img src="/multi-session-browser/assets/logo-transparent.png" alt="多会话测试浏览器 logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
       </a>
-      <nav aria-label="Main navigation">
-        <ul class="nav-links">
-          <li><a href="/multi-session-browser/zh-CN/">概览</a></li><li><a href="/multi-session-browser/zh-CN/guides/" aria-current="page">技术专题</a></li><li><a href="/multi-session-browser/zh-CN/download/">下载安装</a></li><li><a href="/multi-session-browser/zh-CN/changelog/">更新日志</a></li>
-          <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-        </ul>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav-link" href="/multi-session-browser/zh-CN/">概览</a><a class="site-nav-link" href="/multi-session-browser/zh-CN/guides/" aria-current="page">技术专题</a><a class="site-nav-link" href="/multi-session-browser/zh-CN/download/">下载安装</a><a class="site-nav-link" href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
       </nav>
-      <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <a href="/multi-session-browser/privacy-and-data-isolation/" hreflang="en" lang="en">English</a><a href="/multi-session-browser/zh-CN/privacy-and-data-isolation/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a><a href="/multi-session-browser/zh-TW/privacy-and-data-isolation/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
-        </div>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="切换浅色或深色模式" title="切换浅色或深色模式" aria-pressed="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-nav-drawer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </button>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+        <option value="https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/" lang="en">English</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/" lang="zh-CN" selected>简体中文</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/" lang="zh-TW">繁體中文</option>
+        </select>
+        <noscript><div class="lang-links"><a href="https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/" hreflang="en">EN</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/" hreflang="zh-CN">简中</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/" hreflang="zh-TW">繁中</a></div></noscript>
       </div>
     </div>
   </header>
 
-  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
-    <ul class="mobile-drawer-nav">
-      <li><a href="/multi-session-browser/zh-CN/">概览</a></li><li><a href="/multi-session-browser/zh-CN/guides/" aria-current="page">技术专题</a></li><li><a href="/multi-session-browser/zh-CN/download/">下载安装</a></li><li><a href="/multi-session-browser/zh-CN/changelog/">更新日志</a></li>
-      <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-    </ul>
-    <div class="mobile-drawer-langs" aria-label="Language switcher">
-      <a href="/multi-session-browser/privacy-and-data-isolation/" hreflang="en" lang="en">English</a><a href="/multi-session-browser/zh-CN/privacy-and-data-isolation/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a><a href="/multi-session-browser/zh-TW/privacy-and-data-isolation/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
-    </div>
-  </div>
-
-  <main id="main-content">
+  <main id="main">
     
-  <article>
-    <div class="container-narrow">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
+  <article class="sec sec-page">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
         <a href="/multi-session-browser/zh-CN/">首页</a>
         <span aria-hidden="true">/</span>
         <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
@@ -98,126 +90,110 @@
         <span>多会话浏览器的数据存储位置、隐私保护与安全边界说明</span>
       </nav>
 
-      <header class="article-header">
-        <h1>多会话浏览器的数据存储位置、隐私保护与安全边界说明</h1>
-        <div class="article-meta">
-          <span>Multi Session Browser (multi-session-browser)</span>
-          <span>·</span>
-          <span>更新于: 2026-12-15</span>
-          <span>·</span>
-          <a href="/multi-session-browser/zh-CN/privacy-and-data-isolation/index.md">阅读 Markdown 原文</a>
-          <span>·</span>
-          <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 ↗</a>
-        </div>
-        <div class="direct-answer">
-          多会话测试浏览器坚持 100% 本地优先架构：所有会话 Cookie、缓存、历史记录与配置文件都只存储在你电脑本地的 Electron userData 目录中，无注册账号、无云同步、无埋点遥测；删除会话会彻底清除对应分区目录。
-        </div>
-      </header>
+      <div class="page-head">
+        <p class="eyebrow">技术专题 · 011</p>
+        <h1 class="h2">多会话浏览器的数据存储位置、隐私保护与安全边界说明</h1>
+        <p class="article-meta-line mono">更新于: 2026-12-19 · <a href="/multi-session-browser/zh-CN/privacy-and-data-isolation/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="lead lead-left">多会话测试浏览器坚持 100% 本地优先架构：所有会话 Cookie、缓存、历史记录与配置文件都只存储在你电脑本地的 Electron userData 目录中，无注册账号、无云同步、无埋点遥测；删除会话会彻底清除对应分区目录。</p>
+      </div>
 
       <div class="article-body">
         <p>面向测试与开发团队，内部系统的测试凭证比普通网页更敏感。用真实的目录结构、代码机制和客观风险提示代替空洞的隐私口号。</p>
 
         <figure class="article-figure">
-          <img src="/multi-session-browser/assets/demo/signin-session.zh-CN.webp" alt="零账号绑定与零云同步的纯本地隔离会话界面" width="1120" height="680" loading="lazy" />
-          <figcaption>无需登录任何云端账号，全部数据驻留于用户本地目录。</figcaption>
+          <div class="shot"><img src="/multi-session-browser/assets/demo/signin-session.zh-CN.webp" alt="零账号绑定与零云同步的纯本地隔离会话界面" width="1120" height="680" loading="lazy" /></div>
+          <figcaption class="shot-cap">无需登录任何云端账号，全部数据驻留于用户本地目录。</figcaption>
         </figure>
 
         <h2>本地文件结构与原子持久化</h2>
-            <p>主进程通过 src/main/store.ts 将工作区、会话元数据、标签列表与分栏结构以原子写方式保存至 &lt;userData&gt;/sessions.json，并提供 schema 升级迁移与降级损坏保护。</p><p>每个会话的浏览器底层数据位于 &lt;userData&gt;/Partitions/sess-&lt;id&gt;，会话历史独立保存在 &lt;userData&gt;/history/。</p><h2>透明边界声明（请团队评估时留意）</h2>
-            <p>1) 单会话配置的 HTTP/SOCKS5 代理用户名与密码目前在本地以明文 JSON 保存在 sessions.json 中（已在 PRODUCT.md 如实声明），建议配合操作系统磁盘加密（如 macOS 文件保险箱 / Windows BitLocker）使用。</p><p>2) 扩展 preload 由主进程独占受限注册（ADR-006），IPC 通信校验 sender 身份；macOS 安装包使用 ad-hoc 签名，应用内更新使用 Sparkle EdDSA 验签。</p>
+        <p>主进程通过 src/main/store.ts 将工作区、会话元数据、标签列表与分栏结构以原子写方式保存至 &lt;userData&gt;/sessions.json，并提供 schema 升级迁移与降级损坏保护。</p>
+        <p>每个会话的浏览器底层数据位于 &lt;userData&gt;/Partitions/sess-&lt;id&gt;，会话历史独立保存在 &lt;userData&gt;/history/。</p>
+        <h2>透明边界声明（请团队评估时留意）</h2>
+        <p>1) 单会话配置的 HTTP/SOCKS5 代理用户名与密码目前在本地以明文 JSON 保存在 sessions.json 中（已在 PRODUCT.md 如实声明），建议配合操作系统磁盘加密（如 macOS 文件保险箱 / Windows BitLocker）使用。</p>
+        <p>2) 扩展 preload 由主进程独占受限注册（ADR-006），IPC 通信校验 sender 身份；macOS 安装包使用 ad-hoc 签名，应用内更新使用 Sparkle EdDSA 验签。</p>
 
         <h2>实际操作步骤</h2>
-        <ol>
-          <li>在设置窗 → 关于页可直接查看并打开本机数据目录位置。</li><li>删除任意测试会话后，主进程会自动排空并清理对应 Partitions/sess-&lt;id&gt; 目录。</li><li>需要完整清零重置时，点击设置侧栏左下角「恢复出厂设置…」按原生确认框一键清空所有数据。</li>
+        <ol class="steps">
+          <li>在设置窗 → 关于页可直接查看并打开本机数据目录位置。</li>
+          <li>删除任意测试会话后，主进程会自动排空并清理对应 Partitions/sess-&lt;id&gt; 目录。</li>
+          <li>需要完整清零重置时，点击设置侧栏左下角「恢复出厂设置…」按原生确认框一键清空所有数据。</li>
         </ol>
 
         <h2>涉及的真实产品能力</h2>
-        <ul>
-          <li>零账号体系、零云同步、零使用统计遥测</li><li>sessions.json 原子写与数据降级保护</li><li>删除会话物理清理分区；支持一键恢复出厂设置</li><li>主进程受限扩展 preload 注册与 EdDSA 更新签名校验</li>
+        <ul class="notes">
+          <li>零账号体系、零云同步、零使用统计遥测</li>
+          <li>sessions.json 原子写与数据降级保护</li>
+          <li>删除会话物理清理分区；支持一键恢复出厂设置</li>
+          <li>主进程受限扩展 preload 注册与 EdDSA 更新签名校验</li>
         </ul>
 
         <h2>适用条件与客观限制</h2>
-        <ul>
-          <li>本地代理凭据以明文落盘在 sessions.json 中，高敏感凭据请留意本机访问权限控制。</li><li>本产品不提供浏览器指纹混淆或反检测匿名化能力。</li>
+        <ul class="notes">
+          <li>本地代理凭据以明文落盘在 sessions.json 中，高敏感凭据请留意本机访问权限控制。</li>
+          <li>本产品不提供浏览器指纹混淆或反检测匿名化能力。</li>
         </ul>
 
         <h2>相关常见问题</h2>
-        <div class="faq-list" style="margin-bottom:28px;">
+        <div class="faq-list">
           <details class="faq-item" open>
-                <summary>使用过程中软件会向第三方服务器上传 Cookie 或访问历史吗？</summary>
-                <div class="faq-answer">绝对不会。软件除向 GitHub Releases 检查更新（可在构建期关闭）以及用户主动在测试会话中访问的目标网站外，没有任何数据上报行为。</div>
-              </details><details class="faq-item">
-                <summary>为什么删除会话与卸载插件弹窗勾选「下次不再提示」后在设置里找不到开关？</summary>
-                <div class="faq-answer">按 v1.3.2 极简设置设计，恢复这些确认提示统一收口在「恢复出厂设置」操作中，减少多余配置行。</div>
-              </details>
+          <summary>使用过程中软件会向第三方服务器上传 Cookie 或访问历史吗？</summary>
+          <div class="faq-answer">绝对不会。软件除向 GitHub Releases 检查更新（可在构建期关闭）以及用户主动在测试会话中访问的目标网站外，没有任何数据上报行为。</div>
+        </details>
+        <details class="faq-item">
+          <summary>为什么删除会话与卸载插件弹窗勾选「下次不再提示」后在设置里找不到开关？</summary>
+          <div class="faq-answer">按 v1.3.2 极简设置设计，恢复这些确认提示统一收口在「恢复出厂设置」操作中，减少多余配置行。</div>
+        </details>
         </div>
 
         <h2>源码与工程文档引用</h2>
+        <ul class="refs">
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/factoryReset.ts" target="_blank" rel="noopener noreferrer"><code>src/main/factoryReset.ts</code></a> — src/main/factoryReset.ts（恢复出厂与数据清理）</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/book/docs/decisions/ADR-006-host-owned-extension-preloads.md" target="_blank" rel="noopener noreferrer"><code>book/docs/decisions/ADR-006-host-owned-extension-preloads.md</code></a> — book/docs/decisions/ADR-006-host-owned-extension-preloads.md</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md" target="_blank" rel="noopener noreferrer"><code>PRODUCT.md</code></a> — PRODUCT.md</li>
+        </ul>
+        
+        <h2>延伸阅读推荐</h2>
         <ul>
-          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/factoryReset.ts" target="_blank" rel="noopener noreferrer"><code>src/main/factoryReset.ts</code></a> — src/main/factoryReset.ts（恢复出厂与数据清理）</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/book/docs/decisions/ADR-006-host-owned-extension-preloads.md" target="_blank" rel="noopener noreferrer"><code>book/docs/decisions/ADR-006-host-owned-extension-preloads.md</code></a> — book/docs/decisions/ADR-006-host-owned-extension-preloads.md</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md" target="_blank" rel="noopener noreferrer"><code>PRODUCT.md</code></a> — PRODUCT.md</li>
+          <li><a href="/multi-session-browser/zh-CN/session-isolation/">浏览器会话隔离的工作原理：Electron 分区与视图模型</a> — 深入解析多会话测试浏览器如何通过 Electron session.fromPartition、WebContentsView、独立代理引擎与原子状态落盘实现 100% 物理会话隔离。</li>
+          <li><a href="/multi-session-browser/zh-CN/cookie-isolation/">如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？</a> — 解决 Web 应用鉴权 Token 串号难题：如何同时隔离 HttpOnly Cookie、localStorage JWT 与 IndexedDB 离线状态，并用 F12 独立核验。</li>
+          <li><a href="/multi-session-browser/zh-CN/browser-profile-management/">浏览器配置文件（Profile）与独立会话、工作区管理对比</a> — 对比 Chrome 多用户配置文件与 Multi Session Browser 会话/工作区模型，了解如何高效管理十几个隔离测试环境而不再被窗口淹没。</li>
         </ul>
 
-        <h2>延伸阅读推荐</h2>
-               <ul>
-                 <li><a href="/multi-session-browser/zh-CN/session-isolation/">浏览器会话隔离的工作原理：Electron 分区与视图模型</a> — 深入解析多会话测试浏览器如何通过 Electron session.fromPartition、WebContentsView、独立代理引擎与原子状态落盘实现 100% 物理会话隔离。</li><li><a href="/multi-session-browser/zh-CN/cookie-isolation/">如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？</a> — 解决 Web 应用鉴权 Token 串号难题：如何同时隔离 HttpOnly Cookie、localStorage JWT 与 IndexedDB 离线状态，并用 F12 独立核验。</li><li><a href="/multi-session-browser/zh-CN/browser-profile-management/">浏览器配置文件（Profile）与独立会话、工作区管理对比</a> — 对比 Chrome 多用户配置文件与 Multi Session Browser 会话/工作区模型，了解如何高效管理十几个隔离测试环境而不再被窗口淹没。</li>
-               </ul>
-
-        <div class="disclosure-box" style="margin-top:32px;">
+        <div class="guide-cta">
           <strong>在本地立即体验该工作流</strong>
-          <p style="margin:6px 0 14px;">下载 Multi Session Browser v1.3.2（MIT 免费开源），支持 macOS 与 Windows。</p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a class="btn btn-primary btn-sm" href="/multi-session-browser/zh-CN/download/">下载 v1.3.2</a>
-            <a class="btn btn-secondary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+          <p>下载 Multi Session Browser v1.3.7（MIT 免费开源），支持 macOS 与 Windows。</p>
+          <div class="hero-cta">
+            <a class="btn btn-sm" href="/multi-session-browser/zh-CN/download/">获取最新版本</a>
+            <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
         </div>
       </div>
     </div>
   </article>
-  
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="brand" style="margin-bottom: 10px;">
-            <img src="/multi-session-browser/assets/logo.png" alt="多会话测试浏览器 logo" width="24" height="24" />
-            <span>Multi Session Browser</span>
-          </div>
-          <p style="margin: 0; max-width: 340px;">基于 Electron 45、Chromium WebContentsView、React 19 与 TypeScript 构建的开源多会话隔离浏览器。纯本地运行，MIT 开源协议。</p>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">产品入口</p>
-          <ul>
-            <li><a href="/multi-session-browser/zh-CN/">概览</a></li>
-            <li><a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.2)</a></li>
-            <li><a href="/multi-session-browser/zh-CN/changelog/">更新日志</a></li>
-            <li><a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">核心专题</p>
-          <ul>
-            <li><a href="/multi-session-browser/zh-CN/multi-session-browser/">什么是多会话浏览器</a></li><li><a href="/multi-session-browser/zh-CN/session-isolation/">会话隔离工作原理</a></li><li><a href="/multi-session-browser/zh-CN/qa-testing-browser/">软件测试多账号指南</a></li><li><a href="/multi-session-browser/zh-CN/sessionbox-alternative/">SessionBox 免费开源替代</a></li>
-            <li><a href="/multi-session-browser/zh-CN/guides/">技术专题 →</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">AI 与开发者索引</p>
-          <ul>
-            <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
-            <li><a href="/multi-session-browser/llms.txt">llms.txt (AI 阅读索引)</a></li>
-            <li><a href="/multi-session-browser/llms-full.txt">llms-full.txt (完整技术语料)</a></li>
-            <li><a href="/multi-session-browser/sitemap.xml">sitemap.xml</a></li>
-          </ul>
-        </div>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        <a href="/multi-session-browser/zh-CN/">概览</a>
+        <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
+        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.7)</a>
+        <a href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
+        <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        <a href="/multi-session-browser/llms.txt">llms.txt (AI 阅读索引)</a>
+        <a href="/multi-session-browser/llms-full.txt">llms-full.txt (完整技术语料)</a>
+        <a href="/multi-session-browser/sitemap.xml">sitemap.xml</a>
+        </nav>
       </div>
-      <div class="footer-bottom">
-        <span>多会话测试浏览器 · multi-session-browser · Multi Session Browser</span>
-        <span>MIT 开源协议 · 文档事实源自仓库源码 · 无跟踪统计</span>
-      </div>
+      <p class="footer-note">基于 MIT 许可开源。这不是指纹浏览器：账号隔离是为了测试和调试。</p>
+      <p class="footer-note footer-note-2">多会话测试浏览器 · multi-session-browser · Multi Session Browser</p>
     </div>
   </footer>
+    <script src="/multi-session-browser/vendor/gsap.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/ScrollTrigger.min.js" defer></script>
   <script src="/multi-session-browser/app.js" defer></script>
 </body>
 </html>

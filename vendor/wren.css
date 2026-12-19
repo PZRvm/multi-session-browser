@@ -1,0 +1,679 @@
+/* ============================================================
+   Wren —— 演示窗口里“被测的网站”（虚构的发布审批工具）
+   宿主页面只放：<div class="wren-slot" data-wren="admin|reviewer|guest" data-size="lg|md|sm|xs"></div>
+   内容由 wren.js 填入。所有尺寸用 em，改 --wren-fs 就能整体缩放。
+
+   设计语言（与宣传页同一家族）：白底、发丝线分区、系统字体、
+   墨色 #1D1D1F 做品牌与正文，系统蓝 #007AFF 只给主动作、
+   选中的导航项和链接（小号蓝字用加深一档的 #0066CC 保对比度）。
+   页面不用卡片套卡片：列表直接坐在白底上，靠发丝线与留白分层。
+   ============================================================ */
+
+.wren-slot {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.wren {
+  --wren-fs: 16px;
+  --w-ink: #1d1d1f;
+  --w-ink-2: #424245;
+  --w-ink-3: #6e6e73;
+  --w-bg: #ffffff;
+  --w-mute: #f5f5f7;
+  --w-line: rgba(0, 0, 0, 0.1);
+  --w-line-2: rgba(0, 0, 0, 0.055);
+  --w-ring: rgba(0, 0, 0, 0.14);
+  --w-blue: #007aff;
+  --w-blue-text: #0066cc;
+  --w-blue-soft: rgba(0, 122, 255, 0.09);
+  --w-ok: #14774b;
+  --w-ok-bg: #e2f1e7;
+  --w-risk: #b53030;
+  --w-risk-bg: #fceaea;
+  --w-done: #2563c9;
+  --w-done-bg: #e7f0fd;
+  --w-warn: #7a4a0d;
+  --w-warn-bg: #fcf0da;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--w-bg);
+  color: var(--w-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: var(--wren-fs);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  container-type: inline-size;
+}
+
+/* 未登录画布：浅灰一档，登录卡才有浮起 */
+.wren--guest {
+  background: var(--w-mute);
+}
+
+.wren--md {
+  --wren-fs: 14px;
+}
+
+/* 小窗口：字号不降太多，靠隐藏次要信息腾地方 */
+.wren--sm {
+  --wren-fs: 14px;
+}
+
+.wren--xs {
+  --wren-fs: 12px;
+}
+
+.wren--sm .wren-crumb,
+.wren--sm .wren-seg,
+.wren--sm .wren-stats,
+.wren--sm .wren-thead,
+.wren--sm .wren-row:nth-child(3),
+.wren--xs .wren-crumb,
+.wren--xs .wren-seg,
+.wren--xs .wren-stats,
+.wren--xs .wren-thead,
+.wren--xs .wren-row:nth-child(3),
+.wren--xs .wren-h p {
+  display: none;
+}
+
+.wren *,
+.wren *::before,
+.wren *::after {
+  box-sizing: border-box;
+}
+
+.wren p,
+.wren h4 {
+  margin: 0;
+}
+
+/* ---------- 顶栏 ---------- */
+
+.wren-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.3em;
+  height: 3.4em;
+  padding: 0 1.5em;
+  background: var(--w-bg);
+  border-bottom: 1px solid var(--w-line);
+}
+
+.wren-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.wren-logo svg {
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+}
+
+.wren-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.15em;
+  min-width: 0;
+}
+
+.wren-nav span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  height: 2.1em;
+  padding: 0 0.7em;
+  border-radius: 0.45em;
+  font-size: max(0.8125em, 12px);
+  font-weight: 500;
+  color: var(--w-ink-2);
+  white-space: nowrap;
+}
+
+.wren-nav svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+/* 选中的导航项：系统蓝的唯一落点之一（小字用加深的蓝保对比度） */
+.wren-nav .on {
+  background: var(--w-blue-soft);
+  color: var(--w-blue-text);
+  font-weight: 600;
+}
+
+.wren-nav .on .wren-badge {
+  margin-left: 0.1em;
+}
+
+.wren-nav .off {
+  color: var(--w-ink-3);
+}
+
+.wren-badge {
+  min-width: 1.55em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--w-blue-text);
+  color: #fff;
+  font-size: max(0.72em, 11px);
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.wren-me {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-left: auto;
+  padding: 0.25em 0.85em 0.25em 0.3em;
+  border-radius: 999px;
+  background: var(--w-mute);
+  font-size: max(0.8125em, 12px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wren .avc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.95em;
+  height: 1.95em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e0e3ea;
+  font-size: 0.82em;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.wren .avc img,
+.wren .who img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wren .avc-a {
+  background: #e0ebf7;
+  color: #1d3a5f;
+}
+
+.wren .avc-r {
+  background: #e5e1f6;
+  color: #3a2f6b;
+}
+
+/* ---------- 审批列表 ---------- */
+
+.wren-main {
+  flex: 1;
+  min-height: 0;
+  padding: 1.45em 1.5em 1.5em;
+  overflow: hidden;
+}
+
+.wren-crumb {
+  font-size: max(0.8em, 11px);
+  font-weight: 400;
+  color: var(--w-ink-3);
+}
+
+.wren-h {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5em;
+  margin-top: 0.3em;
+}
+
+.wren-h h4 {
+  font-size: 1.45em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.wren-h p {
+  margin-top: 0.3em;
+  font-size: 0.875em;
+  font-weight: 400;
+  color: var(--w-ink-2);
+}
+
+/* 标题右侧的一行统计：数值等宽字重 600，标签小字灰 */
+.wren-stats {
+  display: flex;
+  flex: none;
+  gap: 1.1em;
+  padding-bottom: 0.1em;
+}
+
+.wren-st .v {
+  display: block;
+  font-size: 0.9375em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.wren-st .l {
+  display: block;
+  margin-top: 0.2em;
+  font-size: max(0.6875em, 11px);
+  font-weight: 400;
+  color: var(--w-ink-3);
+  white-space: nowrap;
+}
+
+.wren-st + .wren-st {
+  border-left: 1px solid var(--w-line-2);
+  padding-left: 1.1em;
+}
+
+/* 分段过滤控件：右对齐坐在表头上方，安静的灰色轨道 */
+.wren-segrow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.05em;
+}
+
+.wren-seg {
+  display: inline-flex;
+  flex: none;
+  padding: 0.15em;
+  border-radius: 0.55em;
+  background: var(--w-mute);
+  font-size: max(0.8em, 11.5px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wren-seg span {
+  padding: 0.3em 0.8em;
+  border-radius: 0.42em;
+  color: var(--w-ink-2);
+}
+
+.wren-seg .on {
+  background: #fff;
+  color: var(--w-ink);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--w-line);
+}
+
+.wren-note {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 1.05em;
+  padding: 0.5em 0.85em;
+  border-radius: 0.55em;
+  background: var(--w-warn-bg);
+  color: var(--w-warn);
+  font-size: max(0.8em, 11px);
+  font-weight: 400;
+}
+
+.wren-note svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* 表头：与行同宽同距的一行小字标签，发丝线上下 */
+.wren-thead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 1em;
+  margin-top: 0.65em;
+  padding: 0.45em 0;
+  border-top: 1px solid var(--w-line);
+  border-bottom: 1px solid var(--w-line-2);
+  font-size: max(0.6875em, 11px);
+  font-weight: 500;
+  color: var(--w-ink-3);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.wren-thead .h-time {
+  min-width: 5.4em;
+  text-align: right;
+}
+
+.wren-list {
+  overflow: hidden;
+}
+
+.wren-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 1em;
+  padding: 0.82em 0;
+}
+
+.wren-row + .wren-row {
+  border-top: 1px solid var(--w-line-2);
+}
+
+.wren .who {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e0e3ea;
+  color: var(--av-ink, #3a2f6b);
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.wren-row-main {
+  min-width: 0;
+}
+
+.wren-row-main .t {
+  overflow: hidden;
+  font-size: 0.9375em;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wren-row-main .s {
+  overflow: hidden;
+  margin-top: 0.12em;
+  font-size: max(0.78em, 11px);
+  font-weight: 400;
+  color: var(--w-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 状态标签：低饱和面块 + 同系深字，不再带装饰圆点 */
+.wren-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16em 0.6em;
+  border-radius: 999px;
+  font-size: max(0.72em, 11px);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.wren-tag.risk {
+  background: var(--w-risk-bg);
+  color: var(--w-risk);
+}
+
+.wren-tag.low {
+  background: var(--w-ok-bg);
+  color: var(--w-ok);
+}
+
+.wren-tag.done {
+  background: var(--w-done-bg);
+  color: var(--w-done);
+}
+
+.wren-time {
+  min-width: 5.4em;
+  font-size: max(0.78em, 11px);
+  font-weight: 400;
+  color: var(--w-ink-3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wren-row-act {
+  display: flex;
+  gap: 0.4em;
+}
+
+.wren-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.3em;
+  padding: 0 0.85em;
+  border-radius: 0.5em;
+  font-size: max(0.8125em, 14px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 主动作：系统蓝填充，白字（14px 起，保对比度） */
+.wren-btn.pri {
+  background: var(--w-blue);
+  color: #fff;
+  font-weight: 500;
+}
+
+.wren-btn.sec {
+  background: #fff;
+  color: var(--w-ink);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--w-ring);
+}
+
+/* ---------- 未登录 ---------- */
+
+.wren-guest {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  padding: 1.5em;
+}
+
+.wren-card {
+  width: min(21em, 100%);
+  padding: 2em 2em 1.7em;
+  border-radius: 1em;
+  background: #fff;
+  border: 1px solid var(--w-line-2);
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.16);
+  text-align: center;
+}
+
+.wren-card .wren-logo {
+  justify-content: center;
+  font-size: 1.05em;
+}
+
+.wren-card h4 {
+  margin-top: 1.2em;
+  font-size: 1.3em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.wren-card > p {
+  margin-top: 0.35em;
+  font-size: max(0.85em, 12px);
+  font-weight: 400;
+  color: var(--w-ink-2);
+}
+
+.wren-field {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  height: 2.9em;
+  margin-top: 1.3em;
+  padding: 0 0.9em;
+  border-radius: 0.6em;
+  background: var(--w-mute);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  font-size: max(0.85em, 12px);
+  color: var(--w-ink-3);
+  text-align: left;
+}
+
+.wren-field svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.wren-card .wren-btn {
+  width: 100%;
+  height: 2.9em;
+  margin-top: 0.6em;
+  font-size: max(0.9em, 14px);
+}
+
+.wren-card .wren-btn.pri {
+  margin-top: 0;
+}
+
+.wren-or {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 1.1em 0 0.6em;
+  font-size: max(0.75em, 11px);
+  color: var(--w-ink-3);
+}
+
+.wren-or::before,
+.wren-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--w-line-2);
+}
+
+.wren-foot {
+  margin-top: 1.2em;
+  font-size: max(0.78em, 11px);
+  line-height: 1.5;
+  color: var(--w-ink-3);
+}
+
+/* 链接：系统蓝的文字落点（加深的蓝，小字也过对比度） */
+.wren .wren-link {
+  color: var(--w-blue-text);
+  font-weight: 500;
+}
+
+/* ---------- 窄容器：逐级收起，520px 窗格里仍读得清 ---------- */
+
+/* 不够宽的窗格只留前三条审批 */
+@container (max-width: 1000px) {
+  .wren-row:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* 先收起行的操作和时间（表头对应列一起收） */
+@container (max-width: 760px) {
+  .wren-row-act,
+  .wren-time,
+  .wren-thead .h-time,
+  .wren-thead .h-act {
+    display: none;
+  }
+}
+
+/* 再收起次要导航（成员、设置）和第三个统计（签核中位耗时），给右侧的账号留位置 */
+@container (max-width: 700px) {
+  .wren-nav .hide-narrow,
+  .wren-st-3 {
+    display: none;
+  }
+}
+
+@container (max-width: 560px) {
+  .wren-nav .hide-narrow,
+  .wren-seg,
+  .wren-me > span:last-child {
+    display: none;
+  }
+
+  .wren-main {
+    padding: 1.1em 1.1em 1.2em;
+  }
+
+  .wren-bar {
+    gap: 0.9em;
+    padding: 0 1.1em;
+  }
+
+  .wren-stats {
+    gap: 0.9em;
+  }
+
+  .wren-st + .wren-st {
+    padding-left: 0.9em;
+  }
+}
+
+@container (max-width: 480px) {
+  .wren-stats,
+  .wren-thead {
+    display: none;
+  }
+}
+
+@container (max-width: 460px) {
+  .wren-nav > span:first-child {
+    display: none;
+  }
+}
+
+/* 很窄的窗格（手机上的小窗口）：顶栏只留标志和账号 */
+@container (max-width: 320px) {
+  .wren-nav,
+  .wren-crumb {
+    display: none;
+  }
+}
+
+@container (max-width: 380px) {
+  .wren-crumb,
+  .wren-row:nth-child(3) {
+    display: none;
+  }
+
+  .wren-h h4 {
+    font-size: 1.3em;
+  }
+}
+
+/* 被别的窗口压住右侧时靠左排，登录卡才露得出来 */
+.wren--start .wren-guest {
+  place-items: center start;
+  padding-left: 1.4em;
+}
+
+.wren--start .wren-card {
+  width: min(18em, 100%);
+}

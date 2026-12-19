@@ -29,68 +29,60 @@
   <link rel="stylesheet" href="/multi-session-browser/styles.css" />
   <script>
     (function () {
-      document.documentElement.classList.add('js');
       try {
-        var saved = localStorage.getItem('msb-site-theme');
-        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.classList.add('js');
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"如何在一个浏览器中同时登录同一网站的多个账号？","description":"手把手教你如何在同一网站同时登录多个账号而不互踢、不串号。对比无痕窗口、多 Profile 与多会话测试浏览器的隔离效果与 Chrome 登录态导入方法。","datePublished":"2026-12-14","dateModified":"2026-12-15","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"如何在一个浏览器中同时登录同一网站的多个账号？","description":"手把手教你如何在同一网站同时登录多个账号而不互踢、不串号。对比无痕窗口、多 Profile 与多会话测试浏览器的隔离效果与 Chrome 登录态导入方法。","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/"},{"@type":"ListItem","position":2,"name":"技术专题","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/guides/"},{"@type":"ListItem","position":3,"name":"如何在一个浏览器中同时登录同一网站的多个账号？","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"能把两个不同账号的页面左右并排放在屏幕上同时看吗？","acceptedAnswer":{"@type":"Answer","text":"可以。将第二个会话的标签页拖出成为独立窗口，即可与主窗口并排放置；两个窗口各自保持原始会话分区绑定与完整隔离。"}},{"@type":"Question","name":"Chrome 数据导入遇到站点冲突怎么办？","acceptedAnswer":{"@type":"Answer","text":"导入前会弹出原生冲突裁决提示，由你一次性选择「以 Chrome 为准」或「以当前会话为准」，绝不静默覆盖。"}}]}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">跳到正文</a>
-  <header class="site-header">
-    <div class="container nav-inner">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>
+  <a class="sr" href="#main">跳到正文</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
       <a class="brand" href="/multi-session-browser/zh-CN/">
-        <img src="/multi-session-browser/assets/logo.png" alt="多会话测试浏览器 logo" width="28" height="28" />
-        <span>多会话测试浏览器</span>
+        <img src="/multi-session-browser/assets/logo-transparent.png" alt="多会话测试浏览器 logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
       </a>
-      <nav aria-label="Main navigation">
-        <ul class="nav-links">
-          <li><a href="/multi-session-browser/zh-CN/">概览</a></li><li><a href="/multi-session-browser/zh-CN/guides/" aria-current="page">技术专题</a></li><li><a href="/multi-session-browser/zh-CN/download/">下载安装</a></li><li><a href="/multi-session-browser/zh-CN/changelog/">更新日志</a></li>
-          <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-        </ul>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav-link" href="/multi-session-browser/zh-CN/">概览</a><a class="site-nav-link" href="/multi-session-browser/zh-CN/guides/" aria-current="page">技术专题</a><a class="site-nav-link" href="/multi-session-browser/zh-CN/download/">下载安装</a><a class="site-nav-link" href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
       </nav>
-      <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <a href="/multi-session-browser/multi-account-browser/" hreflang="en" lang="en">English</a><a href="/multi-session-browser/zh-CN/multi-account-browser/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a><a href="/multi-session-browser/zh-TW/multi-account-browser/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
-        </div>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="切换浅色或深色模式" title="切换浅色或深色模式" aria-pressed="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-nav-drawer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </button>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+        <option value="https://pzrvm.github.io/multi-session-browser/multi-account-browser/" lang="en">English</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/" lang="zh-CN" selected>简体中文</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-TW/multi-account-browser/" lang="zh-TW">繁體中文</option>
+        </select>
+        <noscript><div class="lang-links"><a href="https://pzrvm.github.io/multi-session-browser/multi-account-browser/" hreflang="en">EN</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/" hreflang="zh-CN">简中</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-TW/multi-account-browser/" hreflang="zh-TW">繁中</a></div></noscript>
       </div>
     </div>
   </header>
 
-  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
-    <ul class="mobile-drawer-nav">
-      <li><a href="/multi-session-browser/zh-CN/">概览</a></li><li><a href="/multi-session-browser/zh-CN/guides/" aria-current="page">技术专题</a></li><li><a href="/multi-session-browser/zh-CN/download/">下载安装</a></li><li><a href="/multi-session-browser/zh-CN/changelog/">更新日志</a></li>
-      <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-    </ul>
-    <div class="mobile-drawer-langs" aria-label="Language switcher">
-      <a href="/multi-session-browser/multi-account-browser/" hreflang="en" lang="en">English</a><a href="/multi-session-browser/zh-CN/multi-account-browser/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a><a href="/multi-session-browser/zh-TW/multi-account-browser/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
-    </div>
-  </div>
-
-  <main id="main-content">
+  <main id="main">
     
-  <article>
-    <div class="container-narrow">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
+  <article class="sec sec-page">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
         <a href="/multi-session-browser/zh-CN/">首页</a>
         <span aria-hidden="true">/</span>
         <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
@@ -98,126 +90,109 @@
         <span>如何在一个浏览器中同时登录同一网站的多个账号？</span>
       </nav>
 
-      <header class="article-header">
-        <h1>如何在一个浏览器中同时登录同一网站的多个账号？</h1>
-        <div class="article-meta">
-          <span>Multi Session Browser (multi-session-browser)</span>
-          <span>·</span>
-          <span>更新于: 2026-12-15</span>
-          <span>·</span>
-          <a href="/multi-session-browser/zh-CN/multi-account-browser/index.md">阅读 Markdown 原文</a>
-          <span>·</span>
-          <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 ↗</a>
-        </div>
-        <div class="direct-answer">
-          想在一个浏览器里同时登录同一网站的多个账号，必须让每个账号拥有独立的 Chromium 存储分区，而不是共用普通标签页。使用多会话测试浏览器，只需在左侧栏新建对应数量的会话即可同时保持多账号长期在线。
-        </div>
-      </header>
+      <div class="page-head">
+        <p class="eyebrow">技术专题 · 02</p>
+        <h1 class="h2">如何在一个浏览器中同时登录同一网站的多个账号？</h1>
+        <p class="article-meta-line mono">更新于: 2026-12-19 · <a href="/multi-session-browser/zh-CN/multi-account-browser/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="lead lead-left">想在一个浏览器里同时登录同一网站的多个账号，必须让每个账号拥有独立的 Chromium 存储分区，而不是共用普通标签页。使用多会话测试浏览器，只需在左侧栏新建对应数量的会话即可同时保持多账号长期在线。</p>
+      </div>
 
       <div class="article-body">
         <p>无论是测试同一后台的不同租户、多角色审批流，还是管理多个业务测试号，每个会话都拥有互不干扰的登录凭证与状态恢复能力。</p>
 
         <figure class="article-figure">
-          <img src="/multi-session-browser/assets/demo/session-switching.zh-CN.webp" alt="在多会话测试浏览器同一测试站点同时登录 Admin 与 Reviewer 并自由切换" width="1120" height="680" loading="lazy" />
-          <figcaption>真实录屏：同一测试站点下 Admin 与 Reviewer 并行在线、一键切换。</figcaption>
+          <div class="shot"><img src="/multi-session-browser/assets/demo/session-switching.zh-CN.webp" alt="在多会话测试浏览器同一测试站点同时登录 Admin 与 Reviewer 并自由切换" width="1120" height="680" loading="lazy" /></div>
+          <figcaption class="shot-cap">真实录屏：同一测试站点下 Admin 与 Reviewer 并行在线、一键切换。</figcaption>
         </figure>
 
         <h2>为什么开新标签页还是会把旧账号挤下线？</h2>
-            <p>同一站点下的所有普通标签页共用一份 Cookie 罐、localStorage 与 IndexedDB。当你在第二个标签提交登录请求，后端返回的凭证会直接覆盖第一个标签的身份。</p><p>通过将每个账号隔离在独立的 persist:sess-&lt;id&gt; 分区中，哪怕打开完全相同的 URL，两个会话在服务端看来也是两个完全无关的浏览器客户端。</p><h2>快速迁移：直接导入本机 Chrome 已登录态</h2>
-            <p>如果你已在 Chrome 中登录了某个常用测试账号，可利用内置「Chrome 数据导入」功能，先通过 dry-run 预览即将导入的站点数据，再按需将 Cookie、localStorage、历史记录或 IndexedDB 快照导入指定会话。</p>
+        <p>同一站点下的所有普通标签页共用一份 Cookie 罐、localStorage 与 IndexedDB。当你在第二个标签提交登录请求，后端返回的凭证会直接覆盖第一个标签的身份。</p>
+        <p>通过将每个账号隔离在独立的 persist:sess-&lt;id&gt; 分区中，哪怕打开完全相同的 URL，两个会话在服务端看来也是两个完全无关的浏览器客户端。</p>
+        <h2>快速迁移：直接导入本机 Chrome 已登录态</h2>
+        <p>如果你已在 Chrome 中登录了某个常用测试账号，可利用内置「Chrome 数据导入」功能，先通过 dry-run 预览即将导入的站点数据，再按需将 Cookie、localStorage、历史记录或 IndexedDB 快照导入指定会话。</p>
 
         <h2>实际操作步骤</h2>
-        <ol>
-          <li>打开多会话测试浏览器，按账号数量新建对应会话（如「管理员」「审核员」「普通用户」）。</li><li>如有现成 Chrome 登录环境，右键或经设置入口执行 Chrome 数据导入。</li><li>在每个会话中访问同一目标网址并分别完成登录。</li><li>需要同时对比两个账号画面时，可将其中一个标签拖出为独立窗口并排摆放。</li>
+        <ol class="steps">
+          <li>打开多会话测试浏览器，按账号数量新建对应会话（如「管理员」「审核员」「普通用户」）。</li>
+          <li>如有现成 Chrome 登录环境，右键或经设置入口执行 Chrome 数据导入。</li>
+          <li>在每个会话中访问同一目标网址并分别完成登录。</li>
+          <li>需要同时对比两个账号画面时，可将其中一个标签拖出为独立窗口并排摆放。</li>
         </ol>
 
         <h2>涉及的真实产品能力</h2>
-        <ul>
-          <li>本地会话数量无限制，点击左侧栏瞬间无刷新切换</li><li>支持会话克隆与独立 HTTP/SOCKS5 代理配置</li><li>Chrome Profile 探测、dry-run 预览与四类型数据导入</li><li>拖出独立窗口与 1–4 窗格分栏联动</li>
+        <ul class="notes">
+          <li>本地会话数量无限制，点击左侧栏瞬间无刷新切换</li>
+          <li>支持会话克隆与独立 HTTP/SOCKS5 代理配置</li>
+          <li>Chrome Profile 探测、dry-run 预览与四类型数据导入</li>
+          <li>拖出独立窗口与 1–4 窗格分栏联动</li>
         </ul>
 
         <h2>适用条件与客观限制</h2>
-        <ul>
-          <li>若目标网站服务端针对同一账号 ID 强制单设备踢出，客户端隔离无法阻止服务端主动使旧 Token 失效；若网站按 IP 限流，可为会话配置独立代理。</li><li>不提供浏览器指纹修改能力，不用于绕过风控或反爬虫检测。</li>
+        <ul class="notes">
+          <li>若目标网站服务端针对同一账号 ID 强制单设备踢出，客户端隔离无法阻止服务端主动使旧 Token 失效；若网站按 IP 限流，可为会话配置独立代理。</li>
+          <li>不提供浏览器指纹修改能力，不用于绕过风控或反爬虫检测。</li>
         </ul>
 
         <h2>相关常见问题</h2>
-        <div class="faq-list" style="margin-bottom:28px;">
+        <div class="faq-list">
           <details class="faq-item" open>
-                <summary>能把两个不同账号的页面左右并排放在屏幕上同时看吗？</summary>
-                <div class="faq-answer">可以。将第二个会话的标签页拖出成为独立窗口，即可与主窗口并排放置；两个窗口各自保持原始会话分区绑定与完整隔离。</div>
-              </details><details class="faq-item">
-                <summary>Chrome 数据导入遇到站点冲突怎么办？</summary>
-                <div class="faq-answer">导入前会弹出原生冲突裁决提示，由你一次性选择「以 Chrome 为准」或「以当前会话为准」，绝不静默覆盖。</div>
-              </details>
+          <summary>能把两个不同账号的页面左右并排放在屏幕上同时看吗？</summary>
+          <div class="faq-answer">可以。将第二个会话的标签页拖出成为独立窗口，即可与主窗口并排放置；两个窗口各自保持原始会话分区绑定与完整隔离。</div>
+        </details>
+        <details class="faq-item">
+          <summary>Chrome 数据导入遇到站点冲突怎么办？</summary>
+          <div class="faq-answer">导入前会弹出原生冲突裁决提示，由你一次性选择「以 Chrome 为准」或「以当前会话为准」，绝不静默覆盖。</div>
+        </details>
         </div>
 
         <h2>源码与工程文档引用</h2>
+        <ul class="refs">
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/sessions.ts" target="_blank" rel="noopener noreferrer"><code>src/main/sessions.ts</code></a> — src/main/sessions.ts（会话创建、重命名与克隆）</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/chromeImport" target="_blank" rel="noopener noreferrer"><code>src/main/browser/chromeImport</code></a> — src/main/browser/chromeImport/（Chrome 登录态导入）</li>
+        </ul>
+        
+        <h2>延伸阅读推荐</h2>
         <ul>
-          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/sessions.ts" target="_blank" rel="noopener noreferrer"><code>src/main/sessions.ts</code></a> — src/main/sessions.ts（会话创建、重命名与克隆）</li><li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/chromeImport" target="_blank" rel="noopener noreferrer"><code>src/main/browser/chromeImport</code></a> — src/main/browser/chromeImport/（Chrome 登录态导入）</li>
+          <li><a href="/multi-session-browser/zh-CN/cookie-isolation/">如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？</a> — 解决 Web 应用鉴权 Token 串号难题：如何同时隔离 HttpOnly Cookie、localStorage JWT 与 IndexedDB 离线状态，并用 F12 独立核验。</li>
+          <li><a href="/multi-session-browser/zh-CN/multi-session-browser/">什么是多会话浏览器？原理、架构与测试价值解析</a> — 全面介绍多会话浏览器（Multi Session Browser / 多会话测试浏览器）的定义、基于 Electron 持久化分区的隔离原理，以及如何解决测试与开发中的多账号互踢痛点。</li>
+          <li><a href="/multi-session-browser/zh-CN/sessionbox-alternative/">SessionBox 免费开源替代方案——Multi Session Browser 全面对比</a> — 寻找免费、无账号数量限制的 SessionBox 替代方案？客观对比 Multi Session Browser 与 SessionBox 在隔离原理、费用、DevTools 与隐私上的差异。</li>
         </ul>
 
-        <h2>延伸阅读推荐</h2>
-               <ul>
-                 <li><a href="/multi-session-browser/zh-CN/cookie-isolation/">如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？</a> — 解决 Web 应用鉴权 Token 串号难题：如何同时隔离 HttpOnly Cookie、localStorage JWT 与 IndexedDB 离线状态，并用 F12 独立核验。</li><li><a href="/multi-session-browser/zh-CN/multi-session-browser/">什么是多会话浏览器？原理、架构与测试价值解析</a> — 全面介绍多会话浏览器（Multi Session Browser / 多会话测试浏览器）的定义、基于 Electron 持久化分区的隔离原理，以及如何解决测试与开发中的多账号互踢痛点。</li><li><a href="/multi-session-browser/zh-CN/sessionbox-alternative/">SessionBox 免费开源替代方案——Multi Session Browser 全面对比</a> — 寻找免费、无账号数量限制的 SessionBox 替代方案？客观对比 Multi Session Browser 与 SessionBox 在隔离原理、费用、DevTools 与隐私上的差异。</li>
-               </ul>
-
-        <div class="disclosure-box" style="margin-top:32px;">
+        <div class="guide-cta">
           <strong>在本地立即体验该工作流</strong>
-          <p style="margin:6px 0 14px;">下载 Multi Session Browser v1.3.2（MIT 免费开源），支持 macOS 与 Windows。</p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a class="btn btn-primary btn-sm" href="/multi-session-browser/zh-CN/download/">下载 v1.3.2</a>
-            <a class="btn btn-secondary btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+          <p>下载 Multi Session Browser v1.3.7（MIT 免费开源），支持 macOS 与 Windows。</p>
+          <div class="hero-cta">
+            <a class="btn btn-sm" href="/multi-session-browser/zh-CN/download/">获取最新版本</a>
+            <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
         </div>
       </div>
     </div>
   </article>
-  
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="brand" style="margin-bottom: 10px;">
-            <img src="/multi-session-browser/assets/logo.png" alt="多会话测试浏览器 logo" width="24" height="24" />
-            <span>Multi Session Browser</span>
-          </div>
-          <p style="margin: 0; max-width: 340px;">基于 Electron 45、Chromium WebContentsView、React 19 与 TypeScript 构建的开源多会话隔离浏览器。纯本地运行，MIT 开源协议。</p>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">产品入口</p>
-          <ul>
-            <li><a href="/multi-session-browser/zh-CN/">概览</a></li>
-            <li><a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.2)</a></li>
-            <li><a href="/multi-session-browser/zh-CN/changelog/">更新日志</a></li>
-            <li><a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">核心专题</p>
-          <ul>
-            <li><a href="/multi-session-browser/zh-CN/multi-session-browser/">什么是多会话浏览器</a></li><li><a href="/multi-session-browser/zh-CN/session-isolation/">会话隔离工作原理</a></li><li><a href="/multi-session-browser/zh-CN/qa-testing-browser/">软件测试多账号指南</a></li><li><a href="/multi-session-browser/zh-CN/sessionbox-alternative/">SessionBox 免费开源替代</a></li>
-            <li><a href="/multi-session-browser/zh-CN/guides/">技术专题 →</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">AI 与开发者索引</p>
-          <ul>
-            <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
-            <li><a href="/multi-session-browser/llms.txt">llms.txt (AI 阅读索引)</a></li>
-            <li><a href="/multi-session-browser/llms-full.txt">llms-full.txt (完整技术语料)</a></li>
-            <li><a href="/multi-session-browser/sitemap.xml">sitemap.xml</a></li>
-          </ul>
-        </div>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        <a href="/multi-session-browser/zh-CN/">概览</a>
+        <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
+        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.7)</a>
+        <a href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
+        <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        <a href="/multi-session-browser/llms.txt">llms.txt (AI 阅读索引)</a>
+        <a href="/multi-session-browser/llms-full.txt">llms-full.txt (完整技术语料)</a>
+        <a href="/multi-session-browser/sitemap.xml">sitemap.xml</a>
+        </nav>
       </div>
-      <div class="footer-bottom">
-        <span>多会话测试浏览器 · multi-session-browser · Multi Session Browser</span>
-        <span>MIT 开源协议 · 文档事实源自仓库源码 · 无跟踪统计</span>
-      </div>
+      <p class="footer-note">基于 MIT 许可开源。这不是指纹浏览器：账号隔离是为了测试和调试。</p>
+      <p class="footer-note footer-note-2">多会话测试浏览器 · multi-session-browser · Multi Session Browser</p>
     </div>
   </footer>
+    <script src="/multi-session-browser/vendor/gsap.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/ScrollTrigger.min.js" defer></script>
   <script src="/multi-session-browser/app.js" defer></script>
 </body>
 </html>

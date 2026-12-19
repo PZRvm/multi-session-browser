@@ -3,7 +3,7 @@
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/cookie-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 

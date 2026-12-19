@@ -3,7 +3,7 @@
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/sessionbox-alternative/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.2 (2026-12-14) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -25,7 +25,7 @@ Choose commercial tools like GoLogin or Multilogin instead if your primary requi
 
 ## Step-by-Step Workflow
 
-1. Download Multi Session Browser v1.3.2 from GitHub Releases (no account sign-up).
+1. Download Multi Session Browser from GitHub Releases (no account sign-up).
 2. Optionally import existing cookies and localStorage from your local Chrome profile.
 3. Create unlimited sessions in the sidebar and organize them into Workspaces.
 4. Configure optional per-session HTTP/SOCKS5 proxies and debug any session with F12.

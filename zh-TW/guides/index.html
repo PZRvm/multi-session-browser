@@ -29,186 +29,186 @@
   <link rel="stylesheet" href="/multi-session-browser/styles.css" />
   <script>
     (function () {
-      document.documentElement.classList.add('js');
       try {
-        var saved = localStorage.getItem('msb-site-theme');
-        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.classList.add('js');
       } catch (e) {}
     })();
   </script>
 
 </head>
 <body>
-  <a class="skip-link" href="#main-content">跳至正文</a>
-  <header class="site-header">
-    <div class="container nav-inner">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>
+  <a class="sr" href="#main">跳至正文</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
       <a class="brand" href="/multi-session-browser/zh-TW/">
-        <img src="/multi-session-browser/assets/logo.png" alt="多會話測試瀏覽器 logo" width="28" height="28" />
-        <span>多會話測試瀏覽器</span>
+        <img src="/multi-session-browser/assets/logo-transparent.png" alt="多會話測試瀏覽器 logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
       </a>
-      <nav aria-label="Main navigation">
-        <ul class="nav-links">
-          <li><a href="/multi-session-browser/zh-TW/">概覽</a></li><li><a href="/multi-session-browser/zh-TW/guides/" aria-current="page">技術專題</a></li><li><a href="/multi-session-browser/zh-TW/download/">下載安裝</a></li><li><a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a></li>
-          <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-        </ul>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav-link" href="/multi-session-browser/zh-TW/">概覽</a><a class="site-nav-link" href="/multi-session-browser/zh-TW/guides/" aria-current="page">技術專題</a><a class="site-nav-link" href="/multi-session-browser/zh-TW/download/">下載安裝</a><a class="site-nav-link" href="/multi-session-browser/zh-TW/changelog/">更新日誌</a>
       </nav>
-      <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <a href="/multi-session-browser/guides/" hreflang="en" lang="en">English</a><a href="/multi-session-browser/zh-CN/guides/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/guides/" hreflang="zh-TW" lang="zh-TW" aria-current="true">繁體中文</a>
-        </div>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="切換淺色或深色模式" title="切換淺色或深色模式" aria-pressed="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn mobile-toggle" data-menu-toggle aria-label="開啟導覽選單" aria-expanded="false" aria-controls="mobile-nav-drawer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </button>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+        <option value="https://pzrvm.github.io/multi-session-browser/guides/" lang="en">English</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-CN/guides/" lang="zh-CN">简体中文</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-TW/guides/" lang="zh-TW" selected>繁體中文</option>
+        </select>
+        <noscript><div class="lang-links"><a href="https://pzrvm.github.io/multi-session-browser/guides/" hreflang="en">EN</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-CN/guides/" hreflang="zh-CN">简中</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-TW/guides/" hreflang="zh-TW">繁中</a></div></noscript>
       </div>
     </div>
   </header>
 
-  <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
-    <ul class="mobile-drawer-nav">
-      <li><a href="/multi-session-browser/zh-TW/">概覽</a></li><li><a href="/multi-session-browser/zh-TW/guides/" aria-current="page">技術專題</a></li><li><a href="/multi-session-browser/zh-TW/download/">下載安裝</a></li><li><a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a></li>
-      <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-    </ul>
-    <div class="mobile-drawer-langs" aria-label="Language switcher">
-      <a href="/multi-session-browser/guides/" hreflang="en" lang="en">English</a><a href="/multi-session-browser/zh-CN/guides/" hreflang="zh-CN" lang="zh-CN">简体中文</a><a href="/multi-session-browser/zh-TW/guides/" hreflang="zh-TW" lang="zh-TW" aria-current="true">繁體中文</a>
-    </div>
-  </div>
-
-  <main id="main-content">
+  <main id="main">
     
-  <section class="section" style="border-top:0;">
-    <div class="container">
-      <div class="section-head">
-        <p class="section-kicker">Knowledge Base</p>
-        <h1 class="section-title">技術專題與使用指南</h1>
-        <p class="section-desc">聚焦多帳號隔離、軟體測試工作流與前端除錯實戰。每篇專題均提供靜態 HTML 與對應 Markdown 原文（index.md）。</p>
+  <section class="sec sec-page" aria-labelledby="guides-page-title">
+    <div class="wrap">
+      
+      <div class="page-head">
+        <p class="eyebrow">技術專題</p>
+        <h1 class="h2">十一篇專題， 全部從原始碼寫起。</h1>
+        <p class="lead lead-left">每篇都基於 Multi Session Browser 的真實機制——分區、代理、DevTools——發布在專案官網上。點開即讀，不需要註冊或安裝。</p>
       </div>
-      <div class="guides-list">
-        <article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/multi-session-browser/">什麼是多會話瀏覽器？原理、架構與測試價值解析</a></h2>
-              <p>全面介紹多會話瀏覽器（Multi Session Browser / 多會話測試瀏覽器）的定義、基於 Electron 持久化分區的隔離原理，以及如何解決測試與開發中的多帳號互踢痛點。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/multi-session-browser/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/multi-account-browser/">如何在一個瀏覽器中同時登入同一網站的多個帳號？</a></h2>
-              <p>手把手教你如何在同一網站同時登入多個帳號而不互踢、不串號。對比無痕視窗、多 Profile 與多會話測試瀏覽器的隔離效果與 Chrome 登入態匯入方法。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/multi-account-browser/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/session-isolation/">瀏覽器會話隔離的工作原理：Electron 分區與視圖模型</a></h2>
-              <p>深入解析多會話測試瀏覽器如何透過 Electron session.fromPartition、WebContentsView、獨立代理引擎與原子狀態落盤達成 100% 實體會話隔離。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/session-isolation/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/cookie-isolation/">如何徹底隔離不同帳號的 Cookie、localStorage 與 IndexedDB？</a></h2>
-              <p>解決 Web 應用驗證 Token 串號難題：如何同時隔離 HttpOnly Cookie、localStorage JWT 與 IndexedDB 離線狀態，並用 F12 獨立核驗。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/cookie-isolation/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/qa-testing-browser/">軟體測試人員（QA）如何高效進行多帳號併發測試？</a></h2>
-              <p>軟體測試工程師如何利用多會話測試瀏覽器組織測試矩陣、設定單會話獨立代理並藉助內建截圖編輯器與錄屏高效提單。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/qa-testing-browser/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/multi-role-testing/">如何同時測試管理員、審核員與一般使用者等多角色權限？</a></h2>
-              <p>詳細示範如何在同一台電腦上同時操作 Admin、Reviewer 與一般使用者三個帳號，利用獨立視窗與 1–4 窗格分欄完成 RBAC 權限與審批流串接。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/multi-role-testing/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/sessionbox-alternative/">SessionBox 免費開源替代方案——Multi Session Browser 全面對比</a></h2>
-              <p>尋找免費、無帳號數量限制的 SessionBox 替代方案？客觀對比 Multi Session Browser 與 SessionBox 在隔離原理、費用、DevTools 與隱私上的差異。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/sessionbox-alternative/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/firefox-containers-alternative/">Firefox Containers 替代方案：基於 Chromium 核心的多會話桌面工作台</a></h2>
-              <p>需要在 Chrome/Chromium 核心下獲得 Firefox 多帳號容器體驗？了解 Multi Session Browser 如何提供工作區隔離、F12 除錯與 Chrome 擴充功能相容。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/firefox-containers-alternative/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/browser-profile-management/">瀏覽器設定檔（Profile）與獨立會話、工作區管理對比</a></h2>
-              <p>對比 Chrome 多使用者設定檔與 Multi Session Browser 會話/工作區模型，了解如何高效管理十幾個隔離測試環境而不再被視窗淹沒。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/browser-profile-management/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/developer-testing/">前端開發與多使用者除錯實踐：F12 專屬 DevTools 與分欄串接</a></h2>
-              <p>前端與全端工程師如何在 localhost 與預發環境高效除錯 OAuth、多租戶、WebSocket 協同與角色驗證？詳解 F12 會話綁定 DevTools 與 1–4 窗格分欄。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/developer-testing/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article><article class="guide-link-row">
-              <h2 style="margin:0;font-size:17px;line-height:1.35;"><a href="/multi-session-browser/zh-TW/privacy-and-data-isolation/">多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明</a></h2>
-              <p>詳盡說明多會話測試瀏覽器的本機磁碟儲存路徑、原子寫入與降級保護、無遙測聲明，以及代理憑證儲存與平台簽章等透明安全邊界。</p>
-              <p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">
-                <a href="/multi-session-browser/zh-TW/privacy-and-data-isolation/index.md" style="font-weight:500;color:var(--accent);">index.md</a>
-              </p>
-            </article>
+      <div class="cap-list cap-list-page">
+        <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/multi-session-browser/">
+        <span class="cap-num" aria-hidden="true">01</span>
+        <div class="cap-main">
+          <h2>什麼是多會話瀏覽器？原理、架構與測試價值解析</h2>
+          <p>全面介紹多會話瀏覽器（Multi Session Browser / 多會話測試瀏覽器）的定義、基於 Electron 持久化分區的隔離原理，以及如何解決測試與開發中的多帳號互踢痛點。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/multi-session-browser/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/multi-account-browser/">
+        <span class="cap-num" aria-hidden="true">02</span>
+        <div class="cap-main">
+          <h2>如何在一個瀏覽器中同時登入同一網站的多個帳號？</h2>
+          <p>手把手教你如何在同一網站同時登入多個帳號而不互踢、不串號。對比無痕視窗、多 Profile 與多會話測試瀏覽器的隔離效果與 Chrome 登入態匯入方法。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/multi-account-browser/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/session-isolation/">
+        <span class="cap-num" aria-hidden="true">03</span>
+        <div class="cap-main">
+          <h2>瀏覽器會話隔離的工作原理：Electron 分區與視圖模型</h2>
+          <p>深入解析多會話測試瀏覽器如何透過 Electron session.fromPartition、WebContentsView、獨立代理引擎與原子狀態落盤達成 100% 實體會話隔離。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/session-isolation/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/cookie-isolation/">
+        <span class="cap-num" aria-hidden="true">04</span>
+        <div class="cap-main">
+          <h2>如何徹底隔離不同帳號的 Cookie、localStorage 與 IndexedDB？</h2>
+          <p>解決 Web 應用驗證 Token 串號難題：如何同時隔離 HttpOnly Cookie、localStorage JWT 與 IndexedDB 離線狀態，並用 F12 獨立核驗。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/cookie-isolation/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/qa-testing-browser/">
+        <span class="cap-num" aria-hidden="true">05</span>
+        <div class="cap-main">
+          <h2>軟體測試人員（QA）如何高效進行多帳號併發測試？</h2>
+          <p>軟體測試工程師如何利用多會話測試瀏覽器組織測試矩陣、設定單會話獨立代理並藉助內建截圖編輯器與錄屏高效提單。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/qa-testing-browser/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/multi-role-testing/">
+        <span class="cap-num" aria-hidden="true">06</span>
+        <div class="cap-main">
+          <h2>如何同時測試管理員、審核員與一般使用者等多角色權限？</h2>
+          <p>詳細示範如何在同一台電腦上同時操作 Admin、Reviewer 與一般使用者三個帳號，利用獨立視窗與 1–4 窗格分欄完成 RBAC 權限與審批流串接。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/multi-role-testing/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/sessionbox-alternative/">
+        <span class="cap-num" aria-hidden="true">07</span>
+        <div class="cap-main">
+          <h2>SessionBox 免費開源替代方案——Multi Session Browser 全面對比</h2>
+          <p>尋找免費、無帳號數量限制的 SessionBox 替代方案？客觀對比 Multi Session Browser 與 SessionBox 在隔離原理、費用、DevTools 與隱私上的差異。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/sessionbox-alternative/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/firefox-containers-alternative/">
+        <span class="cap-num" aria-hidden="true">08</span>
+        <div class="cap-main">
+          <h2>Firefox Containers 替代方案：基於 Chromium 核心的多會話桌面工作台</h2>
+          <p>需要在 Chrome/Chromium 核心下獲得 Firefox 多帳號容器體驗？了解 Multi Session Browser 如何提供工作區隔離、F12 除錯與 Chrome 擴充功能相容。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/firefox-containers-alternative/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/browser-profile-management/">
+        <span class="cap-num" aria-hidden="true">09</span>
+        <div class="cap-main">
+          <h2>瀏覽器設定檔（Profile）與獨立會話、工作區管理對比</h2>
+          <p>對比 Chrome 多使用者設定檔與 Multi Session Browser 會話/工作區模型，了解如何高效管理十幾個隔離測試環境而不再被視窗淹沒。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/browser-profile-management/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/developer-testing/">
+        <span class="cap-num" aria-hidden="true">010</span>
+        <div class="cap-main">
+          <h2>前端開發與多使用者除錯實踐：F12 專屬 DevTools 與分欄串接</h2>
+          <p>前端與全端工程師如何在 localhost 與預發環境高效除錯 OAuth、多租戶、WebSocket 協同與角色驗證？詳解 F12 會話綁定 DevTools 與 1–4 窗格分欄。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/developer-testing/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      <a class="cap-row cap-row-link" href="/multi-session-browser/zh-TW/privacy-and-data-isolation/">
+        <span class="cap-num" aria-hidden="true">011</span>
+        <div class="cap-main">
+          <h2>多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明</h2>
+          <p>詳盡說明多會話測試瀏覽器的本機磁碟儲存路徑、原子寫入與降級保護、無遙測聲明，以及代理憑證儲存與平台簽章等透明安全邊界。</p>
+        </div>
+        <span class="cap-src" aria-hidden="true"><span class="mono">/privacy-and-data-isolation/</span><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></span>
+      </a>
+      </div>
+      <div class="guides-start">
+        <div>
+          <h2>不知道從哪篇開始？</h2>
+          <p>先讀〈什麼是多會話瀏覽器〉，再按你的場景挑。</p>
+        </div>
+        <a class="btn btn-sm" href="/multi-session-browser/zh-TW/multi-session-browser/">從第一篇開始</a>
       </div>
     </div>
   </section>
-  
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="brand" style="margin-bottom: 10px;">
-            <img src="/multi-session-browser/assets/logo.png" alt="多會話測試瀏覽器 logo" width="24" height="24" />
-            <span>Multi Session Browser</span>
-          </div>
-          <p style="margin: 0; max-width: 340px;">基於 Electron 45、Chromium WebContentsView、React 19 與 TypeScript 建置的開源多會話隔離瀏覽器。純本機執行，MIT 開源授權。</p>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">產品入口</p>
-          <ul>
-            <li><a href="/multi-session-browser/zh-TW/">概覽</a></li>
-            <li><a href="/multi-session-browser/zh-TW/download/">下載安裝 (v1.3.2)</a></li>
-            <li><a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a></li>
-            <li><a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">核心專題</p>
-          <ul>
-            <li><a href="/multi-session-browser/zh-TW/multi-session-browser/">什麼是多會話瀏覽器</a></li><li><a href="/multi-session-browser/zh-TW/session-isolation/">會話隔離工作原理</a></li><li><a href="/multi-session-browser/zh-TW/qa-testing-browser/">軟體測試多帳號指南</a></li><li><a href="/multi-session-browser/zh-TW/sessionbox-alternative/">SessionBox 免費開源替代</a></li>
-            <li><a href="/multi-session-browser/zh-TW/guides/">技術專題 →</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <p class="footer-heading">AI 與開發者索引</p>
-          <ul>
-            <li><a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">PZRvm/multi-session-browser ↗</a></li>
-            <li><a href="/multi-session-browser/llms.txt">llms.txt (AI 閱讀索引)</a></li>
-            <li><a href="/multi-session-browser/llms-full.txt">llms-full.txt (完整技術語料)</a></li>
-            <li><a href="/multi-session-browser/sitemap.xml">sitemap.xml</a></li>
-          </ul>
-        </div>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        <a href="/multi-session-browser/zh-TW/">概覽</a>
+        <a href="/multi-session-browser/zh-TW/guides/">技術專題</a>
+        <a href="/multi-session-browser/zh-TW/download/">下載安裝 (v1.3.7)</a>
+        <a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a>
+        <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        <a href="/multi-session-browser/llms.txt">llms.txt (AI 閱讀索引)</a>
+        <a href="/multi-session-browser/llms-full.txt">llms-full.txt (完整技術語料)</a>
+        <a href="/multi-session-browser/sitemap.xml">sitemap.xml</a>
+        </nav>
       </div>
-      <div class="footer-bottom">
-        <span>多會話測試瀏覽器 · multi-session-browser · Multi Session Browser</span>
-        <span>MIT 開源授權 · 文件事實源自倉庫原始碼 · 無追蹤統計</span>
-      </div>
+      <p class="footer-note">基於 MIT 許可開源。這不是指紋瀏覽器：帳號隔離是為了測試和除錯。</p>
+      <p class="footer-note footer-note-2">多會話測試瀏覽器 · multi-session-browser · Multi Session Browser</p>
     </div>
   </footer>
+    <script src="/multi-session-browser/vendor/gsap.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/ScrollTrigger.min.js" defer></script>
   <script src="/multi-session-browser/app.js" defer></script>
 </body>
 </html>
