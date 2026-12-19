@@ -36,6 +36,11 @@ CI 会将来源不是本仓库 `dev` 的 `main` PR 标为失败。若需要 GitH
    - Windows x64：`windows-2025`，NSIS EXE。
 5. 三个构建均成功后，发布任务生成 `SHA256SUMS.txt`，创建指向该合并提交的 `v<版本号>` 标签与 Release 草稿。上传并逐个核对完整附件集的文件名、大小和远程 SHA-256，全部一致后才公开发布。
 6. 发布成功后，Release 标题由 `release-kit.config.json` 的 `release.displayName`（Multi Session Browser）加版本号直接生成，无需单独的标题任务。演练和跳过发布时不涉及标题。若发布任务失败，先核对已发布版本，再重跑失败的任务，无需重新上传附件。
+7. 发布后同步官网与下载说明，在 `dev` 完成后经 PR 合入 `main`：
+
+   - `site/data/releases.mjs`：`LATEST_VERSION` 改为新版本号，`LATEST_DATE` 取 GitHub Release 发布时间的 UTC 日期，`CHANGELOG_VERSIONS` 加上本版三语日志文件，`SITE_UPDATED_DATE` 改为当天（UTC）；安装包体积有变化时同步 `RELEASE_ASSETS`。
+   - `README.md`、`README.zh-CN.md`、`README.zh-TW.md` 的下载表与链接，以及 `marketing/` 里未发布文案和海报的版本号。
+   - 本地运行 `node site/build.mjs && node site/verify-seo.mjs`。`main` 上官网版本落后于 `package.json` 时校验失败，同步并合入后恢复；`dev` 在准备版本到正式发布之间只告警。
 
 在 Actions 页面手动运行 Release 工作流会走演练模式：真实打包并校验，但不创建标签和 Release，可用来在合并前验证整条发布链。
 
