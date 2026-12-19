@@ -122,6 +122,14 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/" />
   </url>
   <url>
+    <loc>https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+  </url>
+  <url>
     <loc>https://pzrvm.github.io/multi-session-browser/zh-CN/</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/" />
@@ -242,6 +250,14 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/" />
   </url>
   <url>
+    <loc>https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+  </url>
+  <url>
     <loc>https://pzrvm.github.io/multi-session-browser/zh-TW/</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/" />
@@ -360,5 +376,13 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/" />
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/" />
+  </url>
+  <url>
+    <loc>https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
   </url>
 </urlset>

@@ -42,6 +42,7 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - [Browser Profiles vs. Isolated Sessions & Workspaces](https://pzrvm.github.io/multi-session-browser/browser-profile-management/index.md): Traditional Chrome Profiles force every account into a separate OS window with duplicated toolbars and clunky switching. Multi Session Browser replaces sprawling profile windows with a single sidebar of persistent sessions organized into Workspaces—while still isolating storage like separate profiles.
 - [Frontend Development & Multi-User Debugging Practice](https://pzrvm.github.io/multi-session-browser/developer-testing/index.md): Frontend and full-stack developers use Multi Session Browser to test localhost and staging apps with multiple simultaneous user identities, inspect per-session Network/Application panels via F12, and keep separate DevTools window layouts per session.
 - [Local-First Data Storage, Privacy & Security Boundaries](https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/index.md): Multi Session Browser stores all session partitions, browsing history, workspaces, and settings locally on your machine with zero cloud sync, zero user accounts, and zero telemetry. Removing a session deletes its partition directory from disk.
+- [E-Commerce Multi-Account Browser for Store & Seller Workflows](https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/index.md): Yes — Multi Session Browser can run many e-commerce accounts side by side: every storefront login gets its own isolated cookies, localStorage, and optional per-account HTTP/SOCKS5 proxy, all inside one window. The honest boundary: it is session isolation only — it does not spoof Canvas, WebGL, fonts, or hardware fingerprints, so it is built for legitimate store management, order checking, and customer-service logins, not for evading platform anti-bot systems.
 
 ### 简体中文
 - [什么是多会话浏览器？原理、架构与测试价值解析](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-session-browser/index.md): 多会话浏览器（Multi Session Browser）是一种在单个桌面应用内为每个会话分配独立 Cookie、localStorage、IndexedDB、缓存与网络代理的专用浏览器，使同一网站上的多个账号能够长期同时保持登录状态而不互相挤下线。
@@ -55,6 +56,7 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - [浏览器配置文件（Profile）与独立会话、工作区管理对比](https://pzrvm.github.io/multi-session-browser/zh-CN/browser-profile-management/index.md): Chrome 多用户配置文件会把每个账号拆成独立桌面窗口，在多角色测试时导致窗口泛滥与切换低效；而 Multi Session Browser 将每个物理隔离分区抽象为轻量会话，并支持按工作区分类过滤，同时具备单窗口集中管理与按需拖出独立窗口的灵活性。
 - [前端开发与多用户调试实践：F12 专属 DevTools 与分栏联调](https://pzrvm.github.io/multi-session-browser/zh-CN/developer-testing/index.md): 前端开发在联调多租户权限、OAuth 回跳、CSRF 校验或 WebSocket 双端推送时，可以利用多会话测试浏览器在同一工作台打开多个本地开发身份，通过 F12 一键唤起绑定当前会话的原生 DevTools 并自动记忆浮动窗几何状态。
 - [多会话浏览器的数据存储位置、隐私保护与安全边界说明](https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/index.md): 多会话测试浏览器坚持 100% 本地优先架构：所有会话 Cookie、缓存、历史记录与配置文件都只存储在你电脑本地的 Electron userData 目录中，无注册账号、无云同步、无埋点遥测；删除会话会彻底清除对应分区目录。
+- [电商多账号浏览器：店铺与卖家运营工作流](https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/index.md): 可以——Multi Session Browser 适合电商多账号场景：每个店铺账号登录都在独立的 Cookie/storage 分区里，支持每账号独立 HTTP/SOCKS5 代理，全部会话在同一窗口并排常驻。诚实的边界是：它只做会话隔离，不伪装 Canvas、WebGL、字体或硬件指纹；适合你自己掌握的店铺运营、订单核对、客服登录，不是规避平台风控的反检测工具。
 
 ### 繁體中文
 - [什麼是多會話瀏覽器？原理、架構與測試價值解析](https://pzrvm.github.io/multi-session-browser/zh-TW/multi-session-browser/index.md): 多會話瀏覽器（Multi Session Browser）是一種在單一桌面應用程式內為每個會話配置獨立 Cookie、localStorage、IndexedDB、快取與網路代理的專用瀏覽器，讓同一網站上的多個帳號能夠長期同時保持登入狀態而不互相擠下線。
@@ -68,6 +70,7 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - [瀏覽器設定檔（Profile）與獨立會話、工作區管理對比](https://pzrvm.github.io/multi-session-browser/zh-TW/browser-profile-management/index.md): Chrome 多使用者設定檔會把每個帳號拆成獨立桌面視窗，於多角色測試時導致視窗氾濫與切換低效；而 Multi Session Browser 將每個實體隔離分區抽象為輕量會話，並支援依工作區分類過濾，同時具備單視窗集中管理與按需拖出獨立視窗的靈活性。
 - [前端開發與多使用者除錯實踐：F12 專屬 DevTools 與分欄串接](https://pzrvm.github.io/multi-session-browser/zh-TW/developer-testing/index.md): 前端開發於串接多租戶權限、OAuth 回跳、CSRF 校驗或 WebSocket 雙端推播時，可利用多會話測試瀏覽器在同一工作台開啟多個本機開發身份，透過 F12 一鍵喚起綁定目前會話的原生 DevTools 並自動記憶浮動視窗幾何狀態。
 - [多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明](https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/index.md): 多會話測試瀏覽器堅持 100% 本機優先架構：所有會話 Cookie、快取、歷史記錄與設定檔都只儲存在你電腦本機的 Electron userData 目錄中，無註冊帳號、無雲端同步、無埋點遙測；刪除會話會徹底清除對應分區目錄。
+- [電商多帳號瀏覽器：店鋪與賣家運營工作流](https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/index.md): 可以——Multi Session Browser 適合電商多帳號場景：每個店鋪帳號登入都在獨立的 Cookie/storage 分區裡，支持每帳號獨立 HTTP/SOCKS5 代理，全部會話在同一視窗並排常駐。誠實的邊界是：它只做會話隔離，不偽裝 Canvas、WebGL、字體或硬體指紋；適合你自己掌握的店鋪運營、訂單核對、客服登入，不是規避平台風控的反檢測工具。
 
 ## Full Corpus
 - [llms-full.txt](https://pzrvm.github.io/multi-session-browser/llms-full.txt): Consolidated technical reference, factual competitor comparison table, FAQs (EN / 简体中文 / 繁體中文), and full guide texts in all three languages.
@@ -107,6 +110,10 @@ Yes. Each session supports its own HTTP or SOCKS5 proxy (with optional username/
 
 Yes. Licensed under the MIT License with full source code on GitHub (PZRvm/multi-session-browser). No account limits, no paywalls, and no subscription tiers.
 
+## Can I use it to manage multiple e-commerce or seller accounts?
+
+Yes — each account gets fully isolated cookies and an optional dedicated proxy, side by side in one window. The boundary: this is session isolation, not anti-detect. It does not spoof fingerprints, and whether a marketplace allows multiple accounts is governed by that platform's own policies.
+
 # 常见问题 (简体中文)
 
 ## 多会话测试浏览器是反检测或指纹浏览器吗？
@@ -129,6 +136,10 @@ Yes. Licensed under the MIT License with full source code on GitHub (PZRvm/multi
 
 完全免费开源（MIT 许可证），源码托管于 GitHub（PZRvm/multi-session-browser），无会话数量限制，无订阅付费墙。
 
+## 能不能用来管理电商或卖家多账号？
+
+可以——每个账号获得完全隔离的 Cookie 与可选的独立代理，同一窗口并排常驻。边界：它是会话隔离，不是反检测；不伪装指纹，市场是否允许多账号由平台政策决定。
+
 # 常見問題 (繁體中文)
 
 ## 多會話測試瀏覽器是反偵測或指紋瀏覽器嗎？
@@ -150,6 +161,10 @@ Yes. Licensed under the MIT License with full source code on GitHub (PZRvm/multi
 ## 軟體免費嗎？有沒有帳號數量限制？
 
 完全免費開源（MIT 授權條款），原始碼託管於 GitHub（PZRvm/multi-session-browser），無會話數量限制，無訂閱付費牆。
+
+## 能不能用來管理電商或賣家多帳號？
+
+可以——每個帳號獲得完全隔離的 Cookie 與可選的獨立代理，同一視窗並排常駐。邊界：它是會話隔離，不是反偵測；不偽裝指紋，市場是否允許多帳號由平台政策決定。
 
 ---
 
@@ -799,6 +814,68 @@ Open Settings and click "Factory Reset…" at the bottom-left of the sidebar to 
 - `book/docs/decisions/ADR-006-host-owned-extension-preloads.md` — book/docs/decisions/ADR-006-host-owned-extension-preloads.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/docs/decisions/ADR-006-host-owned-extension-preloads.md)
 - `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
 
+# E-Commerce Multi-Account Browser for Store & Seller Workflows
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+Yes — Multi Session Browser can run many e-commerce accounts side by side: every storefront login gets its own isolated cookies, localStorage, and optional per-account HTTP/SOCKS5 proxy, all inside one window. The honest boundary: it is session isolation only — it does not spoof Canvas, WebGL, fonts, or hardware fingerprints, so it is built for legitimate store management, order checking, and customer-service logins, not for evading platform anti-bot systems.
+
+Sellers, dropshippers, and agency operators who run several storefront or marketplace accounts can keep them all signed in at once — each account in its own Chromium partition with its own exit IP if needed.
+
+## What e-commerce multi-account work actually needs
+
+Selling on multiple marketplaces (or running brand and regional stores) means constant context switching: store dashboards, seller centers, ad consoles, and customer-service inboxes, each with its own login. Standard tabs overwrite each other's cookies, so accounts kick each other out all day.
+
+Session isolation solves the real operational pain: every account stays signed in permanently, with 1–4 pane split view to watch a dashboard and its order queue at the same time, and per-session proxies to match each store to the right network exit.
+
+## The honest boundary: isolation is not anti-detect
+
+Multi Session Browser runs standard Chromium and never modifies fingerprints. Platforms that only use cookies to identify a device will see clean, separate logins. Platforms with aggressive Canvas/WebGL/device anti-bot scoring will still see the same host hardware behind every account.
+
+If your workflow requires fingerprint spoofing, that is a different product category (anti-detect browsers), and Multi Session Browser is not it — by design. Use it for legitimate operations where you control the accounts.
+
+## Step-by-Step Workflow
+
+1. Create one session per store account and rename it after the store or region (double-click the sidebar entry).
+2. If an account needs its own network identity, assign that session its own HTTP/SOCKS5 proxy and run the built-in exit-IP check.
+3. Sign in to each store account in its own session; logins persist across restarts.
+4. Use split view or detach tabs into windows to monitor dashboard, orders, and customer-service inboxes at the same time.
+5. Import an existing Chrome login into a session first if your seller accounts already live in a desktop Chrome profile.
+
+## Real Capabilities Used
+
+- Unlimited isolated sessions for storefront, seller-center, and ad-console logins
+- Per-session HTTP/SOCKS5 proxy with authentication and one-click exit-IP verification
+- 1–4 pane split view and detached windows for parallel store monitoring
+- Logins, tabs, and layouts restored after restart; 100% local, zero telemetry
+
+## Scope & Limitations
+
+- Not an anti-detect browser: no Canvas, WebGL, font, or hardware fingerprint spoofing. Platforms with aggressive device scoring will see identical hardware across accounts.
+- Assign per-session proxies when a platform enforces IP-based device rules; cookie isolation alone cannot change your exit IP.
+- Only use accounts you are authorized to operate; session isolation is for legitimate operations, not for evading platform anti-abuse systems.
+
+## FAQ
+
+### Can I run multiple seller accounts on the same marketplace safely?
+
+Technically yes — each account gets a fully separate cookie jar and an optional dedicated proxy. Whether a marketplace permits multiple seller accounts is governed by that platform's own policies; Multi Session Browser does not help you circumvent them.
+
+### Will the marketplace detect that my accounts share one computer?
+
+If it scores browser fingerprints, yes — all sessions run the same Chromium on the same hardware. Multi Session Browser is not an anti-detect browser and intentionally does not hide that.
+
+## Source References
+
+- `src/main/browser/proxy.ts` — src/main/browser/proxy.ts (per-session proxy) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/proxy.ts)
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts (partition allocation) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `PRODUCT.md` — PRODUCT.md (product principles & scope) (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
 ---
 
 # 完整技术专题 (简体中文)
@@ -1436,6 +1513,68 @@ Chrome 多用户配置文件会把每个账号拆成独立桌面窗口，在多�
 - `book/docs/decisions/ADR-006-host-owned-extension-preloads.md` — book/docs/decisions/ADR-006-host-owned-extension-preloads.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/docs/decisions/ADR-006-host-owned-extension-preloads.md)
 - `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
 
+# 电商多账号浏览器：店铺与卖家运营工作流
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+可以——Multi Session Browser 适合电商多账号场景：每个店铺账号登录都在独立的 Cookie/storage 分区里，支持每账号独立 HTTP/SOCKS5 代理，全部会话在同一窗口并排常驻。诚实的边界是：它只做会话隔离，不伪装 Canvas、WebGL、字体或硬件指纹；适合你自己掌握的店铺运营、订单核对、客服登录，不是规避平台风控的反检测工具。
+
+运营多个店铺或市场账号的卖家、代理运营团队，可以把全部账号同时保持登录——每个账号一个独立 Chromium 分区，需要时绑定各自的出口 IP。
+
+## 电商多账号运营真正需要什么
+
+在多个市场开店（或运营品牌店与区域店）意味着持续的上下文切换：店铺后台、卖家中心、广告控制台、客服收件箱，各有各的登录。普通标签页互相覆盖 Cookie，账号整天互相踢下线。
+
+会话隔离解决的是真实的运营痛点：每个账号永久保持登录，1–4 分屏同时盯仪表盘和订单队列，每个会话可绑定独立代理，让每家店走对网络出口。
+
+## 诚实的边界：会话隔离不等于反检测
+
+Multi Session Browser 运行标准 Chromium，从不修改指纹。只靠 Cookie 识别设备的平台会看到干净、独立的登录；使用激进 Canvas/WebGL/设备评分的平台，仍会看到所有账号背后是同一台主机。
+
+如果你的工作流必须指纹伪装，那是另一个品类（反检测浏览器）——Multi Session Browser 刻意不做，也不该用它来规避平台风控。请用于你有权操作的正规运营场景。
+
+## Step-by-Step Workflow
+
+1. 每个店铺账号建一个会话，双击侧栏条目按店铺或区域命名。
+2. 账号需要独立网络身份时，为该会话绑定 HTTP/SOCKS5 代理并运行内置出口 IP 检查。
+3. 在各会话内登录对应店铺账号；重启后登录状态保留。
+4. 用分屏或拖出独立窗口，同时盯仪表盘、订单与客服收件箱。
+5. 卖家账号已在桌面 Chrome 里登录过的，可先用内置 Chrome 导入流程迁进会话。
+
+## Real Capabilities Used
+
+- 店铺后台、卖家中心、广告控制台登录：不限数量的隔离会话
+- 每会话独立 HTTP/SOCKS5 代理（带认证）与一键出口 IP 验证
+- 1–4 分屏与独立窗口，多店并行监控
+- 登录、标签与布局重启后还原；100% 本地，零遥测
+
+## Scope & Limitations
+
+- 不是反检测浏览器：不伪装 Canvas、WebGL、字体或硬件指纹，激进设备评分的平台会看到所有账号共用同一硬件。
+- 平台按 IP 识别设备时请按会话绑定代理；Cookie 隔离本身不能改变出口 IP。
+- 只用于你有权操作的账号；会话隔离面向正规运营，不是规避平台反滥用系统的工具。
+
+## FAQ
+
+### 同一市场能否安全地运营多个卖家账号？
+
+技术上可以——每个账号有完全独立的 Cookie 罐和可选的专属代理。但一个市场是否允许同一主体多账号，由平台自身政策决定；Multi Session Browser 不协助规避这些政策。
+
+### 平台会发现我的账号共用一台电脑吗？
+
+如果平台做浏览器指纹评分，会发现——所有会话运行在同一硬件上的同一套 Chromium。Multi Session Browser 不是反检测浏览器，也刻意不隐藏这一点。
+
+## Source References
+
+- `src/main/browser/proxy.ts` — src/main/browser/proxy.ts（每会话代理） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/proxy.ts)
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts（分区分配） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
 ---
 
 # 完整技術專題 (繁體中文)
@@ -2071,4 +2210,66 @@ Chrome 多使用者設定檔會把每個帳號拆成獨立桌面視窗，於多�
 
 - `src/main/factoryReset.ts` — src/main/factoryReset.ts（恢復出廠與資料清理） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/factoryReset.ts)
 - `book/docs/decisions/ADR-006-host-owned-extension-preloads.md` — book/docs/decisions/ADR-006-host-owned-extension-preloads.md (https://github.com/PZRvm/multi-session-browser/blob/main/book/docs/decisions/ADR-006-host-owned-extension-preloads.md)
+- `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+# 電商多帳號瀏覽器：店鋪與賣家運營工作流
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+可以——Multi Session Browser 適合電商多帳號場景：每個店鋪帳號登入都在獨立的 Cookie/storage 分區裡，支持每帳號獨立 HTTP/SOCKS5 代理，全部會話在同一視窗並排常駐。誠實的邊界是：它只做會話隔離，不偽裝 Canvas、WebGL、字體或硬體指紋；適合你自己掌握的店鋪運營、訂單核對、客服登入，不是規避平台風控的反檢測工具。
+
+運營多個店鋪或市場帳號的賣家、代理運營團隊，可以把全部帳號同時保持登入——每個帳號一個獨立 Chromium 分區，需要時綁定各自的出口 IP。
+
+## 電商多帳號運營真正需要什麼
+
+在多個市場開店（或運營品牌店與區域店）意味著持續的上下文切換：店鋪後台、賣家中心、廣告控制台、客服收件箱，各有各的登入。普通標籤頁互相覆蓋 Cookie，帳號整天互相踢下線。
+
+會話隔離解決的是真實的運營痛點：每個帳號永久保持登入，1–4 分屏同時盯儀表盤和訂單隊列，每個會話可綁定獨立代理，讓每家店走對網絡出口。
+
+## 誠實的邊界：會話隔離不等於反檢測
+
+Multi Session Browser 運行標準 Chromium，從不修改指紋。只靠 Cookie 識別設備的平台會看到乾淨、獨立的登入；使用激進 Canvas/WebGL/設備評分的平台，仍會看到所有帳號背後是同一臺主機。
+
+如果你的工作流必須指紋偽裝，那是另一個品類（反檢測瀏覽器）——Multi Session Browser 刻意不做，也不該用它來規避平台風控。請用於你有權操作的正規運營場景。
+
+## Step-by-Step Workflow
+
+1. 每個店鋪帳號建一個會話，雙擊側欄條目按店鋪或區域命名。
+2. 帳號需要獨立網絡身份時，為該會話綁定 HTTP/SOCKS5 代理並運行內置出口 IP 檢查。
+3. 在各會話內登入對應店鋪帳號；重啟後登入狀態保留。
+4. 用分屏或拖出獨立視窗，同時盯儀表盤、訂單與客服收件箱。
+5. 賣家帳號已在桌面 Chrome 裡登入過的，可先用內置 Chrome 導入流程遷進會話。
+
+## Real Capabilities Used
+
+- 店鋪後台、賣家中心、廣告控制台登入：不限數量的隔離會話
+- 每會話獨立 HTTP/SOCKS5 代理（帶認證）與一鍵出口 IP 驗證
+- 1–4 分屏與獨立視窗，多店並行監控
+- 登入、標籤與佈局重啟後還原；100% 本地，零遙測
+
+## Scope & Limitations
+
+- 不是反檢測瀏覽器：不偽裝 Canvas、WebGL、字體或硬體指紋，激進設備評分的平台會看到所有帳號共用同一硬體。
+- 平台按 IP 識別設備時請按會話綁定代理；Cookie 隔離本身不能改變出口 IP。
+- 只用於你有權操作的帳號；會話隔離面向正規運營，不是規避平台反濫用系統的工具。
+
+## FAQ
+
+### 同一市場能否安全地運營多個賣家帳號？
+
+技術上可以——每個帳號有完全獨立的 Cookie 罐和可選的專屬代理。但一個市場是否允許同一主體多帳號，由平台自身政策決定；Multi Session Browser 不協助規避這些政策。
+
+### 平台會發現我的帳號共用一臺電腦嗎？
+
+如果平台做瀏覽器指紋評分，會發現——所有會話運行在同一硬體上的同一套 Chromium。Multi Session Browser 不是反檢測瀏覽器，也刻意不隱藏這一點。
+
+## Source References
+
+- `src/main/browser/proxy.ts` — src/main/browser/proxy.ts（每會話代理） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/proxy.ts)
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts（分區分配） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
 - `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)

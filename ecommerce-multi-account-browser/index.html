@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>E-Commerce Multi-Account Browser — Isolated Sessions, Not Anti-Detect</title>
+  <meta name="description" content="Run multiple marketplace or store accounts side by side with fully isolated cookies and per-account proxies. Honest scope: session isolation only, no fingerprint spoofing." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+  <link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/" />
+  <link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Multi Session Browser" />
+  <meta property="og:title" content="E-Commerce Multi-Account Browser — Isolated Sessions, Not Anti-Detect" />
+  <meta property="og:description" content="Run multiple marketplace or store accounts side by side with fully isolated cookies and per-account proxies. Honest scope: session isolation only, no fingerprint spoofing." />
+  <meta property="og:url" content="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="E-Commerce Multi-Account Browser — Isolated Sessions, Not Anti-Detect" />
+  <meta name="twitter:description" content="Run multiple marketplace or store accounts side by side with fully isolated cookies and per-account proxies. Honest scope: session isolation only, no fingerprint spoofing." />
+  <meta name="twitter:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/multi-session-browser/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/multi-session-browser/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/multi-session-browser/styles.css" />
+  <script>
+    (function () {
+      try {
+        document.documentElement.classList.add('js');
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"E-Commerce Multi-Account Browser for Store & Seller Workflows","description":"Run multiple marketplace or store accounts side by side with fully isolated cookies and per-account proxies. Honest scope: session isolation only, no fingerprint spoofing.","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"en","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pzrvm.github.io/multi-session-browser/"},{"@type":"ListItem","position":2,"name":"Technical Guides","item":"https://pzrvm.github.io/multi-session-browser/guides/"},{"@type":"ListItem","position":3,"name":"E-Commerce Multi-Account Browser for Store & Seller Workflows","item":"https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I run multiple seller accounts on the same marketplace safely?","acceptedAnswer":{"@type":"Answer","text":"Technically yes — each account gets a fully separate cookie jar and an optional dedicated proxy. Whether a marketplace permits multiple seller accounts is governed by that platform's own policies; Multi Session Browser does not help you circumvent them."}},{"@type":"Question","name":"Will the marketplace detect that my accounts share one computer?","acceptedAnswer":{"@type":"Answer","text":"If it scores browser fingerprints, yes — all sessions run the same Chromium on the same hardware. Multi Session Browser is not an anti-detect browser and intentionally does not hide that."}}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>
+  <a class="sr" href="#main">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
+      <a class="brand" href="/multi-session-browser/">
+        <img src="/multi-session-browser/assets/logo-transparent.png" alt="Multi Session Browser logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav-link" href="/multi-session-browser/">Overview</a><a class="site-nav-link" href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a><a class="site-nav-link" href="/multi-session-browser/download/">Download</a><a class="site-nav-link" href="/multi-session-browser/changelog/">Changelog</a>
+      </nav>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+        <option value="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" lang="en" selected>English</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/" lang="zh-CN">简体中文</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/" lang="zh-TW">繁體中文</option>
+        </select>
+        <noscript><div class="lang-links"><a href="https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/" hreflang="en">EN</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/" hreflang="zh-CN">简中</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/" hreflang="zh-TW">繁中</a></div></noscript>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    
+  <article class="sec sec-page">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="/multi-session-browser/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/multi-session-browser/guides/">Technical Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>E-Commerce Multi-Account Browser for Store &amp; Seller Workflows</span>
+      </nav>
+
+      <div class="page-head">
+        <p class="eyebrow">Technical Guides · 012</p>
+        <h1 class="h2">E-Commerce Multi-Account Browser for Store &amp; Seller Workflows</h1>
+        <p class="article-meta-line mono">Updated: 2026-12-19 · <a href="/multi-session-browser/ecommerce-multi-account-browser/index.md">Read raw Markdown</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">Open source on GitHub <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="lead lead-left">Yes — Multi Session Browser can run many e-commerce accounts side by side: every storefront login gets its own isolated cookies, localStorage, and optional per-account HTTP/SOCKS5 proxy, all inside one window. The honest boundary: it is session isolation only — it does not spoof Canvas, WebGL, fonts, or hardware fingerprints, so it is built for legitimate store management, order checking, and customer-service logins, not for evading platform anti-bot systems.</p>
+      </div>
+
+      <div class="article-body">
+        <p>Sellers, dropshippers, and agency operators who run several storefront or marketplace accounts can keep them all signed in at once — each account in its own Chromium partition with its own exit IP if needed.</p>
+
+        <figure class="article-figure">
+          <div class="shot"><img src="/multi-session-browser/assets/demo/reviewer-session.en-US.webp" alt="Multiple isolated store-account sessions running side by side in Multi Session Browser" width="1120" height="680" loading="lazy" /></div>
+          <figcaption class="shot-cap">Each marketplace account lives in its own partition — logins never overwrite each other.</figcaption>
+        </figure>
+
+        <h2>What e-commerce multi-account work actually needs</h2>
+        <p>Selling on multiple marketplaces (or running brand and regional stores) means constant context switching: store dashboards, seller centers, ad consoles, and customer-service inboxes, each with its own login. Standard tabs overwrite each other&#39;s cookies, so accounts kick each other out all day.</p>
+        <p>Session isolation solves the real operational pain: every account stays signed in permanently, with 1–4 pane split view to watch a dashboard and its order queue at the same time, and per-session proxies to match each store to the right network exit.</p>
+        <h2>The honest boundary: isolation is not anti-detect</h2>
+        <p>Multi Session Browser runs standard Chromium and never modifies fingerprints. Platforms that only use cookies to identify a device will see clean, separate logins. Platforms with aggressive Canvas/WebGL/device anti-bot scoring will still see the same host hardware behind every account.</p>
+        <p>If your workflow requires fingerprint spoofing, that is a different product category (anti-detect browsers), and Multi Session Browser is not it — by design. Use it for legitimate operations where you control the accounts.</p>
+
+        <h2>Step-by-step workflow</h2>
+        <ol class="steps">
+          <li>Create one session per store account and rename it after the store or region (double-click the sidebar entry).</li>
+          <li>If an account needs its own network identity, assign that session its own HTTP/SOCKS5 proxy and run the built-in exit-IP check.</li>
+          <li>Sign in to each store account in its own session; logins persist across restarts.</li>
+          <li>Use split view or detach tabs into windows to monitor dashboard, orders, and customer-service inboxes at the same time.</li>
+          <li>Import an existing Chrome login into a session first if your seller accounts already live in a desktop Chrome profile.</li>
+        </ol>
+
+        <h2>Real capabilities used</h2>
+        <ul class="notes">
+          <li>Unlimited isolated sessions for storefront, seller-center, and ad-console logins</li>
+          <li>Per-session HTTP/SOCKS5 proxy with authentication and one-click exit-IP verification</li>
+          <li>1–4 pane split view and detached windows for parallel store monitoring</li>
+          <li>Logins, tabs, and layouts restored after restart; 100% local, zero telemetry</li>
+        </ul>
+
+        <h2>Scope &amp; honest limitations</h2>
+        <ul class="notes">
+          <li>Not an anti-detect browser: no Canvas, WebGL, font, or hardware fingerprint spoofing. Platforms with aggressive device scoring will see identical hardware across accounts.</li>
+          <li>Assign per-session proxies when a platform enforces IP-based device rules; cookie isolation alone cannot change your exit IP.</li>
+          <li>Only use accounts you are authorized to operate; session isolation is for legitimate operations, not for evading platform anti-abuse systems.</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+          <summary>Can I run multiple seller accounts on the same marketplace safely?</summary>
+          <div class="faq-answer">Technically yes — each account gets a fully separate cookie jar and an optional dedicated proxy. Whether a marketplace permits multiple seller accounts is governed by that platform&#39;s own policies; Multi Session Browser does not help you circumvent them.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Will the marketplace detect that my accounts share one computer?</summary>
+          <div class="faq-answer">If it scores browser fingerprints, yes — all sessions run the same Chromium on the same hardware. Multi Session Browser is not an anti-detect browser and intentionally does not hide that.</div>
+        </details>
+        </div>
+
+        <h2>Source code &amp; documentation references</h2>
+        <ul class="refs">
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/proxy.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/proxy.ts</code></a> — src/main/browser/proxy.ts (per-session proxy)</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/registry.ts</code></a> — src/main/browser/registry.ts (partition allocation)</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md" target="_blank" rel="noopener noreferrer"><code>PRODUCT.md</code></a> — PRODUCT.md (product principles &amp; scope)</li>
+        </ul>
+        
+        <h2>Related technical guides</h2>
+        <ul>
+          <li><a href="/multi-session-browser/multi-account-browser/">How to Log Into Multiple Accounts on the Same Website Simultaneously</a> — Step-by-step guide to staying signed into multiple accounts on the same website at the same time without kicking accounts out or clearing cookies.</li>
+          <li><a href="/multi-session-browser/sessionbox-alternative/">Multi Session Browser: A Free, Open-Source Alternative to SessionBox</a> — Compare Multi Session Browser vs SessionBox (One): MIT open source, unlimited local sessions, no monthly subscription, Chromium partition isolation, and F12 DevTools.</li>
+          <li><a href="/multi-session-browser/privacy-and-data-isolation/">Local-First Data Storage, Privacy &amp; Security Boundaries</a> — Transparent breakdown of how Multi Session Browser stores sessions, cookies, proxies, and history locally on disk—with zero telemetry and clear security boundaries.</li>
+        </ul>
+
+        <div class="guide-cta">
+          <strong>Try this workflow locally</strong>
+          <p>Download Multi Session Browser v1.3.7 (MIT open source) for macOS or Windows.</p>
+          <div class="hero-cta">
+            <a class="btn btn-sm" href="/multi-session-browser/download/">Get the latest release</a>
+            <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        <a href="/multi-session-browser/">Overview</a>
+        <a href="/multi-session-browser/guides/">Technical Guides</a>
+        <a href="/multi-session-browser/download/">Download (v1.3.7)</a>
+        <a href="/multi-session-browser/changelog/">Changelog</a>
+        <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        <a href="/multi-session-browser/llms.txt">llms.txt (AI Index)</a>
+        <a href="/multi-session-browser/llms-full.txt">llms-full.txt (Full Corpus)</a>
+        <a href="/multi-session-browser/sitemap.xml">sitemap.xml</a>
+        </nav>
+      </div>
+      <p class="footer-note">Open source under the MIT License. Not an anti-detect browser: accounts are isolated for testing and debugging.</p>
+      <p class="footer-note footer-note-2">Multi Session Browser · multi-session-browser · Multi Session Browser</p>
+    </div>
+  </footer>
+    <script src="/multi-session-browser/vendor/gsap.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/multi-session-browser/app.js" defer></script>
+</body>
+</html>
