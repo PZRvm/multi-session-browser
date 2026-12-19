@@ -100,6 +100,7 @@
 - [SessionBox 的免费开源替代方案对比](https://pzrvm.github.io/multi-session-browser/zh-CN/sessionbox-alternative/)
 - [Firefox Containers 的 Chromium 替代方案](https://pzrvm.github.io/multi-session-browser/zh-CN/firefox-containers-alternative/)
 - [本地数据存储与隐私安全边界说明](https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/)
+[电商多账号浏览器 — 会话隔离，不做指纹伪装](https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/)
 
 ## 快捷键
 
@@ -155,6 +156,11 @@ src/
 <details>
 <summary><b>它是反检测或指纹浏览器吗？</b></summary>
 不是。本项目聚焦软件测试与研发调试，仅隔离 Cookie、站点存储、缓存与可选代理，不会篡改 Canvas、WebGL 或硬件指纹。
+</details>
+
+<details>
+<summary><b>能不能用来管理电商或卖家多账号？</b></summary>
+可以——每个账号完全隔离 Cookie 并可绑定独立代理，同一窗口并排常驻。它是会话隔离，不是反检测：不伪装指纹；市场是否允许多账号由各平台政策决定。
 </details>
 
 <details>

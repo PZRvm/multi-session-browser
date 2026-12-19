@@ -100,6 +100,7 @@ A typical day of multi-role testing: sign in to account A, and account B gets ki
 - [Free, Open-Source SessionBox Alternative](https://pzrvm.github.io/multi-session-browser/sessionbox-alternative/)
 - [Chromium Alternative to Firefox Multi-Account Containers](https://pzrvm.github.io/multi-session-browser/firefox-containers-alternative/)
 - [Local-First Privacy & Data Storage Boundaries](https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/)
+[E-Commerce Multi-Account Browser — Session Isolation, Not Anti-Detect](https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/)
 
 ## Shortcuts
 
@@ -155,6 +156,11 @@ Isolation is built on Electron's native `session.fromPartition('persist:sess-<id
 <details>
 <summary><b>Is Multi Session Browser an anti-detect / fingerprint browser?</b></summary>
 No. It isolates cookies, storage, and optional per-session proxies for QA testing and development, and intentionally leaves browser/hardware fingerprints unmodified.
+</details>
+
+<details>
+<summary><b>Can I use it to manage multiple e-commerce or seller accounts?</b></summary>
+Yes — fully isolated cookies plus an optional dedicated proxy per account, side by side in one window. It is session isolation, not anti-detect: no fingerprint spoofing, and marketplace multi-account rules follow each platform's own policies.
 </details>
 
 <details>

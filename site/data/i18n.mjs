@@ -151,6 +151,10 @@ export const SITE_COPY = {
           {
             q: 'Is it completely free and open source?',
             a: 'Yes. Licensed under the MIT License with full source code on GitHub (PZRvm/multi-session-browser). No account limits, no paywalls, and no subscription tiers.'
+          },
+          {
+            q: 'Can I use it to manage multiple e-commerce or seller accounts?',
+            a: 'Yes — each account gets fully isolated cookies and an optional dedicated proxy, side by side in one window. The boundary: this is session isolation, not anti-detect. It does not spoof fingerprints, and whether a marketplace allows multiple accounts is governed by that platform\'s own policies.'
           }
         ]
       },
@@ -177,7 +181,7 @@ export const SITE_COPY = {
     },
     guidesPage: {
       seoTitle: 'Technical Guides — Session Isolation, Multi-Account QA & DevTools',
-      metaDescription: '11 practical technical guides on multi-session browsers, cookie isolation, RBAC multi-role testing, SessionBox & Firefox Containers alternatives, and local-first privacy.',
+      metaDescription: '12 practical technical guides on multi-session browsers, cookie isolation, RBAC multi-role testing, SessionBox & Firefox Containers alternatives, and local-first privacy.',
       h1: 'Technical Guides & Architecture',
       lead: 'Practical engineering guides for QA engineers, web developers, and multi-account testers. Every page also ships a raw Markdown version (index.md).'
     },
@@ -321,6 +325,10 @@ export const SITE_COPY = {
           {
             q: '软件免费吗？有没有账号数量限制？',
             a: '完全免费开源（MIT 许可证），源码托管于 GitHub（PZRvm/multi-session-browser），无会话数量限制，无订阅付费墙。'
+          },
+          {
+            q: '能不能用来管理电商或卖家多账号？',
+            a: '可以——每个账号获得完全隔离的 Cookie 与可选的独立代理，同一窗口并排常驻。边界：它是会话隔离，不是反检测；不伪装指纹，市场是否允许多账号由平台政策决定。'
           }
         ]
       },
@@ -347,7 +355,7 @@ export const SITE_COPY = {
     },
     guidesPage: {
       seoTitle: '技术专题 — 多会话浏览器、Cookie 隔离与多角色软件测试实践',
-      metaDescription: '11 篇深度技术专题：多会话浏览器原理、Cookie 与 localStorage 隔离、多角色测试、SessionBox 与 Firefox Containers 替代方案及本地隐私架构。',
+      metaDescription: '12 篇深度技术专题：多会话浏览器原理、Cookie 与 localStorage 隔离、多角色测试、SessionBox 与 Firefox Containers 替代方案及本地隐私架构。',
       h1: '技术专题与使用指南',
       lead: '聚焦多账号隔离、软件测试工作流与前端调试实战。每篇专题均提供静态 HTML 与对应 Markdown 原文（index.md）。'
     },
@@ -491,6 +499,10 @@ export const SITE_COPY = {
           {
             q: '軟體免費嗎？有沒有帳號數量限制？',
             a: '完全免費開源（MIT 授權條款），原始碼託管於 GitHub（PZRvm/multi-session-browser），無會話數量限制，無訂閱付費牆。'
+          },
+          {
+            q: '能不能用來管理電商或賣家多帳號？',
+            a: '可以——每個帳號獲得完全隔離的 Cookie 與可選的獨立代理，同一視窗並排常駐。邊界：它是會話隔離，不是反偵測；不偽裝指紋，市場是否允許多帳號由平台政策決定。'
           }
         ]
       }
@@ -517,7 +529,7 @@ export const SITE_COPY = {
     },
     guidesPage: {
       seoTitle: '技術專題 — 多會話瀏覽器、Cookie 隔離與多角色軟體測試實踐',
-      metaDescription: '11 篇深度技術專題：多會話瀏覽器原理、Cookie 與 localStorage 隔離、多角色測試、SessionBox 與 Firefox Containers 替代方案及本機隱私架構。',
+      metaDescription: '12 篇深度技術專題：多會話瀏覽器原理、Cookie 與 localStorage 隔離、多角色測試、SessionBox 與 Firefox Containers 替代方案及本機隱私架構。',
       h1: '技術專題與使用指南',
       lead: '聚焦多帳號隔離、軟體測試工作流與前端除錯實戰。每篇專題均提供靜態 HTML 與對應 Markdown 原文（index.md）。'
     },
