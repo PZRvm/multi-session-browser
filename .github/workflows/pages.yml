@@ -34,6 +34,7 @@ jobs:
           node site/build.mjs
           node site/verify-seo.mjs
       - name: 发布 site/dist 至 gh-pages 分支
+        id: publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -51,6 +52,12 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "📖 docs (site): 自动更新 GitHub Pages 静态官网"
             git push origin HEAD:gh-pages
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           else
             echo "官网构建产物无变化，跳过推送 gh-pages。"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: 通知 IndexNow
+        if: steps.publish.outputs.pushed == 'true'
+        run: node site/ping-indexnow.mjs
