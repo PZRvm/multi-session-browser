@@ -1154,7 +1154,8 @@ a {
   margin: 36px 0 0;
 }
 
-.dl-foot h3 {
+.dl-foot h3,
+.dl-foot h2 {
   margin: 0 0 12px;
   font-size: 16px;
   font-weight: 700;
@@ -1714,7 +1715,8 @@ a {
   background: var(--paper);
 }
 
-.cap-row-link:hover .cap-main h3 {
+.cap-row-link:hover .cap-main h3,
+.cap-row-link:hover .cap-main h2 {
   color: #0066cc;
 }
 
@@ -1741,7 +1743,8 @@ a {
   border-top: 1px solid var(--line);
 }
 
-.guides-start h3 {
+.guides-start h3,
+.guides-start h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
@@ -2025,13 +2028,9 @@ a {
   min-width: 150px;
 }
 
+/* 产品所在行只用浅底和首列粗体强调，不加侧边色条 */
 .row-highlight td {
   background: var(--paper);
-}
-
-.row-highlight td:first-child {
-  background: var(--paper);
-  border-inline-start: 3px solid var(--ink);
 }
 
 /* ---------- 专题文章页 ---------- */
@@ -2233,4 +2232,23 @@ a {
 
 .lang-links a:hover {
   color: var(--ink);
+}
+
+/* ---------- 矮桌面视口（小尺寸笔记本的浏览器窗口）----------
+   字格行高不足时，窗口下移并缩小，窗口顶栏不再压到巨字上；
+   1440×900 等常规高度的定稿比例不变 */
+
+@media (min-width: 1024px) and (max-height: 760px) {
+  .cell-win,
+  .cell-b .cell-win {
+    top: 66%;
+  }
+
+  .cell-d .cell-win {
+    top: 70%;
+  }
+
+  .cell-win .msbwin {
+    font-size: 12px;
+  }
 }
