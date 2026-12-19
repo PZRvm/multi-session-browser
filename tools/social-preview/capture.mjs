@@ -3,6 +3,7 @@
    预览图就是官网首页的首屏本身：三语首页在 1280×640 视口下的真实渲染，
    以 2 倍像素密度截取后缩回 1280×640。不另画卡片，预览图不会和官网脱节。
    产物同时写入 site/public/og/（线上引用）与 .github/assets/social-preview/（仓库素材）。 */
+/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { createServer } from 'node:http'
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -109,7 +110,8 @@ async function capturePage(win, url) {
 }
 
 // Electron 的 ESM 入口要等本模块求值结束才发 ready，所以不能用顶层 await 等 whenReady
-app.whenReady()
+app
+  .whenReady()
   .then(async () => {
     const server = await startServer()
     const win = new BrowserWindow({
