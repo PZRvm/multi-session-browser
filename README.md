@@ -10,7 +10,7 @@
 
 An open-source, local-first desktop multi-session browser (`multi-session-browser` / 多会话浏览器) for QA engineers and web developers. Test Admin, Reviewer, and Customer accounts on the same site simultaneously—each session isolates its own cookies, localStorage, IndexedDB, cache, and proxy.
 
-[Official Website](https://pzrvm.github.io/multi-session-browser/) · [Technical Guides](https://pzrvm.github.io/multi-session-browser/guides/) · [Download v1.3.2](https://github.com/PZRvm/multi-session-browser/releases/latest) · [Changelog](https://pzrvm.github.io/multi-session-browser/changelog/)
+[Official Website](https://pzrvm.github.io/multi-session-browser/) · [Technical Guides](https://pzrvm.github.io/multi-session-browser/guides/) · [Download v1.3.7](https://github.com/PZRvm/multi-session-browser/releases/latest) · [Changelog](https://pzrvm.github.io/multi-session-browser/changelog/)
 
 ![platform](.github/assets/badges/platform.svg)
 ![Electron](.github/assets/badges/electron.svg)
@@ -32,16 +32,16 @@ Sign in as Admin and Reviewer on the same test site. Switch sessions in the side
 
 ![Switching between two isolated sessions that keep Admin and Reviewer signed in independently](.github/assets/session-switching.en-US.gif)
 
-## Direct Downloads (v1.3.2)
+## Direct Downloads (v1.3.7)
 
 | Platform | Architecture & Format | Direct Download | Notes |
 | :--- | :--- | :--- | :--- |
-| **macOS (Apple Silicon)** | arm64 `.dmg` | [multi-session-browser-1.3.2-mac-arm64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-arm64.dmg) | Ad-hoc signed; Sparkle EdDSA updates |
-| **macOS (Intel)** | x64 `.dmg` | [multi-session-browser-1.3.2-mac-x64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-mac-x64.dmg) | Ad-hoc signed; Sparkle EdDSA updates |
-| **Windows** | x64 NSIS `.exe` | [multi-session-browser-1.3.2-win-x64-setup.exe](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/multi-session-browser-1.3.2-win-x64-setup.exe) | Unsigned installer; `electron-updater` |
-| **Checksums** | SHA-256 | [SHA256SUMS.txt](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.2/SHA256SUMS.txt) | Verify download integrity |
+| **macOS (Apple Silicon)** | arm64 `.dmg` | [multi-session-browser-1.3.7-mac-arm64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-arm64.dmg) | Ad-hoc signed; Sparkle EdDSA updates |
+| **macOS (Intel)** | x64 `.dmg` | [multi-session-browser-1.3.7-mac-x64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-x64.dmg) | Ad-hoc signed; Sparkle EdDSA updates |
+| **Windows** | x64 NSIS `.exe` | [multi-session-browser-1.3.7-win-x64-setup.exe](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-win-x64-setup.exe) | Unsigned installer; `electron-updater` |
+| **Checksums** | SHA-256 | [SHA256SUMS.txt](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/SHA256SUMS.txt) | Verify download integrity |
 
-> **Linux users**: Prebuilt Linux installers are not included in v1.3.2; run `npm run build:linux` from source with Node.js >= 22.12.
+> **Linux users**: Prebuilt Linux installers are not included in v1.3.7; run `npm run build:linux` from source with Node.js >= 22.12.
 > **macOS Gatekeeper note**: Builds are ad-hoc signed without Apple notarization, so first launch may require right-click Open or System Settings approval.
 
 ## Why you need it
