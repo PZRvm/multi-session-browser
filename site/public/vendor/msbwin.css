@@ -1,0 +1,485 @@
+/* msbwin —— 「多会话测试浏览器」真实应用窗口的静态还原（供官网设计稿嵌入）
+   接口：<div class="msbwin-slot" data-window="main|independent" data-session="admin|reviewer|new" data-size="lg|md|sm"></div>
+   页面需先引入 Wren 的样式与脚本（../wren/wren.css + wren.js），窗口网页区会挂一个 wren-slot。
+   尺寸全部用 em，靠根字号整体缩放（lg 14px / md 13px / sm 12px，对应真实应用 1:1 量得的 px / 14）。
+   类名一律 mw- 前缀并限定在 .msbwin 之内；窗口自己不裁切、不定位，交给页面容器。
+   语言跟随 <html lang>，切换时改 lang 再派发 window 事件 msb:lang。 */
+
+.msbwin {
+  /* ── Token（取自真实应用 src/shared/themeSystems.ts 亮色态 + 运行时 computed style）── */
+  --mw-win: rgba(228, 231, 237, 0.76);        /* 窗体毛玻璃染色（macOS vibrancy under-window） */
+  --mw-bar: #f5f5f7;                          /* 工具栏 / 激活标签实色 */
+  --mw-content: #ffffff;                      /* 网页面 */
+  --mw-label: rgba(0, 0, 0, 0.85);            /* 主文字 */
+  --mw-label-2: rgba(0, 0, 0, 0.5);           /* 次级图标 */
+  --mw-text-2: rgba(0, 0, 0, 0.6);            /* 次级小字（比真实 .5 加深一档，过 4.5:1 可读性线） */
+  --mw-label-3: rgba(0, 0, 0, 0.26);          /* 占位文字 */
+  --mw-label-4: rgba(0, 0, 0, 0.14);          /* 禁用 */
+  --mw-sel: rgba(0, 0, 0, 0.08);              /* 选中行底 */
+  --mw-field: rgba(0, 0, 0, 0.05);            /* 地址栏 / 选择器内嵌底 */
+  --mw-tab-sep: rgba(0, 0, 0, 0.18);          /* 未选中标签间隔线 */
+  --mw-win-edge: rgba(0, 0, 0, 0.22);         /* 窗缘发丝线 */
+  --mw-web-h: auto;                           /* 页面可覆盖网页区高度 */
+  --mw-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+
+  position: relative;
+  display: block;
+  font-family: var(--mw-font);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--mw-label);
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.msbwin[data-size='lg'] { font-size: 14px }
+.msbwin[data-size='md'] { font-size: 13px }
+.msbwin[data-size='sm'] { font-size: 12px }
+
+/* ═══ 窗壳 ═══ */
+
+.mw-chrome {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: 0.7143em;
+  background: var(--mw-win);
+  outline: 0.0357em solid var(--mw-win-edge);
+}
+
+/* 窗体投影挂在组件根上的 filter（跟随圆角轮廓；不占用 box-shadow，避免
+   与面板、内部卡片叠成「框里套框」的分组观感） */
+.msbwin {
+  filter: drop-shadow(0 1.7143em 3.4286em rgba(0, 0, 0, 0.16)) drop-shadow(0 0.2857em 0.8571em rgba(0, 0, 0, 0.07));
+}
+
+/* 红绿灯：trafficLightPosition {x:14, y:14}，12px 灯、20px 间距（macOS 原生） */
+.mw-lights {
+  position: absolute;
+  z-index: 9;
+  top: 1em;
+  left: 1em;
+  display: flex;
+  gap: 0.5714em;
+}
+
+.mw-lights i {
+  width: 0.8571em;
+  height: 0.8571em;
+  border-radius: 50%;
+}
+
+.mw-lights i:nth-child(1) { background: #ff5f57 }
+.mw-lights i:nth-child(2) { background: #febc2e }
+.mw-lights i:nth-child(3) { background: #28c840 }
+
+/* ═══ 安静侧栏（仅主窗口） ═══ */
+
+.mw-sidebar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 17.1429em;
+}
+
+/* 侧栏顶行：红绿灯占位（5em）后右对齐后退 / 前进 / 扩展三个图标钮 */
+.mw-sb-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 2.8571em;
+  padding: 0 0.5714em;
+}
+
+.mw-sb-top::before {
+  content: '';
+  flex: none;
+  width: 5em;
+  height: 100%;
+}
+
+.mw-sb-actions {
+  display: flex;
+  gap: 0.1429em;
+  margin-left: auto;
+}
+
+/* 侧栏图标钮 26×24（扩展钮图标 16，导航钮图标 14） */
+.mw-sb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8571em;
+  height: 1.7143em;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4286em;
+  background: transparent;
+  color: var(--mw-label-2);
+}
+
+.mw-sb-btn svg { width: 1em; height: 1em }
+.mw-sb-btn.mw-ext-btn svg { width: 1.1429em; height: 1.1429em }
+.mw-sb-btn.mw-is-off { color: var(--mw-label-4) }
+
+/* 工作区选择器（--ctrl 安静行） */
+.mw-sb-head { flex: none; padding: 0.5em 0.7143em 0.6429em }
+
+.mw-ws {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  height: 2em;
+  padding: 0 0.6429em;
+  border: 0;
+  border-radius: 0.5em;
+  background: var(--mw-field);
+  color: var(--mw-label);
+  font-size: 0.9286em;
+  font-weight: 500;
+  font-family: inherit;
+}
+
+.mw-ws > svg:first-child { flex: none; width: 1em; height: 1em; color: var(--mw-label-2) }
+
+.mw-ws-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mw-ws-caret { flex: none; width: 0.8571em; height: 0.8571em; color: var(--mw-label-3) }
+
+/* 会话列表 */
+.mw-sb-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 0.7143em;
+  overflow: hidden;
+}
+
+.mw-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.0714em;
+  height: 3em;
+  margin-bottom: 0.4286em;
+  padding: 0 0.7143em;
+  border-radius: 0.5714em;
+}
+
+.mw-row-on { background: var(--mw-sel) }
+
+.mw-row-name {
+  overflow: hidden;
+  font-size: 1em;
+  line-height: 1.5em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--mw-label);
+}
+
+.mw-row-sub {
+  display: flex;
+  align-items: center;
+  font-size: max(11px, 0.7857em);
+  line-height: 1.2857em;
+  color: var(--mw-text-2);
+}
+
+.mw-row-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mw-row-menu {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4286em;
+  height: 1.4286em;
+  margin-right: -0.2857em;
+  border-radius: 0.2857em;
+  color: var(--mw-label-2);
+}
+
+.mw-row-menu svg { width: 1em; height: 1em }
+
+/* 底行：新建会话居左，外观 / 设置居右 */
+.mw-sb-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.1429em;
+  height: 3em;
+  padding: 0.4286em 0.7143em 0.7143em 0.8571em;
+}
+
+.mw-foot-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3571em;
+  height: 1.8571em;
+  padding: 0 0.5em;
+  border: 0;
+  border-radius: 0.4286em;
+  background: transparent;
+  color: var(--mw-text-2);
+  font-size: 0.9286em;
+  font-family: inherit;
+}
+
+.mw-foot-new svg { width: 1.0714em; height: 1.0714em }
+.mw-sb-foot .mw-grow { flex: 1 }
+
+/* ═══ 右侧框架（标签条 + 悬浮面板） ═══ */
+
+.mw-frame {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+/* 标签条：壳层 40px 顶栏带，透明底落窗体材质；主窗左缩进 8px，独立窗让位红绿灯 94px */
+.mw-tabbar {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  height: 2.8571em;
+  padding: 0.4286em 0.7143em 0 0.5714em;
+}
+
+.msbwin--independent .mw-tabbar { padding-left: 6.7143em }
+
+.mw-tabs {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: flex-end;
+  gap: 0.4286em;
+  min-width: 0;
+  height: 2.4286em;
+  padding: 0 0.5714em;
+  margin: 0 -0.5714em;
+  overflow: hidden;
+}
+
+/* 标签 240×34，上两角 10px 圆角 */
+.mw-tab {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.7143em;
+  width: 17.1429em;
+  min-width: 6.8571em;
+  height: 2.4286em;
+  padding: 0 0.4286em 0.4286em 0.7143em;
+  border-radius: 0.7143em 0.7143em 0 0;
+}
+
+/* 未选中标签：悬停胶囊 + 间隔线（静态稿仅保留形，不挂 hover 行为） */
+.mw-tab:not(.mw-tab-on)::after {
+  content: '';
+  position: absolute;
+  top: 0.4286em;
+  right: -0.2857em;
+  width: 0.1429em;
+  height: 1.1429em;
+  border-radius: 0.0714em;
+  background: var(--mw-tab-sep);
+}
+
+.mw-tab:not(.mw-tab-on):has(+ .mw-tab-on)::after { display: none }
+
+.mw-fav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1429em;
+  height: 1.1429em;
+}
+
+.mw-fav svg { width: 100%; height: 100% }
+
+.mw-tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: max(11px, 0.8571em);
+  line-height: 1.1429em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--mw-label-2);
+}
+
+.mw-tab-x {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2857em;
+  height: 1.2857em;
+  border-radius: 50%;
+  color: var(--mw-label-4);
+}
+
+.mw-tab-x svg { width: 0.7143em; height: 0.7143em }
+
+/* 激活标签：与工具栏同一实色 --bar，两侧 10px 内凹裙边汇入面板 */
+.mw-tab-on { background: var(--mw-bar); z-index: 2 }
+.mw-tab-on .mw-tab-title { color: var(--mw-label) }
+.mw-tab-on .mw-tab-x { color: var(--mw-label-2) }
+
+.mw-tab-on::before,
+.mw-tab-on::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 0.7143em;
+  height: 0.7143em;
+  pointer-events: none;
+}
+
+.mw-tab-on::before {
+  left: -0.7143em;
+  background: radial-gradient(circle 0.7143em at 0 0, transparent calc(0.7143em - 0.0357em), var(--mw-bar) 0.7143em);
+}
+
+.mw-tab-on::after {
+  right: -0.7143em;
+  background: radial-gradient(circle 0.7143em at 100% 0, transparent calc(0.7143em - 0.0357em), var(--mw-bar) 0.7143em);
+}
+
+/* 首标签与面板左缘齐平（主窗口默认态）：左裙边去掉，标签直落接上面板 */
+.msbwin--main .mw-tabs .mw-tab-on:first-child::before { display: none }
+
+/* 新建标签 / 分栏钮：28px 圆形钮；分栏右侧保留 32px 可拖动区 */
+.mw-tab-act {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  margin: 0 0.1429em 0.4286em 0.0714em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mw-label-2);
+}
+
+.mw-tab-act svg { width: 1em; height: 1em }
+.mw-tab-act.mw-split-act { margin-right: 2.2857em }
+
+/* 悬浮面板：工具栏 + 网页收进四周 8px，圆角 12（真实应用的 panel 阴影在 0.06/0.10
+   透明度下几乎不可见，静态稿省去，避免与窗体投影叠成「框里套框」） */
+.mw-panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  margin: 0 0.5714em 0.5714em;
+  overflow: hidden;
+  border-radius: 0.8571em;
+}
+
+/* 首标签齐面板左缘时左上角直角，与裙边无缝衔接（本组件主窗口激活标签恒为首标签） */
+.msbwin--main .mw-panel { border-top-left-radius: 0 }
+
+/* 工具栏 44px，--bar 实色 */
+.mw-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 3.1429em;
+  padding: 0 0.5714em;
+  background: var(--mw-bar);
+}
+
+.mw-nav,
+.mw-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.1429em;
+}
+
+/* 工具栏图标钮 30×28（h 29/28 实测差并入 2em） */
+.mw-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1429em;
+  height: 2em;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4286em;
+  background: transparent;
+  color: var(--mw-label-2);
+}
+
+.mw-tb-btn svg { width: 1.0714em; height: 1.0714em }
+.mw-tb-btn.mw-is-off { color: var(--mw-label-4) }
+
+/* 地址栏：30px 高、--field 内嵌框 */
+.mw-omni {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5714em;
+  height: 2.1429em;
+  min-width: 0;
+  margin: 0 0.4286em 0 0.1429em;
+  padding: 0 0.2857em 0 0.8571em;
+  border-radius: 0.5714em;
+  background: var(--mw-field);
+}
+
+.mw-omni > svg { flex: none; width: 1.0714em; height: 1.0714em; color: var(--mw-label-3) }
+
+.mw-omni-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 0.9286em;
+  line-height: 1.2;
+  font-family: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--mw-label);
+}
+
+input.mw-omni-text { cursor: default }
+input.mw-omni-text::placeholder { color: var(--mw-label-3); opacity: 1 }
+.mw-omni-text.mw-is-ph { color: var(--mw-label-3) }
+
+/* 网页区：白底，顶部两角直角与工具栏无缝衔接，底部两角 12px 由面板裁出 */
+.mw-web {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--mw-content);
+}
+
+.msbwin--main .mw-web { height: var(--mw-web-h, 52em) }
+.msbwin--independent .mw-web { height: var(--mw-web-h, 44.8571em) }
+
+.mw-web .wren-slot { display: block }

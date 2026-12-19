@@ -411,7 +411,7 @@ export const GUIDES_EN = [
       }
     ],
     steps: [
-      'Download Multi Session Browser v1.3.7 from GitHub Releases (no account sign-up).',
+      'Download Multi Session Browser from GitHub Releases (no account sign-up).',
       'Optionally import existing cookies and localStorage from your local Chrome profile.',
       'Create unlimited sessions in the sidebar and organize them into Workspaces.',
       'Configure optional per-session HTTP/SOCKS5 proxies and debug any session with F12.'

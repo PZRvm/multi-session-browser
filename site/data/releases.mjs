@@ -8,6 +8,10 @@ export const INDEXNOW_KEY = '4f9c2a8e1b7d40369e5c8a2d1f7b3e90'
 
 export const LATEST_VERSION = '1.3.7'
 export const LATEST_DATE = '2026-12-18'
+// Day the technical guides first went live; does not move with releases
+export const GUIDES_PUBLISHED_DATE = '2026-12-15'
+// Last day (UTC) any page content changed: sitemap lastmod, guide dateModified, visible Updated label
+export const SITE_UPDATED_DATE = '2026-12-19'
 
 export const RELEASE_ASSETS = [
   {

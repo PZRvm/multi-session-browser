@@ -52,177 +52,6 @@ export const SITE_COPY = {
       seoTitle: 'Multi Session Browser — Open-Source Multi-Account & Session Isolation Browser for QA',
       metaDescription:
         'Open-source Electron & Chromium multi-session browser (多会话浏览器) for QA testing & developers. Isolated cookies, localStorage, proxies, split panes, and F12 session-bound DevTools.',
-      heroTitlePre: 'Every account in its ',
-      heroTitleAccent: 'own world',
-      heroTitlePost: '.',
-      heroSubtitle:
-        'Give every test account its own isolated Chromium storage partition. Keep Admin, Reviewer, and Customer signed in on the same site—with F12 bound 1:1 to the active session.',
-      ctaPrimary: `Download v${LATEST_VERSION}`,
-      ctaSecondary: 'Star on GitHub',
-      heroMeta: [
-        'MIT Open Source',
-        'Electron 45 · Chromium',
-        'macOS & Windows',
-        '100% Local Storage'
-      ],
-      showcase: {
-        statusPrefix: 'Active partition:',
-        tabs: [
-          {
-            id: 'reviewer',
-            label: 'Reviewer Signed In',
-            partition: 'persist:sess-reviewer · isolated cookies & localStorage',
-            img: 'reviewer-session.en-US.webp',
-            alt: 'Multi Session Browser with Admin and Reviewer sessions in the left sidebar and Reviewer signed in',
-            captionTitle: 'Reviewer stays signed in independently',
-            captionText: 'Switching back to Admin keeps both accounts active with zero cookie bleed.'
-          },
-          {
-            id: 'admin',
-            label: 'Admin Signed In',
-            partition: 'persist:sess-admin · isolated cookies & localStorage',
-            img: 'admin-session.en-US.webp',
-            alt: 'Multi Session Browser showing Admin signed in on QA Sandbox while Reviewer session remains separate',
-            captionTitle: 'Admin stays authenticated in its own partition',
-            captionText: 'Each session maps to its own Partitions/sess-<id> directory on disk.'
-          },
-          {
-            id: 'signin',
-            label: 'Clean Second Session',
-            partition: 'persist:sess-2 · zero inherited cookies',
-            img: 'signin-session.en-US.webp',
-            alt: 'Second session opening the same URL and seeing a fresh login screen instead of inheriting Admin cookies',
-            captionTitle: 'Same URL, clean unauthenticated state',
-            captionText: 'Opening the test site in a new session never leaks cookies from Session 1.'
-          },
-          {
-            id: 'animated',
-            label: 'Full Switching Demo',
-            partition: 'Live workflow · Admin ↔ Reviewer session switching',
-            img: 'session-switching.en-US.webp',
-            alt: 'Animated demonstration of creating a new session, logging in as Reviewer, and switching between Admin and Reviewer',
-            captionTitle: 'End-to-end session switching recording',
-            captionText: 'Captured from the real desktop app running against a local QA sandbox.'
-          }
-        ]
-      },
-      demoSection: {
-        kicker: 'Real Product Recording',
-        title: 'See Admin and Reviewer stay signed in on the same site',
-        desc: 'No incognito juggling, no clearing site data, and no second browser binary. Create a session in the sidebar, sign in, and switch back with one click.',
-        gifAlt: 'Real screen recording of Multi Session Browser switching between Admin and Reviewer sessions',
-        steps: [
-          {
-            title: '1. Sign in as Admin in Session 1',
-            body: 'Session 1 writes its auth cookies and localStorage into persist:sess-1.'
-          },
-          {
-            title: '2. Add Session 2 and open the same URL',
-            body: 'Session 2 sees the fresh login page—nothing bleeds across from Admin.'
-          },
-          {
-            title: '3. Sign in as Reviewer and press F12',
-            body: 'Switch between Admin and Reviewer anytime. F12 opens DevTools bound strictly to the visible session.'
-          }
-        ]
-      },
-      isolationSection: {
-        kicker: 'Architecture · session.fromPartition',
-        title: 'How per-session isolation actually works',
-        desc: 'Instead of injecting fragile tab JavaScript wrappers, the main process binds every session to a dedicated Electron persistent partition and renders pages inside WebContentsView panes.',
-        lanes: [
-          {
-            id: 'persist:sess-admin',
-            role: 'Session: Admin',
-            items: [
-              ['Cookies & Auth', 'Isolated SQLite store'],
-              ['Web Storage', 'Separate localStorage & IndexedDB'],
-              ['Network Proxy', 'Direct or dedicated SOCKS5/HTTP'],
-              ['DevTools (F12)', 'Bound to Admin webContents']
-            ]
-          },
-          {
-            id: 'persist:sess-reviewer',
-            role: 'Session: Reviewer',
-            items: [
-              ['Cookies & Auth', 'Zero overlap with Admin'],
-              ['Web Storage', 'Separate localStorage & IndexedDB'],
-              ['Network Proxy', 'Independent exit IP rule'],
-              ['DevTools (F12)', 'Bound to Reviewer webContents']
-            ]
-          },
-          {
-            id: 'persist:sess-staging',
-            role: 'Session: Staging / Customer',
-            items: [
-              ['Cookies & Auth', 'Imported Chrome profile or clean'],
-              ['Web Storage', 'Persisted across restarts'],
-              ['Split View', 'Up to 4 panes per window'],
-              ['DevTools (F12)', 'Remembers floating window bounds']
-            ]
-          }
-        ],
-        archNote:
-          'Source truth: src/main/browser/registry.ts enforces persist:sess-<id> via session.fromPartition(), while src/main/store.ts atomically persists sessions, workspaces, tabs, and split layouts to sessions.json.'
-      },
-      capabilitiesSection: {
-        kicker: 'Core Capabilities',
-        title: 'Built around QA testing and multi-role debugging',
-        desc: 'Every capability below maps directly to verified modules in the repository—no exaggerated claims.',
-        items: [
-          {
-            label: '01 · Isolation',
-            title: 'Physical Partition Isolation per Session',
-            body: 'Cookies, localStorage, sessionStorage, IndexedDB, cache, and service workers are isolated at the Chromium partition boundary. Sessions can be created, renamed inline, cloned, dragged to reorder, and grouped by Workspace.',
-            meta: 'src/main/browser/registry.ts · src/main/sessions.ts'
-          },
-          {
-            label: '02 · Debugging',
-            title: 'F12 Session-Bound Native DevTools',
-            body: 'Press F12 to inspect Elements, Console, Network, and Application storage for the active session pane, and Esc to close. Floating DevTools hide when switching away and restore cleanly when returning, preserving window bounds per session.',
-            meta: 'src/main/browser/devtools.ts · src/main/browser/devtoolsWindowState.ts'
-          },
-          {
-            label: '03 · Split View',
-            title: '1–4 Pane In-Session Split View & Detached Windows',
-            body: 'Split the browsing area horizontally, vertically, or into a 2×2 quad grid inside any session, drag tabs into pane drop zones, or tear tabs into independent windows and merge them back.',
-            meta: 'src/main/browser/splitPicker.ts · src/main/browser/dragging.ts'
-          },
-          {
-            label: '04 · Network',
-            title: 'Per-Session HTTP / SOCKS5 Proxy & Exit-IP Check',
-            body: 'Assign distinct HTTP or SOCKS5 proxies with username/password authentication per session, verify the real exit IP inside that partition, and override extension proxy conflicts safely.',
-            meta: 'src/main/browser/proxy.ts · src/main/browser/extensionProxyConfig.ts'
-          },
-          {
-            label: '05 · Migration & Evidence',
-            title: 'Chrome Profile Import, Extensions & Capture Tools',
-            body: 'Scan local Chrome profiles, dry-run preview before importing history, cookies, localStorage, or IndexedDB snapshots, install CRX/Web Store extensions globally with per-session runtime isolation, and take quick annotated screenshots or recordings.',
-            meta: 'src/main/browser/chromeImport/ · src/main/extensions/ · src/main/browser/capture.ts'
-          }
-        ]
-      },
-      scenariosSection: {
-        kicker: 'Real-World Workflows',
-        title: 'Where QA engineers and developers save hours every week',
-        items: [
-          {
-            label: 'RBAC & Workflow QA',
-            title: 'Test Admin, Reviewer, and Standard User simultaneously',
-            body: 'Submit an approval request as User A, inspect the review queue as Reviewer B, and audit permission logs as Admin C without ever logging out or spawning separate Chrome user-data directories.'
-          },
-          {
-            label: 'Frontend & Auth Dev',
-            title: 'Debug OAuth, CSRF, WebSockets, and multi-tenant APIs',
-            body: 'Keep staging, local localhost, and role-specific cookies separated while firing real-time requests in parallel panes and inspecting isolated Network/Application panels via F12.'
-          },
-          {
-            label: 'Bug Reproduction',
-            title: 'Compare side-by-side states and capture clean evidence',
-            body: 'Use 2-pane or 4-pane split view to watch real-time sync between two accounts, then trigger the built-in screenshot editor or screen recorder to save evidence straight to disk.'
-          }
-        ]
-      },
       comparisonSection: {
         kicker: 'Factual Comparison',
         title: 'How Multi Session Browser compares to alternatives',
@@ -299,34 +128,6 @@ export const SITE_COPY = {
           }
         ]
       },
-      downloadSection: {
-        kicker: `Release v${LATEST_VERSION}`,
-        title: 'Download & Platform Requirements',
-        desc: 'Official prebuilt installers are published via GitHub Releases with SHA-256 checksums. Linux users can build directly from source.',
-        recommendedBadge: 'Recommended for your OS',
-        downloadBtn: 'Download',
-        disclosuresTitle: 'Honest Platform & Signing Notes',
-        disclosures: [
-          'macOS builds (Apple Silicon & Intel) use ad-hoc signing and are not Apple-notarized; Gatekeeper may require right-click Open or System Settings approval on first launch. In-app updates via Sparkle are signed with EdDSA.',
-          'Windows x64 NSIS installers are currently unsigned and update via electron-updater.',
-          `Linux builds are not included as prebuilt assets in v${LATEST_VERSION}; run npm run build:linux with Node.js >= 22.12 from source.`
-        ],
-        requirements: [
-          ['macOS', 'Apple Silicon (arm64) or Intel (x64), macOS 12+ recommended'],
-          ['Windows', 'Windows 10 / 11 (x64)'],
-          ['Source Build', 'Node.js >= 22.12, npm, Xcode CLT on macOS (for native corner bridge)']
-        ]
-      },
-      privacySection: {
-        kicker: 'Privacy & Data Storage',
-        title: 'Local-first storage with zero telemetry',
-        desc: 'Multi Session Browser runs 100% locally on your machine. It never requires user registration, never syncs cookies to third-party servers, and includes no analytics SDKs.',
-        points: [
-          'Session partitions live in Electron userData under Partitions/sess-<id>.',
-          'Session metadata, workspaces, tab lists, and split layouts are saved atomically in sessions.json.',
-          'Transparency note: per-session HTTP/SOCKS5 proxy credentials are stored locally in plain JSON inside sessions.json (documented in PRODUCT.md), and Chrome cookie decryption on macOS requires Keychain authorization.'
-        ]
-      },
       faqSection: {
         kicker: 'FAQ',
         title: 'Frequently asked questions',
@@ -353,29 +154,17 @@ export const SITE_COPY = {
           }
         ]
       },
-      guidesPreview: {
-        kicker: 'Technical Guides & GEO Knowledge Base',
-        title: 'Deep-dive guides for QA teams and developers',
-        desc: 'Every technical topic includes step-by-step workflows, source architecture references, and a clean Markdown mirror.',
-        viewAll: 'Browse all 11 technical guides'
-      },
-      changelogPreview: {
-        kicker: 'Release History',
-        title: 'Recent updates',
-        viewAll: 'View full changelog'
-      },
-      ctaBanner: {
-        title: 'Ready to stop clearing cookies between test accounts?',
-        desc: 'Download the latest release, explore the MIT source code, or star the repository on GitHub.',
-        btnDownload: `Download v${LATEST_VERSION}`,
-        btnRepo: 'Open GitHub Repository'
-      }
     },
     downloadPage: {
       seoTitle: `Download Multi Session Browser v${LATEST_VERSION} — macOS & Windows Installers`,
       metaDescription: `Download Multi Session Browser v${LATEST_VERSION} for macOS (Apple Silicon & Intel) and Windows x64, verify SHA256SUMS, or build from source on Linux.`,
       h1: `Download Multi Session Browser v${LATEST_VERSION}`,
       lead: 'Free, MIT-licensed desktop multi-session browser. Choose your installer from GitHub Releases or build directly from source.',
+      requirements: [
+        ['macOS', 'Apple Silicon (arm64) or Intel (x64), macOS 12+ recommended'],
+        ['Windows', 'Windows 10 / 11 (x64)'],
+        ['Source Build', 'Node.js >= 22.12, npm, Xcode CLT on macOS (for native corner bridge)']
+      ],
       sourceTitle: 'Run or build from source (macOS / Windows / Linux)',
       sourceNote: 'Requires Node.js >= 22.12 and npm. On macOS, Xcode Command Line Tools are required to compile the native bottom-corner bridge.'
     },
@@ -440,177 +229,6 @@ export const SITE_COPY = {
       seoTitle: '多会话浏览器 (Multi Session Browser) — 开源免费多账号隔离测试浏览器',
       metaDescription:
         '开源免费的桌面多会话测试浏览器（multi-session-browser），面向软件测试与前端调试。每会话物理隔离 Cookie、localStorage 与代理，F12 一键直达会话专属 DevTools。',
-      heroTitlePre: '每个账号一个',
-      heroTitleAccent: '独立世界',
-      heroTitlePost: '。',
-      heroSubtitle:
-        '为每个测试账号分配独立 Chromium 持久化分区。同一网站同时登录 Admin、Reviewer 与普通用户互不踢号，F12 直达当前会话原生 DevTools。',
-      ctaPrimary: `下载 v${LATEST_VERSION}`,
-      ctaSecondary: 'GitHub 点亮 Star',
-      heroMeta: [
-        'MIT 开源免费',
-        'Electron 45 · Chromium',
-        'macOS & Windows',
-        '100% 本地持久化'
-      ],
-      showcase: {
-        statusPrefix: '当前分区：',
-        tabs: [
-          {
-            id: 'reviewer',
-            label: 'Reviewer 已登录',
-            partition: 'persist:sess-reviewer · 独立 Cookie 与 localStorage',
-            img: 'reviewer-session.zh-CN.webp',
-            alt: '多会话测试浏览器左侧栏包含 Admin 与 Reviewer 会话，右侧当前显示 Reviewer 已登录状态',
-            captionTitle: 'Reviewer 保持独立在线状态',
-            captionText: '在左侧点击切回 Admin，两边登录态均完整保留，不会互相挤掉线。'
-          },
-          {
-            id: 'admin',
-            label: 'Admin 已登录',
-            partition: 'persist:sess-admin · 独立 Cookie 与 localStorage',
-            img: 'admin-session.zh-CN.webp',
-            alt: '多会话测试浏览器当前选中 Admin 会话并保持后台管理员登录状态',
-            captionTitle: 'Admin 停留在自己的持久化分区',
-            captionText: '每个会话数据对应磁盘独立的 Partitions/sess-<id> 目录。'
-          },
-          {
-            id: 'signin',
-            label: '新建隔离会话',
-            partition: 'persist:sess-2 · 零继承历史 Cookie',
-            img: 'signin-session.zh-CN.webp',
-            alt: '第二个独立会话打开同一测试网址时显示全新的登录界面，未继承 Admin Cookie',
-            captionTitle: '同一网址，全新未登录环境',
-            captionText: '新建会话打开相同测试地址，不会携带会话 1 的任何 Cookie 或本地存储。'
-          },
-          {
-            id: 'animated',
-            label: '完整切换录屏',
-            partition: '真实录屏 · Admin ↔ Reviewer 自由切换',
-            img: 'session-switching.zh-CN.webp',
-            alt: '多会话测试浏览器在真实应用内新建会话、登录 Reviewer 并在 Admin 与 Reviewer 间切换的动态演示',
-            captionTitle: '端到端多会话切换真实录屏',
-            captionText: '由本项目自动化演示脚本驱动真实桌面应用在本地测试站点录制。'
-          }
-        ]
-      },
-      demoSection: {
-        kicker: '真实应用录屏',
-        title: '同一测试站点下，Admin 与 Reviewer 同时在线互不冲突',
-        desc: '不再频繁清缓存、堆叠无痕窗口或安装多套浏览器。在侧栏新建会话即可登录第二套账号，一键来回切换。',
-        gifAlt: '多会话测试浏览器真实操作演示：同时登录 Admin 与 Reviewer 并自由切换',
-        steps: [
-          {
-            title: '1. 在会话 1 登录 Admin',
-            body: '认证 Cookie 与 localStorage 仅写入 persist:sess-1 独立目录。'
-          },
-          {
-            title: '2. 新建会话 2 并访问相同地址',
-            body: '会话 2 默认处于干净的未登录态，与会话 1 零数据串号。'
-          },
-          {
-            title: '3. 登录 Reviewer 并随时按 F12',
-            body: '单机切换两个角色验证权限，F12 唤起当前激活会话的专属 DevTools。'
-          }
-        ]
-      },
-      isolationSection: {
-        kicker: '隔离架构 · session.fromPartition',
-        title: '浏览器会话隔离是如何落地的',
-        desc: '不依赖易失效的网页 JS 注入拦截，主进程直接通过 Electron 持久化分区与 WebContentsView 承载网页，在内核存储层实现物理级分离。',
-        lanes: [
-          {
-            id: 'persist:sess-admin',
-            role: '会话：Admin 管理员',
-            items: [
-              ['Cookie 与登录态', '独立分区 SQLite 存储'],
-              ['Web 存储', '独立 localStorage / IndexedDB'],
-              ['网络代理', '直连或独立 SOCKS5 / HTTP'],
-              ['DevTools (F12)', '绑定 Admin webContents']
-            ]
-          },
-          {
-            id: 'persist:sess-reviewer',
-            role: '会话：Reviewer 审核员',
-            items: [
-              ['Cookie 与登录态', '与 Admin 零共享'],
-              ['Web 存储', '独立 localStorage / IndexedDB'],
-              ['网络代理', '独立出口 IP 与鉴权'],
-              ['DevTools (F12)', '绑定 Reviewer webContents']
-            ]
-          },
-          {
-            id: 'persist:sess-staging',
-            role: '会话：预发 / 客户视角',
-            items: [
-              ['Cookie 与登录态', '支持从本机 Chrome 导入快照'],
-              ['状态恢复', '关闭重启后自动还原'],
-              ['窗格分栏', '单窗支持 1–4 窗格分栏'],
-              ['DevTools (F12)', '按会话记忆浮动窗口尺寸']
-            ]
-          }
-        ],
-        archNote:
-          '源码实证：src/main/browser/registry.ts 通过 session.fromPartition("persist:sess-<id>") 强制分配隔离分区，src/main/store.ts 以原子写入方式将工作区、会话、标签与分栏结构持久化至 sessions.json。'
-      },
-      capabilitiesSection: {
-        kicker: '核心能力',
-        title: '围绕软件测试与多角色调试高频路径设计',
-        desc: '以下每项能力均对应代码仓库真实模块，不夸大、不虚构未实现功能。',
-        items: [
-          {
-            label: '01 · 物理隔离',
-            title: '会话级 100% 存储与登录态隔离',
-            body: '每个会话拥有独立的 Cookie、localStorage、sessionStorage、IndexedDB、Cache 与 Service Worker。支持新建、行内双击重命名、克隆、拖拽排序及工作区分组过滤。',
-            meta: 'src/main/browser/registry.ts · src/main/sessions.ts'
-          },
-          {
-            label: '02 · 原生调试',
-            title: 'F12 一键直达会话专属 DevTools',
-            body: '按 F12 唤起、按 Esc 关闭，Elements / Console / Network / Application 严格映射当前会话页面；切换会话时浮动调试窗自动跟随显隐并记忆位置大小。',
-            meta: 'src/main/browser/devtools.ts · src/main/browser/devtoolsWindowState.ts'
-          },
-          {
-            label: '03 · 分栏与多窗',
-            title: '1–4 窗格会话内分栏与独立窗口',
-            body: '支持左右、上下、四宫格分栏，拖拽标签至窗格四向落区即可拆分对比多个页面；也可将标签拖出为独立浏览器窗口或一键合并回主窗口。',
-            meta: 'src/main/browser/splitPicker.ts · src/main/browser/dragging.ts'
-          },
-          {
-            label: '04 · 独立代理',
-            title: '每会话独立 HTTP / SOCKS5 代理与出口 IP 检测',
-            body: '可为不同测试会话分别配置 HTTP 或 SOCKS5 代理及账号密码认证，提供单会话出口 IP 检测，且内置手动代理优先于扩展代理避免冲突。',
-            meta: 'src/main/browser/proxy.ts · src/main/browser/extensionProxyConfig.ts'
-          },
-          {
-            label: '05 · 迁移与取证',
-            title: 'Chrome 数据导入、扩展支持与截图录屏',
-            body: '自动探测本机 Chrome Profile，支持 dry-run 预览后导入历史、Cookie、localStorage 与 IndexedDB 站点快照；支持 CRX/商店插件按会话隔离运行，内置截图编辑器与录屏。',
-            meta: 'src/main/browser/chromeImport/ · src/main/extensions/ · src/main/browser/capture.ts'
-          }
-        ]
-      },
-      scenariosSection: {
-        kicker: '典型使用场景',
-        title: '解决测试与开发团队每天遇到的多账号痛点',
-        items: [
-          {
-            label: '多角色权限测试',
-            title: '同时验证管理员、审核员与普通用户界面',
-            body: '无需退出登录或反复切换环境：在普通用户会话提交审批，切到审核员会话即时审批，再在管理员会话核对权限审计日志。'
-          },
-          {
-            label: '前端与联调开发',
-            title: '并行调试 OAuth、SSO、WebSocket 与多租户接口',
-            body: '本地 localhost 与预发环境保持独立 Cookie，在同一窗口用 F12 分别抓取不同角色的网络请求与存储变更。'
-          },
-          {
-            label: '缺陷复现与取证',
-            title: '分栏同屏对比与一键截屏录屏留证',
-            body: '利用 2–4 窗格分栏同时观察两个账号的实时联动，遇到问题直接调用内置截图编辑器标注或录屏输出本地文件。'
-          }
-        ]
-      },
       comparisonSection: {
         kicker: '实证对比',
         title: '与传统方案及同类产品的真实对比',
@@ -680,34 +298,6 @@ export const SITE_COPY = {
           }
         ]
       },
-      downloadSection: {
-        kicker: `最新版本 v${LATEST_VERSION}`,
-        title: '下载安装与平台要求',
-        desc: '所有官方安装包均通过 GitHub Releases 发布并附带 SHA-256 校验文件；Linux 用户可直接从源码构建。',
-        recommendedBadge: '推荐当前系统版本',
-        downloadBtn: '立即下载',
-        disclosuresTitle: '签名与平台说明（如实告知）',
-        disclosures: [
-          'macOS 安装包（Apple Silicon 与 Intel）采用 ad-hoc 签名且未经过 Apple 公证，首次打开可能触发 Gatekeeper 提示（右键打开或在系统设置允许即可）；应用内更新由 Sparkle + EdDSA 验签。',
-          'Windows x64 NSIS 安装包目前未购买商业代码签名证书，通过 electron-updater 推送更新。',
-          `v${LATEST_VERSION} 暂未提供 Linux 预编译安装包，Linux 用户可在 Node.js >= 22.12 环境下运行 npm run build:linux 构建。`
-        ],
-        requirements: [
-          ['macOS', 'Apple Silicon (arm64) 或 Intel (x64)，建议 macOS 12+'],
-          ['Windows', 'Windows 10 / 11 (64 位 x64)'],
-          ['源码构建', 'Node.js >= 22.12、npm；macOS 需安装 Xcode Command Line Tools']
-        ]
-      },
-      privacySection: {
-        kicker: '隐私与数据安全',
-        title: '纯本地运行，零遥测与零账号绑定',
-        desc: '多会话测试浏览器完全运行在你的本机，不需要注册任何账号，也不会将 Cookie、历史记录或业务页面上传到云端服务器。',
-        points: [
-          '各会话分区存储于 Electron userData 下的 Partitions/sess-<id> 目录。',
-          '会话列表、工作区归属、标签页与分栏布局以原子写方式落盘于 sessions.json。',
-          '透明边界说明：单会话配置的 HTTP/SOCKS5 代理凭据在本地以明文 JSON 存于 sessions.json（已在 PRODUCT.md 声明）；macOS 导入本机 Chrome Cookie 需用户经系统钥匙串授权。'
-        ]
-      },
       faqSection: {
         kicker: '常见问题',
         title: 'FAQ',
@@ -734,29 +324,17 @@ export const SITE_COPY = {
           }
         ]
       },
-      guidesPreview: {
-        kicker: '技术专题与知识库',
-        title: '面向 QA 与开发者的深度实践专题',
-        desc: '每篇专题均包含真实操作步骤、适用边界、源码路径引用与可直接提取的 Markdown 原文。',
-        viewAll: '查看全部 11 篇技术专题'
-      },
-      changelogPreview: {
-        kicker: '版本演进',
-        title: '近期更新记录',
-        viewAll: '查看完整更新日志'
-      },
-      ctaBanner: {
-        title: '告别测试账号互踢与反复清缓存',
-        desc: '立即下载最新版本，或前往 GitHub 查看源码与架构文档。',
-        btnDownload: `下载 v${LATEST_VERSION}`,
-        btnRepo: '访问 GitHub 仓库'
-      }
     },
     downloadPage: {
       seoTitle: `下载多会话测试浏览器 v${LATEST_VERSION} — macOS 与 Windows 安装包`,
       metaDescription: `下载开源多会话测试浏览器 v${LATEST_VERSION} 官方安装包（macOS Apple Silicon / Intel、Windows x64），获取 SHA256SUMS 校验文件或从源码构建。`,
       h1: `下载多会话测试浏览器 v${LATEST_VERSION}`,
       lead: 'MIT 协议免费开源桌面端工具，所有安装包均来自 GitHub Releases 官方构建产物。',
+      requirements: [
+        ['macOS', 'Apple Silicon (arm64) 或 Intel (x64)，建议 macOS 12+'],
+        ['Windows', 'Windows 10 / 11 (64 位 x64)'],
+        ['源码构建', 'Node.js >= 22.12、npm；macOS 需安装 Xcode Command Line Tools']
+      ],
       sourceTitle: '从源码运行或打包（macOS / Windows / Linux）',
       sourceNote: '要求 Node.js >= 22.12 与 npm。macOS 构建阶段需本机具备 Xcode Command Line Tools 以编译原生底角桥接模块。'
     },
@@ -821,177 +399,6 @@ export const SITE_COPY = {
       seoTitle: '多會話瀏覽器 (Multi Session Browser) — 開源免費多帳號隔離測試瀏覽器',
       metaDescription:
         '開源免費的桌面多會話測試瀏覽器（multi-session-browser），專為軟體測試與前端除錯打造。每會話實體隔離 Cookie、localStorage 與代理，F12 直達會話專屬 DevTools。',
-      heroTitlePre: '每個帳號一個',
-      heroTitleAccent: '獨立世界',
-      heroTitlePost: '。',
-      heroSubtitle:
-        '為每個測試帳號配置獨立 Chromium 持久化分區。同一網站同時登入 Admin、Reviewer 與一般使用者互不踢號，F12 直達目前會話原生 DevTools。',
-      ctaPrimary: `下載 v${LATEST_VERSION}`,
-      ctaSecondary: 'GitHub 給予 Star',
-      heroMeta: [
-        'MIT 開源免費',
-        'Electron 45 · Chromium',
-        'macOS & Windows',
-        '100% 本機持久化'
-      ],
-      showcase: {
-        statusPrefix: '目前分區：',
-        tabs: [
-          {
-            id: 'reviewer',
-            label: 'Reviewer 已登入',
-            partition: 'persist:sess-reviewer · 獨立 Cookie 與 localStorage',
-            img: 'reviewer-session.zh-TW.webp',
-            alt: '多會話測試瀏覽器左側欄包含 Admin 與 Reviewer 會話，右側顯示 Reviewer 已登入狀態',
-            captionTitle: 'Reviewer 保持獨立在線狀態',
-            captionText: '在左側點擊切回 Admin，兩邊登入狀態皆完整保留，不會互相擠下線。'
-          },
-          {
-            id: 'admin',
-            label: 'Admin 已登入',
-            partition: 'persist:sess-admin · 獨立 Cookie 與 localStorage',
-            img: 'admin-session.zh-TW.webp',
-            alt: '多會話測試瀏覽器目前選取 Admin 會話並維持後台管理員登入狀態',
-            captionTitle: 'Admin 停留在自己的持久化分區',
-            captionText: '每個會話資料對應磁碟獨立的 Partitions/sess-<id> 目錄。'
-          },
-          {
-            id: 'signin',
-            label: '新建隔離會話',
-            partition: 'persist:sess-2 · 零繼承歷史 Cookie',
-            img: 'signin-session.zh-TW.webp',
-            alt: '第二個獨立會話開啟同一測試網址時顯示全新的登入畫面，未繼承 Admin Cookie',
-            captionTitle: '同一網址，全新未登入環境',
-            captionText: '新建會話開啟相同測試網址，不會攜帶會話 1 的任何 Cookie 或本機儲存。'
-          },
-          {
-            id: 'animated',
-            label: '完整切換錄影',
-            partition: '真實錄影 · Admin ↔ Reviewer 自由切換',
-            img: 'session-switching.zh-TW.webp',
-            alt: '多會話測試瀏覽器於真實應用程式內新建會話、登入 Reviewer 並在 Admin 與 Reviewer 間切換的動態示範',
-            captionTitle: '端對端多會話切換真實錄影',
-            captionText: '由本專案自動化示範腳本驅動真實桌面應用程式於本機測試網站錄製。'
-          }
-        ]
-      },
-      demoSection: {
-        kicker: '真實應用錄影',
-        title: '同一測試網站下，Admin 與 Reviewer 同時在線互不衝突',
-        desc: '不再頻繁清除快取、堆疊無痕視窗或安裝多套瀏覽器。在側欄新建會話即可登入第二組帳號，一鍵來回切換。',
-        gifAlt: '多會話測試瀏覽器真實操作示範：同時登入 Admin 與 Reviewer 並自由切換',
-        steps: [
-          {
-            title: '1. 在會話 1 登入 Admin',
-            body: '認證 Cookie 與 localStorage 僅寫入 persist:sess-1 獨立目錄。'
-          },
-          {
-            title: '2. 新建會話 2 並造訪相同網址',
-            body: '會話 2 預設處於乾淨的未登入狀態，與會話 1 零資料串號。'
-          },
-          {
-            title: '3. 登入 Reviewer 並隨時按 F12',
-            body: '單擊切換兩個角色驗證權限，F12 喚起目前啟用會話的專屬 DevTools。'
-          }
-        ]
-      },
-      isolationSection: {
-        kicker: '隔離架構 · session.fromPartition',
-        title: '瀏覽器會話隔離是如何實現的',
-        desc: '不依賴易失效的網頁 JS 注入攔截，主處理程序直接透過 Electron 持久化分區與 WebContentsView 承載網頁，在核心儲存層達成實體級分離。',
-        lanes: [
-          {
-            id: 'persist:sess-admin',
-            role: '會話：Admin 管理員',
-            items: [
-              ['Cookie 與登入態', '獨立分區 SQLite 儲存'],
-              ['Web 儲存', '獨立 localStorage / IndexedDB'],
-              ['網路代理', '直連或獨立 SOCKS5 / HTTP'],
-              ['DevTools (F12)', '綁定 Admin webContents']
-            ]
-          },
-          {
-            id: 'persist:sess-reviewer',
-            role: '會話：Reviewer 審核員',
-            items: [
-              ['Cookie 與登入態', '與 Admin 零共享'],
-              ['Web 儲存', '獨立 localStorage / IndexedDB'],
-              ['網路代理', '獨立出口 IP 與驗證'],
-              ['DevTools (F12)', '綁定 Reviewer webContents']
-            ]
-          },
-          {
-            id: 'persist:sess-staging',
-            role: '會話：預發 / 客戶視角',
-            items: [
-              ['Cookie 與登入態', '支援從本機 Chrome 匯入快照'],
-              ['狀態恢復', '關閉重新啟動後自動還原'],
-              ['窗格分欄', '單視窗支援 1–4 窗格分欄'],
-              ['DevTools (F12)', '依會話記憶浮動視窗尺寸']
-            ]
-          }
-        ],
-        archNote:
-          '原始碼實證：src/main/browser/registry.ts 透過 session.fromPartition("persist:sess-<id>") 強制分配隔離分區，src/main/store.ts 以原子寫入方式將工作區、會話、分頁與分欄結構持久化至 sessions.json。'
-      },
-      capabilitiesSection: {
-        kicker: '核心能力',
-        title: '圍繞軟體測試與多角色除錯高頻路徑設計',
-        desc: '以下每項能力均對應程式碼倉庫真實模組，不誇大、不虛構未實現功能。',
-        items: [
-          {
-            label: '01 · 實體隔離',
-            title: '會話級 100% 儲存與登入態隔離',
-            body: '每個會話擁有獨立的 Cookie、localStorage、sessionStorage、IndexedDB、快取與 Service Worker。支援新建、行內雙擊重新命名、克隆、拖曳排序及工作區分組過濾。',
-            meta: 'src/main/browser/registry.ts · src/main/sessions.ts'
-          },
-          {
-            label: '02 · 原生除錯',
-            title: 'F12 一鍵直達會話專屬 DevTools',
-            body: '按 F12 喚起、按 Esc 關閉，Elements / Console / Network / Application 嚴格對應目前會話頁面；切換會話時浮動除錯視窗自動跟隨顯隱並記憶位置大小。',
-            meta: 'src/main/browser/devtools.ts · src/main/browser/devtoolsWindowState.ts'
-          },
-          {
-            label: '03 · 分欄與多窗',
-            title: '1–4 窗格會話內分欄與獨立視窗',
-            body: '支援左右、上下、四宮格分欄，拖曳分頁至窗格四向落區即可拆分對比多個頁面；亦可將分頁拖出為獨立瀏覽器視窗或一鍵合併回主視窗。',
-            meta: 'src/main/browser/splitPicker.ts · src/main/browser/dragging.ts'
-          },
-          {
-            label: '04 · 獨立代理',
-            title: '每會話獨立 HTTP / SOCKS5 代理與出口 IP 偵測',
-            body: '可為不同測試會話分別設定 HTTP 或 SOCKS5 代理及帳號密碼驗證，提供單會話出口 IP 偵測，且內建手動代理優先於擴充功能代理避免衝突。',
-            meta: 'src/main/browser/proxy.ts · src/main/browser/extensionProxyConfig.ts'
-          },
-          {
-            label: '05 · 遷移與取證',
-            title: 'Chrome 資料匯入、擴充功能支援與截圖錄屏',
-            body: '自動偵測本機 Chrome Profile，支援 dry-run 預覽後匯入歷史、Cookie、localStorage 與 IndexedDB 站點快照；支援 CRX/商店外掛依會話隔離執行，內建截圖編輯器與錄屏。',
-            meta: 'src/main/browser/chromeImport/ · src/main/extensions/ · src/main/browser/capture.ts'
-          }
-        ]
-      },
-      scenariosSection: {
-        kicker: '典型使用場景',
-        title: '解決測試與開發團隊每天遇到的多帳號痛點',
-        items: [
-          {
-            label: '多角色權限測試',
-            title: '同時驗證管理員、審核員與一般使用者介面',
-            body: '無須登出或反覆切換環境：在一般使用者會話送出審批，切到審核員會話即時審核，再於管理員會話核對權限稽核日誌。'
-          },
-          {
-            label: '前端與串接開發',
-            title: '平行除錯 OAuth、SSO、WebSocket 與多租戶 API',
-            body: '本機 localhost 與預發環境保持獨立 Cookie，在同一視窗用 F12 分別擷取不同角色的網路請求與儲存變更。'
-          },
-          {
-            label: '缺陷重現與取證',
-            title: '分欄同屏對比與一鍵截圖錄屏留證',
-            body: '利用 2–4 窗格分欄同時觀察兩個帳號的即時連動，遇到問題直接呼叫內建截圖編輯器標註或錄屏輸出本機檔案。'
-          }
-        ]
-      },
       comparisonSection: {
         kicker: '實證對比',
         title: '與傳統方案及同類產品的真實對比',
@@ -1061,34 +468,6 @@ export const SITE_COPY = {
           }
         ]
       },
-      downloadSection: {
-        kicker: `最新版本 v${LATEST_VERSION}`,
-        title: '下載安裝與平台需求',
-        desc: '所有官方安裝檔均透過 GitHub Releases 發布並附帶 SHA-256 校驗檔案；Linux 使用者可直接從原始碼建置。',
-        recommendedBadge: '推薦目前系統版本',
-        downloadBtn: '立即下載',
-        disclosuresTitle: '簽章與平台說明（如實告知）',
-        disclosures: [
-          'macOS 安裝檔（Apple Silicon 與 Intel）採用 ad-hoc 簽章且未經 Apple 公證，首次開啟可能觸發 Gatekeeper 提示（右鍵開啟或在系統設定允許即可）；應用程式內更新由 Sparkle + EdDSA 驗簽。',
-          'Windows x64 NSIS 安裝檔目前未購買商業程式碼簽章憑證，透過 electron-updater 推送更新。',
-          `v${LATEST_VERSION} 暫未提供 Linux 預編譯安裝檔，Linux 使用者可在 Node.js >= 22.12 環境下執行 npm run build:linux 建置。`
-        ],
-        requirements: [
-          ['macOS', 'Apple Silicon (arm64) 或 Intel (x64)，建議 macOS 12+'],
-          ['Windows', 'Windows 10 / 11 (64 位元 x64)'],
-          ['原始碼建置', 'Node.js >= 22.12、npm；macOS 需安裝 Xcode Command Line Tools']
-        ]
-      },
-      privacySection: {
-        kicker: '隱私與資料安全',
-        title: '純本機執行，零遙測與零帳號綁定',
-        desc: '多會話測試瀏覽器完全執行於你的本機，不需要註冊任何帳號，也不會將 Cookie、歷史記錄或業務頁面上傳至雲端伺服器。',
-        points: [
-          '各會話分區儲存於 Electron userData 下的 Partitions/sess-<id> 目錄。',
-          '會話清單、工作區歸屬、分頁與分欄佈局以原子寫入方式落盤於 sessions.json。',
-          '透明邊界說明：單會話設定的 HTTP/SOCKS5 代理憑據在本機以明文 JSON 存於 sessions.json（已於 PRODUCT.md 聲明）；macOS 匯入本機 Chrome Cookie 需使用者經系統鑰匙圈授權。'
-        ]
-      },
       faqSection: {
         kicker: '常見問題',
         title: 'FAQ',
@@ -1114,23 +493,6 @@ export const SITE_COPY = {
             a: '完全免費開源（MIT 授權條款），原始碼託管於 GitHub（PZRvm/multi-session-browser），無會話數量限制，無訂閱付費牆。'
           }
         ]
-      },
-      guidesPreview: {
-        kicker: '技術專題與知識庫',
-        title: '面向 QA 與開發者的深度實踐專題',
-        desc: '每篇專題均包含真實操作步驟、適用邊界、原始碼路徑引用與可直接擷取的 Markdown 原文。',
-        viewAll: '查看全部 11 篇技術專題'
-      },
-      changelogPreview: {
-        kicker: '版本演進',
-        title: '近期更新記錄',
-        viewAll: '查看完整更新日誌'
-      },
-      ctaBanner: {
-        title: '告別測試帳號互踢與反覆清快取',
-        desc: '立即下載最新版本，或前往 GitHub 查看原始碼與架構文件。',
-        btnDownload: `下載 v${LATEST_VERSION}`,
-        btnRepo: '造訪 GitHub 倉庫'
       }
     },
     downloadPage: {
@@ -1138,6 +500,11 @@ export const SITE_COPY = {
       metaDescription: `下載開源多會話測試瀏覽器 v${LATEST_VERSION} 官方安裝檔（macOS Apple Silicon / Intel、Windows x64），取得 SHA256SUMS 校驗檔案或從原始碼建置。`,
       h1: `下載多會話測試瀏覽器 v${LATEST_VERSION}`,
       lead: 'MIT 授權免費開源桌面端工具，所有安裝檔均來自 GitHub Releases 官方建置產物。',
+      requirements: [
+        ['macOS', 'Apple Silicon (arm64) 或 Intel (x64)，建議 macOS 12+'],
+        ['Windows', 'Windows 10 / 11 (64 位元 x64)'],
+        ['原始碼建置', 'Node.js >= 22.12、npm；macOS 需安裝 Xcode Command Line Tools']
+      ],
       sourceTitle: '從原始碼執行或打包（macOS / Windows / Linux）',
       sourceNote: '要求 Node.js >= 22.12 與 npm。macOS 建置階段需本機具備 Xcode Command Line Tools 以編譯原生底角橋接模組。'
     },
