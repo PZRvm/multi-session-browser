@@ -981,7 +981,9 @@ a {
 
 .shot {
   overflow: hidden;
+  /* 截图是带 macOS 圆角的窗口，外框用同一档圆角（≈10px，与 msbwin 窗口一致）包住它 */
   border: 1px solid var(--line-strong);
+  border-radius: 10px;
   background: #fff;
 }
 
