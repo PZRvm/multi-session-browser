@@ -651,6 +651,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-官网v2-type版式落地与SEO验证链.md](notes/learn/2026-12/2026-12-19-官网v2-type版式落地与SEO验证链.md) — 官网 v2-type 版式在 site/ 构建链的落地方式、demo 资产搬运路径与 verify-seo 的语言齐全性校验写法。
 - [2026-12-19-查找快捷键先交给网页.md](notes/learn/2026-12/2026-12-19-查找快捷键先交给网页.md) — Electron 的 before-input-event 发生在 DOM 键盘事件之前，原生菜单可接到网页未消费的查找按键
 - [2026-12-19-生成式拼页要核对脚本清单.md](notes/learn/2026-12/2026-12-19-生成式拼页要核对脚本清单.md) — 用脚本拼多页 HTML 时，无 JS 页面照样「看起来正常」，要 diff 每页的脚本/样式清单，不能只靠截图自查
+- [2026-12-21-演示站与官网截图同源Wren.md](notes/learn/2026-12/2026-12-21-演示站与官网截图同源Wren.md) — readme-demo 演示站改读官网 wren 资产渲染专业页面，录 GIF 与官网静态截图同源；录制三坑：焦点、探针逐帧底色、Pillow 转 webp。
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
@@ -967,4 +968,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 822 documents -->
+<!-- 823 documents -->
