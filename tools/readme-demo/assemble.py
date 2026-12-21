@@ -79,7 +79,6 @@ def check_frames(raws, entries, meta):
     """
     canvas = tuple(meta["canvas"])
     close_button = tuple(meta["closeButton"])
-    page_bg = meta["pageBg"]
     problems = {}
     for entry, raw in zip(entries, raws):
         label = f"第 {entry['index']} 帧（{entry['label']}）"
@@ -91,6 +90,7 @@ def check_frames(raws, entries, meta):
         if not (red[0] > 150 and red[0] - red[1] > 60):
             found.append(f"关闭钮未点亮 {red[:3]}，窗口不是活动窗口")
         if entry.get("pagePoint"):
+            page_bg = entry.get("pageBg") or meta["pageBg"]
             color = raw.getpixel(tuple(entry["pagePoint"]))
             if any(
                 abs(channel - target) > PAGE_BG_TOLERANCE

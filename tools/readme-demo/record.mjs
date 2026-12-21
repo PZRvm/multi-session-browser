@@ -41,9 +41,10 @@ const TYPE_MS = 50
 const HOLDS = [1550, 1050, 950, 1000, 1250, 1530, 1550, 1800]
 // 逐帧核对的依据：窗口是活动窗口时关闭钮（红绿灯左起第一颗）点亮——点亮时是柔和的红
 // （实测约 230,116,100），未点亮是灰色，按红绿分量差区分；会话网页层出了帧时，网页区
-// 左下方是演示站的页面底色（demo-site.mjs 的 #EBF0EC）
+// 左下方是演示站的页面底色（登录后的审批台是白底，登录页是浅灰画布，见 demo-site.mjs）
 const CLOSE_BUTTON = [20, 20]
-const PAGE_BG = [235, 240, 236]
+const PAGE_BG_DASH = [255, 255, 255]
+const PAGE_BG_GUEST = [245, 245, 247]
 const PAGE_BG_TOLERANCE = 12
 const isCloseButtonLit = ([red, green]) => red > 150 && red - green > 60
 
@@ -262,7 +263,10 @@ async function captureWindow(ctx, file, entry) {
     entry.pagePoint &&
     !page
       .slice(0, 3)
-      .every((channel, index) => Math.abs(channel - PAGE_BG[index]) <= PAGE_BG_TOLERANCE)
+      .every(
+        (channel, index) =>
+          Math.abs(channel - (entry.pageBg ?? PAGE_BG_DASH)[index]) <= PAGE_BG_TOLERANCE
+      )
   ) {
     throw new Error(`网页区 ${entry.pagePoint} 处颜色 ${page}，不是演示站底色，网页层没出帧${at}`)
   }
@@ -296,6 +300,7 @@ function createRecorder(ctx, lang) {
     ring = false,
     text,
     page = false,
+    pageBg = PAGE_BG_DASH,
     label
   }) => {
     if (text !== undefined) await ctx.input.insertText(text)
@@ -304,7 +309,10 @@ function createRecorder(ctx, lang) {
     const index = frames.length
     const entry = { index, x, y, duration, label }
     if (ring) entry.ring = true
-    if (page) entry.pagePoint = pagePoint(ctx)
+    if (page) {
+      entry.pagePoint = pagePoint(ctx)
+      entry.pageBg = pageBg
+    }
     frames.push(entry)
     if (!ctx.options.dryRun) {
       await captureWindow(ctx, join(dir, 'raw', `f${String(index).padStart(3, '0')}.png`), entry)
@@ -411,7 +419,7 @@ async function waitDemoView(ctx, known) {
   const session = await dial(target.webSocketDebuggerUrl)
   await waitFor(
     () =>
-      session.evaluate(`document.readyState === 'complete' && !!document.querySelector('.card')`),
+      session.evaluate(`document.readyState === 'complete' && !!document.querySelector('.wren')`),
     '演示页加载完成'
   )
   return { session, id: target.id, offset: { x: 0, y: 0 } }
@@ -465,7 +473,9 @@ async function setupOpeningState(ctx) {
   await ctx.input.click(button.cx + ctx.adminView.offset.x, button.cy + ctx.adminView.offset.y)
   await waitFor(
     () =>
-      ctx.adminView.session.evaluate(`document.querySelector('.name')?.textContent === 'Admin'`),
+      ctx.adminView.session.evaluate(
+        `document.querySelector('.wren-me-name')?.textContent === 'Admin'`
+      ),
     'Admin 登录'
   )
   await releaseOmniboxFocus(ctx)
@@ -565,7 +575,12 @@ async function recordTake(ctx, lang) {
   await releaseOmniboxFocus(ctx)
   await refreshViewOffset(ctx, ctx.signInView)
   await sleep(200)
-  await frame({ duration: HOLDS[4], page: true, label: '新会话打开同一网址，尚未登录' })
+  await frame({
+    duration: HOLDS[4],
+    page: true,
+    pageBg: PAGE_BG_GUEST,
+    label: '新会话打开同一网址，尚未登录'
+  })
 
   const button = await ctx.signInView.session.evaluate(rectOf('button[value="reviewer"]'))
   const login = {
@@ -576,7 +591,7 @@ async function recordTake(ctx, lang) {
   await waitFor(
     () =>
       ctx.signInView.session.evaluate(
-        `document.querySelector('.name')?.textContent === 'Reviewer'`
+        `document.querySelector('.wren-me-name')?.textContent === 'Reviewer'`
       ),
     'Reviewer 登录'
   )
@@ -610,7 +625,7 @@ async function recordTake(ctx, lang) {
         lang,
         canvas: [WINDOW.width, WINDOW.height],
         closeButton: CLOSE_BUTTON,
-        pageBg: PAGE_BG,
+        pageBg: PAGE_BG_DASH,
         frames: recorder.frames
       },
       null,
