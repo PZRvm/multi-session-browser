@@ -17,6 +17,40 @@ static char backdropsKey;
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 @end
 
+// 调用方关闭隐式动画，统一清掉本桥持有的蒙版和底图。
+static void clearCorners(CALayer *layer) {
+  if (layer.mask == objc_getAssociatedObject(layer, &ownedMaskKey)) layer.mask = nil;
+  NSArray<MSBCornerBackdrop *> *backdrops = objc_getAssociatedObject(layer, &backdropsKey);
+  for (MSBCornerBackdrop *backdrop in backdrops) [backdrop removeFromSuperview];
+  objc_setAssociatedObject(layer, &backdropsKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+  objc_setAssociatedObject(layer, &ownedMaskKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+@interface MSBCornerMask : CAShapeLayer
+@end
+@implementation MSBCornerMask
+- (void)compositorFrameChanged:(NSNotification *)notification {
+  NSView *view = notification.object;
+  if (view.layer.mask != self || NSEqualSizes(view.bounds.size, self.bounds.size)) return;
+  // AppKit 放大窗口时先调整合成视图。立即撤下旧尺寸蒙版，避免裁掉壳层和网页，
+  // 等网页锚点上报新矩形后，主进程按原流程恢复底角。
+  [CATransaction begin];
+  [CATransaction setDisableActions:YES];
+  clearCorners(view.layer);
+  [CATransaction commit];
+}
+@end
+
+static CAShapeLayer *newCornerMask(NSView *view) {
+  MSBCornerMask *mask = [MSBCornerMask layer];
+  view.postsFrameChangedNotifications = YES;
+  [NSNotificationCenter.defaultCenter addObserver:mask
+                                         selector:@selector(compositorFrameChanged:)
+                                             name:NSViewFrameDidChangeNotification
+                                           object:view];
+  return mask;
+}
+
 static napi_value apply(napi_env env, napi_callback_info info) {
   size_t count = 8;
   napi_value values[8], result;
@@ -82,10 +116,7 @@ static napi_value apply(napi_env env, napi_callback_info info) {
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     if (radius <= 0) {
-      if (layer.mask == owned) layer.mask = nil;
-      for (MSBCornerBackdrop *backdrop in backdrops) [backdrop removeFromSuperview];
-      objc_setAssociatedObject(layer, &backdropsKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-      objc_setAssociatedObject(layer, &ownedMaskKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+      clearCorners(layer);
     } else {
       NSRect panel = NSMakeRect(numbers[0], root.bounds.size.height - numbers[1] - height,
                                width, height);
@@ -113,7 +144,7 @@ static napi_value apply(napi_env env, napi_callback_info info) {
       CGPathAddLineToPoint(path, NULL, right - radius, y);
       CGPathAddArc(path, NULL, right - radius, y + radius, radius, -M_PI_2, 0, NO);
       CGPathCloseSubpath(path);
-      CAShapeLayer *mask = owned ?: [CAShapeLayer layer];
+      CAShapeLayer *mask = owned ?: newCornerMask(view);
       mask.frame = layer.bounds;
       mask.contentsScale = root.window.backingScaleFactor;
       mask.path = path;
@@ -222,17 +253,14 @@ static napi_value applyMulti(napi_env env, napi_callback_info info) {
       continue;
     CALayer *layer = view.layer;
     CAShapeLayer *owned = objc_getAssociatedObject(layer, &ownedMaskKey);
-    NSArray<MSBCornerBackdrop *> *backdrops = objc_getAssociatedObject(layer, &backdropsKey);
     if (roundedCount > 0 && layer.mask && layer.mask != owned) break;
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     if (roundedCount == 0) {
       // 空列表或全部半径 0：等价清除。
-      if (layer.mask == owned) layer.mask = nil;
-      for (MSBCornerBackdrop *backdrop in backdrops) [backdrop removeFromSuperview];
-      objc_setAssociatedObject(layer, &backdropsKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-      objc_setAssociatedObject(layer, &ownedMaskKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+      clearCorners(layer);
     } else {
+      NSArray<MSBCornerBackdrop *> *backdrops = objc_getAssociatedObject(layer, &backdropsKey);
       for (MSBCornerBackdrop *backdrop in backdrops) [backdrop removeFromSuperview];
       NSMutableArray<MSBCornerBackdrop *> *renewed = [NSMutableArray array];
       CGMutablePathRef path = CGPathCreateMutable();
@@ -269,7 +297,7 @@ static napi_value applyMulti(napi_env env, napi_callback_info info) {
         CGPathCloseSubpath(path);
       }
       objc_setAssociatedObject(layer, &backdropsKey, renewed, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-      CAShapeLayer *mask = owned ?: [CAShapeLayer layer];
+      CAShapeLayer *mask = owned ?: newCornerMask(view);
       mask.frame = layer.bounds;
       mask.contentsScale = root.window.backingScaleFactor;
       mask.path = path;

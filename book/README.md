@@ -198,6 +198,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-官网改用分区字格版式并补GEO直答.md](changelogs/2026-12/2026-12-19-官网改用分区字格版式并补GEO直答.md) — 官网按已确认的分区字格版式重做，首页开头直接回答产品是什么、适合谁、如何隔离、怎样下载，AI 阅读索引补齐繁中专题
 - [2026-12-19-官网行内代码与日期对账.md](changelogs/2026-12/2026-12-19-官网行内代码与日期对账.md) — 更新日志页渲染行内代码，专题发布日期与站点修改日期改用独立常量，构建校验增加版本与日期对账
 - [2026-12-19-网页优先处理查找快捷键.md](changelogs/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 网页优先处理 Ctrl/Cmd+F，网页未接管时打开浏览器查找栏
+- [2026-12-22-macOS窗口放大裁切修复.md](changelogs/2026-12/2026-12-22-macOS窗口放大裁切修复.md) — 修复 macOS 双击浏览器顶栏放大时旧蒙版遮住顶栏和网页的问题
 - [2026-12-22-更新下载按钮点击修复.md](changelogs/2026-12/2026-12-22-更新下载按钮点击修复.md) — 修复主窗和独立窗右上角下载按钮被原生标题栏拖拽区挡住的问题
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
@@ -975,4 +976,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 830 documents -->
+<!-- 831 documents -->
