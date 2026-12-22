@@ -28,3 +28,6 @@ site/dist/
 
 # 官网版式 demo 工作区（设计源，不入库）
 demo/
+
+# Python 字节码缓存（tools 脚本运行产物）
+__pycache__/

@@ -58,11 +58,6 @@ function BrowserFrame(): React.JSX.Element {
 
   return (
     <section className="browser-frame">
-      {/* 更新入口固定在 40px 顶栏带右端（原 TabStrip 右端迁出）：绝对定位不参与
-          布局流，多窗格下悬浮于最右上窗格标签栏上方，避开其右内距避让线 */}
-      <div className="frame-update-entry">
-        <UpdateEntry />
-      </div>
       {layoutRootIsSplit ? (
         /* 多窗格：SplitView 按布局树递归渲染（仅多叶挂载；矩形统一上报在组件内） */
         <SplitView />
@@ -97,6 +92,10 @@ function BrowserFrame(): React.JSX.Element {
           </div>
         </>
       )}
+      {/* 放在标签栏之后，让 Electron 最后登记更新按钮的 no-drag 区域。 */}
+      <div className="frame-update-entry">
+        <UpdateEntry />
+      </div>
     </section>
   )
 }
