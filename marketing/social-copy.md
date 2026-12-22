@@ -21,7 +21,7 @@ You can also dry-run import existing Chrome profiles, install CRX/Web Store exte
 **Tweet 3/3:**
 Honest scope: it is NOT an anti-detect fingerprint browser (no Canvas/WebGL spoofing), has zero telemetry, and stores everything 100% locally.
 
-Prebuilt v1.3.8 binaries for macOS (Apple Silicon & Intel) & Windows x64:
+Prebuilt v1.3.9 binaries for macOS (Apple Silicon & Intel) & Windows x64:
 https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ---
@@ -67,5 +67,5 @@ I've built and open-sourced **Multi Session Browser** (MIT License) — a local-
 
 No subscriptions, no cloud sync, and no fingerprint-spoofing bloat — just a clean desktop workbench for software testing and developer debugging.
 
-Explore the architecture & download v1.3.8 (macOS & Windows): https://pzrvm.github.io/multi-session-browser/
+Explore the architecture & download v1.3.9 (macOS & Windows): https://pzrvm.github.io/multi-session-browser/
 GitHub: https://github.com/PZRvm/multi-session-browser
