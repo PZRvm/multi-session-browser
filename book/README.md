@@ -198,6 +198,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-官网改用分区字格版式并补GEO直答.md](changelogs/2026-12/2026-12-19-官网改用分区字格版式并补GEO直答.md) — 官网按已确认的分区字格版式重做，首页开头直接回答产品是什么、适合谁、如何隔离、怎样下载，AI 阅读索引补齐繁中专题
 - [2026-12-19-官网行内代码与日期对账.md](changelogs/2026-12/2026-12-19-官网行内代码与日期对账.md) — 更新日志页渲染行内代码，专题发布日期与站点修改日期改用独立常量，构建校验增加版本与日期对账
 - [2026-12-19-网页优先处理查找快捷键.md](changelogs/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 网页优先处理 Ctrl/Cmd+F，网页未接管时打开浏览器查找栏
+- [2026-12-22-更新下载按钮点击修复.md](changelogs/2026-12/2026-12-22-更新下载按钮点击修复.md) — 修复主窗和独立窗右上角下载按钮被原生标题栏拖拽区挡住的问题
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -652,6 +653,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-查找快捷键先交给网页.md](notes/learn/2026-12/2026-12-19-查找快捷键先交给网页.md) — Electron 的 before-input-event 发生在 DOM 键盘事件之前，原生菜单可接到网页未消费的查找按键
 - [2026-12-19-生成式拼页要核对脚本清单.md](notes/learn/2026-12/2026-12-19-生成式拼页要核对脚本清单.md) — 用脚本拼多页 HTML 时，无 JS 页面照样「看起来正常」，要 diff 每页的脚本/样式清单，不能只靠截图自查
 - [2026-12-21-演示站与官网截图同源Wren.md](notes/learn/2026-12/2026-12-21-演示站与官网截图同源Wren.md) — readme-demo 演示站改读官网 wren 资产渲染专业页面，录 GIF 与官网静态截图同源；录制三坑：焦点、探针逐帧底色、Pillow 转 webp。
+- [2026-12-22-Electron顶栏拖拽覆盖按钮.md](notes/learn/2026-12/2026-12-22-Electron顶栏拖拽覆盖按钮.md) — Electron 合成窗口拖拽区域时按布局顺序处理 drag 与 no-drag，绝对定位按钮的 z-index 无法代替正确顺序
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
@@ -822,6 +824,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-查找条悬浮与分栏焦点.md](notes/summary/2026-12/2026-12-14-查找条悬浮与分栏焦点.md) — 查找条改原生子窗悬浮（Chrome 形态）与分栏补齐网页区点击聚焦的功能报告——用户裁决过程、三轮交互修复、验证证据与遗留清单
 - [2026-12-14-确认框免提示与出厂入口.md](notes/summary/2026-12/2026-12-14-确认框免提示与出厂入口.md) — 删除会话与卸载插件确认框加「下次不再提示」、卸载取消不再误报失败、恢复出厂入口去页面化，连同 2026-12 open issue 修复轮的完整报告
 - [2026-12-19-网页优先处理查找快捷键.md](notes/summary/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 查找快捷键先交给网页，普通网页通过原生菜单回退到应用查找
+- [2026-12-22-更新下载按钮点击修复.md](notes/summary/2026-12/2026-12-22-更新下载按钮点击修复.md) — 修复标题栏原生拖拽区域挡住更新按钮，验证主窗和独立窗的单窗格与四宫格
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 - [20261215-seo-geo-baseline-and-acceptance.md](notes/summary/2026-12/20261215-seo-geo-baseline-and-acceptance.md) — 记录 32 条搜索基线、Google 与 Bing 站点验证、7 个网址的索引申请及 AI 和网页搜索复测
@@ -903,6 +906,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-15-brand-website-seo-geo.md](plans/2026-12-15-brand-website-seo-geo.md) — L 级品牌建设、三语项目官网（oil-ui）、SEO/GEO 优化与 GitHub Pages 部署计划及实时 Todo 清单
 - [2026-12-19-官网与GitHub的SEO-GEO优化.md](plans/2026-12-19-官网与GitHub的SEO-GEO优化.md) — 长尾优先的 SEO/GEO 补强计划——新增电商划界专题、FAQ 划界条目、IndexNow 自动 ping、og 图重截、demo 忽略、Discussions、分发清单与站长工具动作清单。
 - [2026-12-19-网页优先处理查找快捷键.md](plans/2026-12-19-网页优先处理查找快捷键.md) — 让聚焦的网页优先处理查找快捷键，并通过 Electron 原生菜单为普通网页保留浏览器查找
+- [2026-12-22-更新下载按钮点击修复.md](plans/2026-12-22-更新下载按钮点击修复.md) — 恢复主窗和独立窗右上角更新入口的鼠标点击，验证单窗格和分栏的标题栏命中
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -968,4 +972,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 823 documents -->
+<!-- 827 documents -->

@@ -42,10 +42,6 @@ function IndependentWindowFrame({
 
   return (
     <section className={`browser-frame${windowTrafficControls ? ' independent-traffic' : ''}`}>
-      {/* 更新入口固定在 40px 顶栏带右端（原 TabStrip 右端迁出），多窗格下整窗一个 */}
-      <div className="frame-update-entry">
-        <UpdateEntry />
-      </div>
       {layoutRootIsSplit ? (
         /* 多窗格：SplitView 按布局树递归渲染（扩展面板控件随每窗格工具栏保留） */
         <SplitView extensionsPanel={extensionsPanel} />
@@ -65,6 +61,10 @@ function IndependentWindowFrame({
           </div>
         </>
       )}
+      {/* 放在标签栏之后，让 Electron 最后登记更新按钮的 no-drag 区域。 */}
+      <div className="frame-update-entry">
+        <UpdateEntry />
+      </div>
     </section>
   )
 }
