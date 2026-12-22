@@ -10,7 +10,7 @@
 
 面向软件测试人员与前端开发者的开源免费多会话浏览器（`multi-session-browser` / 多会话浏览器）。同一网站同时登录 Admin、Reviewer 与普通用户互不踢号，每个会话的 Cookie、localStorage 与代理相互物理隔离。
 
-[项目官网](https://pzrvm.github.io/multi-session-browser/zh-CN/) · [技术专题库](https://pzrvm.github.io/multi-session-browser/zh-CN/guides/) · [下载 v1.3.7](https://github.com/PZRvm/multi-session-browser/releases/latest) · [更新日志](https://pzrvm.github.io/multi-session-browser/zh-CN/changelog/)
+[项目官网](https://pzrvm.github.io/multi-session-browser/zh-CN/) · [技术专题库](https://pzrvm.github.io/multi-session-browser/zh-CN/guides/) · [下载 v1.3.8](https://github.com/PZRvm/multi-session-browser/releases/latest) · [更新日志](https://pzrvm.github.io/multi-session-browser/zh-CN/changelog/)
 
 ![platform](.github/assets/badges/platform.svg)
 ![Electron](.github/assets/badges/electron.svg)
@@ -32,16 +32,16 @@
 
 ![在两个隔离会话之间切换，分别保留 Admin 和 Reviewer 的登录状态](.github/assets/session-switching.gif)
 
-## 官方安装包下载（v1.3.7）
+## 官方安装包下载（v1.3.8）
 
 | 平台 | 架构与格式 | 直接下载 | 说明 |
 | :--- | :--- | :--- | :--- |
-| **macOS (Apple Silicon)** | arm64 `.dmg` | [multi-session-browser-1.3.7-mac-arm64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-arm64.dmg) | ad-hoc 签名；应用内走 Sparkle EdDSA 更新 |
-| **macOS (Intel)** | x64 `.dmg` | [multi-session-browser-1.3.7-mac-x64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-x64.dmg) | ad-hoc 签名；应用内走 Sparkle EdDSA 更新 |
-| **Windows** | x64 NSIS `.exe` | [multi-session-browser-1.3.7-win-x64-setup.exe](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-win-x64-setup.exe) | 未签名安装包；走 `electron-updater` 更新 |
-| **校验文件** | SHA-256 | [SHA256SUMS.txt](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/SHA256SUMS.txt) | 下载后核对完整哈希校验值 |
+| **macOS (Apple Silicon)** | arm64 `.dmg` | [multi-session-browser-1.3.8-mac-arm64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-mac-arm64.dmg) | ad-hoc 签名；应用内走 Sparkle EdDSA 更新 |
+| **macOS (Intel)** | x64 `.dmg` | [multi-session-browser-1.3.8-mac-x64.dmg](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-mac-x64.dmg) | ad-hoc 签名；应用内走 Sparkle EdDSA 更新 |
+| **Windows** | x64 NSIS `.exe` | [multi-session-browser-1.3.8-win-x64-setup.exe](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-win-x64-setup.exe) | 未签名安装包；走 `electron-updater` 更新 |
+| **校验文件** | SHA-256 | [SHA256SUMS.txt](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/SHA256SUMS.txt) | 下载后核对完整哈希校验值 |
 
-> **Linux 说明**：v1.3.7 暂未提供 Linux 预编译安装包，可在 Node.js >= 22.12 下拉取源码运行 `npm run build:linux`。
+> **Linux 说明**：v1.3.8 暂未提供 Linux 预编译安装包，可在 Node.js >= 22.12 下拉取源码运行 `npm run build:linux`。
 > **macOS 首次启动提示**：安装包采用 ad-hoc 签名且未经 Apple 公证，首次打开若遇 Gatekeeper 拦截，右键选择打开或在系统设置放行即可。
 
 ## 为什么需要它

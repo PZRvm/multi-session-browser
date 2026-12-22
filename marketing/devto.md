@@ -46,7 +46,7 @@ Multi Session Browser binds `F12` directly to the active pane's `webContents`. I
 - **Honest scope**: It does NOT spoof Canvas, WebGL, or hardware fingerprints (unlike commercial anti-detect tools such as GoLogin or Multilogin).
 - **Platforms**: Prebuilt releases for macOS (Apple Silicon & Intel) and Windows x64; Linux builds cleanly from source (`npm run build:linux`).
 
-Try the latest release (`v1.3.7`) or read the full technical guides:
+Try the latest release (`v1.3.8`) or read the full technical guides:
 - Website: https://pzrvm.github.io/multi-session-browser/
 - Session Isolation Architecture: https://pzrvm.github.io/multi-session-browser/session-isolation/
 - Source Code: https://github.com/PZRvm/multi-session-browser
