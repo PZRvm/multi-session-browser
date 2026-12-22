@@ -9,6 +9,8 @@
 
 static char ownedMaskKey;
 static char backdropsKey;
+static char instantZoomKey;
+static char zoomingKey;
 
 // 让 AppKit 维护与材质层的顺序；裸 CALayer 会在窗口布局时被排到材质层后。
 @interface MSBCornerBackdrop : NSView
@@ -16,6 +18,40 @@ static char backdropsKey;
 @implementation MSBCornerBackdrop
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 @end
+
+// 调用方关闭隐式动画，统一清掉本桥持有的蒙版和底图。
+static void clearCorners(CALayer *layer) {
+  if (layer.mask == objc_getAssociatedObject(layer, &ownedMaskKey)) layer.mask = nil;
+  NSArray<MSBCornerBackdrop *> *backdrops = objc_getAssociatedObject(layer, &backdropsKey);
+  for (MSBCornerBackdrop *backdrop in backdrops) [backdrop removeFromSuperview];
+  objc_setAssociatedObject(layer, &backdropsKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+  objc_setAssociatedObject(layer, &ownedMaskKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+@interface MSBCornerMask : CAShapeLayer
+@end
+@implementation MSBCornerMask
+- (void)compositorFrameChanged:(NSNotification *)notification {
+  NSView *view = notification.object;
+  if (view.layer.mask != self || NSEqualSizes(view.bounds.size, self.bounds.size)) return;
+  // AppKit 放大窗口时先调整合成视图。立即撤下旧尺寸蒙版，避免裁掉壳层和网页，
+  // 等网页锚点上报新矩形后，主进程按原流程恢复底角。
+  [CATransaction begin];
+  [CATransaction setDisableActions:YES];
+  clearCorners(view.layer);
+  [CATransaction commit];
+}
+@end
+
+static CAShapeLayer *newCornerMask(NSView *view) {
+  MSBCornerMask *mask = [MSBCornerMask layer];
+  view.postsFrameChangedNotifications = YES;
+  [NSNotificationCenter.defaultCenter addObserver:mask
+                                         selector:@selector(compositorFrameChanged:)
+                                             name:NSViewFrameDidChangeNotification
+                                           object:view];
+  return mask;
+}
 
 static napi_value apply(napi_env env, napi_callback_info info) {
   size_t count = 8;
@@ -82,10 +118,7 @@ static napi_value apply(napi_env env, napi_callback_info info) {
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     if (radius <= 0) {
-      if (layer.mask == owned) layer.mask = nil;
-      for (MSBCornerBackdrop *backdrop in backdrops) [backdrop removeFromSuperview];
-      objc_setAssociatedObject(layer, &backdropsKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-      objc_setAssociatedObject(layer, &ownedMaskKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+      clearCorners(layer);
     } else {
       NSRect panel = NSMakeRect(numbers[0], root.bounds.size.height - numbers[1] - height,
                                width, height);
@@ -113,7 +146,7 @@ static napi_value apply(napi_env env, napi_callback_info info) {
       CGPathAddLineToPoint(path, NULL, right - radius, y);
       CGPathAddArc(path, NULL, right - radius, y + radius, radius, -M_PI_2, 0, NO);
       CGPathCloseSubpath(path);
-      CAShapeLayer *mask = owned ?: [CAShapeLayer layer];
+      CAShapeLayer *mask = owned ?: newCornerMask(view);
       mask.frame = layer.bounds;
       mask.contentsScale = root.window.backingScaleFactor;
       mask.path = path;
@@ -222,17 +255,14 @@ static napi_value applyMulti(napi_env env, napi_callback_info info) {
       continue;
     CALayer *layer = view.layer;
     CAShapeLayer *owned = objc_getAssociatedObject(layer, &ownedMaskKey);
-    NSArray<MSBCornerBackdrop *> *backdrops = objc_getAssociatedObject(layer, &backdropsKey);
     if (roundedCount > 0 && layer.mask && layer.mask != owned) break;
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     if (roundedCount == 0) {
       // 空列表或全部半径 0：等价清除。
-      if (layer.mask == owned) layer.mask = nil;
-      for (MSBCornerBackdrop *backdrop in backdrops) [backdrop removeFromSuperview];
-      objc_setAssociatedObject(layer, &backdropsKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-      objc_setAssociatedObject(layer, &ownedMaskKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+      clearCorners(layer);
     } else {
+      NSArray<MSBCornerBackdrop *> *backdrops = objc_getAssociatedObject(layer, &backdropsKey);
       for (MSBCornerBackdrop *backdrop in backdrops) [backdrop removeFromSuperview];
       NSMutableArray<MSBCornerBackdrop *> *renewed = [NSMutableArray array];
       CGMutablePathRef path = CGPathCreateMutable();
@@ -269,7 +299,7 @@ static napi_value applyMulti(napi_env env, napi_callback_info info) {
         CGPathCloseSubpath(path);
       }
       objc_setAssociatedObject(layer, &backdropsKey, renewed, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-      CAShapeLayer *mask = owned ?: [CAShapeLayer layer];
+      CAShapeLayer *mask = owned ?: newCornerMask(view);
       mask.frame = layer.bounds;
       mask.contentsScale = root.window.backingScaleFactor;
       mask.path = path;
@@ -287,11 +317,78 @@ static napi_value applyMulti(napi_env env, napi_callback_info info) {
   return result;
 }
 
+// AppKit 的同步放大动画会阻塞浏览区的新布局。仅缩短已登记窗口的放大过渡，
+// 由原实现决定目标矩形并维持还原动画。
+static BOOL installInstantZoom(Class windowClass) {
+  SEL zoom = @selector(zoom:);
+  SEL resizeTime = @selector(animationResizeTime:);
+  Method zoomMethod = class_getInstanceMethod(windowClass, zoom);
+  Method resizeTimeMethod = class_getInstanceMethod(windowClass, resizeTime);
+  if (!zoomMethod || !resizeTimeMethod) return NO;
+
+  void (*originalZoom)(NSWindow *, SEL, id) = (void *)method_getImplementation(zoomMethod);
+  NSTimeInterval (*originalResizeTime)(NSWindow *, SEL, NSRect) =
+      (void *)method_getImplementation(resizeTimeMethod);
+
+  class_replaceMethod(windowClass, resizeTime,
+      imp_implementationWithBlock(^NSTimeInterval(NSWindow *window, NSRect frame) {
+        if (objc_getAssociatedObject(window, &zoomingKey)) return 0;
+        return originalResizeTime(window, resizeTime, frame);
+      }), method_getTypeEncoding(resizeTimeMethod));
+  class_replaceMethod(windowClass, zoom,
+      imp_implementationWithBlock(^(NSWindow *window, id sender) {
+        if (!objc_getAssociatedObject(window, &instantZoomKey) || window.isZoomed) {
+          originalZoom(window, zoom, sender);
+          return;
+        }
+        id previous = objc_getAssociatedObject(window, &zoomingKey);
+        objc_setAssociatedObject(window, &zoomingKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        @try {
+          originalZoom(window, zoom, sender);
+        } @finally {
+          objc_setAssociatedObject(window, &zoomingKey, previous, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+      }), method_getTypeEncoding(zoomMethod));
+  return YES;
+}
+
+static napi_value enableInstantZoom(napi_env env, napi_callback_info info) {
+  size_t count = 1;
+  napi_value handle, result;
+  void *bytes;
+  size_t length;
+  napi_get_cb_info(env, info, &count, &handle, NULL, NULL);
+  if (count != 1 || !NSThread.isMainThread ||
+      napi_get_buffer_info(env, handle, &bytes, &length) != napi_ok || length != sizeof(void *)) {
+    napi_throw_type_error(env, NULL, "窗口缩放需要主线程的原生窗口句柄");
+    return NULL;
+  }
+  void *pointer;
+  memcpy(&pointer, bytes, sizeof(pointer));
+  NSView *root = (__bridge NSView *)pointer;
+  NSWindow *window = root.window;
+  Class windowClass = NSClassFromString(@"ElectronNSWindow");
+  BOOL applied = NO;
+  if (windowClass && [window isKindOfClass:windowClass]) {
+    static dispatch_once_t once;
+    static BOOL installed;
+    dispatch_once(&once, ^{ installed = installInstantZoom(windowClass); });
+    if (installed) {
+      objc_setAssociatedObject(window, &instantZoomKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+      applied = YES;
+    }
+  }
+  napi_get_boolean(env, applied, &result);
+  return result;
+}
+
 NAPI_MODULE_INIT() {
   napi_value function;
   napi_create_function(env, "apply", NAPI_AUTO_LENGTH, apply, NULL, &function);
   napi_set_named_property(env, exports, "apply", function);
   napi_create_function(env, "applyMulti", NAPI_AUTO_LENGTH, applyMulti, NULL, &function);
   napi_set_named_property(env, exports, "applyMulti", function);
+  napi_create_function(env, "enableInstantZoom", NAPI_AUTO_LENGTH, enableInstantZoom, NULL, &function);
+  napi_set_named_property(env, exports, "enableInstantZoom", function);
   return exports;
 }

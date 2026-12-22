@@ -16,6 +16,7 @@ import { clampRectIntoWorkArea } from './screen'
 import { chromeOverlaySymbol, themeSolidShell } from '../../shared/themeSystems'
 import type { ResolvedTheme } from '../../shared/appearance'
 import { registerMaterialWindow } from '../appearance'
+import { enableInstantNativeZoom } from './nativeBottomCorners'
 
 /** 默认/最小窗口尺寸（DIP）：Chrome 新窗口量级，可自由调整 */
 const DEFAULT_WIDTH = 1024
@@ -168,6 +169,7 @@ export function createIndependentWindows(deps: {
         sandbox: false
       }
     })
+    enableInstantNativeZoom(win)
     const windowId = String(win.id)
     windowsById.set(windowId, { windowId, win, sessionId })
     installShellInputGuard(win.webContents)

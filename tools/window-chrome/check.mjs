@@ -53,6 +53,7 @@ for (const platform of ['darwin', 'win32', 'linux']) {
     for (const appearance of appearances) {
       let options
       let query
+      const zoomWindows = []
       class Window extends EventEmitter {
         constructor(value) {
           super()
@@ -123,6 +124,11 @@ for (const platform of ['darwin', 'win32', 'linux']) {
         '../i18n': { getCurrentLanguage: () => 'zh-CN' },
         './screen': {},
         '../appearance': { registerMaterialWindow: () => undefined },
+        './nativeBottomCorners': {
+          enableInstantNativeZoom(window) {
+            zoomWindows.push(window)
+          }
+        },
         '../../shared/themeSystems': themes
       }
       const module = { exports: {} }
@@ -146,8 +152,9 @@ for (const platform of ['darwin', 'win32', 'linux']) {
           return undefined
         }
       })
-      windows.createWindow('session-test', '测试会话')
+      const { win } = windows.createWindow('session-test', '测试会话')
       checkOptions()
+      assert.deepEqual(zoomWindows, [win])
       assert.equal(query.role, 'tab-window')
       assert.equal(query.session, 'session-test')
       assert.equal(query.windowId, '9')

@@ -198,6 +198,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-官网改用分区字格版式并补GEO直答.md](changelogs/2026-12/2026-12-19-官网改用分区字格版式并补GEO直答.md) — 官网按已确认的分区字格版式重做，首页开头直接回答产品是什么、适合谁、如何隔离、怎样下载，AI 阅读索引补齐繁中专题
 - [2026-12-19-官网行内代码与日期对账.md](changelogs/2026-12/2026-12-19-官网行内代码与日期对账.md) — 更新日志页渲染行内代码，专题发布日期与站点修改日期改用独立常量，构建校验增加版本与日期对账
 - [2026-12-19-网页优先处理查找快捷键.md](changelogs/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 网页优先处理 Ctrl/Cmd+F，网页未接管时打开浏览器查找栏
+- [2026-12-22-macOS放大网页留白修复.md](changelogs/2026-12/2026-12-22-macOS放大网页留白修复.md) — macOS 浏览窗跳过原生放大尺寸动画，消除网页右侧和底部持续约三分之一秒的留白
+- [2026-12-22-macOS窗口放大裁切修复.md](changelogs/2026-12/2026-12-22-macOS窗口放大裁切修复.md) — 修复 macOS 双击浏览器顶栏放大时旧蒙版遮住顶栏和网页的问题
 - [2026-12-22-更新下载按钮点击修复.md](changelogs/2026-12/2026-12-22-更新下载按钮点击修复.md) — 修复主窗和独立窗右上角下载按钮被原生标题栏拖拽区挡住的问题
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
@@ -219,6 +221,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.6.md](changelogs/2026-12/release-notes-v1.3.6.md) — Multi Session Browser 1.3.6 fixes the Find shortcut and transfers focus from the address bar
 - [release-notes-v1.3.7.md](changelogs/2026-12/release-notes-v1.3.7.md) — Multi Session Browser 1.3.7 lets websites handle the Find shortcut first
 - [release-notes-v1.3.8.md](changelogs/2026-12/release-notes-v1.3.8.md) — Multi Session Browser 1.3.8 fixes the update button in the top-right corner
+- [release-notes-v1.3.9.md](changelogs/2026-12/release-notes-v1.3.9.md) — Multi Session Browser 1.3.9 fixes clipping and reduces blank space when enlarging windows on macOS
 
 ### changelogs/2026-12/zh-CN/
 
@@ -231,6 +234,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.6.md](changelogs/2026-12/zh-CN/release-notes-v1.3.6.md) — 1.3.6 修复页内查找快捷键和地址栏焦点切换
 - [release-notes-v1.3.7.md](changelogs/2026-12/zh-CN/release-notes-v1.3.7.md) — 1.3.7 让网页优先处理查找快捷键
 - [release-notes-v1.3.8.md](changelogs/2026-12/zh-CN/release-notes-v1.3.8.md) — 1.3.8 修复右上角更新按钮点击无响应
+- [release-notes-v1.3.9.md](changelogs/2026-12/zh-CN/release-notes-v1.3.9.md) — 1.3.9 修复 macOS 浏览器放大时的内容裁切，并缩短网页留白
 
 ### changelogs/2026-12/zh-TW/
 
@@ -243,6 +247,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.6.md](changelogs/2026-12/zh-TW/release-notes-v1.3.6.md) — 1.3.6 修復頁內搜尋快速鍵和網址列焦點切換
 - [release-notes-v1.3.7.md](changelogs/2026-12/zh-TW/release-notes-v1.3.7.md) — 1.3.7 讓網頁優先處理尋找快捷鍵
 - [release-notes-v1.3.8.md](changelogs/2026-12/zh-TW/release-notes-v1.3.8.md) — 1.3.8 修復右上角更新按鈕點擊無回應
+- [release-notes-v1.3.9.md](changelogs/2026-12/zh-TW/release-notes-v1.3.9.md) — 1.3.9 修復 macOS 瀏覽器放大時的內容裁切，並縮短網頁留白
 
 ### docs/
 
@@ -347,7 +352,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (9)**
+**Open (11)**
 
 - [20261110130000-Electron42与React修复版定向审阅.md](notes/issue/2026-11/20261110130000-Electron42与React修复版定向审阅.md) — 对Electron升级、受限preload和独立React修复版做定向审阅快照，保留原录屏解码与全阶段未准入状态
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
@@ -358,6 +363,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-分栏交互调整审查.md](notes/issue/2026-12/2026-12-14-分栏交互调整审查.md) — 分栏交互调整两轮代码审查记录（自查 + 独立复查）：1 中 5 低，已修 5 项，余 2 项边界/待测（只记录不修项如实标注处置）
 - [2026-12-15-site-search-followup.md](notes/issue/2026-12/2026-12-15-site-search-followup.md) — 官网已验证，Google 站点地图、索引配额、Bing IndexNow 与旧 README 链接仍需复查
 - [2026-12-16-更新准备回归r1打包破损.md](notes/issue/2026-12/2026-12-16-更新准备回归r1打包破损.md) — 发布前更新准备回归 r1.mjs 的 esbuild 打包已破损——electron mock 缺 View 导出，roundedBottomContainer 引入时即断，v1.3.3 是带着它发的
+- [2026-12-22-macOS单栏放大偶闪一帧.md](notes/issue/2026-12/2026-12-22-macOS单栏放大偶闪一帧.md) — 单栏窗口直接放大后首张大尺寸窗帧偶尔仍为白底，下一帧可见网页
+- [2026-12-22-macOS原生放大缺少CI回归.md](notes/issue/2026-12/2026-12-22-macOS原生放大缺少CI回归.md) — 现有 macOS 原生桥冒烟未调用放大登记入口，原生 Zoom 仍依赖本机窗口验收
 
 **Resolved (172)**
 
@@ -827,6 +834,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-查找条悬浮与分栏焦点.md](notes/summary/2026-12/2026-12-14-查找条悬浮与分栏焦点.md) — 查找条改原生子窗悬浮（Chrome 形态）与分栏补齐网页区点击聚焦的功能报告——用户裁决过程、三轮交互修复、验证证据与遗留清单
 - [2026-12-14-确认框免提示与出厂入口.md](notes/summary/2026-12/2026-12-14-确认框免提示与出厂入口.md) — 删除会话与卸载插件确认框加「下次不再提示」、卸载取消不再误报失败、恢复出厂入口去页面化，连同 2026-12 open issue 修复轮的完整报告
 - [2026-12-19-网页优先处理查找快捷键.md](notes/summary/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 查找快捷键先交给网页，普通网页通过原生菜单回退到应用查找
+- [2026-12-22-macOS放大网页留白.md](notes/summary/2026-12/2026-12-22-macOS放大网页留白.md) — macOS 主窗与独立浏览窗的原生放大跳过尺寸动画，录像验证持续留白消失
 - [2026-12-22-更新下载按钮点击修复.md](notes/summary/2026-12/2026-12-22-更新下载按钮点击修复.md) — 修复标题栏原生拖拽区域挡住更新按钮，验证主窗和独立窗的单窗格与四宫格
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
@@ -909,6 +917,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-15-brand-website-seo-geo.md](plans/2026-12-15-brand-website-seo-geo.md) — L 级品牌建设、三语项目官网（oil-ui）、SEO/GEO 优化与 GitHub Pages 部署计划及实时 Todo 清单
 - [2026-12-19-官网与GitHub的SEO-GEO优化.md](plans/2026-12-19-官网与GitHub的SEO-GEO优化.md) — 长尾优先的 SEO/GEO 补强计划——新增电商划界专题、FAQ 划界条目、IndexNow 自动 ping、og 图重截、demo 忽略、Discussions、分发清单与站长工具动作清单。
 - [2026-12-19-网页优先处理查找快捷键.md](plans/2026-12-19-网页优先处理查找快捷键.md) — 让聚焦的网页优先处理查找快捷键，并通过 Electron 原生菜单为普通网页保留浏览器查找
+- [2026-12-22-macOS放大网页留白.md](plans/2026-12-22-macOS放大网页留白.md) — 让 macOS 浏览窗口的原生 Zoom 直接切换尺寸，消除动画期间网页右侧和底部的留白
 - [2026-12-22-更新下载按钮点击修复.md](plans/2026-12-22-更新下载按钮点击修复.md) — 恢复主窗和独立窗右上角更新入口的鼠标点击，验证单窗格和分栏的标题栏命中
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
@@ -975,4 +984,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 830 documents -->
+<!-- 839 documents -->
