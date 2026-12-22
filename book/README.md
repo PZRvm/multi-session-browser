@@ -221,6 +221,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.6.md](changelogs/2026-12/release-notes-v1.3.6.md) — Multi Session Browser 1.3.6 fixes the Find shortcut and transfers focus from the address bar
 - [release-notes-v1.3.7.md](changelogs/2026-12/release-notes-v1.3.7.md) — Multi Session Browser 1.3.7 lets websites handle the Find shortcut first
 - [release-notes-v1.3.8.md](changelogs/2026-12/release-notes-v1.3.8.md) — Multi Session Browser 1.3.8 fixes the update button in the top-right corner
+- [release-notes-v1.3.9.md](changelogs/2026-12/release-notes-v1.3.9.md) — Multi Session Browser 1.3.9 fixes clipping and reduces blank space when enlarging windows on macOS
 
 ### changelogs/2026-12/zh-CN/
 
@@ -233,6 +234,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.6.md](changelogs/2026-12/zh-CN/release-notes-v1.3.6.md) — 1.3.6 修复页内查找快捷键和地址栏焦点切换
 - [release-notes-v1.3.7.md](changelogs/2026-12/zh-CN/release-notes-v1.3.7.md) — 1.3.7 让网页优先处理查找快捷键
 - [release-notes-v1.3.8.md](changelogs/2026-12/zh-CN/release-notes-v1.3.8.md) — 1.3.8 修复右上角更新按钮点击无响应
+- [release-notes-v1.3.9.md](changelogs/2026-12/zh-CN/release-notes-v1.3.9.md) — 1.3.9 修复 macOS 浏览器放大时的内容裁切，并缩短网页留白
 
 ### changelogs/2026-12/zh-TW/
 
@@ -245,6 +247,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.6.md](changelogs/2026-12/zh-TW/release-notes-v1.3.6.md) — 1.3.6 修復頁內搜尋快速鍵和網址列焦點切換
 - [release-notes-v1.3.7.md](changelogs/2026-12/zh-TW/release-notes-v1.3.7.md) — 1.3.7 讓網頁優先處理尋找快捷鍵
 - [release-notes-v1.3.8.md](changelogs/2026-12/zh-TW/release-notes-v1.3.8.md) — 1.3.8 修復右上角更新按鈕點擊無回應
+- [release-notes-v1.3.9.md](changelogs/2026-12/zh-TW/release-notes-v1.3.9.md) — 1.3.9 修復 macOS 瀏覽器放大時的內容裁切，並縮短網頁留白
 
 ### docs/
 
@@ -981,4 +984,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 836 documents -->
+<!-- 839 documents -->
