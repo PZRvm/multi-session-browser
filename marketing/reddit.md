@@ -31,7 +31,7 @@ I built **Multi Session Browser** (MIT license, Electron 45 + Chromium `WebConte
 Links:
 - Website & Technical Guides: https://pzrvm.github.io/multi-session-browser/
 - GitHub Repo & Source: https://github.com/PZRvm/multi-session-browser
-- Latest Release (v1.3.7): https://github.com/PZRvm/multi-session-browser/releases/latest
+- Latest Release (v1.3.8): https://github.com/PZRvm/multi-session-browser/releases/latest
 
 Would love feedback from fellow QA engineers on what multi-account debugging workflows are still painful!
 
