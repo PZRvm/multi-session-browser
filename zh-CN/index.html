@@ -36,8 +36,8 @@
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","Multi Session Browser","多会话浏览器","多会话测试浏览器","多會話瀏覽器"],"applicationCategory":"DeveloperApplication","applicationSubCategory":"QA Testing Browser","operatingSystem":"macOS, Windows","softwareVersion":"1.3.8","datePublished":"2026-12-22","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"url":"https://pzrvm.github.io/multi-session-browser/zh-CN/","downloadUrl":"https://github.com/PZRvm/multi-session-browser/releases/latest","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","description":"开源免费的桌面多会话测试浏览器（multi-session-browser），面向软件测试与前端调试。每会话物理隔离 Cookie、localStorage 与代理，F12 一键直达会话专属 DevTools。","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"}}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"multi-session-browser","codeRepository":"https://github.com/PZRvm/multi-session-browser","programmingLanguage":["TypeScript","JavaScript"],"runtimePlatform":"Electron 45 / Chromium","license":"https://opensource.org/licenses/MIT","version":"1.3.8"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","Multi Session Browser","多会话浏览器","多会话测试浏览器","多會話瀏覽器"],"applicationCategory":"DeveloperApplication","applicationSubCategory":"QA Testing Browser","operatingSystem":"macOS, Windows","softwareVersion":"1.3.9","datePublished":"2026-12-22","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"url":"https://pzrvm.github.io/multi-session-browser/zh-CN/","downloadUrl":"https://github.com/PZRvm/multi-session-browser/releases/latest","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","description":"开源免费的桌面多会话测试浏览器（multi-session-browser），面向软件测试与前端调试。每会话物理隔离 Cookie、localStorage 与代理，F12 一键直达会话专属 DevTools。","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"multi-session-browser","codeRepository":"https://github.com/PZRvm/multi-session-browser","programmingLanguage":["TypeScript","JavaScript"],"runtimePlatform":"Electron 45 / Chromium","license":"https://opensource.org/licenses/MIT","version":"1.3.9"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"多会话测试浏览器是反检测或指纹浏览器吗？","acceptedAnswer":{"@type":"Answer","text":"不是。本项目专注于软件测试与多账号并行调试，提供 Cookie、localStorage、IndexedDB、缓存与单会话代理隔离，不修改 Canvas、WebGL 或硬件指纹参数。"}},{"@type":"Question","name":"它和无痕模式、Chrome 多 Profile 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"无痕窗口之间仍可能共享同一份无痕存储且关闭即清；Chrome 多 Profile 需要反复切换多个独立窗口。本项目在一个安静侧栏内集中管理所有持久化会话，支持瞬间切换、1–4 窗格分栏与 F12 会话绑定 DevTools。"}},{"@type":"Question","name":"重启软件后登录态和打开的页面还在吗？","acceptedAnswer":{"@type":"Answer","text":"在的。每个会话绑定持久化分区 persist:sess-\u003cid>，会话、工作区、标签页和分栏布局会在重启后完整恢复。"}},{"@type":"Question","name":"能给不同会话配置不同的代理 IP 吗？","acceptedAnswer":{"@type":"Answer","text":"可以。每个会话可单独配置 HTTP 或 SOCKS5 代理（支持账号密码认证），并内置一键出口 IP 探测验证。"}},{"@type":"Question","name":"软件免费吗？有没有账号数量限制？","acceptedAnswer":{"@type":"Answer","text":"完全免费开源（MIT 许可证），源码托管于 GitHub（PZRvm/multi-session-browser），无会话数量限制，无订阅付费墙。"}},{"@type":"Question","name":"能不能用来管理电商或卖家多账号？","acceptedAnswer":{"@type":"Answer","text":"可以——每个账号获得完全隔离的 Cookie 与可选的独立代理，同一窗口并排常驻。边界：它是会话隔离，不是反检测；不伪装指纹，市场是否允许多账号由平台政策决定。"}}]}</script>
 </head>
 <body>
@@ -325,7 +325,7 @@
   <section class="sec" id="download" aria-labelledby="dl-title">
     <div class="wrap">
       <div class="sec-head sec-head-left">
-        <p class="eyebrow">下载 · v1.3.8</p>
+        <p class="eyebrow">下载 · v1.3.9</p>
         <h2 class="h2" id="dl-title">
           <span class="ln"><i>免费。开源。</i></span>
           <span class="ln"><i>拿来就能用。</i></span>
@@ -337,22 +337,22 @@
         <div class="dl-row">
           <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-laptop"/></svg><span>macOS (Apple Silicon)<small>M1 / M2 / M3 / M4 芯片 · ad-hoc 签名 · 内置 Sparkle EdDSA 更新</small></span></span>
           <span class="meta">arm64 · DMG · 134 MB</span>
-          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-mac-arm64.dmg" rel="noopener noreferrer">下载</a>
+          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.9/multi-session-browser-1.3.9-mac-arm64.dmg" rel="noopener noreferrer">下载</a>
         </div>
         <div class="dl-row">
           <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-laptop"/></svg><span>macOS (Intel)<small>Intel 芯片 Mac · ad-hoc 签名 · 内置 Sparkle EdDSA 更新</small></span></span>
           <span class="meta">x64 · DMG · 140 MB</span>
-          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-mac-x64.dmg" rel="noopener noreferrer">下载</a>
+          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.9/multi-session-browser-1.3.9-mac-x64.dmg" rel="noopener noreferrer">下载</a>
         </div>
         <div class="dl-row">
           <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" fill="currentColor" stroke="none"><use href="#i-win"/></svg><span>Windows (64 位)<small>Windows 10 / 11 x64 · 未签名 NSIS 安装包 · electron-updater 更新</small></span></span>
           <span class="meta">x64 · NSIS Setup · 120 MB</span>
-          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-win-x64-setup.exe" rel="noopener noreferrer">下载</a>
+          <a class="btn btn-sm" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.9/multi-session-browser-1.3.9-win-x64-setup.exe" rel="noopener noreferrer">下载</a>
         </div>
         <div class="dl-row">
           <span class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-file"/></svg><span>SHA-256 校验文件<small>下载后可用于核对安装包完整校验值</small></span></span>
           <span class="meta">SHA256SUMS.txt · 1.5 KB</span>
-          <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/SHA256SUMS.txt" rel="noopener noreferrer">查看文件</a>
+          <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.9/SHA256SUMS.txt" rel="noopener noreferrer">查看文件</a>
         </div>
       </div>
 
@@ -361,7 +361,7 @@
         <ul class="notes">
           <li>macOS 安装包是 ad-hoc 签名，未经 Apple 公证。首次打开时 Gatekeeper 可能要求右键选择「打开」。应用内更新经 Sparkle 以 EdDSA 签名。</li>
           <li>Windows 安装包目前没有代码签名，通过 electron-updater 更新。</li>
-          <li>v1.3.8 暂无 Linux 预编译包。请使用 22.12 或更高版本的 Node.js 运行 npm run build:linux。</li>
+          <li>v1.3.9 暂无 Linux 预编译包。请使用 22.12 或更高版本的 Node.js 运行 npm run build:linux。</li>
           <li>每个会话的代理凭据以明文 JSON 保存在本机的 sessions.json 里。</li>
         </ul>
         <p class="req">
@@ -474,7 +474,7 @@
         <nav aria-label="Footer">
         <a href="/multi-session-browser/zh-CN/">概览</a>
         <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
-        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.8)</a>
+        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.9)</a>
         <a href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
         <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>

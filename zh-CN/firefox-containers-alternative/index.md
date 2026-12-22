@@ -3,7 +3,7 @@
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/firefox-containers-alternative/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.9 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
