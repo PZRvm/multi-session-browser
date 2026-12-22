@@ -3945,8 +3945,8 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
 }
 
 /* 更新入口：标签条右端 28px 圆钮（--ctrl 底、--label-2 图标；有更新时强调色圆点
-   角标由 UpdateEntry 的 fill 层承担；下载进度自下而上 --ctrl-active 填充）。
-   沿用标签条 WCO 避让，不进入 tablist */
+   角标由 UpdateEntry 的 fill 层承担；下载进度自下而上 --ctrl-active 填充；检查中
+   钮内换 macOS 步进转轮，入口恒显不消失）。沿用标签条 WCO 避让，不进入 tablist */
 .update-entry {
   flex: 0 0 auto;
   margin-left: auto;
@@ -4004,6 +4004,12 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
 }
 .update-button:has(.update-progress-fill) {
   opacity: 1;
+}
+/* 检查中步进转轮（复用全局 .spin 与 icons.tsx Spinner）：尺寸对齐钮内 1em 线形图标，
+   颜色随 currentColor 取 --label-2；reduced-motion 由 .spin 媒体查询降级为静帧 */
+.update-button-spinner {
+  width: 14px;
+  height: 14px;
 }
 .update-settings-button {
   min-width: 100px;
