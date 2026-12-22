@@ -13,6 +13,7 @@ export interface CornerRect {
 
 interface CornerBridge {
   applyMulti: (handle: Buffer, rectsFlat: number[], images: Buffer[]) => boolean
+  enableInstantZoom: (handle: Buffer) => boolean
 }
 
 interface CornerState {
@@ -40,10 +41,23 @@ function hasRoundedRect(state: CornerState): boolean {
   return state.rects.some((rect) => rect.radius > 0)
 }
 
-function paint(window: BrowserWindow, state: CornerState): void {
-  bridge ??= createRequire(__filename)(
+function getBridge(): CornerBridge {
+  return (bridge ??= createRequire(__filename)(
     join(app.getAppPath(), 'resources/native/browser-corners.node')
-  ) as CornerBridge
+  ) as CornerBridge)
+}
+
+export function enableInstantNativeZoom(window: BrowserWindow): void {
+  if (process.platform !== 'darwin' || window.isDestroyed()) return
+  try {
+    if (!getBridge().enableInstantZoom(window.getNativeWindowHandle()))
+      throw new Error('原生窗口不支持调整 Zoom 动画')
+  } catch (error) {
+    console.warn('[browser] 窗口沿用系统 Zoom 动画:', error)
+  }
+}
+
+function paint(window: BrowserWindow, state: CornerState): void {
   const rectsFlat: number[] = []
   let roundedCount = 0
   for (const rect of state.rects) {
@@ -54,7 +68,7 @@ function paint(window: BrowserWindow, state: CornerState): void {
   // 蒙版清理）；圆角>0 时桥必抛「缺少界面底图」——调用方须保证底图就绪或交给 refresh
   // 采样补画，不要带空图直涂（2026-12-13 用户报告的启动刷错根因）。
   const images = state.images && state.images.length === roundedCount * 2 ? state.images : []
-  if (!bridge.applyMulti(window.getNativeWindowHandle(), rectsFlat, images))
+  if (!getBridge().applyMulti(window.getNativeWindowHandle(), rectsFlat, images))
     throw new Error('未找到可裁切的窗口合成层，或已有其他蒙版')
 }
 

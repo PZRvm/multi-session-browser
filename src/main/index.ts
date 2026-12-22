@@ -29,6 +29,7 @@ import {
 import { createSessionProxyEngine } from './browser/proxy'
 import { buildDefaultUserAgent } from './browser/userAgent'
 import { createIndependentWindows, type IndependentWindows } from './browser/windows'
+import { enableInstantNativeZoom } from './browser/nativeBottomCorners'
 import { createOmniboxSuggestWindows, type OmniboxSuggestWindows } from './browser/omniboxSuggest'
 import { createExtensionsPanelWindows, type ExtensionsPanelWindows } from './extensions/panel'
 import { createSplitPickerWindows, type SplitPickerWindows } from './browser/splitPicker'
@@ -422,6 +423,7 @@ function createWindow(): void {
       ...(isAgentDebug ? { backgroundThrottling: false } : {})
     }
   })
+  enableInstantNativeZoom(win)
   win.on('page-title-updated', (event) => event.preventDefault())
   // 回填主窗口显式引用（多窗口后此引用是 'main' 作用域的唯一身份判据）
   mainWindow = win

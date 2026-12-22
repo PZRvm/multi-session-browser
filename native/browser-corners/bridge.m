@@ -9,6 +9,8 @@
 
 static char ownedMaskKey;
 static char backdropsKey;
+static char instantZoomKey;
+static char zoomingKey;
 
 // 让 AppKit 维护与材质层的顺序；裸 CALayer 会在窗口布局时被排到材质层后。
 @interface MSBCornerBackdrop : NSView
@@ -315,11 +317,78 @@ static napi_value applyMulti(napi_env env, napi_callback_info info) {
   return result;
 }
 
+// AppKit 的同步放大动画会阻塞浏览区的新布局。仅缩短已登记窗口的放大过渡，
+// 由原实现决定目标矩形并维持还原动画。
+static BOOL installInstantZoom(Class windowClass) {
+  SEL zoom = @selector(zoom:);
+  SEL resizeTime = @selector(animationResizeTime:);
+  Method zoomMethod = class_getInstanceMethod(windowClass, zoom);
+  Method resizeTimeMethod = class_getInstanceMethod(windowClass, resizeTime);
+  if (!zoomMethod || !resizeTimeMethod) return NO;
+
+  void (*originalZoom)(NSWindow *, SEL, id) = (void *)method_getImplementation(zoomMethod);
+  NSTimeInterval (*originalResizeTime)(NSWindow *, SEL, NSRect) =
+      (void *)method_getImplementation(resizeTimeMethod);
+
+  class_replaceMethod(windowClass, resizeTime,
+      imp_implementationWithBlock(^NSTimeInterval(NSWindow *window, NSRect frame) {
+        if (objc_getAssociatedObject(window, &zoomingKey)) return 0;
+        return originalResizeTime(window, resizeTime, frame);
+      }), method_getTypeEncoding(resizeTimeMethod));
+  class_replaceMethod(windowClass, zoom,
+      imp_implementationWithBlock(^(NSWindow *window, id sender) {
+        if (!objc_getAssociatedObject(window, &instantZoomKey) || window.isZoomed) {
+          originalZoom(window, zoom, sender);
+          return;
+        }
+        id previous = objc_getAssociatedObject(window, &zoomingKey);
+        objc_setAssociatedObject(window, &zoomingKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        @try {
+          originalZoom(window, zoom, sender);
+        } @finally {
+          objc_setAssociatedObject(window, &zoomingKey, previous, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+      }), method_getTypeEncoding(zoomMethod));
+  return YES;
+}
+
+static napi_value enableInstantZoom(napi_env env, napi_callback_info info) {
+  size_t count = 1;
+  napi_value handle, result;
+  void *bytes;
+  size_t length;
+  napi_get_cb_info(env, info, &count, &handle, NULL, NULL);
+  if (count != 1 || !NSThread.isMainThread ||
+      napi_get_buffer_info(env, handle, &bytes, &length) != napi_ok || length != sizeof(void *)) {
+    napi_throw_type_error(env, NULL, "窗口缩放需要主线程的原生窗口句柄");
+    return NULL;
+  }
+  void *pointer;
+  memcpy(&pointer, bytes, sizeof(pointer));
+  NSView *root = (__bridge NSView *)pointer;
+  NSWindow *window = root.window;
+  Class windowClass = NSClassFromString(@"ElectronNSWindow");
+  BOOL applied = NO;
+  if (windowClass && [window isKindOfClass:windowClass]) {
+    static dispatch_once_t once;
+    static BOOL installed;
+    dispatch_once(&once, ^{ installed = installInstantZoom(windowClass); });
+    if (installed) {
+      objc_setAssociatedObject(window, &instantZoomKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+      applied = YES;
+    }
+  }
+  napi_get_boolean(env, applied, &result);
+  return result;
+}
+
 NAPI_MODULE_INIT() {
   napi_value function;
   napi_create_function(env, "apply", NAPI_AUTO_LENGTH, apply, NULL, &function);
   napi_set_named_property(env, exports, "apply", function);
   napi_create_function(env, "applyMulti", NAPI_AUTO_LENGTH, applyMulti, NULL, &function);
   napi_set_named_property(env, exports, "applyMulti", function);
+  napi_create_function(env, "enableInstantZoom", NAPI_AUTO_LENGTH, enableInstantZoom, NULL, &function);
+  napi_set_named_property(env, exports, "enableInstantZoom", function);
   return exports;
 }
