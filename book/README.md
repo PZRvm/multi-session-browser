@@ -349,7 +349,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (10)**
+**Open (11)**
 
 - [20261110130000-Electron42与React修复版定向审阅.md](notes/issue/2026-11/20261110130000-Electron42与React修复版定向审阅.md) — 对Electron升级、受限preload和独立React修复版做定向审阅快照，保留原录屏解码与全阶段未准入状态
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
@@ -361,6 +361,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-15-site-search-followup.md](notes/issue/2026-12/2026-12-15-site-search-followup.md) — 官网已验证，Google 站点地图、索引配额、Bing IndexNow 与旧 README 链接仍需复查
 - [2026-12-16-更新准备回归r1打包破损.md](notes/issue/2026-12/2026-12-16-更新准备回归r1打包破损.md) — 发布前更新准备回归 r1.mjs 的 esbuild 打包已破损——electron mock 缺 View 导出，roundedBottomContainer 引入时即断，v1.3.3 是带着它发的
 - [2026-12-22-macOS单栏放大偶闪一帧.md](notes/issue/2026-12/2026-12-22-macOS单栏放大偶闪一帧.md) — 单栏窗口直接放大后首张大尺寸窗帧偶尔仍为白底，下一帧可见网页
+- [2026-12-22-macOS原生放大缺少CI回归.md](notes/issue/2026-12/2026-12-22-macOS原生放大缺少CI回归.md) — 现有 macOS 原生桥冒烟未调用放大登记入口，原生 Zoom 仍依赖本机窗口验收
 
 **Resolved (172)**
 
@@ -980,4 +981,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 835 documents -->
+<!-- 836 documents -->
