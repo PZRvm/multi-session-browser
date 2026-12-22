@@ -243,7 +243,9 @@ export function registerUpdates(deps: {
     owner = win
     const current = controller.getState()
     if (confirming || mac?.present()) return current
-    const state = await controller.check()
+    // 用户动作（右上角下载钮 / 菜单「检查更新」）发起的检查标记 manual——renderer 据此
+    // 在检查期间恒显右上角入口并转步进轮；启动自动检查保持 auto，无候选时不闪现按钮
+    const state = await controller.check('manual')
     if (win.isDestroyed()) return state
     if (!state.error && mac?.present()) return state
     await showFailure(win, state)
@@ -376,7 +378,13 @@ export function registerUpdates(deps: {
       }
       let state: UpdateSnapshot
       try {
-        state = action === 'download' ? await downloadAndPrompt(win) : await controller[action]()
+        state =
+          action === 'download'
+            ? await downloadAndPrompt(win)
+            : action === 'check'
+              ? // renderer 主动检查（关于页等）同为手动发起，检查中入口照常呈现
+                await controller.check('manual')
+              : await controller.install()
       } finally {
         if (action === 'install') confirming = false
       }

@@ -119,10 +119,11 @@ export function UpdateEntry({ about = false }: { about?: boolean }): React.JSX.E
   const t = useT()
   if (!state || !(about ? state.policy.showSettingsEntry : state.policy.showHeaderEntry))
     return null
-  // 检查中恒显：重新检查会先清掉候选版本，按旧条件入口会整颗消失再弹出（2026-12-22
-  // 用户反馈的「下载钮消失几秒又恢复」）——检查期间保持挂载并转步进轮作加载反馈
-  if (!about && !state.candidateVersion && !state.downloadedVersion && state.status !== 'checking')
-    return null
+  // 检查中恒显仅限手动检查（右上角下载钮重检 / 菜单「检查更新」，checkOrigin=manual）：
+  // 重新检查会先清掉候选版本，按旧条件入口会整颗消失再弹出（2026-12-22 用户反馈）；
+  // 启动时的自动后台检查没有下载动作可展示，不闪现按钮（同日用户裁决）
+  const manualChecking = state.status === 'checking' && state.checkOrigin === 'manual'
+  if (!about && !state.candidateVersion && !state.downloadedVersion && !manualChecking) return null
   const busy = ['checking', 'downloading', 'preparing', 'installing'].includes(state.status)
   const percent = state.progress?.percent
   const progress =
@@ -151,7 +152,7 @@ export function UpdateEntry({ about = false }: { about?: boolean }): React.JSX.E
         label={label}
         tooltip={state.error ? t(`updates.errors.${state.error}`) : label}
         busy={busy}
-        checking={state.status === 'checking'}
+        checking={manualChecking}
         downloaded={!!state.downloadedVersion}
         progress={progress}
         onClick={onClick}

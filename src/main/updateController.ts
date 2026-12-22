@@ -21,7 +21,8 @@ export interface UpdateControllerDeps {
 }
 export function createUpdateController(deps: UpdateControllerDeps): {
   getState(): UpdateSnapshot
-  check(): Promise<UpdateSnapshot>
+  /** origin 随检查态发布：renderer 仅对手动检查呈现「检查中」入口（启动自动检查不闪现按钮） */
+  check(origin?: 'auto' | 'manual'): Promise<UpdateSnapshot>
   download(): Promise<UpdateSnapshot>
   install(): Promise<UpdateSnapshot>
   available(version: string, notes?: string, releaseDate?: string | null): void
@@ -38,6 +39,7 @@ export function createUpdateController(deps: UpdateControllerDeps): {
     currentVersion: deps.version,
     policy: deps.policy,
     status: deps.policy.showHeaderEntry || deps.policy.showSettingsEntry ? 'idle' : 'disabled',
+    checkOrigin: 'auto',
     releaseNotes: '',
     releaseDate: null,
     candidateVersion: null,
@@ -75,7 +77,7 @@ export function createUpdateController(deps: UpdateControllerDeps): {
   }
   return {
     getState: snapshot,
-    check() {
+    check(origin = 'auto') {
       if (!allowed()) return Promise.resolve(snapshot())
       if (operation) return operation
       if (state.downloadedVersion || state.status === 'downloading')
@@ -83,6 +85,7 @@ export function createUpdateController(deps: UpdateControllerDeps): {
       return single(async () => {
         set({
           status: 'checking',
+          checkOrigin: origin,
           error: null,
           candidateVersion: null,
           releaseNotes: '',
