@@ -34,7 +34,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"什么是多会话浏览器？原理、架构与测试价值解析","description":"全面介绍多会话浏览器（Multi Session Browser / 多会话测试浏览器）的定义、基于 Electron 持久化分区的隔离原理，以及如何解决测试与开发中的多账号互踢痛点。","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/multi-session-browser/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"什么是多会话浏览器？原理、架构与测试价值解析","description":"全面介绍多会话浏览器（Multi Session Browser / 多会话测试浏览器）的定义、基于 Electron 持久化分区的隔离原理，以及如何解决测试与开发中的多账号互踢痛点。","datePublished":"2026-12-15","dateModified":"2026-12-22","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/multi-session-browser/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/"},{"@type":"ListItem","position":2,"name":"技术专题","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/guides/"},{"@type":"ListItem","position":3,"name":"什么是多会话浏览器？原理、架构与测试价值解析","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/multi-session-browser/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"多会话浏览器会为每个账号启动一套完整的浏览器安装包吗？","acceptedAnswer":{"@type":"Answer","text":"不会。所有会话共享同一 Electron Chromium 运行时，仅在磁盘 Partitions/sess-\u003cid> 目录下各自持有独立的存储分区，资源开销远低于多开独立浏览器。"}},{"@type":"Question","name":"最适合哪些人使用？","acceptedAnswer":{"@type":"Answer","text":"软件测试工程师（QA）、全栈与前端开发工程师，以及需要长期在同一网站管理多个不同角色账号的技术用户。"}}]}</script>
 </head>
@@ -93,7 +93,7 @@
       <div class="page-head">
         <p class="eyebrow">技术专题 · 01</p>
         <h1 class="h2">什么是多会话浏览器？原理、架构与测试价值解析</h1>
-        <p class="article-meta-line mono">更新于: 2026-12-19 · <a href="/multi-session-browser/zh-CN/multi-session-browser/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="article-meta-line mono">更新于: 2026-12-22 · <a href="/multi-session-browser/zh-CN/multi-session-browser/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         <p class="lead lead-left">多会话浏览器（Multi Session Browser）是一种在单个桌面应用内为每个会话分配独立 Cookie、localStorage、IndexedDB、缓存与网络代理的专用浏览器，使同一网站上的多个账号能够长期同时保持登录状态而不互相挤下线。</p>
       </div>
 
@@ -163,7 +163,7 @@
 
         <div class="guide-cta">
           <strong>在本地立即体验该工作流</strong>
-          <p>下载 Multi Session Browser v1.3.7（MIT 免费开源），支持 macOS 与 Windows。</p>
+          <p>下载 Multi Session Browser v1.3.8（MIT 免费开源），支持 macOS 与 Windows。</p>
           <div class="hero-cta">
             <a class="btn btn-sm" href="/multi-session-browser/zh-CN/download/">获取最新版本</a>
             <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -181,7 +181,7 @@
         <nav aria-label="Footer">
         <a href="/multi-session-browser/zh-CN/">概览</a>
         <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
-        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.7)</a>
+        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.8)</a>
         <a href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
         <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>

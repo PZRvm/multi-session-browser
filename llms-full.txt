@@ -6,7 +6,7 @@
 - **Simplified Chinese Website**: https://pzrvm.github.io/multi-session-browser/zh-CN/
 - **Traditional Chinese Website**: https://pzrvm.github.io/multi-session-browser/zh-TW/
 - **GitHub Repository**: https://github.com/PZRvm/multi-session-browser
-- **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+- **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 - **License**: MIT License
 - **Tech Stack**: Electron 45, Chromium WebContentsView, React 19, Ant Design 6, Zustand 5, TypeScript 5.9
 
@@ -21,12 +21,12 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - **Platform binaries**: Prebuilt installers ship for macOS (Apple Silicon arm64 & Intel x64, ad-hoc signed, Sparkle EdDSA updates) and Windows (x64 NSIS, unsigned, electron-updater). Linux requires building from source (`npm run build:linux`).
 - **Proxy credentials note**: Per-session proxy credentials are stored locally in plain JSON inside `sessions.json`.
 
-## Core Downloads (v1.3.7)
+## Core Downloads (v1.3.8)
 
-- [macOS (Apple Silicon) (arm64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-arm64.dmg)
-- [macOS (Intel) (x64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-mac-x64.dmg)
-- [Windows (64-bit) (x64 · NSIS Setup)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/multi-session-browser-1.3.7-win-x64-setup.exe)
-- [SHA-256 Checksums (SHA256SUMS.txt)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.7/SHA256SUMS.txt)
+- [macOS (Apple Silicon) (arm64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-mac-arm64.dmg)
+- [macOS (Intel) (x64 · DMG)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-mac-x64.dmg)
+- [Windows (64-bit) (x64 · NSIS Setup)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/multi-session-browser-1.3.8-win-x64-setup.exe)
+- [SHA-256 Checksums (SHA256SUMS.txt)](https://github.com/PZRvm/multi-session-browser/releases/download/v1.3.8/SHA256SUMS.txt)
 
 ## Technical Guides (Markdown Mirrors)
 
@@ -175,7 +175,7 @@ Yes — each account gets fully isolated cookies and an optional dedicated proxy
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/multi-session-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -236,7 +236,7 @@ QA engineers testing multi-role permissions, frontend developers debugging auth/
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/multi-account-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -293,7 +293,7 @@ You see a dry-run preview first and explicitly choose how to resolve site confli
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/session-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -353,7 +353,7 @@ No. Service Workers are scoped inside each Electron Session partition, so Sessio
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/cookie-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -410,7 +410,7 @@ Yes. Because isolation operates at the Chromium network & cookie-store layer, Ht
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/qa-testing-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -470,7 +470,7 @@ Screenshots copy to your clipboard with an optional download/edit toolbar popove
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/multi-role-testing/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -528,7 +528,7 @@ Split layouts (up to 4 panes, divider ratios clamped between 25% and 75%, and op
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/sessionbox-alternative/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -588,7 +588,7 @@ Yes, and for QA teams it adds session-bound F12 DevTools, 1–4 pane split view,
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/firefox-containers-alternative/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -645,7 +645,7 @@ Yes, published under the MIT License on GitHub.
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/browser-profile-management/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -702,7 +702,7 @@ Yes, via the Chrome Data Import workflow with dry-run preview.
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/developer-testing/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -760,7 +760,7 @@ Yes! Cross-window tab transfers move the live webContents and preserve its bound
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -819,7 +819,7 @@ Open Settings and click "Factory Reset…" at the bottom-left of the sidebar to 
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -885,7 +885,7 @@ If it scores browser fingerprints, yes — all sessions run the same Chromium on
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/multi-session-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -946,7 +946,7 @@ If it scores browser fingerprints, yes — all sessions run the same Chromium on
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1003,7 +1003,7 @@ If it scores browser fingerprints, yes — all sessions run the same Chromium on
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1063,7 +1063,7 @@ iframe 会被目标站点的 X-Frame-Options/CSP 拦截且共享会话存储；B
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/cookie-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1120,7 +1120,7 @@ iframe 会被目标站点的 X-Frame-Options/CSP 拦截且共享会话存储；B
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/qa-testing-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1178,7 +1178,7 @@ iframe 会被目标站点的 X-Frame-Options/CSP 拦截且共享会话存储；B
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/multi-role-testing/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1233,7 +1233,7 @@ v1.2.0 起支持在单个会话内按左右、上下或四宫格分栏，最多�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/sessionbox-alternative/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1293,7 +1293,7 @@ Multi Session Browser 完全基于 MIT 开源协议免费提供：所有会话�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/firefox-containers-alternative/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1350,7 +1350,7 @@ Chrome 多 Profile 需要每个身份开一个完整独立窗口，缺乏轻量�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/browser-profile-management/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1404,7 +1404,7 @@ Chrome 多用户配置文件会把每个账号拆成独立桌面窗口，在多�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/developer-testing/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1459,7 +1459,7 @@ Chrome 多用户配置文件会把每个账号拆成独立桌面窗口，在多�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1518,7 +1518,7 @@ Chrome 多用户配置文件会把每个账号拆成独立桌面窗口，在多�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1584,7 +1584,7 @@ Multi Session Browser 运行标准 Chromium，从不修改指纹。只靠 Cookie
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/multi-session-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1645,7 +1645,7 @@ Multi Session Browser 运行标准 Chromium，从不修改指纹。只靠 Cookie
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/multi-account-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1702,7 +1702,7 @@ Multi Session Browser 运行标准 Chromium，从不修改指纹。只靠 Cookie
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/session-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1762,7 +1762,7 @@ iframe 會被目標站點的 X-Frame-Options/CSP 攔截且共用會話儲存；B
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/cookie-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1819,7 +1819,7 @@ iframe 會被目標站點的 X-Frame-Options/CSP 攔截且共用會話儲存；B
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/qa-testing-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1877,7 +1877,7 @@ iframe 會被目標站點的 X-Frame-Options/CSP 攔截且共用會話儲存；B
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/multi-role-testing/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1932,7 +1932,7 @@ v1.2.0 起支援於單一會話內按左右、上下或四宮格分欄，最多�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/sessionbox-alternative/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -1992,7 +1992,7 @@ Multi Session Browser 完全基於 MIT 開源授權免費提供：所有會話�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/firefox-containers-alternative/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -2049,7 +2049,7 @@ Chrome 多 Profile 需要每個身份開一個完整獨立視窗，缺乏輕量�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/browser-profile-management/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -2103,7 +2103,7 @@ Chrome 多使用者設定檔會把每個帳號拆成獨立桌面視窗，於多�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/developer-testing/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -2158,7 +2158,7 @@ Chrome 多使用者設定檔會把每個帳號拆成獨立桌面視窗，於多�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 
@@ -2217,7 +2217,7 @@ Chrome 多使用者設定檔會把每個帳號拆成獨立桌面視窗，於多�
 > **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/
 > **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
 > **Repository**: https://github.com/PZRvm/multi-session-browser
-> **Latest Release**: v1.3.7 (2026-12-18) — https://github.com/PZRvm/multi-session-browser/releases/latest
+> **Latest Release**: v1.3.8 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
 
 ## Direct Answer
 

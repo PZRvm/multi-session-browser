@@ -34,7 +34,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"浏览器会话隔离的工作原理：Electron 分区与视图模型","description":"深入解析多会话测试浏览器如何通过 Electron session.fromPartition、WebContentsView、独立代理引擎与原子状态落盘实现 100% 物理会话隔离。","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"浏览器会话隔离的工作原理：Electron 分区与视图模型","description":"深入解析多会话测试浏览器如何通过 Electron session.fromPartition、WebContentsView、独立代理引擎与原子状态落盘实现 100% 物理会话隔离。","datePublished":"2026-12-15","dateModified":"2026-12-22","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/"},{"@type":"ListItem","position":2,"name":"技术专题","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/guides/"},{"@type":"ListItem","position":3,"name":"浏览器会话隔离的工作原理：Electron 分区与视图模型","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么不用 iframe 或已废弃的 BrowserView？","acceptedAnswer":{"@type":"Answer","text":"iframe 会被目标站点的 X-Frame-Options/CSP 拦截且共享会话存储；BrowserView 在新版 Electron 中已废弃。WebContentsView 是 Electron 45 官方现代视图原语。"}},{"@type":"Question","name":"不同会话之间会共享 Service Worker 吗？","acceptedAnswer":{"@type":"Answer","text":"不会。Service Worker 归属各自的 Electron Session 分区，会话 A 的后台脚本不会拦截会话 B 的网络请求。"}}]}</script>
 </head>
@@ -93,7 +93,7 @@
       <div class="page-head">
         <p class="eyebrow">技术专题 · 03</p>
         <h1 class="h2">浏览器会话隔离的工作原理：Electron 分区与视图模型</h1>
-        <p class="article-meta-line mono">更新于: 2026-12-19 · <a href="/multi-session-browser/zh-CN/session-isolation/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="article-meta-line mono">更新于: 2026-12-22 · <a href="/multi-session-browser/zh-CN/session-isolation/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         <p class="lead lead-left">浏览器会话隔离的底层关键在于由主进程为每个会话分配独立的 Electron 持久化分区（persist:sess-&lt;id&gt;），并由 WebContentsView 承载网页渲染，在 Chromium 存储与网络层实现原生隔离，而非脆弱的 JS 注入劫持。</p>
       </div>
 
@@ -162,7 +162,7 @@
 
         <div class="guide-cta">
           <strong>在本地立即体验该工作流</strong>
-          <p>下载 Multi Session Browser v1.3.7（MIT 免费开源），支持 macOS 与 Windows。</p>
+          <p>下载 Multi Session Browser v1.3.8（MIT 免费开源），支持 macOS 与 Windows。</p>
           <div class="hero-cta">
             <a class="btn btn-sm" href="/multi-session-browser/zh-CN/download/">获取最新版本</a>
             <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -180,7 +180,7 @@
         <nav aria-label="Footer">
         <a href="/multi-session-browser/zh-CN/">概览</a>
         <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
-        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.7)</a>
+        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.8)</a>
         <a href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
         <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>

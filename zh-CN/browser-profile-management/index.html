@@ -34,7 +34,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"浏览器配置文件（Profile）与独立会话、工作区管理对比","description":"对比 Chrome 多用户配置文件与 Multi Session Browser 会话/工作区模型，了解如何高效管理十几个隔离测试环境而不再被窗口淹没。","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/browser-profile-management/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"浏览器配置文件（Profile）与独立会话、工作区管理对比","description":"对比 Chrome 多用户配置文件与 Multi Session Browser 会话/工作区模型，了解如何高效管理十几个隔离测试环境而不再被窗口淹没。","datePublished":"2026-12-15","dateModified":"2026-12-22","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/browser-profile-management/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/"},{"@type":"ListItem","position":2,"name":"技术专题","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/guides/"},{"@type":"ListItem","position":3,"name":"浏览器配置文件（Profile）与独立会话、工作区管理对比","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/browser-profile-management/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"把两个会话放进同一个工作区，它们会共享 Cookie 吗？","acceptedAnswer":{"@type":"Answer","text":"绝对不会。工作区只用于侧栏筛选和项目分组，每个会话仍然各自对应独立的 persist:sess-\u003cid> 存储分区。"}},{"@type":"Question","name":"不创建工作区可以直接用吗？","acceptedAnswer":{"@type":"Answer","text":"可以。未创建自定义工作区时界面默认展示全部会话，没有任何多余配置负担。"}}]}</script>
 </head>
@@ -93,7 +93,7 @@
       <div class="page-head">
         <p class="eyebrow">技术专题 · 09</p>
         <h1 class="h2">浏览器配置文件（Profile）与独立会话、工作区管理对比</h1>
-        <p class="article-meta-line mono">更新于: 2026-12-19 · <a href="/multi-session-browser/zh-CN/browser-profile-management/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="article-meta-line mono">更新于: 2026-12-22 · <a href="/multi-session-browser/zh-CN/browser-profile-management/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         <p class="lead lead-left">Chrome 多用户配置文件会把每个账号拆成独立桌面窗口，在多角色测试时导致窗口泛滥与切换低效；而 Multi Session Browser 将每个物理隔离分区抽象为轻量会话，并支持按工作区分类过滤，同时具备单窗口集中管理与按需拖出独立窗口的灵活性。</p>
       </div>
 
@@ -158,7 +158,7 @@
 
         <div class="guide-cta">
           <strong>在本地立即体验该工作流</strong>
-          <p>下载 Multi Session Browser v1.3.7（MIT 免费开源），支持 macOS 与 Windows。</p>
+          <p>下载 Multi Session Browser v1.3.8（MIT 免费开源），支持 macOS 与 Windows。</p>
           <div class="hero-cta">
             <a class="btn btn-sm" href="/multi-session-browser/zh-CN/download/">获取最新版本</a>
             <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -176,7 +176,7 @@
         <nav aria-label="Footer">
         <a href="/multi-session-browser/zh-CN/">概览</a>
         <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
-        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.7)</a>
+        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.8)</a>
         <a href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
         <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>

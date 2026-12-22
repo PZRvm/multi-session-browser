@@ -34,7 +34,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明","description":"詳盡說明多會話測試瀏覽器的本機磁碟儲存路徑、原子寫入與降級保護、無遙測聲明，以及代理憑證儲存與平台簽章等透明安全邊界。","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"zh-TW","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-TW.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明","description":"詳盡說明多會話測試瀏覽器的本機磁碟儲存路徑、原子寫入與降級保護、無遙測聲明，以及代理憑證儲存與平台簽章等透明安全邊界。","datePublished":"2026-12-15","dateModified":"2026-12-22","inLanguage":"zh-TW","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-TW.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/"},{"@type":"ListItem","position":2,"name":"技術專題","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/guides/"},{"@type":"ListItem","position":3,"name":"多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"使用過程中軟體會向第三方伺服器上傳 Cookie 或造訪歷史嗎？","acceptedAnswer":{"@type":"Answer","text":"絕對不會。軟體除向 GitHub Releases 檢查更新（可於建置期關閉）以及使用者主動在測試會話中造訪的目標網站外，沒有任何資料上報行為。"}},{"@type":"Question","name":"為什麼刪除會話與解除安裝外掛彈窗勾選「下次不再提示」後於設定裡找不到開關？","acceptedAnswer":{"@type":"Answer","text":"依 v1.3.2 極簡設定設計，恢復這些確認提示統一收口於「恢復出廠設定」操作中，減少多餘設定行。"}}]}</script>
 </head>
@@ -93,7 +93,7 @@
       <div class="page-head">
         <p class="eyebrow">技術專題 · 011</p>
         <h1 class="h2">多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明</h1>
-        <p class="article-meta-line mono">更新於: 2026-12-19 · <a href="/multi-session-browser/zh-TW/privacy-and-data-isolation/index.md">閱讀 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 開源倉庫 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="article-meta-line mono">更新於: 2026-12-22 · <a href="/multi-session-browser/zh-TW/privacy-and-data-isolation/index.md">閱讀 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 開源倉庫 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         <p class="lead lead-left">多會話測試瀏覽器堅持 100% 本機優先架構：所有會話 Cookie、快取、歷史記錄與設定檔都只儲存在你電腦本機的 Electron userData 目錄中，無註冊帳號、無雲端同步、無埋點遙測；刪除會話會徹底清除對應分區目錄。</p>
       </div>
 
@@ -161,7 +161,7 @@
 
         <div class="guide-cta">
           <strong>在本機立即體驗此工作流</strong>
-          <p>下載 Multi Session Browser v1.3.7（MIT 免費開源），支援 macOS 與 Windows。</p>
+          <p>下載 Multi Session Browser v1.3.8（MIT 免費開源），支援 macOS 與 Windows。</p>
           <div class="hero-cta">
             <a class="btn btn-sm" href="/multi-session-browser/zh-TW/download/">取得最新版本</a>
             <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -179,7 +179,7 @@
         <nav aria-label="Footer">
         <a href="/multi-session-browser/zh-TW/">概覽</a>
         <a href="/multi-session-browser/zh-TW/guides/">技術專題</a>
-        <a href="/multi-session-browser/zh-TW/download/">下載安裝 (v1.3.7)</a>
+        <a href="/multi-session-browser/zh-TW/download/">下載安裝 (v1.3.8)</a>
         <a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a>
         <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>

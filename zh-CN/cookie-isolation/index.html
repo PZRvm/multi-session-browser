@@ -34,7 +34,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？","description":"解决 Web 应用鉴权 Token 串号难题：如何同时隔离 HttpOnly Cookie、localStorage JWT 与 IndexedDB 离线状态，并用 F12 独立核验。","datePublished":"2026-12-15","dateModified":"2026-12-19","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/cookie-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？","description":"解决 Web 应用鉴权 Token 串号难题：如何同时隔离 HttpOnly Cookie、localStorage JWT 与 IndexedDB 离线状态，并用 F12 独立核验。","datePublished":"2026-12-15","dateModified":"2026-12-22","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/cookie-isolation/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/"},{"@type":"ListItem","position":2,"name":"技术专题","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/guides/"},{"@type":"ListItem","position":3,"name":"如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/cookie-isolation/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在一个会话里清空站点缓存或退出登录，会影响其他会话吗？","acceptedAnswer":{"@type":"Answer","text":"完全不会。清除存储、退出登录或 DevTools 修改仅作用于当前所在会话分区。"}},{"@type":"Question","name":"HttpOnly 与 SameSite=Lax/Strict 的 Cookie 也能正常隔离吗？","acceptedAnswer":{"@type":"Answer","text":"可以，因为隔离发生在 Chromium 网络栈和底层存储引擎，所有标准 Cookie 属性行为与原版 Chrome 一致。"}}]}</script>
 </head>
@@ -93,7 +93,7 @@
       <div class="page-head">
         <p class="eyebrow">技术专题 · 04</p>
         <h1 class="h2">如何彻底隔离不同账号的 Cookie、localStorage 与 IndexedDB？</h1>
-        <p class="article-meta-line mono">更新于: 2026-12-19 · <a href="/multi-session-browser/zh-CN/cookie-isolation/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="article-meta-line mono">更新于: 2026-12-22 · <a href="/multi-session-browser/zh-CN/cookie-isolation/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         <p class="lead lead-left">现代 Web 应用同时依赖 HttpOnly Cookie、localStorage 中的 Token 与 IndexedDB 本地缓存，单一清理或仅靠 JS 隔离必定漏网。最可靠的方法是在独立 Chromium 分区中运行每个账号，使三类存储从物理目录层面彻底隔离。</p>
       </div>
 
@@ -160,7 +160,7 @@
 
         <div class="guide-cta">
           <strong>在本地立即体验该工作流</strong>
-          <p>下载 Multi Session Browser v1.3.7（MIT 免费开源），支持 macOS 与 Windows。</p>
+          <p>下载 Multi Session Browser v1.3.8（MIT 免费开源），支持 macOS 与 Windows。</p>
           <div class="hero-cta">
             <a class="btn btn-sm" href="/multi-session-browser/zh-CN/download/">获取最新版本</a>
             <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -178,7 +178,7 @@
         <nav aria-label="Footer">
         <a href="/multi-session-browser/zh-CN/">概览</a>
         <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
-        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.7)</a>
+        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.8)</a>
         <a href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
         <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
