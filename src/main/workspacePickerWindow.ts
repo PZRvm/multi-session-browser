@@ -742,6 +742,60 @@ function openSheet(
   // darwin 透明材质底（原生 vibrancy + --sheet-material 染色）：跳过外观循环的整窗
   // setBackgroundColor（拖拽虚影/气泡先例）
   if (process.platform === 'darwin') preserveWindowTransparency(sheet)
+
+  // 拖动期 vibrancy 降级（2026-12-28 用户反馈：导入 sheet 拖动卡顿明显）：无框
+  // vibrancy 窗在拖动的每一帧都要对身后大面积父窗内容重新高斯模糊（WindowServer
+  // 逐帧成本，macOS 26/27 非不透明窗口的已知代价）。降级语义——窗口真实位移
+  // （'move' 事件）期间临时停用 vibrancy、落同外观窗口底色（叠加页面自身
+  // --sheet-material 0.93 染色后整体近乎实色），位移停止约 220ms 后恢复毛玻璃：
+  // 静止观感不变，拖动中近似实色换流畅。窗口保持 preserveWindowTransparency 登记
+  // （WeakSet 不回收），外观同步循环不会插手降级期的底色。只挂导入两 kind——
+  // 唯一带 app-region: drag 拖拽热区的 sheet（其余 kind 无拖拽区，不牵连）
+  if (
+    process.platform === 'darwin' &&
+    (context.kind === 'chrome-import-select' || context.kind === 'chrome-import-conflict')
+  ) {
+    /** 位移停止后恢复毛玻璃的静默时长 */
+    const DRAG_DEGRADE_RESTORE_MS = 220
+    /** 建窗/滑出动画阶段系统也会触发 move，show 起该时长内的位移一律忽略（防刚开就闪实色） */
+    const SHEET_SLIDE_IGNORE_MS = 600
+    let shownAt = 0
+    let restoreTimer: ReturnType<typeof setTimeout> | null = null
+    // 导入两 kind ready-to-show 后恒 show（agent-debug 隐藏仅 app-update），以显窗
+    // 时刻作为滑出动画计时起点
+    sheet.once('ready-to-show', () => {
+      shownAt = Date.now()
+    })
+    sheet.on('move', () => {
+      if (sheet.isDestroyed()) return
+      // 未显窗（shownAt 未落）或滑出动画期内的系统位移不算真实拖动
+      if (shownAt === 0 || Date.now() - shownAt < SHEET_SLIDE_IGNORE_MS) return
+      if (restoreTimer === null) {
+        // 首次真实位移：停用 vibrancy（WindowServer 不再逐帧重模糊）并落同外观底色
+        sheet.setVibrancy(null)
+        sheet.setBackgroundColor(getAppearanceBackgroundColor(deps.getResolvedTheme()))
+        console.log('[dialog] 导入 sheet 拖动中，临时停用 vibrancy 降级为实色底')
+      } else {
+        clearTimeout(restoreTimer)
+      }
+      // 连续位移只刷新恢复定时器；静默约 220ms 后恢复毛玻璃
+      restoreTimer = setTimeout(() => {
+        restoreTimer = null
+        if (sheet.isDestroyed()) return
+        sheet.setVibrancy('sheet')
+        sheet.setBackgroundColor('#00000000')
+        console.log('[dialog] 导入 sheet 拖动结束，恢复 vibrancy 毛玻璃透明底')
+      }, DRAG_DEGRADE_RESTORE_MS)
+      restoreTimer.unref?.()
+    })
+    // 关窗路径清恢复定时器（降级中途关闭不留悬空句柄）
+    sheet.once('closed', () => {
+      if (restoreTimer !== null) {
+        clearTimeout(restoreTimer)
+        restoreTimer = null
+      }
+    })
+  }
   if (pending) pending.sheet = sheet
 
   // 防误刷新守卫（主窗/独立窗/设置窗同规则共用）
