@@ -16,8 +16,6 @@
        · 核对与导入两阶段「取消」均可点：核对取消 = 中止 dry-run 放弃导入；
          导入中取消 = 立即中断 + 类型内回滚（Cookie 作用域级精确回滚 /
          localStorage·IndexedDB rollingBackStorage 既有机制接取消信号）
-       · 头部（图标 + 标题 + 说明区）= 拖拽热区（-webkit-app-region: drag），
-         macOS 无框 sheet 加 drag 区即可拖动；Windows/Linux 系统框自带拖拽
      文案取自产品字典（实机新增文案需 zh/en 双语落字典）；应用图标用项目无底板 logo
      resources/logo-transparent-256.png（相对路径引用）。本文件为独立小样，token 取自定稿
      macos-native-sheets.html 的 sheet 族。 -->
@@ -110,7 +108,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: default
   backdrop-filter: blur(40px) saturate(1.3); -webkit-backdrop-filter: blur(40px) saturate(1.3);
 }
 
-/* 头部：图标 + 标题 + 说明，整体居中；实机此区为拖拽热区（-webkit-app-region: drag） */
+/* 头部：图标 + 标题 + 说明，整体居中 */
 .head { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .ico-wrap { position: relative; width: 64px; height: 64px; display: flex; align-items: flex-start; justify-content: center; }
 .appico { position: relative; display: block; width: 64px; height: 64px; }
@@ -310,7 +308,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: default
 </main>
 
 <footer class="spec">
-  <b>实施参数（移交实现）</b>——窗口：宽 <code>340</code>（仅 <code>chrome-import-select</code> / <code>chrome-import-conflict</code>，移动 / 重命名维持 260）、内距 22/20/16、macOS 圆角由系统裁切（约 24），高度公式在 <code>shared/dialog.ts</code> 与 CSS 同源重配；头部（图标 + 标题 + 说明）为拖拽热区 <code>-webkit-app-region: drag</code>。进度块待机不渲染不强占高度（busy 经 resize 通道长出）：文字行 15 + 间 6 + 条 4；核对段不定格扫掠 1.2s、导入段定格百分比（storage 有 done/total，Cookie / IndexedDB / 会话恢复按阶段）、取消中转中性灰扫掠。取消语义（用户裁决）：核对中 = 中止 dry-run 放弃导入；导入中 = 立即中断 + 类型内回滚后弹原生结果框如实回报。本轮预计新增文案键：核对段主按钮「核对中…」、取消段「取消中…」、各阶段进度行（核对 / 逐类型写入 / 回滚），均需 zh/en 双语落 <code>shared/i18n/</code>。
+  <b>实施参数（移交实现）</b>——窗口：宽 <code>340</code>（仅 <code>chrome-import-select</code> / <code>chrome-import-conflict</code>，移动 / 重命名维持 260）、内距 22/20/16、macOS 圆角由系统裁切（约 24），高度公式在 <code>shared/dialog.ts</code> 与 CSS 同源重配；头部（图标 + 标题 + 说明）整体居中、不可拖动（2026-12-28 拖拽已退役）。进度块待机不渲染不强占高度（busy 经 resize 通道长出）：文字行 15 + 间 6 + 条 4；核对段不定格扫掠 1.2s、导入段定格百分比（storage 有 done/total，Cookie / IndexedDB / 会话恢复按阶段）、取消中转中性灰扫掠。取消语义（用户裁决）：核对中 = 中止 dry-run 放弃导入；导入中 = 立即中断 + 类型内回滚后弹原生结果框如实回报。本轮预计新增文案键：核对段主按钮「核对中…」、取消段「取消中…」、各阶段进度行（核对 / 逐类型写入 / 回滚），均需 zh/en 双语落 <code>shared/i18n/</code>。
 </footer>
 
 <script>

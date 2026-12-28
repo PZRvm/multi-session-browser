@@ -37,6 +37,7 @@ description: Master index of the book — the map of every document. Regenerate 
 | `guidelines/` | Development rules every contributor (including AI) must follow |
 | `notes/` | Running records: learn / summary / task / issue |
 | `notes/issue/` | Potential problems — recorded, never auto-fixed (status: open|resolved) |
+| `notes/learn/` | Experience and lessons; read before coding |
 | `notes/learn/2026-09/` | Archived under notes/learn/, grouped by month |
 | `notes/learn/2026-10/` | Archived under notes/learn/, grouped by month |
 | `notes/learn/2026-11/` | Archived under notes/learn/, grouped by month |
@@ -542,6 +543,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-官网改版分级补记与上线遗留.md](notes/issue/2026-12/2026-12-19-官网改版分级补记与上线遗留.md) — 官网分区字格改版按 M 级标准衡量，却按用户指示直接修改，没有 Step 0 和六阶段记录；分享预览图与 demo 忽略两项遗留已另有处置
 - [2026-12-19-官网版本同步遗留.md](notes/issue/2026-12/2026-12-19-官网版本同步遗留.md) — 官网同步 1.3.7 时发现的三处遗留：日志页不渲染行内代码、专题发布日期跟着发版日期走、版本号靠手工同步
 
+### notes/learn/
+
+- [2026-12-28-无框sheet拖动与拖动期改窗属性.md](notes/learn/2026-12-28-无框sheet拖动与拖动期改窗属性.md) — 无框 vibrancy sheet 加 app-region 拖动可做，但拖动期改窗口属性（setVibrancy/setBackgroundColor）会打断 macOS 原生拖拽会话——实测拖不动，拖动卡顿无两全解，最终整体退役
+
 ### notes/learn/2026-09/
 
 - [20260912181214-会话网页截图.md](notes/learn/2026-09/20260912181214-会话网页截图.md) — "会话网页整页截图保存 功能调研报告"
@@ -987,4 +992,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 842 documents -->
+<!-- 843 documents -->
