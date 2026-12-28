@@ -230,9 +230,7 @@ try {
   await waitFor('选择页高度自适应收敛', () =>
     picker(() => {
       const body = document.querySelector('.picker-body')
-      return (
-        body !== null && Math.abs(body.getBoundingClientRect().height - innerHeight) <= 1
-      )
+      return body !== null && Math.abs(body.getBoundingClientRect().height - innerHeight) <= 1
     })
   )
   assert.equal(
@@ -271,9 +269,7 @@ try {
   await waitFor('冲突页高度自适应收敛', () =>
     picker(() => {
       const body = document.querySelector('.picker-body')
-      return (
-        body !== null && Math.abs(body.getBoundingClientRect().height - innerHeight) <= 1
-      )
+      return body !== null && Math.abs(body.getBoundingClientRect().height - innerHeight) <= 1
     })
   )
   assert.equal(
