@@ -986,12 +986,12 @@ body[data-os='mac'] .picker-body {
   margin: 0 0 16px;
 }
 
-/* —— 导入两 kind 头部（2026-12-28 重设计，居中排版）：图标区 80 高（图标 64 +
-   角标/光晕呼吸位，SHEET_IMPORT_ICON_AREA）+ 极淡强调色光晕 + 冲突态警示角标 —— */
+/* —— 导入两 kind 头部（2026-12-28 重设计，居中排版）：图标区 = 图标 64 本体
+   （SHEET_IMPORT_ICON_AREA）；冲突态警示角标绝对定位悬于右下角外缘 —— */
 .picker-head-ico {
   position: relative;
-  width: 96px;
-  height: 80px;
+  width: 64px;
+  height: 64px;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -1002,23 +1002,10 @@ body[data-os='mac'] .picker-body {
   position: relative;
 }
 
-.picker-halo {
-  position: absolute;
-  left: 50%;
-  top: -10px;
-  width: 104px;
-  height: 104px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
-  -webkit-mask: radial-gradient(closest-side, #000 58%, transparent 82%);
-  mask: radial-gradient(closest-side, #000 58%, transparent 82%);
-}
-
 .picker-head-badge {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  right: -7px;
+  bottom: -7px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -1291,10 +1278,6 @@ select.picker-input {
   gap: 6px;
 }
 
-.picker-progress.idle {
-  visibility: hidden;
-}
-
 .picker-progress-row {
   display: flex;
   align-items: baseline;
@@ -1375,6 +1358,12 @@ select.picker-input {
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+/* 导入两 kind 双胶囊等宽（用户反馈 2026-12-28：取消与导入同宽；系统提示式口径
+   110×24 双钮） */
+.picker-body--import .picker-btn {
+  min-width: 110px;
 }
 
 .picker-btn {

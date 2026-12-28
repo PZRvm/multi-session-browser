@@ -771,6 +771,9 @@ const api = {
       ipcRenderer.invoke(DIALOG_CHANNELS.workspacePickerPick, payload),
     workspacePickerClose: (): Promise<OkResult> =>
       ipcRenderer.invoke(DIALOG_CHANNELS.workspacePickerClose),
+    /** 导入 sheet 首次进入 busy 相位时长出进度块高度（主进程按 sheet 幂等） */
+    workspacePickerResize: (): Promise<OkResult> =>
+      ipcRenderer.invoke(DIALOG_CHANNELS.workspacePickerResize),
     onChromeImportProgress: (callback: (progress: ChromeImportProgress) => void): (() => void) => {
       const handler = (_event: Electron.IpcRendererEvent, progress: ChromeImportProgress): void =>
         callback(progress)

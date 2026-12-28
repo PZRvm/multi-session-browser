@@ -129,10 +129,17 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
       : progressDeterminate || !importBusy
         ? ''
         : ' sweep'
-  // 进度块常驻占位（行高入建窗高度公式 SHEET_IMPORT_PROGRESS_HEIGHT，窗口不可调整
-  // 高度）：待机透明占位防相位切换跳高。role="status" 播报区先于内容存在
-  const progressBlock = (
-    <div className={`picker-progress${importBusy ? '' : ' idle'}`} role="status">
+  // 进度块只在 busy 相位渲染（用户反馈 2026-12-28：待机不强占高度，窗口初始更矮；
+  // 首次进入 busy 时经 resize 通道长出进度块高度，一次性行不回缩）
+  const grewRef = useRef(false)
+  useEffect(() => {
+    if (importBusy && !grewRef.current) {
+      grewRef.current = true
+      void window.api.dialog.workspacePickerResize().catch(() => undefined)
+    }
+  }, [importBusy])
+  const progressBlock = importBusy ? (
+    <div className="picker-progress" role="status">
       <div className="picker-progress-row">
         <span className="picker-progress-label">{progressText}</span>
         {progressPct !== '' && <span className="picker-progress-pct">{progressPct}</span>}
@@ -145,7 +152,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
         />
       </div>
     </div>
-  )
+  ) : null
   // 独立代理草稿（2026-10-15 增量）：预填现值随载荷一次性落定（同重命名草稿
   // 先例，纯 sheet 本地瞬态，不经 effect 同步）；port 用 string 输入态
   const [proxyDraft, setProxyDraft] = useState<ProxyDraft>({
@@ -419,7 +426,6 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
       <div className="picker-body picker-body--import" role="dialog" aria-label={title}>
         <header className="picker-head">
           <div className="picker-head-ico">
-            <span className="picker-halo" aria-hidden />
             <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
           </div>
           <h1 className="picker-title">{title}</h1>
@@ -509,7 +515,6 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
       >
         <header className="picker-head">
           <div className="picker-head-ico">
-            <span className="picker-halo" aria-hidden />
             <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
             <span className="picker-head-badge" aria-hidden>
               <svg viewBox="0 0 24 24">

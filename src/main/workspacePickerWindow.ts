@@ -30,6 +30,8 @@ import {
   CHROME_IMPORT_SHEET_WIDTH,
   PICKER_WINDOW_WIDTH,
   SHEET_FORM_WIDTH,
+  SHEET_IMPORT_PROGRESS_GAP,
+  SHEET_IMPORT_PROGRESS_HEIGHT,
   WORKSPACE_PICKER_WINDOW_ROLE,
   pickerWindowHeight,
   type PickerSheetCopy,
@@ -616,6 +618,26 @@ export function registerWorkspacePickerIpc(deps: {
     const mainWindow = deps.getMainWindow()
     if (!mainWindow || event.sender !== mainWindow.webContents) return { ok: true }
     if (managedImport?.timer) closeManagedImport(managedImport.sheet)
+    return { ok: true }
+  })
+
+  // resize（2026-12-28 重设计）：导入 sheet 首次进入 busy 相位时长出进度块高度——
+  // 待机建窗不含进度块（用户反馈：不强占高度，初始更矮），此通道一次性补齐；
+  // WeakSet 幂等（重复调用/StrictMode 重放不二次长高），只认发起方对应的在途 sheet
+  const grownSheets = new WeakSet<BrowserWindow>()
+  ipcMain.handle(DIALOG_CHANNELS.workspacePickerResize, (event): { ok: true } => {
+    const sheet =
+      pending && !pending.sheet?.isDestroyed() && event.sender === pending.sheet?.webContents
+        ? pending.sheet
+        : managedImport &&
+            !managedImport.sheet.isDestroyed() &&
+            event.sender === managedImport.sheet.webContents
+          ? managedImport.sheet
+          : null
+    if (!sheet || grownSheets.has(sheet)) return { ok: true }
+    grownSheets.add(sheet)
+    const [width, height] = sheet.getContentSize()
+    sheet.setContentSize(width, height + SHEET_IMPORT_PROGRESS_GAP + SHEET_IMPORT_PROGRESS_HEIGHT)
     return { ok: true }
   })
 

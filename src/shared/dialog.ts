@@ -93,7 +93,8 @@ export const DIALOG_CHANNELS = {
   showWorkspacePicker: 'dialog:show-workspace-picker',
   workspacePickerPayload: 'dialog:workspace-picker-payload',
   workspacePickerPick: 'dialog:workspace-picker-pick',
-  workspacePickerClose: 'dialog:workspace-picker-close'
+  workspacePickerClose: 'dialog:workspace-picker-close',
+  workspacePickerResize: 'dialog:workspace-picker-resize'
 } as const
 
 /**
@@ -329,12 +330,12 @@ export interface WorkspacePickerPickPayload {
  *   （上距 16，内部纵向间距 8，水平居中）→ 胶囊按钮 24 高（附件下 16）。固定段
  *   （内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮上距 16 + 按钮 24 + 底边距 16，
  *   无说明无附件）= 184。
- * - 导入两 kind（2026-12-28 重设计，宽 340，内距上 22）：图标居中于 80 高图标区
- *   （角标/光晕呼吸位）→ 标题居中 13/700 行高 17 → 说明 13/400（标题下 6）→ 冲突
- *   摘要收微明度面块（说明下 10，12px 行高 16、内距 9）→ 表单（上距 14，控件 26、
- *   勾选行 20/距 7，整列铺满）→ 进度块（上距 12，文字行 15 + 距 6 + 条 4，常驻
- *   占位防窗口跳高）→ 胶囊按钮 24 高（块下 14）。核对/取消/导入三相位共用同一
- *   窗口尺寸——相位切换零跳变。
+ * - 导入两 kind（2026-12-28 重设计，宽 340，内距上 22）：图标居中（64 本体）→
+ *   标题居中 13/700 行高 17 → 说明 13/400（标题下 6）→ 冲突摘要收微明度面块
+ *   （说明下 10，12px 行高 16、内距 9）→ 表单（上距 14，控件 26、勾选行 20/距 7，
+ *   整列铺满）→ 胶囊按钮 24 高（块下 14）。进度块（上距 12，文字行 15 + 距 6 +
+ *   条 4）不在建窗高度内——待机不渲染不占高度（用户反馈 2026-12-28），首次进入
+ *   核对/执行相位经 workspacePickerResize 运行期长出。
  * - 表单式（宽 400；软件更新 480）：标签右对齐、控件左对齐、按钮右下；控件
  *   统一 24 高，行距 10。
  * 会换行的文案只有两处：导入选择的勾选标签、冲突裁决的说明与摘要。建窗前量不到
@@ -392,8 +393,8 @@ export const SHEET_FORM_FOOT_GAP = 10
 export const SHEET_IMPORT_CONTENT_WIDTH = CHROME_IMPORT_SHEET_WIDTH - 40
 /** 导入两 kind 内距上（.picker-body--import padding-top；其余提示式 20） */
 export const SHEET_IMPORT_PAD_TOP = 22
-/** 导入头部图标区高（图标 64 + 角标/光晕呼吸位 16；.picker-head-ico） */
-export const SHEET_IMPORT_ICON_AREA = 80
+/** 导入头部图标区高（图标 64 本体；冲突态警示角标绝对定位外悬不占布局） */
+export const SHEET_IMPORT_ICON_AREA = 64
 /** 导入图标区 → 标题距（其余提示式 16） */
 export const SHEET_IMPORT_TITLE_GAP = 10
 /** 导入标题行高（.picker-title 13px/700） */
@@ -411,8 +412,9 @@ export const SHEET_IMPORT_CHECK_LABEL_WIDTH = SHEET_IMPORT_CONTENT_WIDTH - SHEET
 export const SHEET_IMPORT_FORM_GAP = 14
 export const SHEET_IMPORT_OPTS_GAP = 10
 /**
- * 导入进度块（2026-12-28 重设计：一行文字升级为文字行 + 4px 圆角条，常驻占位防
- * 窗口跳高；块高 = 文字行 15 + 行距 6 + 条 4）与块上距（.picker-progress）
+ * 导入进度块（2026-12-28 重设计：文字行 15 + 距 6 + 4px 条）：只在核对/执行/取消
+ * 相位渲染——待机不占高度（用户反馈 2026-12-28），窗口建窗高度不含它，首次进入
+ * busy 相位经 workspacePickerResize 通道按 GAP + HEIGHT 长出
  */
 export const SHEET_IMPORT_PROGRESS_HEIGHT = 25
 export const SHEET_IMPORT_PROGRESS_GAP = 12
@@ -464,10 +466,9 @@ export function pickerWindowHeight(
     return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + SHEET_CONTROL_HEIGHT + SHEET_FORM_GAP
   }
   if (context.kind === 'chrome-import-select') {
-    // 2026-12-28 重设计度量（340 宽、图标区 80、进度块 25）：未检测到 Chrome =
-    // 图标标题 + 提示 + 取消钮；检测到 = profile 弹出式按钮 + 勾选列 + 进度块 +
-    // 按钮行（勾选行数随 chromeScopes 伸缩，缺省两行 = 旧上下文防御面；标签换行
-    // 按行高 20 逐行累加）
+    // 2026-12-28 重设计度量（340 宽、进度块运行期长出）：未检测到 Chrome =
+    // 图标标题 + 提示 + 取消钮；检测到 = profile 弹出式按钮 + 勾选列 + 按钮行
+    //（勾选行数随 chromeScopes 伸缩，缺省两行 = 旧上下文防御面；标签换行按行高 20 累加）
     const scopeCount = Math.max(1, context.chromeScopes?.length ?? 2)
     let scopesHeight = (scopeCount - 1) * SHEET_IMPORT_CHECK_GAP
     for (let index = 0; index < scopeCount; index += 1) {
@@ -483,11 +484,9 @@ export function pickerWindowHeight(
     const attachment = context.chromeDetected
       ? SHEET_IMPORT_FORM_GAP + SHEET_IMPORT_CONTROL_HEIGHT + SHEET_IMPORT_OPTS_GAP + scopesHeight
       : SHEET_IMPORT_FORM_GAP + SHEET_EMPTY_HEIGHT
-    // 未检测到 Chrome 不会开始导入，不留进度块
-    const progress = context.chromeDetected
-      ? SHEET_IMPORT_PROGRESS_GAP + SHEET_IMPORT_PROGRESS_HEIGHT
-      : 0
-    return head + attachment + progress + SHEET_IMPORT_FOOT_GAP + 24 + 16
+    // 未检测到 Chrome 不会开始导入，无进度块；busy 相位的进度块高度经 resize 通道
+    // 运行期长出（用户反馈 2026-12-28：待机不强占高度），建窗高度不含它
+    return head + attachment + SHEET_IMPORT_FOOT_GAP + 24 + 16
   }
   if (context.kind === 'chrome-import-conflict') {
     // 说明区 = 基础句（估宽 300）+ 冲突摘要面块（逐类行按面块内宽 276 估行，
@@ -512,8 +511,6 @@ export function pickerWindowHeight(
       SHEET_IMPORT_OPTS_GAP +
       2 * SHEET_IMPORT_CHECK_HEIGHT +
       SHEET_IMPORT_CHECK_GAP +
-      SHEET_IMPORT_PROGRESS_GAP +
-      SHEET_IMPORT_PROGRESS_HEIGHT +
       SHEET_IMPORT_FOOT_GAP +
       24 +
       16
