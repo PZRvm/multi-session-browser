@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>多角色權限測試不登出切帳號的方案比較 — 四類路線優劣與選型</title>
+  <meta name="description" content="在同一網站同時測試管理員、審核員與普通用戶而不互相登出：比較瀏覽器多設定檔/容器、會話切換類擴充功能、獨立多會話瀏覽器與自動化/後端模擬四類路線的隔離深度、持久化、DevTools 與成本，並給出選型建議。" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/" />
+  <link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/" />
+  <link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Multi Session Browser" />
+  <meta property="og:title" content="多角色權限測試不登出切帳號的方案比較 — 四類路線優劣與選型" />
+  <meta property="og:description" content="在同一網站同時測試管理員、審核員與普通用戶而不互相登出：比較瀏覽器多設定檔/容器、會話切換類擴充功能、獨立多會話瀏覽器與自動化/後端模擬四類路線的隔離深度、持久化、DevTools 與成本，並給出選型建議。" />
+  <meta property="og:url" content="https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-TW.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="多角色權限測試不登出切帳號的方案比較 — 四類路線優劣與選型" />
+  <meta name="twitter:description" content="在同一網站同時測試管理員、審核員與普通用戶而不互相登出：比較瀏覽器多設定檔/容器、會話切換類擴充功能、獨立多會話瀏覽器與自動化/後端模擬四類路線的隔離深度、持久化、DevTools 與成本，並給出選型建議。" />
+  <meta name="twitter:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-TW.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/multi-session-browser/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/multi-session-browser/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/multi-session-browser/styles.css" />
+  <script>
+    (function () {
+      try {
+        document.documentElement.classList.add('js');
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"多角色權限測試不登出切帳號的方案比較","description":"在同一網站同時測試管理員、審核員與普通用戶而不互相登出：比較瀏覽器多設定檔/容器、會話切換類擴充功能、獨立多會話瀏覽器與自動化/後端模擬四類路線的隔離深度、持久化、DevTools 與成本，並給出選型建議。","datePublished":"2026-12-15","dateModified":"2026-12-22","inLanguage":"zh-TW","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-TW.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/"},{"@type":"ListItem","position":2,"name":"技術專題","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/guides/"},{"@type":"ListItem","position":3,"name":"多角色權限測試不登出切帳號的方案比較","item":"https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"只換 Cookie 的擴充功能切完帳號，頁面為什麼還顯示舊身份？","acceptedAnswer":{"@type":"Answer","text":"單頁應用普遍把存取權杖保存在 localStorage、sessionStorage 或 IndexedDB 裡。擴充功能若只替換 Cookie，這些鍵值仍是舊帳號的，前端初始化時依舊按舊身份渲染。要徹底切換，需要讓整類儲存一起隔離——獨立分區或多 context 方案才能做到。"}},{"@type":"Question","name":"已經在用 Playwright 多 context，還需要多會話瀏覽器嗎？","acceptedAnswer":{"@type":"Answer","text":"兩者定位互補。Playwright 多 context 適合可腳本化的回歸測試；手工探索性測試、跨角色互動聯調與按會話抓包取證用桌面多會話瀏覽器更直接，二者可以並存使用。"}}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>
+  <a class="sr" href="#main">跳至正文</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
+      <a class="brand" href="/multi-session-browser/zh-TW/">
+        <img src="/multi-session-browser/assets/logo-transparent.png" alt="多會話測試瀏覽器 logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav-link" href="/multi-session-browser/zh-TW/">概覽</a><a class="site-nav-link" href="/multi-session-browser/zh-TW/guides/" aria-current="page">技術專題</a><a class="site-nav-link" href="/multi-session-browser/zh-TW/download/">下載安裝</a><a class="site-nav-link" href="/multi-session-browser/zh-TW/changelog/">更新日誌</a>
+      </nav>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+        <option value="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" lang="en">English</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/" lang="zh-CN">简体中文</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/" lang="zh-TW" selected>繁體中文</option>
+        </select>
+        <noscript><div class="lang-links"><a href="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" hreflang="en">EN</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/" hreflang="zh-CN">简中</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/" hreflang="zh-TW">繁中</a></div></noscript>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    
+  <article class="sec sec-page">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="/multi-session-browser/zh-TW/">首頁</a>
+        <span aria-hidden="true">/</span>
+        <a href="/multi-session-browser/zh-TW/guides/">技術專題</a>
+        <span aria-hidden="true">/</span>
+        <span>多角色權限測試不登出切帳號的方案比較</span>
+      </nav>
+
+      <div class="page-head">
+        <p class="eyebrow">技術專題 · 013</p>
+        <h1 class="h2">多角色權限測試不登出切帳號的方案比較</h1>
+        <p class="article-meta-line mono">更新於: 2026-12-22 · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 開源倉庫 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="lead lead-left">要在同一網站上測試多個角色而不互相登出，可選方案歸為四類路：瀏覽器原生多設定檔/容器（Chrome Profile、Firefox 容器）、會話切換類擴充功能、獨立多會話瀏覽器、自動化與後端模擬。前三類都能讓多帳號同時在線：瀏覽器多設定檔免費但每個帳號一個獨立視窗、角色一多視窗管理混亂，Firefox 容器綁死 Firefox 核心，會話擴充功能大多只替換 Cookie、對存放在 localStorage/IndexedDB 的登入狀態經常失效；獨立多會話瀏覽器（如開源免費的 Multi Session Browser）為每個會話分配 Chromium 持久化分區，磁碟級隔離並以 F12 提供會話綁定 DevTools；自動化與後端模擬適合回歸與長流程驗證，但分別依賴腳本能力與開發排期配合。</p>
+      </div>
+
+      <div class="article-body">
+        <p>四種路線各有邊界：免費的未必順手（視窗亂、核心綁定），順手的未必隔離得深（擴充功能只換 Cookie）。一張比較表講清同時在線、隔離層級、持久化、DevTools 與成本，再分別說清什麼時候該選哪一個。</p>
+
+        <figure class="article-figure">
+          <div class="shot"><img src="/multi-session-browser/assets/demo/session-switching.zh-TW.webp" alt="同一測試網站下管理員與審核員兩個隔離會話並排保持登入" width="1120" height="680" loading="lazy" /></div>
+          <figcaption class="shot-cap">多個角色會話長期在線，切換只點一下側欄，無需登出再登入。</figcaption>
+        </figure>
+
+        <h2>四類路線比較總表</h2>
+        <p>按「同時在線、隔離層級、持久化、DevTools、成本」五個維度對齊如下，其中獨立多會話瀏覽器一欄以本專案的實際能力為準（MIT 開源，免費）。</p>
+        <div class="table-wrap"><table>
+            <thead><tr><th>路線</th><th>同時在線</th><th>隔離層級</th><th>持久化</th><th>DevTools</th><th>成本</th></tr></thead>
+            <tbody>
+              <tr><td>瀏覽器原生：Chrome/Edge 多 Profile、Firefox 容器、無痕視窗</td><td>Profile 間可並存；無痕視窗為臨時會話</td><td>Profile 或容器級隔離 Cookie（Firefox 容器綁死 Firefox 核心）</td><td>Profile 持久保留；無痕視窗關閉即清空</td><td>每個視窗手動開啟，無會話綁定</td><td>免費（系統內建）</td></tr>
+              <tr><td>會話切換類擴充功能：SessionBox、Multisession、Cookie 快照類</td><td>部分同窗並存，部分為「替換目前分頁」</td><td>擴充功能 JS 層為主，常覆蓋不到 localStorage/IndexedDB</td><td>依擴充功能實現，部分依賴雲端同步</td><td>沿用宿主瀏覽器，無法按帳號對照</td><td>免費額度 + 訂閱（SessionBox One 約 $12–60+/月）</td></tr>
+              <tr><td>獨立多會話瀏覽器：Multi Session Browser</td><td>會話數量不限，側欄點擊即切</td><td>Chromium persist:sess-&lt;id&gt; 分區：Cookie/localStorage/sessionStorage/IndexedDB/快取磁碟級分離</td><td>重新啟動後登入狀態與佈局完整保留</td><td>F12 與目前會話 1:1 綁定</td><td>免費 · MIT 開源</td></tr>
+              <tr><td>自動化與後端模擬：Playwright/Cypress 多 context、後端 Impersonate</td><td>腳本可併發多 context</td><td>瀏覽器 context 級或伺服器端會話級</td><td>預設記憶體狀態，落盤需額外設定</td><td>無常規 F12，改用 Playwright Inspector/trace</td><td>免費開源；後端方案需開發排期</td></tr>
+            </tbody>
+          </table></div>
+        <h2>路線一：瀏覽器原生多設定檔與容器，能做到與做不到</h2>
+        <p>能做到：Chrome/Edge 多 Profile 給每個角色一套獨立使用者資料目錄，Cookie 與 localStorage 天然分開、登入狀態持久保留，完全免費；Firefox Multi-Account Containers 用彩色標籤容器在同一視窗隔離多組 Cookie，並排對照體驗不錯。</p>
+        <p>做不到：每個 Chrome Profile 都是一個完整的獨立系統視窗，角色一多工作列就堆滿視窗、切換全靠系統級視窗切換；Firefox 容器綁死 Firefox 核心，當產品必須以 Chromium/Chrome 行為為準時幫不上忙；無痕視窗只適合臨時角色，關閉即清空。</p>
+        <h2>路線二：會話切換類擴充功能，能做到與做不到</h2>
+        <p>能做到：SessionBox、Multisession、Account Switcher 等擴充功能在同一個視窗保存多組會話並一鍵切換，CookieVault 等快照類工具可保存/恢復 Cookie，上手最快、不必離開常用瀏覽器。</p>
+        <p>做不到：多數擴充功能工作在 JS 層、主要替換 Cookie，而現代單頁應用普遍把存取權杖存在 localStorage、sessionStorage 或 IndexedDB，只換 Cookie 切換後頁面仍會顯示舊身份或資料串號；Manifest V3 的限制也讓舊擴充功能能力下降。商業擴充功能（如 SessionBox One）免費層有限制並按月訂閱；DevTools 仍是宿主瀏覽器的那一個，無法按帳號分別檢視儲存與網路。</p>
+        <h2>路線三：獨立多會話瀏覽器，能做到與做不到</h2>
+        <p>能做到：Ghost Browser、uTools 影子瀏覽器、Multi Session Browser 等獨立客戶端把「多會話」做成產品本體。其中開源的 Multi Session Browser（MIT、免費、純本地）面向軟體測試場景：每個會話一個 Chromium 持久化分區（persist:sess-&lt;id&gt;），Cookie、localStorage、sessionStorage、IndexedDB 與快取在磁碟上實體分離、重啟保留；F12 開啟的 DevTools 與目前會話 1:1 綁定；支援 1–4 窗格分欄、會話克隆、工作區分組、按會話 HTTP/SOCKS5 代理（代理帳密以明文 JSON 存本地）、Chrome 資料匯入與按會話隔離的擴充功能。</p>
+        <p>做不到與定位差異：指紋類商業瀏覽器（AdsPower、Multilogin）隔離強且可配代理，但按反檢測定位收費訂閱，普通權限測試用不上指紋偽裝、成本偏重——本專案同樣明確不做指紋偽裝。Multi Session Browser 自身的邊界也要講清：macOS 安裝套件 ad-hoc 簽名未公證、Windows 安裝套件未簽名、暫無 Linux 官方套件（需源碼建置）；無自動化 API，不能錄製回放腳本。</p>
+        <h2>路線四：自動化與後端模擬，能做到與做不到</h2>
+        <p>能做到：Playwright/Cypress 為每個角色建一個獨立 context（瀏覽器級隔離），是自動化回歸的標準做法；後端提供「模擬為某用戶」（Impersonate）能力則是企業內部最高效的路線，測試直接以目標角色身份操作系統，不依賴瀏覽器環境隔離。</p>
+        <p>做不到：Playwright 是自動化框架，不是日常手工瀏覽工具，沒有常規 F12，也不適合手工探索性測試；後端 Impersonate 需要開發排期配合，測試第三方網站或外包驗收時根本無從使用。</p>
+        <h2>什麼時候選 Multi Session Browser</h2>
+        <p>你要做的是人工多角色併發測試或前端聯調：角色矩陣要長期在線、需要按會話分別抓包與檢視儲存、需要並排對照不同角色的介面、希望工具免費開源且全程本地可審計。它不替代自動化框架，而是把手工測試裡「登出再登入」的時間省下來。</p>
+        <ul class="notes">
+          <li><a href="/multi-session-browser/zh-TW/multi-role-testing/">多角色並排測試實戰（分欄與獨立視窗）</a></li>
+          <li><a href="/multi-session-browser/zh-TW/session-isolation/">會話隔離原理：persist:sess-&lt;id&gt; 分區</a></li>
+          <li><a href="/multi-session-browser/zh-TW/cookie-isolation/">隔離 Cookie、localStorage 與 IndexedDB</a></li>
+          <li><a href="/multi-session-browser/zh-TW/multi-account-browser/">同一網站多帳號同時登入</a></li>
+        </ul>
+        <h2>什麼時候選別的方案</h2>
+        <p>自動化回歸優先 → Playwright 多 context；後端程式碼可改 → 推動開發做 Impersonate，一勞永逸；只在 Firefox 核心驗證 → Multi-Account Containers；臨時看一眼另一個角色 → 無痕視窗足夠；需要偽裝瀏覽器指紋規避平台風控 → 那是反檢測瀏覽器的品類，本專案明確不做，也請遵守目標平台的規則。</p>
+
+        <h2>實際操作步驟</h2>
+        <ol class="steps">
+          <li>按角色數量新建會話，雙擊側欄條目命名為管理員、審核員、普通用戶等。</li>
+          <li>在每個會話中開啟同一測試網址，分別完成登入；如已有現成 Chrome 登入狀態，可先執行 Chrome 資料匯入。</li>
+          <li>需要並排對照時，用 1–4 窗格分欄觀察同一帳號的多個頁面，或把其他會話的分頁拖出為獨立視窗。</li>
+          <li>按 F12 喚起目前會話的 DevTools，在 Network 與 Application 面板核對介面權限與儲存隔離。</li>
+          <li>收工直接關閉：重啟後各角色登入狀態、分頁與分欄佈局自動恢復，無需重新登入。</li>
+        </ol>
+
+        <h2>涉及的真實產品能力</h2>
+        <ul class="notes">
+          <li>每角色一個獨立會話：Chromium persist:sess-&lt;id&gt; 分區在磁碟級隔離 Cookie、localStorage、sessionStorage、IndexedDB 與快取</li>
+          <li>F12 DevTools 與目前會話 1:1 綁定，按帳號分別檢視 Network 與 Application 儲存</li>
+          <li>1–4 窗格分欄與拖出獨立視窗，同螢幕並排對照不同角色介面</li>
+          <li>工作區分組、會話克隆、按會話 HTTP/SOCKS5 代理（帳密明文 JSON 存本地）與 Chrome 資料匯入</li>
+        </ul>
+
+        <h2>適用條件與客觀限制</h2>
+        <ul class="notes">
+          <li>定位手工探索性測試與前端聯調：無自動化 API 與腳本回放，CI 自動化回歸請配合 Playwright 等框架。</li>
+          <li>不做指紋偽裝/反檢測；macOS 安裝套件 ad-hoc 簽名未公證、Windows 安裝套件未簽名，暫無 Linux 官方套件（需源碼建置）。</li>
+        </ul>
+
+        <h2>相關常見問題</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+          <summary>只換 Cookie 的擴充功能切完帳號，頁面為什麼還顯示舊身份？</summary>
+          <div class="faq-answer">單頁應用普遍把存取權杖保存在 localStorage、sessionStorage 或 IndexedDB 裡。擴充功能若只替換 Cookie，這些鍵值仍是舊帳號的，前端初始化時依舊按舊身份渲染。要徹底切換，需要讓整類儲存一起隔離——獨立分區或多 context 方案才能做到。</div>
+        </details>
+        <details class="faq-item">
+          <summary>已經在用 Playwright 多 context，還需要多會話瀏覽器嗎？</summary>
+          <div class="faq-answer">兩者定位互補。Playwright 多 context 適合可腳本化的回歸測試；手工探索性測試、跨角色互動聯調與按會話抓包取證用桌面多會話瀏覽器更直接，二者可以並存使用。</div>
+        </details>
+        </div>
+
+        <h2>原始碼與工程文件引用</h2>
+        <ul class="refs">
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/registry.ts</code></a> — src/main/browser/registry.ts（會話分區分配單源）</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/devtools.ts</code></a> — src/main/browser/devtools.ts（會話綁定 DevTools）</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md" target="_blank" rel="noopener noreferrer"><code>PRODUCT.md</code></a> — PRODUCT.md（產品事實與邊界聲明）</li>
+        </ul>
+        
+        <h2>延伸閱讀推薦</h2>
+        <ul>
+          <li><a href="/multi-session-browser/zh-TW/multi-role-testing/">如何同時測試管理員、審核員與一般使用者等多角色權限？</a> — 詳細示範如何在同一台電腦上同時操作 Admin、Reviewer 與一般使用者三個帳號，利用獨立視窗與 1–4 窗格分欄完成 RBAC 權限與審批流串接。</li>
+          <li><a href="/multi-session-browser/zh-TW/multi-account-browser/">如何在一個瀏覽器中同時登入同一網站的多個帳號？</a> — 手把手教你如何在同一網站同時登入多個帳號而不互踢、不串號。對比無痕視窗、多 Profile 與多會話測試瀏覽器的隔離效果與 Chrome 登入態匯入方法。</li>
+          <li><a href="/multi-session-browser/zh-TW/sessionbox-alternative/">SessionBox 免費開源替代方案——Multi Session Browser 全面對比</a> — 尋找免費、無帳號數量限制的 SessionBox 替代方案？客觀對比 Multi Session Browser 與 SessionBox 在隔離原理、費用、DevTools 與隱私上的差異。</li>
+        </ul>
+
+        <div class="guide-cta">
+          <strong>在本機立即體驗此工作流</strong>
+          <p>下載 Multi Session Browser v1.3.9（MIT 免費開源），支援 macOS 與 Windows。</p>
+          <div class="hero-cta">
+            <a class="btn btn-sm" href="/multi-session-browser/zh-TW/download/">取得最新版本</a>
+            <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        <a href="/multi-session-browser/zh-TW/">概覽</a>
+        <a href="/multi-session-browser/zh-TW/guides/">技術專題</a>
+        <a href="/multi-session-browser/zh-TW/download/">下載安裝 (v1.3.9)</a>
+        <a href="/multi-session-browser/zh-TW/changelog/">更新日誌</a>
+        <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        </nav>
+      </div>
+      <p class="footer-note">基於 MIT 許可開源。這不是指紋瀏覽器：帳號隔離是為了測試和除錯。</p>
+      <p class="footer-note footer-note-2">多會話測試瀏覽器 · multi-session-browser · Multi Session Browser</p>
+    </div>
+  </footer>
+    <script src="/multi-session-browser/vendor/gsap.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/multi-session-browser/app.js" defer></script>
+</body>
+</html>

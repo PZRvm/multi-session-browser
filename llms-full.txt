@@ -43,6 +43,7 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - [Frontend Development & Multi-User Debugging Practice](https://pzrvm.github.io/multi-session-browser/developer-testing/index.md): Frontend and full-stack developers use Multi Session Browser to test localhost and staging apps with multiple simultaneous user identities, inspect per-session Network/Application panels via F12, and keep separate DevTools window layouts per session.
 - [Local-First Data Storage, Privacy & Security Boundaries](https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/index.md): Multi Session Browser stores all session partitions, browsing history, workspaces, and settings locally on your machine with zero cloud sync, zero user accounts, and zero telemetry. Removing a session deletes its partition directory from disk.
 - [E-Commerce Multi-Account Browser for Store & Seller Workflows](https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/index.md): Yes — Multi Session Browser can run many e-commerce accounts side by side: every storefront login gets its own isolated cookies, localStorage, and optional per-account HTTP/SOCKS5 proxy, all inside one window. The honest boundary: it is session isolation only — it does not spoof Canvas, WebGL, fonts, or hardware fingerprints, so it is built for legitimate store management, order checking, and customer-service logins, not for evading platform anti-bot systems.
+- [Test Multiple Roles on One Site Without Logging Out: 4 Approaches Compared](https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/index.md): To test multiple roles on one site without logging each account out, there are four practical routes: native browser profiles/containers (Chrome Profiles, Firefox Containers), session-switching extensions, dedicated multi-session browsers, and automation or backend impersonation. The first three keep several accounts online at once: browser profiles are free but give every account its own OS window and turn into window chaos as roles grow, Firefox containers are bound to the Firefox engine, and most extensions only swap cookies while missing tokens stored in localStorage/IndexedDB. A dedicated multi-session browser such as the open-source Multi Session Browser gives each session a disk-level Chromium partition with F12 DevTools bound 1:1 to it, while Playwright and backend impersonation fit regression suites and teams that can change server code.
 
 ### 简体中文
 - [什么是多会话浏览器？原理、架构与测试价值解析](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-session-browser/index.md): 多会话浏览器（Multi Session Browser）是一种在单个桌面应用内为每个会话分配独立 Cookie、localStorage、IndexedDB、缓存与网络代理的专用浏览器，使同一网站上的多个账号能够长期同时保持登录状态而不互相挤下线。
@@ -57,6 +58,7 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - [前端开发与多用户调试实践：F12 专属 DevTools 与分栏联调](https://pzrvm.github.io/multi-session-browser/zh-CN/developer-testing/index.md): 前端开发在联调多租户权限、OAuth 回跳、CSRF 校验或 WebSocket 双端推送时，可以利用多会话测试浏览器在同一工作台打开多个本地开发身份，通过 F12 一键唤起绑定当前会话的原生 DevTools 并自动记忆浮动窗几何状态。
 - [多会话浏览器的数据存储位置、隐私保护与安全边界说明](https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/index.md): 多会话测试浏览器坚持 100% 本地优先架构：所有会话 Cookie、缓存、历史记录与配置文件都只存储在你电脑本地的 Electron userData 目录中，无注册账号、无云同步、无埋点遥测；删除会话会彻底清除对应分区目录。
 - [电商多账号浏览器：店铺与卖家运营工作流](https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/index.md): 可以——Multi Session Browser 适合电商多账号场景：每个店铺账号登录都在独立的 Cookie/storage 分区里，支持每账号独立 HTTP/SOCKS5 代理，全部会话在同一窗口并排常驻。诚实的边界是：它只做会话隔离，不伪装 Canvas、WebGL、字体或硬件指纹；适合你自己掌握的店铺运营、订单核对、客服登录，不是规避平台风控的反检测工具。
+- [多角色权限测试不登出切账号的方案对比](https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/index.md): 在同一网站上测试多个角色而不互相登出，可选方案归为四类路：浏览器原生多配置/容器（Chrome Profile、Firefox 容器）、会话切换类浏览器扩展、独立多会话浏览器、自动化与后端模拟。前三类都能让多账号同时在线：浏览器多配置免费但每个账号一个独立窗口、角色一多窗口管理混乱，Firefox 容器绑死 Firefox 内核，会话扩展大多只替换 Cookie、对存放在 localStorage/IndexedDB 的登录态经常失效；独立多会话浏览器（如开源免费的 Multi Session Browser）为每个会话分配 Chromium 持久化分区，磁盘级隔离并以 F12 提供会话绑定 DevTools；自动化与后端模拟适合回归与长流程验证，但分别依赖脚本能力与开发排期配合。
 
 ### 繁體中文
 - [什麼是多會話瀏覽器？原理、架構與測試價值解析](https://pzrvm.github.io/multi-session-browser/zh-TW/multi-session-browser/index.md): 多會話瀏覽器（Multi Session Browser）是一種在單一桌面應用程式內為每個會話配置獨立 Cookie、localStorage、IndexedDB、快取與網路代理的專用瀏覽器，讓同一網站上的多個帳號能夠長期同時保持登入狀態而不互相擠下線。
@@ -71,6 +73,7 @@ Multi Session Browser (`multi-session-browser`, Chinese: `多会话浏览器` / 
 - [前端開發與多使用者除錯實踐：F12 專屬 DevTools 與分欄串接](https://pzrvm.github.io/multi-session-browser/zh-TW/developer-testing/index.md): 前端開發於串接多租戶權限、OAuth 回跳、CSRF 校驗或 WebSocket 雙端推播時，可利用多會話測試瀏覽器在同一工作台開啟多個本機開發身份，透過 F12 一鍵喚起綁定目前會話的原生 DevTools 並自動記憶浮動視窗幾何狀態。
 - [多會話瀏覽器的資料儲存位置、隱私保護與安全邊界說明](https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/index.md): 多會話測試瀏覽器堅持 100% 本機優先架構：所有會話 Cookie、快取、歷史記錄與設定檔都只儲存在你電腦本機的 Electron userData 目錄中，無註冊帳號、無雲端同步、無埋點遙測；刪除會話會徹底清除對應分區目錄。
 - [電商多帳號瀏覽器：店鋪與賣家運營工作流](https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/index.md): 可以——Multi Session Browser 適合電商多帳號場景：每個店鋪帳號登入都在獨立的 Cookie/storage 分區裡，支持每帳號獨立 HTTP/SOCKS5 代理，全部會話在同一視窗並排常駐。誠實的邊界是：它只做會話隔離，不偽裝 Canvas、WebGL、字體或硬體指紋；適合你自己掌握的店鋪運營、訂單核對、客服登入，不是規避平台風控的反檢測工具。
+- [多角色權限測試不登出切帳號的方案比較](https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/index.md): 要在同一網站上測試多個角色而不互相登出，可選方案歸為四類路：瀏覽器原生多設定檔/容器（Chrome Profile、Firefox 容器）、會話切換類擴充功能、獨立多會話瀏覽器、自動化與後端模擬。前三類都能讓多帳號同時在線：瀏覽器多設定檔免費但每個帳號一個獨立視窗、角色一多視窗管理混亂，Firefox 容器綁死 Firefox 核心，會話擴充功能大多只替換 Cookie、對存放在 localStorage/IndexedDB 的登入狀態經常失效；獨立多會話瀏覽器（如開源免費的 Multi Session Browser）為每個會話分配 Chromium 持久化分區，磁碟級隔離並以 F12 提供會話綁定 DevTools；自動化與後端模擬適合回歸與長流程驗證，但分別依賴腳本能力與開發排期配合。
 
 ## Full Corpus
 - [llms-full.txt](https://pzrvm.github.io/multi-session-browser/llms-full.txt): Consolidated technical reference, factual competitor comparison table, FAQs (EN / 简体中文 / 繁體中文), and full guide texts in all three languages.
@@ -876,6 +879,103 @@ If it scores browser fingerprints, yes — all sessions run the same Chromium on
 - `src/main/browser/registry.ts` — src/main/browser/registry.ts (partition allocation) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
 - `PRODUCT.md` — PRODUCT.md (product principles & scope) (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
 
+# Test Multiple Roles on One Site Without Logging Out: 4 Approaches Compared
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.9 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+To test multiple roles on one site without logging each account out, there are four practical routes: native browser profiles/containers (Chrome Profiles, Firefox Containers), session-switching extensions, dedicated multi-session browsers, and automation or backend impersonation. The first three keep several accounts online at once: browser profiles are free but give every account its own OS window and turn into window chaos as roles grow, Firefox containers are bound to the Firefox engine, and most extensions only swap cookies while missing tokens stored in localStorage/IndexedDB. A dedicated multi-session browser such as the open-source Multi Session Browser gives each session a disk-level Chromium partition with F12 DevTools bound 1:1 to it, while Playwright and backend impersonation fit regression suites and teams that can change server code.
+
+Each route has a boundary: the free options get clumsy at scale (window sprawl, engine lock-in), and the handy ones often isolate shallowly (cookie-only swaps). One table lines up parallel sign-in, isolation depth, persistence, DevTools, and cost — then each section says when to pick which.
+
+## The four routes at a glance
+
+The table lines up all four routes on parallel sign-in, isolation depth, persistence, DevTools, and cost. The dedicated multi-session browser row states what this project actually ships (MIT-licensed and free).
+
+| Route | Parallel sign-in | Isolation level | Persistence | DevTools | Cost |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Native browser: Chrome/Edge Profiles, Firefox Containers, incognito | Profiles can coexist; incognito is temporary | Profile- or container-level cookie isolation (Firefox containers bound to Firefox) | Profiles persist; incognito wipes on close | Opened manually per window, no session binding | Free (built in) |
+| Session-switching extensions: SessionBox, Multisession, cookie-snapshot tools | Some coexist in one window; others replace the current tab | Mostly JS-layer cookie swaps; localStorage/IndexedDB often missed | Depends on the extension; some sync via cloud | Host browser DevTools only, no per-account view | Freemium + subscription (SessionBox One from about $12–60+/mo) |
+| Dedicated multi-session browser: Multi Session Browser | Unlimited sessions, one sidebar click to switch | Chromium persist:sess-<id> partitions: cookies/localStorage/sessionStorage/IndexedDB/cache separated on disk | Logins and layouts fully restored after restart | F12 bound 1:1 to the active session | Free · MIT open source |
+| Automation and backend: Playwright/Cypress contexts, backend Impersonate | Scripted contexts run in parallel | Browser context level or server-side session level | In-memory by default; disk needs extra setup | No regular F12; use Playwright Inspector/trace | Free and open source; backend route needs dev time |
+
+## Route 1: native browser profiles and containers — what works and what does not
+
+What works: Chrome/Edge Profiles give each role a separate user-data directory, so cookies and localStorage are naturally split and logins persist — completely free. Firefox Multi-Account Containers isolate several cookie jars in one window via colored tabs, which is pleasant for side-by-side checks.
+
+What does not: every Chrome Profile is a full separate OS window, so a five-role matrix buries you in window switching; Firefox containers are bound to the Firefox engine and cannot help when the product must be verified as Chromium/Chrome; incognito windows only fit throwaway roles and wipe on close.
+
+## Route 2: session-switching extensions — what works and what does not
+
+What works: SessionBox, Multisession, and Account Switcher keep multiple saved sessions inside one window with one-click switching; cookie-snapshot tools such as CookieVault save and restore cookies. Onboarding is fast and you never leave your usual browser.
+
+What does not: most extensions work at the JS layer and mainly swap cookies, while modern single-page apps keep access tokens in localStorage, sessionStorage, or IndexedDB — swap only the cookie and the page still renders the old identity or mixes data. Manifest V3 limits have also weakened older extensions. Commercial options (such as SessionBox One) gate features behind subscriptions; DevTools remain the single host-browser instance, with no per-account storage or network view.
+
+## Route 3: dedicated multi-session browsers — what works and what does not
+
+What works: Ghost Browser, uTools Shadow Browser, and Multi Session Browser make multi-session the product itself. The open-source Multi Session Browser (MIT, free, fully local) targets software testing: every session gets a Chromium persistent partition (persist:sess-<id>) so cookies, localStorage, sessionStorage, IndexedDB, and cache are separated on disk and survive restarts; F12 opens DevTools bound 1:1 to the active session; 1–4 pane split view, session cloning, workspace grouping, per-session HTTP/SOCKS5 proxies (credentials stored locally in plain JSON), Chrome data import, and per-session extension isolation are built in.
+
+What does not: anti-detect browsers (AdsPower, Multilogin) isolate strongly and support proxies but are priced as fingerprint-spoofing tools — overkill for ordinary permission testing, and this project deliberately does no fingerprint spoofing. The boundaries of Multi Session Browser itself: the macOS build is ad-hoc signed without notarization, the Windows installer is unsigned, there is no official Linux package (build from source), and there is no automation API for scripted replay.
+
+## Route 4: automation and backend impersonation — what works and what does not
+
+What works: Playwright/Cypress give each role an isolated browser context, the standard approach for automated regression; a backend Impersonate (sign in as user) capability is the most efficient route inside a company — testers act as the target role directly, with no reliance on browser isolation.
+
+What does not: Playwright is an automation framework, not an everyday browsing tool — no regular F12 and a poor fit for manual exploratory testing; backend Impersonate needs development time, and it is simply unavailable when testing third-party sites or doing acceptance work.
+
+## When to pick Multi Session Browser
+
+Your work is manual multi-role testing or frontend debugging: role matrices must stay signed in for days, you need per-session network and storage inspection, you compare role screens side by side, and you want a free, open-source, fully local tool. It does not replace automation frameworks — it removes the logout-login churn from manual testing.
+
+- [Multi-role testing side by side (split view and detached windows)](https://pzrvm.github.io/multi-session-browser/multi-role-testing/)
+- [How session isolation works (persist:sess-<id> partitions)](https://pzrvm.github.io/multi-session-browser/session-isolation/)
+- [Isolate cookies, localStorage, and IndexedDB](https://pzrvm.github.io/multi-session-browser/cookie-isolation/)
+- [Log into multiple accounts on one site](https://pzrvm.github.io/multi-session-browser/multi-account-browser/)
+
+## When to pick something else
+
+Automated regression first → Playwright contexts; you can change backend code → ask for Impersonate and be done with it; verification only in Firefox → Multi-Account Containers; a quick glance at another role → an incognito window is enough; you need to spoof browser fingerprints to evade platform risk control → that is the anti-detect category, which this project deliberately does not do — and respect the target platform rules.
+
+## Step-by-Step Workflow
+
+1. Create one session per role and rename sidebar entries to Admin, Reviewer, Customer, and so on.
+2. Open the same test URL in each session and sign in separately; import existing Chrome logins first if you have them.
+3. For side-by-side checks, split a session into 1–4 panes or drag another session tab out as a detached window.
+4. Press F12 to open the active session DevTools and verify API permissions and storage isolation in Network and Application.
+5. Close the app when done: logins, tabs, and split layouts restore on the next launch with no re-login.
+
+## Real Capabilities Used
+
+- One isolated session per role: Chromium persist:sess-<id> partitions separate cookies, localStorage, sessionStorage, IndexedDB, and cache on disk
+- F12 DevTools bound 1:1 to the active session for per-account Network and Application inspection
+- 1–4 pane split view and detached windows to compare role screens side by side
+- Workspace grouping, session cloning, per-session HTTP/SOCKS5 proxies (credentials in plain local JSON), and Chrome data import
+
+## Scope & Limitations
+
+- Built for manual exploratory testing and frontend debugging: no automation API or script replay — pair with Playwright or similar for CI regression.
+- No fingerprint spoofing or anti-detect; the macOS build is ad-hoc signed without notarization, the Windows installer is unsigned, and there is no official Linux package (build from source).
+
+## FAQ
+
+### Why does the page still show the old identity after a cookie-swapping extension switches accounts?
+
+Single-page apps commonly keep access tokens in localStorage, sessionStorage, or IndexedDB. An extension that only swaps cookies leaves those keys untouched, so the frontend initializes with the old identity again. A complete switch needs the whole storage class isolated — separate partitions or browser contexts.
+
+### I already use Playwright contexts — do I still need a multi-session browser?
+
+They complement each other. Playwright contexts fit scriptable regression suites; manual exploratory testing, cross-role interaction debugging, and per-session evidence capture are faster in a desktop multi-session browser. Many teams use both.
+
+## Source References
+
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts (single source of session partition allocation) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `src/main/browser/devtools.ts` — src/main/browser/devtools.ts (session-bound DevTools) (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts)
+- `PRODUCT.md` — PRODUCT.md (product facts and boundaries) (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
 ---
 
 # 完整技术专题 (简体中文)
@@ -1575,6 +1675,103 @@ Multi Session Browser 运行标准 Chromium，从不修改指纹。只靠 Cookie
 - `src/main/browser/registry.ts` — src/main/browser/registry.ts（分区分配） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
 - `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
 
+# 多角色权限测试不登出切账号的方案对比
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.9 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+在同一网站上测试多个角色而不互相登出，可选方案归为四类路：浏览器原生多配置/容器（Chrome Profile、Firefox 容器）、会话切换类浏览器扩展、独立多会话浏览器、自动化与后端模拟。前三类都能让多账号同时在线：浏览器多配置免费但每个账号一个独立窗口、角色一多窗口管理混乱，Firefox 容器绑死 Firefox 内核，会话扩展大多只替换 Cookie、对存放在 localStorage/IndexedDB 的登录态经常失效；独立多会话浏览器（如开源免费的 Multi Session Browser）为每个会话分配 Chromium 持久化分区，磁盘级隔离并以 F12 提供会话绑定 DevTools；自动化与后端模拟适合回归与长流程验证，但分别依赖脚本能力与开发排期配合。
+
+四种路线各有边界：免费的未必顺手（窗口乱、内核绑定），顺手的未必隔离得深（扩展只换 Cookie）。一张对比表讲清同时在线、隔离层级、持久化、DevTools 与成本，再分别说清什么时候该选哪一个。
+
+## 四类路线对比总表
+
+按「同时在线、隔离层级、持久化、DevTools、成本」五个维度对齐如下，其中独立多会话浏览器一栏以本项目的实际能力为准（MIT 开源，免费）。
+
+| 路线 | 同时在线 | 隔离层级 | 持久化 | DevTools | 成本 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 浏览器原生：Chrome/Edge 多 Profile、Firefox 容器、无痕窗口 | Profile 间可并存；无痕窗口为临时会话 | Profile 或容器级隔离 Cookie（Firefox 容器绑死 Firefox 内核） | Profile 持久保留；无痕窗口关闭即清空 | 每个窗口手动打开，无会话绑定 | 免费（系统内置） |
+| 会话切换类扩展：SessionBox、Multisession、Cookie 快照类 | 部分同窗并存，部分为「替换当前标签」 | 扩展 JS 层为主，常覆盖不到 localStorage/IndexedDB | 依扩展实现，部分依赖云端同步 | 沿用宿主浏览器，无法按账号对照 | 免费额度 + 订阅（SessionBox One 约 $12–60+/月） |
+| 独立多会话浏览器：Multi Session Browser | 会话数量不限，侧栏点击即切 | Chromium persist:sess-<id> 分区：Cookie/localStorage/sessionStorage/IndexedDB/缓存磁盘级分离 | 重启后登录态与布局完整保留 | F12 与当前会话 1:1 绑定 | 免费 · MIT 开源 |
+| 自动化与后端模拟：Playwright/Cypress 多 context、后端 Impersonate | 脚本可并发多 context | 浏览器 context 级或服务端会话级 | 默认内存态，落盘需额外配置 | 无常规 F12，改用 Playwright Inspector/trace | 免费开源；后端方案需开发排期 |
+
+## 路线一：浏览器原生多配置与容器，能做到与做不到
+
+能做到：Chrome/Edge 多 Profile 给每个角色一套独立用户数据目录，Cookie 与 localStorage 天然分开、登录态持久保留，完全免费；Firefox Multi-Account Containers 用彩色标签容器在同一窗口隔离多组 Cookie，并排对照体验不错。
+
+做不到：每个 Chrome Profile 都是一个完整的独立系统窗口，角色一多任务栏就堆满窗口、切换全靠系统级窗口切换；Firefox 容器绑死 Firefox 内核，当产品必须以 Chromium/Chrome 行为为准时帮不上忙；无痕窗口只适合临时角色，关闭即清空。
+
+## 路线二：会话切换类扩展，能做到与做不到
+
+能做到：SessionBox、Multisession、Account Switcher 等扩展在同一个窗口保存多组会话并一键切换，CookieVault 等快照类工具可保存/恢复 Cookie，上手最快、不必离开常用浏览器。
+
+做不到：多数扩展工作在 JS 层、主要替换 Cookie，而现代单页应用普遍把访问令牌存在 localStorage、sessionStorage 或 IndexedDB，只换 Cookie 切换后页面仍会显示旧身份或数据串号；Manifest V3 的限制也让老扩展能力下降。商业扩展（如 SessionBox One）免费层有限制并按月订阅；DevTools 仍是宿主浏览器的那一个，无法按账号分别查看存储与网络。
+
+## 路线三：独立多会话浏览器，能做到与做不到
+
+能做到：Ghost Browser、uTools 影子浏览器、Multi Session Browser 等独立客户端把「多会话」做成产品本体。其中开源的 Multi Session Browser（MIT、免费、纯本地）面向软件测试场景：每个会话一个 Chromium 持久化分区（persist:sess-<id>），Cookie、localStorage、sessionStorage、IndexedDB 与缓存在磁盘上物理分离、重启保留；F12 打开的 DevTools 与当前会话 1:1 绑定；支持 1–4 窗格分栏、会话克隆、工作区分组、按会话 HTTP/SOCKS5 代理（代理账密以明文 JSON 存本地）、Chrome 数据导入与按会话隔离的扩展。
+
+做不到与定位差异：指纹类商业浏览器（AdsPower、Multilogin）隔离强且可配代理，但按反检测定位收费订阅，普通权限测试用不上指纹伪装、成本偏重——本项目同样明确不做指纹伪装。Multi Session Browser 自身的边界也要讲清：macOS 安装包 ad-hoc 签名未公证、Windows 安装包未签名、暂无 Linux 官方包（需源码构建）；无自动化 API，不能录制回放脚本。
+
+## 路线四：自动化与后端模拟，能做到与做不到
+
+能做到：Playwright/Cypress 为每个角色建一个独立 context（浏览器级隔离），是自动化回归的标准做法；后端提供「模拟为某用户」（Impersonate）能力则是企业内部最高效的路线，测试直接以目标角色身份操作系统，不依赖浏览器环境隔离。
+
+做不到：Playwright 是自动化框架，不是日常手工浏览工具，没有常规 F12，也不适合手工探索性测试；后端 Impersonate 需要开发排期配合，测试第三方网站或外包验收时根本无从使用。
+
+## 什么时候选 Multi Session Browser
+
+你要做的是人工多角色并发测试或前端联调：角色矩阵要长期在线、需要按会话分别抓包与查看存储、需要并排对照不同角色的界面、希望工具免费开源且全程本地可审计。它不替代自动化框架，而是把手工测试里「登出再登录」的时间省下来。
+
+- [多角色并排测试实战（分栏与独立窗口）](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-role-testing/)
+- [会话隔离原理：persist:sess-<id> 分区](https://pzrvm.github.io/multi-session-browser/zh-CN/session-isolation/)
+- [隔离 Cookie、localStorage 与 IndexedDB](https://pzrvm.github.io/multi-session-browser/zh-CN/cookie-isolation/)
+- [同一网站多账号同时登录](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/)
+
+## 什么时候选别的方案
+
+自动化回归优先 → Playwright 多 context；后端代码可改 → 推动开发做 Impersonate，一劳永逸；只在 Firefox 内核验证 → Multi-Account Containers；临时看一眼另一个角色 → 无痕窗口足够；需要伪装浏览器指纹规避平台风控 → 那是反检测浏览器的品类，本项目明确不做，也请遵守目标平台的规则。
+
+## Step-by-Step Workflow
+
+1. 按角色数量新建会话，双击侧栏条目命名为管理员、审核员、普通用户等。
+2. 在每个会话中打开同一测试网址，分别完成登录；如已有现成 Chrome 登录态，可先执行 Chrome 数据导入。
+3. 需要并排对照时，用 1–4 窗格分栏观察同一账号的多个页面，或把其他会话的标签拖出为独立窗口。
+4. 按 F12 唤起当前会话的 DevTools，在 Network 与 Application 面板核对接口权限与存储隔离。
+5. 收工直接关闭：重启后各角色登录态、标签与分栏布局自动恢复，无需重新登录。
+
+## Real Capabilities Used
+
+- 每角色一个独立会话：Chromium persist:sess-<id> 分区在磁盘级隔离 Cookie、localStorage、sessionStorage、IndexedDB 与缓存
+- F12 DevTools 与当前会话 1:1 绑定，按账号分别查看 Network 与 Application 存储
+- 1–4 窗格分栏与拖出独立窗口，同屏并排对照不同角色界面
+- 工作区分组、会话克隆、按会话 HTTP/SOCKS5 代理（账密明文 JSON 存本地）与 Chrome 数据导入
+
+## Scope & Limitations
+
+- 定位手工探索性测试与前端联调：无自动化 API 与脚本回放，CI 自动化回归请配合 Playwright 等框架。
+- 不做指纹伪装/反检测；macOS 安装包 ad-hoc 签名未公证、Windows 安装包未签名，暂无 Linux 官方包（需源码构建）。
+
+## FAQ
+
+### 只换 Cookie 的扩展切完账号，页面为什么还显示旧身份？
+
+单页应用普遍把访问令牌保存在 localStorage、sessionStorage 或 IndexedDB 里。扩展若只替换 Cookie，这些键值仍是旧账号的，前端初始化时依旧按旧身份渲染。要彻底切换，需要让整类存储一起隔离——独立分区或多 context 方案才能做到。
+
+### 已经在用 Playwright 多 context，还需要多会话浏览器吗？
+
+两者定位互补。Playwright 多 context 适合可脚本化的回归测试；手工探索性测试、跨角色交互联调与按会话抓包取证用桌面多会话浏览器更直接，二者可以并存使用。
+
+## Source References
+
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts（会话分区分配单源） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `src/main/browser/devtools.ts` — src/main/browser/devtools.ts（会话绑定 DevTools） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts)
+- `PRODUCT.md` — PRODUCT.md（产品事实与边界声明） (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
 ---
 
 # 完整技術專題 (繁體中文)
@@ -2273,3 +2470,100 @@ Multi Session Browser 運行標準 Chromium，從不修改指紋。只靠 Cookie
 - `src/main/browser/proxy.ts` — src/main/browser/proxy.ts（每會話代理） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/proxy.ts)
 - `src/main/browser/registry.ts` — src/main/browser/registry.ts（分區分配） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
 - `PRODUCT.md` — PRODUCT.md (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)
+
+# 多角色權限測試不登出切帳號的方案比較
+
+> **Canonical URL**: https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/
+> **Project**: Multi Session Browser (`multi-session-browser` / `多会话浏览器`)
+> **Repository**: https://github.com/PZRvm/multi-session-browser
+> **Latest Release**: v1.3.9 (2026-12-22) — https://github.com/PZRvm/multi-session-browser/releases/latest
+
+## Direct Answer
+
+要在同一網站上測試多個角色而不互相登出，可選方案歸為四類路：瀏覽器原生多設定檔/容器（Chrome Profile、Firefox 容器）、會話切換類擴充功能、獨立多會話瀏覽器、自動化與後端模擬。前三類都能讓多帳號同時在線：瀏覽器多設定檔免費但每個帳號一個獨立視窗、角色一多視窗管理混亂，Firefox 容器綁死 Firefox 核心，會話擴充功能大多只替換 Cookie、對存放在 localStorage/IndexedDB 的登入狀態經常失效；獨立多會話瀏覽器（如開源免費的 Multi Session Browser）為每個會話分配 Chromium 持久化分區，磁碟級隔離並以 F12 提供會話綁定 DevTools；自動化與後端模擬適合回歸與長流程驗證，但分別依賴腳本能力與開發排期配合。
+
+四種路線各有邊界：免費的未必順手（視窗亂、核心綁定），順手的未必隔離得深（擴充功能只換 Cookie）。一張比較表講清同時在線、隔離層級、持久化、DevTools 與成本，再分別說清什麼時候該選哪一個。
+
+## 四類路線比較總表
+
+按「同時在線、隔離層級、持久化、DevTools、成本」五個維度對齊如下，其中獨立多會話瀏覽器一欄以本專案的實際能力為準（MIT 開源，免費）。
+
+| 路線 | 同時在線 | 隔離層級 | 持久化 | DevTools | 成本 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 瀏覽器原生：Chrome/Edge 多 Profile、Firefox 容器、無痕視窗 | Profile 間可並存；無痕視窗為臨時會話 | Profile 或容器級隔離 Cookie（Firefox 容器綁死 Firefox 核心） | Profile 持久保留；無痕視窗關閉即清空 | 每個視窗手動開啟，無會話綁定 | 免費（系統內建） |
+| 會話切換類擴充功能：SessionBox、Multisession、Cookie 快照類 | 部分同窗並存，部分為「替換目前分頁」 | 擴充功能 JS 層為主，常覆蓋不到 localStorage/IndexedDB | 依擴充功能實現，部分依賴雲端同步 | 沿用宿主瀏覽器，無法按帳號對照 | 免費額度 + 訂閱（SessionBox One 約 $12–60+/月） |
+| 獨立多會話瀏覽器：Multi Session Browser | 會話數量不限，側欄點擊即切 | Chromium persist:sess-<id> 分區：Cookie/localStorage/sessionStorage/IndexedDB/快取磁碟級分離 | 重新啟動後登入狀態與佈局完整保留 | F12 與目前會話 1:1 綁定 | 免費 · MIT 開源 |
+| 自動化與後端模擬：Playwright/Cypress 多 context、後端 Impersonate | 腳本可併發多 context | 瀏覽器 context 級或伺服器端會話級 | 預設記憶體狀態，落盤需額外設定 | 無常規 F12，改用 Playwright Inspector/trace | 免費開源；後端方案需開發排期 |
+
+## 路線一：瀏覽器原生多設定檔與容器，能做到與做不到
+
+能做到：Chrome/Edge 多 Profile 給每個角色一套獨立使用者資料目錄，Cookie 與 localStorage 天然分開、登入狀態持久保留，完全免費；Firefox Multi-Account Containers 用彩色標籤容器在同一視窗隔離多組 Cookie，並排對照體驗不錯。
+
+做不到：每個 Chrome Profile 都是一個完整的獨立系統視窗，角色一多工作列就堆滿視窗、切換全靠系統級視窗切換；Firefox 容器綁死 Firefox 核心，當產品必須以 Chromium/Chrome 行為為準時幫不上忙；無痕視窗只適合臨時角色，關閉即清空。
+
+## 路線二：會話切換類擴充功能，能做到與做不到
+
+能做到：SessionBox、Multisession、Account Switcher 等擴充功能在同一個視窗保存多組會話並一鍵切換，CookieVault 等快照類工具可保存/恢復 Cookie，上手最快、不必離開常用瀏覽器。
+
+做不到：多數擴充功能工作在 JS 層、主要替換 Cookie，而現代單頁應用普遍把存取權杖存在 localStorage、sessionStorage 或 IndexedDB，只換 Cookie 切換後頁面仍會顯示舊身份或資料串號；Manifest V3 的限制也讓舊擴充功能能力下降。商業擴充功能（如 SessionBox One）免費層有限制並按月訂閱；DevTools 仍是宿主瀏覽器的那一個，無法按帳號分別檢視儲存與網路。
+
+## 路線三：獨立多會話瀏覽器，能做到與做不到
+
+能做到：Ghost Browser、uTools 影子瀏覽器、Multi Session Browser 等獨立客戶端把「多會話」做成產品本體。其中開源的 Multi Session Browser（MIT、免費、純本地）面向軟體測試場景：每個會話一個 Chromium 持久化分區（persist:sess-<id>），Cookie、localStorage、sessionStorage、IndexedDB 與快取在磁碟上實體分離、重啟保留；F12 開啟的 DevTools 與目前會話 1:1 綁定；支援 1–4 窗格分欄、會話克隆、工作區分組、按會話 HTTP/SOCKS5 代理（代理帳密以明文 JSON 存本地）、Chrome 資料匯入與按會話隔離的擴充功能。
+
+做不到與定位差異：指紋類商業瀏覽器（AdsPower、Multilogin）隔離強且可配代理，但按反檢測定位收費訂閱，普通權限測試用不上指紋偽裝、成本偏重——本專案同樣明確不做指紋偽裝。Multi Session Browser 自身的邊界也要講清：macOS 安裝套件 ad-hoc 簽名未公證、Windows 安裝套件未簽名、暫無 Linux 官方套件（需源碼建置）；無自動化 API，不能錄製回放腳本。
+
+## 路線四：自動化與後端模擬，能做到與做不到
+
+能做到：Playwright/Cypress 為每個角色建一個獨立 context（瀏覽器級隔離），是自動化回歸的標準做法；後端提供「模擬為某用戶」（Impersonate）能力則是企業內部最高效的路線，測試直接以目標角色身份操作系統，不依賴瀏覽器環境隔離。
+
+做不到：Playwright 是自動化框架，不是日常手工瀏覽工具，沒有常規 F12，也不適合手工探索性測試；後端 Impersonate 需要開發排期配合，測試第三方網站或外包驗收時根本無從使用。
+
+## 什麼時候選 Multi Session Browser
+
+你要做的是人工多角色併發測試或前端聯調：角色矩陣要長期在線、需要按會話分別抓包與檢視儲存、需要並排對照不同角色的介面、希望工具免費開源且全程本地可審計。它不替代自動化框架，而是把手工測試裡「登出再登入」的時間省下來。
+
+- [多角色並排測試實戰（分欄與獨立視窗）](https://pzrvm.github.io/multi-session-browser/zh-TW/multi-role-testing/)
+- [會話隔離原理：persist:sess-<id> 分區](https://pzrvm.github.io/multi-session-browser/zh-TW/session-isolation/)
+- [隔離 Cookie、localStorage 與 IndexedDB](https://pzrvm.github.io/multi-session-browser/zh-TW/cookie-isolation/)
+- [同一網站多帳號同時登入](https://pzrvm.github.io/multi-session-browser/zh-TW/multi-account-browser/)
+
+## 什麼時候選別的方案
+
+自動化回歸優先 → Playwright 多 context；後端程式碼可改 → 推動開發做 Impersonate，一勞永逸；只在 Firefox 核心驗證 → Multi-Account Containers；臨時看一眼另一個角色 → 無痕視窗足夠；需要偽裝瀏覽器指紋規避平台風控 → 那是反檢測瀏覽器的品類，本專案明確不做，也請遵守目標平台的規則。
+
+## Step-by-Step Workflow
+
+1. 按角色數量新建會話，雙擊側欄條目命名為管理員、審核員、普通用戶等。
+2. 在每個會話中開啟同一測試網址，分別完成登入；如已有現成 Chrome 登入狀態，可先執行 Chrome 資料匯入。
+3. 需要並排對照時，用 1–4 窗格分欄觀察同一帳號的多個頁面，或把其他會話的分頁拖出為獨立視窗。
+4. 按 F12 喚起目前會話的 DevTools，在 Network 與 Application 面板核對介面權限與儲存隔離。
+5. 收工直接關閉：重啟後各角色登入狀態、分頁與分欄佈局自動恢復，無需重新登入。
+
+## Real Capabilities Used
+
+- 每角色一個獨立會話：Chromium persist:sess-<id> 分區在磁碟級隔離 Cookie、localStorage、sessionStorage、IndexedDB 與快取
+- F12 DevTools 與目前會話 1:1 綁定，按帳號分別檢視 Network 與 Application 儲存
+- 1–4 窗格分欄與拖出獨立視窗，同螢幕並排對照不同角色介面
+- 工作區分組、會話克隆、按會話 HTTP/SOCKS5 代理（帳密明文 JSON 存本地）與 Chrome 資料匯入
+
+## Scope & Limitations
+
+- 定位手工探索性測試與前端聯調：無自動化 API 與腳本回放，CI 自動化回歸請配合 Playwright 等框架。
+- 不做指紋偽裝/反檢測；macOS 安裝套件 ad-hoc 簽名未公證、Windows 安裝套件未簽名，暫無 Linux 官方套件（需源碼建置）。
+
+## FAQ
+
+### 只換 Cookie 的擴充功能切完帳號，頁面為什麼還顯示舊身份？
+
+單頁應用普遍把存取權杖保存在 localStorage、sessionStorage 或 IndexedDB 裡。擴充功能若只替換 Cookie，這些鍵值仍是舊帳號的，前端初始化時依舊按舊身份渲染。要徹底切換，需要讓整類儲存一起隔離——獨立分區或多 context 方案才能做到。
+
+### 已經在用 Playwright 多 context，還需要多會話瀏覽器嗎？
+
+兩者定位互補。Playwright 多 context 適合可腳本化的回歸測試；手工探索性測試、跨角色互動聯調與按會話抓包取證用桌面多會話瀏覽器更直接，二者可以並存使用。
+
+## Source References
+
+- `src/main/browser/registry.ts` — src/main/browser/registry.ts（會話分區分配單源） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts)
+- `src/main/browser/devtools.ts` — src/main/browser/devtools.ts（會話綁定 DevTools） (https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts)
+- `PRODUCT.md` — PRODUCT.md（產品事實與邊界聲明） (https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md)

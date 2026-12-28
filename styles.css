@@ -209,14 +209,15 @@ a {
 }
 
 .site-nav {
-  --link-inset: 5px;
+  --link-inset: 12px;
   grid-area: nav;
   align-self: stretch;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 20px;
 }
 
+/* 板块级 hover：整项一块 44px 圆角胶囊背景；当前页仍用蓝色底条标记 */
 .site-nav-link {
   position: relative;
   display: flex;
@@ -225,18 +226,20 @@ a {
   min-width: min-content;
   min-height: 44px;
   padding-inline: var(--link-inset);
+  border-radius: 999px;
   color: var(--ink-2);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
   text-wrap: balance;
+  transition: background-color 0.15s, color 0.15s;
 }
 
-.site-nav-link:hover {
+.site-nav-link:hover,
+.site-nav-link:focus-visible {
+  background-color: var(--paper);
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .site-nav-link[aria-current="page"] {
@@ -306,7 +309,7 @@ a {
   }
 
   .site-nav {
-    --link-inset: 2px;
+    --link-inset: 8px;
     justify-content: space-between;
     gap: 4px;
   }
@@ -336,6 +339,13 @@ a {
 
   .site-nav-link[aria-current="page"]::after {
     border-bottom: 2px solid LinkText;
+  }
+
+  /* 强制配色下胶囊背景被调色板覆盖，悬停反馈退回下划线 */
+  .site-nav-link:hover,
+  .site-nav-link:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 
@@ -1690,8 +1700,19 @@ a {
   max-width: 900px;
 }
 
+/* 专题文章页（有面包屑的详情页）：页头随正文列一起居中；
+   其余子页（下载/日志/索引）页头仍贴 wrap 左缘，不受影响 */
+.crumbs + .page-head {
+  margin-inline: auto;
+}
+
 .page-head .lead {
   max-width: 62ch;
+}
+
+/* 专题详情页直答块与正文列同宽（其余子页页头 lead 维持 62ch 不变） */
+.crumbs + .page-head .lead {
+  max-width: none;
 }
 
 .sec-after-head {
@@ -1733,6 +1754,69 @@ a {
 .cap-row-link:hover .cap-src .ic {
   transform: translateX(3px);
   color: #0066cc;
+}
+
+/* ---------- 专题索引行（guides 专属变体：三列 grid + 尾部圆形箭头） ----------
+   只作用于 .cap-list-page 容器（仅 guides 索引页使用）；首页 .cap-list 的 li.cap-row 不受影响 */
+
+@media (max-width: 719px) {
+  .cap-list-page .cap-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .cap-list-page .cap-num {
+    font-size: 28px;
+  }
+
+  /* 窄屏隐藏尾部箭头，整行仍可点（上下 30px padding 保证触控高度） */
+  .cap-row-arrow {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .cap-list-page .cap-row {
+    grid-template-columns: 96px minmax(0, 1fr) 56px;
+    gap: 32px;
+  }
+
+  /* 标题撑满中列不再提前折行；简介限宽 72ch 保可读 */
+  .cap-list-page .cap-main p {
+    max-width: 72ch;
+  }
+
+  /* hover 面块：负 margin + 等量 padding 常驻（hover 只变背景色，不抖布局） */
+  .cap-list-page .cap-row-link {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+
+  /* 尾部动作列：44px 圆形箭头，span 非链接（点击由整行 a.cap-row-link 承载） */
+  .cap-row-arrow {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 44px;
+    height: 44px;
+    margin-top: -4px; /* 圆心对齐标题（24px / 1.45）首行 */
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--ink-3);
+    transition: color 0.15s, border-color 0.15s, transform 0.12s;
+  }
+
+  .cap-list-page .cap-row-link:hover .cap-row-arrow,
+  .cap-list-page .cap-row-link:focus-visible .cap-row-arrow {
+    border-color: var(--blue);
+    color: var(--blue);
+    transform: translateX(2px);
+  }
+
+  /* 键盘 focus 环与顶部导航一致（内缩 outline） */
+  .cap-list-page .cap-row-link:focus-visible {
+    outline-offset: -3px;
+  }
 }
 
 .guides-start {
@@ -2042,7 +2126,8 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 0 0 34px;
+  max-width: 900px;
+  margin: 0 auto 34px;
   font-size: 12.5px;
   color: var(--ink-3);
 }
@@ -2076,8 +2161,8 @@ a {
 }
 
 .article-body {
-  max-width: 860px;
-  margin-top: 44px;
+  max-width: 900px;
+  margin: 44px auto 0;
 }
 
 .article-body p {

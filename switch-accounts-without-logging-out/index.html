@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to Test Multiple Roles on One Site Without Logging Out — 4 Approaches Compared</title>
+  <meta name="description" content="Compare four ways to test Admin, Reviewer, and Customer roles on one site without logging out — browser profiles/containers, session-switching extensions, dedicated multi-session browsers, and automation/backend impersonation — by isolation depth, persistence, DevTools, and cost." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" />
+  <link rel="alternate" hreflang="en" href="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/" />
+  <link rel="alternate" hreflang="x-default" href="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Multi Session Browser" />
+  <meta property="og:title" content="How to Test Multiple Roles on One Site Without Logging Out — 4 Approaches Compared" />
+  <meta property="og:description" content="Compare four ways to test Admin, Reviewer, and Customer roles on one site without logging out — browser profiles/containers, session-switching extensions, dedicated multi-session browsers, and automation/backend impersonation — by isolation depth, persistence, DevTools, and cost." />
+  <meta property="og:url" content="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Test Multiple Roles on One Site Without Logging Out — 4 Approaches Compared" />
+  <meta name="twitter:description" content="Compare four ways to test Admin, Reviewer, and Customer roles on one site without logging out — browser profiles/containers, session-switching extensions, dedicated multi-session browsers, and automation/backend impersonation — by isolation depth, persistence, DevTools, and cost." />
+  <meta name="twitter:image" content="https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/multi-session-browser/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/multi-session-browser/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/multi-session-browser/styles.css" />
+  <script>
+    (function () {
+      try {
+        document.documentElement.classList.add('js');
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Test Multiple Roles on One Site Without Logging Out: 4 Approaches Compared","description":"Compare four ways to test Admin, Reviewer, and Customer roles on one site without logging out — browser profiles/containers, session-switching extensions, dedicated multi-session browsers, and automation/backend impersonation — by isolation depth, persistence, DevTools, and cost.","datePublished":"2026-12-15","dateModified":"2026-12-22","inLanguage":"en","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-en.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pzrvm.github.io/multi-session-browser/"},{"@type":"ListItem","position":2,"name":"Technical Guides","item":"https://pzrvm.github.io/multi-session-browser/guides/"},{"@type":"ListItem","position":3,"name":"Test Multiple Roles on One Site Without Logging Out: 4 Approaches Compared","item":"https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does the page still show the old identity after a cookie-swapping extension switches accounts?","acceptedAnswer":{"@type":"Answer","text":"Single-page apps commonly keep access tokens in localStorage, sessionStorage, or IndexedDB. An extension that only swaps cookies leaves those keys untouched, so the frontend initializes with the old identity again. A complete switch needs the whole storage class isolated — separate partitions or browser contexts."}},{"@type":"Question","name":"I already use Playwright contexts — do I still need a multi-session browser?","acceptedAnswer":{"@type":"Answer","text":"They complement each other. Playwright contexts fit scriptable regression suites; manual exploratory testing, cross-role interaction debugging, and per-session evidence capture are faster in a desktop multi-session browser. Many teams use both."}}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="i-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect x="6.6" y="2.4" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="7.7" y="4.7" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="4" y="6.6" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="5.1" y="8.9" width="13.8" height="8" rx="1.2" fill="#000"/>
+      <rect x="1.4" y="10.8" width="16" height="11.5" rx="2.4" fill="#fff"/>
+      <rect x="2.5" y="13.1" width="13.8" height="8" rx="1.2" fill="#000"/>
+    </mask>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor" mask="url(#i-logo-cut)"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9.5 7H17v7.5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 6.6l7-1v6.2H4zM13 5.4l7-1V12h-7zM4 13.6h7v6.2l-7-1zM13 13.6h7v6.2l-7 1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  </defs>
+</svg>
+  <a class="sr" href="#main">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap sitebar-inner">
+      <a class="brand" href="/multi-session-browser/">
+        <img src="/multi-session-browser/assets/logo-transparent.png" alt="Multi Session Browser logo" width="28" height="28" />
+        <span>Multi Session Browser</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav-link" href="/multi-session-browser/">Overview</a><a class="site-nav-link" href="/multi-session-browser/guides/" aria-current="page">Technical Guides</a><a class="site-nav-link" href="/multi-session-browser/download/">Download</a><a class="site-nav-link" href="/multi-session-browser/changelog/">Changelog</a>
+      </nav>
+      <div class="lang">
+        <select class="lang-select" aria-label="Language">
+        <option value="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" lang="en" selected>English</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/" lang="zh-CN">简体中文</option>
+        <option value="https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/" lang="zh-TW">繁體中文</option>
+        </select>
+        <noscript><div class="lang-links"><a href="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/" hreflang="en">EN</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/" hreflang="zh-CN">简中</a> · <a href="https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/" hreflang="zh-TW">繁中</a></div></noscript>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    
+  <article class="sec sec-page">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="/multi-session-browser/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/multi-session-browser/guides/">Technical Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>Test Multiple Roles on One Site Without Logging Out: 4 Approaches Compared</span>
+      </nav>
+
+      <div class="page-head">
+        <p class="eyebrow">Technical Guides · 013</p>
+        <h1 class="h2">Test Multiple Roles on One Site Without Logging Out: 4 Approaches Compared</h1>
+        <p class="article-meta-line mono">Updated: 2026-12-22 · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">Open source on GitHub <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="lead lead-left">To test multiple roles on one site without logging each account out, there are four practical routes: native browser profiles/containers (Chrome Profiles, Firefox Containers), session-switching extensions, dedicated multi-session browsers, and automation or backend impersonation. The first three keep several accounts online at once: browser profiles are free but give every account its own OS window and turn into window chaos as roles grow, Firefox containers are bound to the Firefox engine, and most extensions only swap cookies while missing tokens stored in localStorage/IndexedDB. A dedicated multi-session browser such as the open-source Multi Session Browser gives each session a disk-level Chromium partition with F12 DevTools bound 1:1 to it, while Playwright and backend impersonation fit regression suites and teams that can change server code.</p>
+      </div>
+
+      <div class="article-body">
+        <p>Each route has a boundary: the free options get clumsy at scale (window sprawl, engine lock-in), and the handy ones often isolate shallowly (cookie-only swaps). One table lines up parallel sign-in, isolation depth, persistence, DevTools, and cost — then each section says when to pick which.</p>
+
+        <figure class="article-figure">
+          <div class="shot"><img src="/multi-session-browser/assets/demo/session-switching.en-US.webp" alt="Admin and Reviewer sessions kept signed in side by side on the same test site" width="1120" height="680" loading="lazy" /></div>
+          <figcaption class="shot-cap">Role sessions stay signed in for the long run; switching is one sidebar click with no logout.</figcaption>
+        </figure>
+
+        <h2>The four routes at a glance</h2>
+        <p>The table lines up all four routes on parallel sign-in, isolation depth, persistence, DevTools, and cost. The dedicated multi-session browser row states what this project actually ships (MIT-licensed and free).</p>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Route</th><th>Parallel sign-in</th><th>Isolation level</th><th>Persistence</th><th>DevTools</th><th>Cost</th></tr></thead>
+            <tbody>
+              <tr><td>Native browser: Chrome/Edge Profiles, Firefox Containers, incognito</td><td>Profiles can coexist; incognito is temporary</td><td>Profile- or container-level cookie isolation (Firefox containers bound to Firefox)</td><td>Profiles persist; incognito wipes on close</td><td>Opened manually per window, no session binding</td><td>Free (built in)</td></tr>
+              <tr><td>Session-switching extensions: SessionBox, Multisession, cookie-snapshot tools</td><td>Some coexist in one window; others replace the current tab</td><td>Mostly JS-layer cookie swaps; localStorage/IndexedDB often missed</td><td>Depends on the extension; some sync via cloud</td><td>Host browser DevTools only, no per-account view</td><td>Freemium + subscription (SessionBox One from about $12–60+/mo)</td></tr>
+              <tr><td>Dedicated multi-session browser: Multi Session Browser</td><td>Unlimited sessions, one sidebar click to switch</td><td>Chromium persist:sess-&lt;id&gt; partitions: cookies/localStorage/sessionStorage/IndexedDB/cache separated on disk</td><td>Logins and layouts fully restored after restart</td><td>F12 bound 1:1 to the active session</td><td>Free · MIT open source</td></tr>
+              <tr><td>Automation and backend: Playwright/Cypress contexts, backend Impersonate</td><td>Scripted contexts run in parallel</td><td>Browser context level or server-side session level</td><td>In-memory by default; disk needs extra setup</td><td>No regular F12; use Playwright Inspector/trace</td><td>Free and open source; backend route needs dev time</td></tr>
+            </tbody>
+          </table></div>
+        <h2>Route 1: native browser profiles and containers — what works and what does not</h2>
+        <p>What works: Chrome/Edge Profiles give each role a separate user-data directory, so cookies and localStorage are naturally split and logins persist — completely free. Firefox Multi-Account Containers isolate several cookie jars in one window via colored tabs, which is pleasant for side-by-side checks.</p>
+        <p>What does not: every Chrome Profile is a full separate OS window, so a five-role matrix buries you in window switching; Firefox containers are bound to the Firefox engine and cannot help when the product must be verified as Chromium/Chrome; incognito windows only fit throwaway roles and wipe on close.</p>
+        <h2>Route 2: session-switching extensions — what works and what does not</h2>
+        <p>What works: SessionBox, Multisession, and Account Switcher keep multiple saved sessions inside one window with one-click switching; cookie-snapshot tools such as CookieVault save and restore cookies. Onboarding is fast and you never leave your usual browser.</p>
+        <p>What does not: most extensions work at the JS layer and mainly swap cookies, while modern single-page apps keep access tokens in localStorage, sessionStorage, or IndexedDB — swap only the cookie and the page still renders the old identity or mixes data. Manifest V3 limits have also weakened older extensions. Commercial options (such as SessionBox One) gate features behind subscriptions; DevTools remain the single host-browser instance, with no per-account storage or network view.</p>
+        <h2>Route 3: dedicated multi-session browsers — what works and what does not</h2>
+        <p>What works: Ghost Browser, uTools Shadow Browser, and Multi Session Browser make multi-session the product itself. The open-source Multi Session Browser (MIT, free, fully local) targets software testing: every session gets a Chromium persistent partition (persist:sess-&lt;id&gt;) so cookies, localStorage, sessionStorage, IndexedDB, and cache are separated on disk and survive restarts; F12 opens DevTools bound 1:1 to the active session; 1–4 pane split view, session cloning, workspace grouping, per-session HTTP/SOCKS5 proxies (credentials stored locally in plain JSON), Chrome data import, and per-session extension isolation are built in.</p>
+        <p>What does not: anti-detect browsers (AdsPower, Multilogin) isolate strongly and support proxies but are priced as fingerprint-spoofing tools — overkill for ordinary permission testing, and this project deliberately does no fingerprint spoofing. The boundaries of Multi Session Browser itself: the macOS build is ad-hoc signed without notarization, the Windows installer is unsigned, there is no official Linux package (build from source), and there is no automation API for scripted replay.</p>
+        <h2>Route 4: automation and backend impersonation — what works and what does not</h2>
+        <p>What works: Playwright/Cypress give each role an isolated browser context, the standard approach for automated regression; a backend Impersonate (sign in as user) capability is the most efficient route inside a company — testers act as the target role directly, with no reliance on browser isolation.</p>
+        <p>What does not: Playwright is an automation framework, not an everyday browsing tool — no regular F12 and a poor fit for manual exploratory testing; backend Impersonate needs development time, and it is simply unavailable when testing third-party sites or doing acceptance work.</p>
+        <h2>When to pick Multi Session Browser</h2>
+        <p>Your work is manual multi-role testing or frontend debugging: role matrices must stay signed in for days, you need per-session network and storage inspection, you compare role screens side by side, and you want a free, open-source, fully local tool. It does not replace automation frameworks — it removes the logout-login churn from manual testing.</p>
+        <ul class="notes">
+          <li><a href="/multi-session-browser/multi-role-testing/">Multi-role testing side by side (split view and detached windows)</a></li>
+          <li><a href="/multi-session-browser/session-isolation/">How session isolation works (persist:sess-&lt;id&gt; partitions)</a></li>
+          <li><a href="/multi-session-browser/cookie-isolation/">Isolate cookies, localStorage, and IndexedDB</a></li>
+          <li><a href="/multi-session-browser/multi-account-browser/">Log into multiple accounts on one site</a></li>
+        </ul>
+        <h2>When to pick something else</h2>
+        <p>Automated regression first → Playwright contexts; you can change backend code → ask for Impersonate and be done with it; verification only in Firefox → Multi-Account Containers; a quick glance at another role → an incognito window is enough; you need to spoof browser fingerprints to evade platform risk control → that is the anti-detect category, which this project deliberately does not do — and respect the target platform rules.</p>
+
+        <h2>Step-by-step workflow</h2>
+        <ol class="steps">
+          <li>Create one session per role and rename sidebar entries to Admin, Reviewer, Customer, and so on.</li>
+          <li>Open the same test URL in each session and sign in separately; import existing Chrome logins first if you have them.</li>
+          <li>For side-by-side checks, split a session into 1–4 panes or drag another session tab out as a detached window.</li>
+          <li>Press F12 to open the active session DevTools and verify API permissions and storage isolation in Network and Application.</li>
+          <li>Close the app when done: logins, tabs, and split layouts restore on the next launch with no re-login.</li>
+        </ol>
+
+        <h2>Real capabilities used</h2>
+        <ul class="notes">
+          <li>One isolated session per role: Chromium persist:sess-&lt;id&gt; partitions separate cookies, localStorage, sessionStorage, IndexedDB, and cache on disk</li>
+          <li>F12 DevTools bound 1:1 to the active session for per-account Network and Application inspection</li>
+          <li>1–4 pane split view and detached windows to compare role screens side by side</li>
+          <li>Workspace grouping, session cloning, per-session HTTP/SOCKS5 proxies (credentials in plain local JSON), and Chrome data import</li>
+        </ul>
+
+        <h2>Scope &amp; honest limitations</h2>
+        <ul class="notes">
+          <li>Built for manual exploratory testing and frontend debugging: no automation API or script replay — pair with Playwright or similar for CI regression.</li>
+          <li>No fingerprint spoofing or anti-detect; the macOS build is ad-hoc signed without notarization, the Windows installer is unsigned, and there is no official Linux package (build from source).</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+          <summary>Why does the page still show the old identity after a cookie-swapping extension switches accounts?</summary>
+          <div class="faq-answer">Single-page apps commonly keep access tokens in localStorage, sessionStorage, or IndexedDB. An extension that only swaps cookies leaves those keys untouched, so the frontend initializes with the old identity again. A complete switch needs the whole storage class isolated — separate partitions or browser contexts.</div>
+        </details>
+        <details class="faq-item">
+          <summary>I already use Playwright contexts — do I still need a multi-session browser?</summary>
+          <div class="faq-answer">They complement each other. Playwright contexts fit scriptable regression suites; manual exploratory testing, cross-role interaction debugging, and per-session evidence capture are faster in a desktop multi-session browser. Many teams use both.</div>
+        </details>
+        </div>
+
+        <h2>Source code &amp; documentation references</h2>
+        <ul class="refs">
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/registry.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/registry.ts</code></a> — src/main/browser/registry.ts (single source of session partition allocation)</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/src/main/browser/devtools.ts" target="_blank" rel="noopener noreferrer"><code>src/main/browser/devtools.ts</code></a> — src/main/browser/devtools.ts (session-bound DevTools)</li>
+          <li><a href="https://github.com/PZRvm/multi-session-browser/blob/main/PRODUCT.md" target="_blank" rel="noopener noreferrer"><code>PRODUCT.md</code></a> — PRODUCT.md (product facts and boundaries)</li>
+        </ul>
+        
+        <h2>Related technical guides</h2>
+        <ul>
+          <li><a href="/multi-session-browser/multi-role-testing/">Test Admin, Reviewer, and User Roles Side by Side</a> — Test role-based access control (RBAC), approval workflows, and live multi-user interactions simultaneously using isolated sessions, detached windows, and split view.</li>
+          <li><a href="/multi-session-browser/multi-account-browser/">How to Log Into Multiple Accounts on the Same Website Simultaneously</a> — Step-by-step guide to staying signed into multiple accounts on the same website at the same time without kicking accounts out or clearing cookies.</li>
+          <li><a href="/multi-session-browser/sessionbox-alternative/">Multi Session Browser: A Free, Open-Source Alternative to SessionBox</a> — Compare Multi Session Browser vs SessionBox (One): MIT open source, unlimited local sessions, no monthly subscription, Chromium partition isolation, and F12 DevTools.</li>
+        </ul>
+
+        <div class="guide-cta">
+          <strong>Try this workflow locally</strong>
+          <p>Download Multi Session Browser v1.3.9 (MIT open source) for macOS or Windows.</p>
+          <div class="hero-cta">
+            <a class="btn btn-sm" href="/multi-session-browser/download/">Get the latest release</a>
+            <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>Multi Session Browser</span>
+        <nav aria-label="Footer">
+        <a href="/multi-session-browser/">Overview</a>
+        <a href="/multi-session-browser/guides/">Technical Guides</a>
+        <a href="/multi-session-browser/download/">Download (v1.3.9)</a>
+        <a href="/multi-session-browser/changelog/">Changelog</a>
+        <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        </nav>
+      </div>
+      <p class="footer-note">Open source under the MIT License. Not an anti-detect browser: accounts are isolated for testing and debugging.</p>
+      <p class="footer-note footer-note-2">Multi Session Browser · multi-session-browser · Multi Session Browser</p>
+    </div>
+  </footer>
+    <script src="/multi-session-browser/vendor/gsap.min.js" defer></script>
+  <script src="/multi-session-browser/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/multi-session-browser/app.js" defer></script>
+</body>
+</html>

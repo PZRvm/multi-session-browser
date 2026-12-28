@@ -14,6 +14,7 @@ https://pzrvm.github.io/multi-session-browser/browser-profile-management/
 https://pzrvm.github.io/multi-session-browser/developer-testing/
 https://pzrvm.github.io/multi-session-browser/privacy-and-data-isolation/
 https://pzrvm.github.io/multi-session-browser/ecommerce-multi-account-browser/
+https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/
 https://pzrvm.github.io/multi-session-browser/zh-CN/
 https://pzrvm.github.io/multi-session-browser/zh-CN/download/
 https://pzrvm.github.io/multi-session-browser/zh-CN/changelog/
@@ -30,6 +31,7 @@ https://pzrvm.github.io/multi-session-browser/zh-CN/browser-profile-management/
 https://pzrvm.github.io/multi-session-browser/zh-CN/developer-testing/
 https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/
 https://pzrvm.github.io/multi-session-browser/zh-CN/ecommerce-multi-account-browser/
+https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/
 https://pzrvm.github.io/multi-session-browser/zh-TW/
 https://pzrvm.github.io/multi-session-browser/zh-TW/download/
 https://pzrvm.github.io/multi-session-browser/zh-TW/changelog/
@@ -46,3 +48,4 @@ https://pzrvm.github.io/multi-session-browser/zh-TW/browser-profile-management/
 https://pzrvm.github.io/multi-session-browser/zh-TW/developer-testing/
 https://pzrvm.github.io/multi-session-browser/zh-TW/privacy-and-data-isolation/
 https://pzrvm.github.io/multi-session-browser/zh-TW/ecommerce-multi-account-browser/
+https://pzrvm.github.io/multi-session-browser/zh-TW/switch-accounts-without-logging-out/

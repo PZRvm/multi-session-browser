@@ -93,7 +93,7 @@
       <div class="page-head">
         <p class="eyebrow">技術專題 · 03</p>
         <h1 class="h2">瀏覽器會話隔離的工作原理：Electron 分區與視圖模型</h1>
-        <p class="article-meta-line mono">更新於: 2026-12-22 · <a href="/multi-session-browser/zh-TW/session-isolation/index.md">閱讀 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 開源倉庫 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="article-meta-line mono">更新於: 2026-12-22 · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 開源倉庫 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         <p class="lead lead-left">瀏覽器會話隔離的底層關鍵在於由主處理程序為每個會話分配獨立的 Electron 持久化分區（persist:sess-&lt;id&gt;），並由 WebContentsView 承載網頁渲染，在 Chromium 儲存與網路層實現原生隔離，而非脆弱的 JS 注入劫持。</p>
       </div>
 

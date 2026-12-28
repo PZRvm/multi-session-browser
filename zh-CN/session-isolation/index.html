@@ -93,7 +93,7 @@
       <div class="page-head">
         <p class="eyebrow">技术专题 · 03</p>
         <h1 class="h2">浏览器会话隔离的工作原理：Electron 分区与视图模型</h1>
-        <p class="article-meta-line mono">更新于: 2026-12-22 · <a href="/multi-session-browser/zh-CN/session-isolation/index.md">阅读 Markdown 原文</a> · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="article-meta-line mono">更新于: 2026-12-22 · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         <p class="lead lead-left">浏览器会话隔离的底层关键在于由主进程为每个会话分配独立的 Electron 持久化分区（persist:sess-&lt;id&gt;），并由 WebContentsView 承载网页渲染，在 Chromium 存储与网络层实现原生隔离，而非脆弱的 JS 注入劫持。</p>
       </div>
 
