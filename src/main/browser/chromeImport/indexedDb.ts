@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { webContents, type Session } from 'electron'
 import type {
   ChromeImportPolicy,
+  ChromeImportProgress,
   ChromeImportReason,
   ChromeImportScopeResult
 } from '../../../shared/chromeImport'
@@ -204,7 +205,9 @@ export function createIndexedDbEngine(deps: {
     async apply(
       context: ImportEngineContext,
       artifacts: IdbImportArtifacts,
-      policy: ChromeImportPolicy
+      policy: ChromeImportPolicy,
+      _report?: (progress: ChromeImportProgress) => void,
+      isCancelled?: () => boolean
     ): Promise<ChromeImportScopeResult> {
       const unsupported = artifacts.unsupportedCount
       if (artifacts.sites.length === 0) {
@@ -243,6 +246,14 @@ export function createIndexedDbEngine(deps: {
       try {
         for (let i = 0; i < artifacts.sites.length; i++) {
           const site = artifacts.sites[i]
+          // 用户取消（2026-12-28，立即中断并回滚）：站点循环顶检查——在途单站靠既有
+          // 单站还原语义收不到（此处直接止步），已完成站点为原子快照如实保留
+          if (isCancelled?.()) {
+            failureReason = 'cancelled'
+            failureError = '已按用户操作取消'
+            skipped += artifacts.sites.length - i
+            break
+          }
           try {
             if (site.kind === 'conflict' && policy === 'session') {
               conflictsResolved += 1

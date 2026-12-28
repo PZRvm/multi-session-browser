@@ -13,6 +13,7 @@ import { registerSessionIpc } from './sessions'
 import { dialogIconForDarwin, registerDialogIpc } from './dialogs'
 import {
   holdChromeImportPicker,
+  reportChromeImportProgress,
   registerWorkspacePickerIpc,
   showUpdateDetailsWindow
 } from './workspacePickerWindow'
@@ -895,7 +896,9 @@ app.whenReady().then(async () => {
     registry: created,
     getPartitionDir: (sessionId) => created.getPartitionDir(sessionId),
     getMainWindow: () => mainWindow,
-    holdPicker: holdChromeImportPicker
+    holdPicker: holdChromeImportPicker,
+    // dry-run 核对段进度直达 managed sheet（2026-12-28 重设计：核对阶段不再干等）
+    reportProgress: reportChromeImportProgress
   })
   // 快速截图（快速截图专项 20261009232146 步骤 5）：capture 截来源窗口作用域激活
   // Tab 入剪贴板 + save-last 最近一次截图落盘下载目录（captureId 单槽对账）。原页面

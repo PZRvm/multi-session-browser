@@ -28,6 +28,7 @@
 import type { Session } from 'electron'
 import type {
   ChromeImportPolicy,
+  ChromeImportProgress,
   ChromeImportReason,
   ChromeImportScopePlan,
   ChromeImportScopeResult
@@ -61,11 +62,15 @@ export interface ImportEnginePrepare<TArtifacts> {
 export interface ImportEngine<TArtifacts> {
   /** 源侧只读探测（固定副本上运行）：产出摘要与工件；源不可靠时抛带原因码的错误 */
   prepare(context: ImportEngineContext): Promise<ImportEnginePrepare<TArtifacts>>
-  /** 目标侧写入（静默窗口内）：按 policy 处置冲突；结果如实（部分成功/还原状态/原因码） */
+  /** 目标侧写入（静默窗口内）：按 policy 处置冲突；结果如实（部分成功/还原状态/原因码）。
+   *  report = 进度上报（storage 逐单位 done/total；2026-12-28 重设计）；isCancelled =
+   *  取消判据（2026-12-28：命中即中断后续写入并按类型内机制还原，结果如实回报） */
   apply(
     context: ImportEngineContext,
     artifacts: TArtifacts,
-    policy: ChromeImportPolicy
+    policy: ChromeImportPolicy,
+    report?: (progress: ChromeImportProgress) => void,
+    isCancelled?: () => boolean
   ): Promise<ChromeImportScopeResult>
   /** 释放工件与临时资源（幂等；取消/过期/失败/退出共用） */
   dispose(artifacts: TArtifacts): Promise<void>
@@ -77,7 +82,10 @@ export class ImportEngineError extends Error {
     public readonly reason: ChromeImportReason,
     message: string,
     /** true = 用户可修正后重试（如 source-busy 关闭 Chrome 后）；false = 需重新探测 */
-    public readonly retryable: boolean = false
+    public readonly retryable: boolean = false,
+    /** 类型内还原已执行（2026-12-28 取消语义：编排层经 failedResult 转入结果行，
+     *  让结果框如实区分「已写入部分已还原」与「未写入」） */
+    public readonly rolledBack?: boolean
   ) {
     super(message)
     this.name = 'ImportEngineError'

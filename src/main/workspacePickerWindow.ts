@@ -27,6 +27,7 @@ import { is } from '@electron-toolkit/utils'
 import {
   DIALOG_CHANNELS,
   UPDATE_DETAILS_WIDTH,
+  CHROME_IMPORT_SHEET_WIDTH,
   PICKER_WINDOW_WIDTH,
   SHEET_FORM_WIDTH,
   WORKSPACE_PICKER_WINDOW_ROLE,
@@ -148,6 +149,22 @@ export function holdChromeImportPicker(
   }
 }
 
+/**
+ * dry-run 核对段与取消置位的进度转发（2026-12-28 重设计）：按会话匹配 managed
+ * sheet 直推，不接管窗口所有权（接管仍走 holdChromeImportPicker——dry-run 期间
+ * 兜底定时器未清，窗口随时可被 renderer 关闭切入冲突裁决）。会话不匹配或窗口已
+ * 销毁时静默丢弃（进度是尽力而为的展示面，非事实面）。
+ */
+export function reportChromeImportProgress(
+  sessionId: string,
+  progress: ChromeImportProgress
+): void {
+  const current = managedImport
+  if (current && current.sessionId === sessionId && !current.sheet.isDestroyed()) {
+    current.sheet.webContents.send(CHROME_IMPORT_PROGRESS_CHANNEL, progress)
+  }
+}
+
 /** 守卫失败统一抛出的业务错误（dialogs.ts 同款文案键） */
 function invalidParams(): Error {
   return new Error(t('errors.invalidSessionParams'))
@@ -262,6 +279,7 @@ async function buildContext(
         requestId,
         kind: request.kind,
         sessionName: session.name,
+        importSessionId: session.id,
         chromeDetected: selection.detected,
         chromeProfiles: selection.profiles,
         // 可选内容类型集：主进程引擎就绪度单源（2026-10-28 四类型；sheet 据此渲染
@@ -284,6 +302,7 @@ async function buildContext(
       requestId,
       kind: request.kind,
       sessionName: session.name,
+      importSessionId: session.id,
       chromeConflictScopes: conflictScopes,
       options: [],
       showMoveOut: false
@@ -645,7 +664,9 @@ function openSheet(
       ? UPDATE_DETAILS_WIDTH
       : context.kind === 'session-proxy'
         ? SHEET_FORM_WIDTH
-        : PICKER_WINDOW_WIDTH
+        : context.kind === 'chrome-import-select' || context.kind === 'chrome-import-conflict'
+          ? CHROME_IMPORT_SHEET_WIDTH
+          : PICKER_WINDOW_WIDTH
   const sheet = new BrowserWindow({
     width,
     // darwin 创建期补偿（实测 sheet 附加扣减 28px，见 ready-to-show 复核注释）——

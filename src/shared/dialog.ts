@@ -275,6 +275,12 @@ export interface WorkspacePickerContext {
    * 现取回填，渲染层不传）；其余 kind 不使用
    */
   targetSessionId?: string
+  /**
+   * chrome-import 两 kind：目标会话 id（2026-12-28 重设计——sheet 页「取消」钮经
+   * chromeImport:cancel 通道按 sessionId + phase 中断在途核对/写入；主进程按
+   * show 载荷回填，渲染层不传）；其余 kind 不使用
+   */
+  importSessionId?: string
 }
 
 /**
@@ -319,18 +325,22 @@ export interface WorkspacePickerPickPayload {
  * macOS sheet 依靠 OS 原生圆角裁切与 vibrancy: 'sheet'，页面不再自绘 CSS 圆角。
  * 形态分两式：
  * - 提示式（宽 260，内距上 20、左右 20、下 16）：应用图标 64（左上）→ 标题 13/700
- *   （图标下 16）→ 说明 13/400 次级色（标题下 10，行高 17）→ 冲突摘要（说明下 4，
- *   行高 17）→ 区块间距 10 → 附件区（上距 16，内部纵向间距 8，水平居中）→ 胶囊
- *   按钮 24 高（附件下 16）。固定段（内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮上距
- *   16 + 按钮 24 + 底边距 16，无说明无附件）= 184。导入两形态在附件区与按钮行之间
- *   多一行常驻的进度占位（行高 15 + 行距 8，加载态才有文字）。
+ *   （图标下 16）→ 说明 13/400 次级色（标题下 10，行高 17）→ 区块间距 10 → 附件区
+ *   （上距 16，内部纵向间距 8，水平居中）→ 胶囊按钮 24 高（附件下 16）。固定段
+ *   （内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮上距 16 + 按钮 24 + 底边距 16，
+ *   无说明无附件）= 184。
+ * - 导入两 kind（2026-12-28 重设计，宽 340，内距上 22）：图标居中于 80 高图标区
+ *   （角标/光晕呼吸位）→ 标题居中 13/700 行高 17 → 说明 13/400（标题下 6）→ 冲突
+ *   摘要收微明度面块（说明下 10，12px 行高 16、内距 9）→ 表单（上距 14，控件 26、
+ *   勾选行 20/距 7，整列铺满）→ 进度块（上距 12，文字行 15 + 距 6 + 条 4，常驻
+ *   占位防窗口跳高）→ 胶囊按钮 24 高（块下 14）。核对/取消/导入三相位共用同一
+ *   窗口尺寸——相位切换零跳变。
  * - 表单式（宽 400；软件更新 480）：标签右对齐、控件左对齐、按钮右下；控件
  *   统一 24 高，行距 10。
  * 会换行的文案只有两处：导入选择的勾选标签、冲突裁决的说明与摘要。建窗前量不到
  * 真实字体，主进程按真实文案用 estimateTextLines 估行数（文案经 PickerSheetCopy
- * 传入，与 sheet 页面同键同参）。各式高度在 macOS 上按三语真实文案逐 kind 实测对齐
- * （2026-12-10）；估算偏差由页面上可伸缩的区域吸收，按钮始终留在窗口内（app.css
- * 的 .picker-body--import / .picker-body--conflict）。
+ * 传入，与 sheet 页面同键同参）。各式高度在 macOS 上按三语真实文案逐 kind 实测对齐；
+ * 估算偏差由页面上可伸缩的区域吸收，按钮始终留在窗口内。
  * 无动画：sheet 直接出现和消失（2026-12-10 用户裁决），默认按钮不脉冲。
  */
 export const UPDATE_DETAILS_WIDTH = 480
@@ -338,6 +348,9 @@ export const UPDATE_DETAILS_HEIGHT = 420
 export const PICKER_WINDOW_WIDTH = 260
 /** 表单式（session-proxy）窗宽 */
 export const SHEET_FORM_WIDTH = 400
+/** 导入两 kind 窗宽（2026-12-28 重设计：260 → 340——下拉 + 四行勾选 + 进度块在
+ *  260 列宽下呈窄长条，加宽后比例均衡；移动/重命名等简单提示式维持 260） */
+export const CHROME_IMPORT_SHEET_WIDTH = 340
 /** 提示式固定段高（见形态注记：内距 20 + 图标 64 + 16 + 标题 18 + 10 + 按钮上距 16 + 按钮 24 + 底边距 16） */
 export const SHEET_PROMPT_BASE = 184
 /** 提示式内容宽（窗宽减左右内距），说明与摘要按它估行数 */
@@ -358,18 +371,10 @@ export const SHEET_CHECK_BOX = 14
 export const SHEET_CHECK_LABEL_WIDTH = SHEET_CONTENT_WIDTH - SHEET_CHECK_BOX - 8
 /** 附件区内部纵向间距（.picker-form 的 gap：标签 → 控件 → 勾选列 → 进度行 → 按钮行） */
 export const SHEET_FORM_GAP = 8
-/**
- * 导入进度行行高（.picker-import-status，11px 字）：导入两形态常驻占位，窗口不可调整
- * 高度，加载态才出现的文字必须在建窗时就留好位置
- */
-export const SHEET_IMPORT_STATUS_HEIGHT = 15
-/** 「Chrome 配置文件」标签行高（.picker-label，11px 字） */
-export const SHEET_LABEL_HEIGHT = 14
 /** 「未检测到 Chrome」提示行高（.picker-empty，12px 字） */
 export const SHEET_EMPTY_HEIGHT = 18
-/** 说明上距（标题 → 说明）与冲突摘要上距（说明 → 摘要） */
+/** 说明上距（标题 → 说明）；SHEET_SUMMARY_GAP 已随 2026-12-28 冲突面块化退役 */
 export const SHEET_DESC_GAP = 10
-export const SHEET_SUMMARY_GAP = 4
 /** 表单式内距/标题/行高/行距/检测结果占位/按钮行上距 */
 export const SHEET_FORM_PAD_TOP = 16
 export const SHEET_FORM_PAD_BOTTOM = 16
@@ -379,6 +384,47 @@ export const SHEET_FORM_ROW = 24
 export const SHEET_FORM_ROW_GAP = 10
 export const SHEET_FORM_CHECK_RESULT_HEIGHT = 18
 export const SHEET_FORM_FOOT_GAP = 10
+
+/** —— 导入两 kind 专用度量（2026-12-28 重设计，与 app.css .picker-body--import 段
+ *  同源配对，改一处必改另一处；与上方提示式常量并列而非复用，防止单侧改动互相
+ *  牵连——原型 book/docs/prototypes/chrome-import-dialog-redesign.html 页脚为准） —— */
+/** 导入两 kind 内容宽（340 − 40），导入页说明/摘要/勾选标签估行用 */
+export const SHEET_IMPORT_CONTENT_WIDTH = CHROME_IMPORT_SHEET_WIDTH - 40
+/** 导入两 kind 内距上（.picker-body--import padding-top；其余提示式 20） */
+export const SHEET_IMPORT_PAD_TOP = 22
+/** 导入头部图标区高（图标 64 + 角标/光晕呼吸位 16；.picker-head-ico） */
+export const SHEET_IMPORT_ICON_AREA = 80
+/** 导入图标区 → 标题距（其余提示式 16） */
+export const SHEET_IMPORT_TITLE_GAP = 10
+/** 导入标题行高（.picker-title 13px/700） */
+export const SHEET_IMPORT_TITLE_LINE = 17
+/** 导入标题 → 说明距（冲突页，其余提示式 10） */
+export const SHEET_IMPORT_DESC_GAP = 6
+/** 导入控件高（profile 弹出式按钮；其余提示式 24） */
+export const SHEET_IMPORT_CONTROL_HEIGHT = 26
+/** 导入勾选/单选行高与行距（.picker-check；其余提示式 17/8） */
+export const SHEET_IMPORT_CHECK_HEIGHT = 20
+export const SHEET_IMPORT_CHECK_GAP = 7
+/** 导入勾选标签估宽（内容宽减勾选框 14 与间距 8） */
+export const SHEET_IMPORT_CHECK_LABEL_WIDTH = SHEET_IMPORT_CONTENT_WIDTH - SHEET_CHECK_BOX - 8
+/** 导入头部/说明 → 表单距、表单内勾选列上距 */
+export const SHEET_IMPORT_FORM_GAP = 14
+export const SHEET_IMPORT_OPTS_GAP = 10
+/**
+ * 导入进度块（2026-12-28 重设计：一行文字升级为文字行 + 4px 圆角条，常驻占位防
+ * 窗口跳高；块高 = 文字行 15 + 行距 6 + 条 4）与块上距（.picker-progress）
+ */
+export const SHEET_IMPORT_PROGRESS_HEIGHT = 25
+export const SHEET_IMPORT_PROGRESS_GAP = 12
+/** 冲突摘要面块（.picker-conflicts：12px 字行高 16、内距 9、行距 4、上距 10） */
+export const SHEET_CONFLICT_LINE = 16
+export const SHEET_CONFLICT_BLOCK_PAD = 9
+export const SHEET_CONFLICT_LINE_GAP = 4
+export const SHEET_CONFLICT_BLOCK_GAP = 10
+/** 冲突面块内行估宽（内容宽减面块左右内距 12×2） */
+export const SHEET_CONFLICT_TEXT_WIDTH = SHEET_IMPORT_CONTENT_WIDTH - 24
+/** 导入按钮行上距（.picker-foot；其余提示式 16） */
+export const SHEET_IMPORT_FOOT_GAP = 14
 
 /** 建窗高度要用到的界面文案：会换行的标签、说明与摘要按真实文案估行数 */
 export interface PickerSheetCopy {
@@ -416,40 +462,59 @@ export function pickerWindowHeight(
     return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + SHEET_CONTROL_HEIGHT + SHEET_FORM_GAP
   }
   if (context.kind === 'chrome-import-select') {
-    // 附件区：未检测到 Chrome = 提示 + 取消钮；检测到 = 标签 + profile 弹出式按钮 +
-    // 勾选列 + 按钮行（勾选行数随 chromeScopes 伸缩，缺省两行 = 旧上下文防御面；
-    // 标签换行时每项按 17 一行长高）
+    // 2026-12-28 重设计度量（340 宽、图标区 80、进度块 25）：未检测到 Chrome =
+    // 图标标题 + 提示 + 取消钮；检测到 = profile 弹出式按钮 + 勾选列 + 进度块 +
+    // 按钮行（勾选行数随 chromeScopes 伸缩，缺省两行 = 旧上下文防御面；标签换行
+    // 按行高 20 逐行累加）
     const scopeCount = Math.max(1, context.chromeScopes?.length ?? 2)
-    let scopesHeight = (scopeCount - 1) * SHEET_CHECK_GAP
+    let scopesHeight = (scopeCount - 1) * SHEET_IMPORT_CHECK_GAP
     for (let index = 0; index < scopeCount; index += 1) {
       scopesHeight +=
-        SHEET_CHECK_HEIGHT *
-        estimateTextLines(copy.scopeLabels?.[index] ?? '', SHEET_CHECK_LABEL_WIDTH)
+        SHEET_IMPORT_CHECK_HEIGHT *
+        estimateTextLines(copy.scopeLabels?.[index] ?? '', SHEET_IMPORT_CHECK_LABEL_WIDTH)
     }
+    const head =
+      SHEET_IMPORT_PAD_TOP +
+      SHEET_IMPORT_ICON_AREA +
+      SHEET_IMPORT_TITLE_GAP +
+      SHEET_IMPORT_TITLE_LINE
     const attachment = context.chromeDetected
-      ? SHEET_LABEL_HEIGHT + SHEET_FORM_GAP + SHEET_CONTROL_HEIGHT + SHEET_FORM_GAP + scopesHeight
-      : SHEET_EMPTY_HEIGHT
-    // 未检测到 Chrome 不会开始导入，不留进度行
-    const progress = context.chromeDetected ? SHEET_FORM_GAP + SHEET_IMPORT_STATUS_HEIGHT : 0
-    return SHEET_PROMPT_BASE + SHEET_ATTACH_GAP + attachment + SHEET_FORM_GAP + progress
+      ? SHEET_IMPORT_FORM_GAP + SHEET_IMPORT_CONTROL_HEIGHT + SHEET_IMPORT_OPTS_GAP + scopesHeight
+      : SHEET_IMPORT_FORM_GAP + SHEET_EMPTY_HEIGHT
+    // 未检测到 Chrome 不会开始导入，不留进度块
+    const progress = context.chromeDetected
+      ? SHEET_IMPORT_PROGRESS_GAP + SHEET_IMPORT_PROGRESS_HEIGHT
+      : 0
+    return head + attachment + progress + SHEET_IMPORT_FOOT_GAP + 28 + 16
   }
   if (context.kind === 'chrome-import-conflict') {
-    // 说明区 = 基础句 + 逐冲突类型摘要（类数随 chromeConflictScopes 伸缩，缺省一条
-    // 记录摘要 = 旧防御面）；附件区 = 两枚单选 + 进度行
+    // 说明区 = 基础句（估宽 300）+ 冲突摘要面块（逐类行按面块内宽 276 估行，
+    // 类数随 chromeConflictScopes 伸缩，缺省一条记录摘要 = 旧防御面）；附件区 =
+    // 两枚单选 + 进度块 + 按钮行
     const lines = copy.conflictLines?.length ? copy.conflictLines : ['']
-    let descLines = estimateTextLines(copy.conflictDesc ?? '', SHEET_CONTENT_WIDTH)
-    for (const line of lines) descLines += estimateTextLines(line, SHEET_CONTENT_WIDTH)
+    const head =
+      SHEET_IMPORT_PAD_TOP +
+      SHEET_IMPORT_ICON_AREA +
+      SHEET_IMPORT_TITLE_GAP +
+      SHEET_IMPORT_TITLE_LINE +
+      SHEET_IMPORT_DESC_GAP
+    let blockHeight = SHEET_CONFLICT_BLOCK_PAD * 2 + (lines.length - 1) * SHEET_CONFLICT_LINE_GAP
+    for (const line of lines) {
+      blockHeight += SHEET_CONFLICT_LINE * estimateTextLines(line, SHEET_CONFLICT_TEXT_WIDTH)
+    }
     return (
-      SHEET_PROMPT_BASE +
-      SHEET_DESC_GAP +
-      SHEET_SUMMARY_GAP +
-      descLines * SHEET_DESC_LINE +
-      SHEET_ATTACH_GAP +
-      2 * SHEET_CHECK_HEIGHT +
-      SHEET_CHECK_GAP +
-      SHEET_FORM_GAP +
-      SHEET_IMPORT_STATUS_HEIGHT +
-      SHEET_FORM_GAP
+      head +
+      estimateTextLines(copy.conflictDesc ?? '', SHEET_IMPORT_CONTENT_WIDTH) * SHEET_DESC_LINE +
+      SHEET_CONFLICT_BLOCK_GAP +
+      blockHeight +
+      SHEET_IMPORT_OPTS_GAP +
+      2 * SHEET_IMPORT_CHECK_HEIGHT +
+      SHEET_IMPORT_CHECK_GAP +
+      SHEET_IMPORT_PROGRESS_GAP +
+      SHEET_IMPORT_PROGRESS_HEIGHT +
+      SHEET_IMPORT_FOOT_GAP +
+      28 +
+      16
     )
   }
   if (context.kind === 'session-proxy') {

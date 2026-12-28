@@ -10,25 +10,32 @@ export const chromeImport: Dictionary['chromeImport'] = {
     title: '匯入 Chrome 資料',
     detecting: '正在偵測本機 Chrome…',
     notDetected: '未偵測到 Google Chrome',
-    profileLabel: 'Chrome Profile',
     scopeHistory: '瀏覽記錄（網址列提示）',
     scopeLocalStorage: 'localStorage（網站資料）',
     scopeCookies: 'Cookie（登入狀態等）',
     scopeIndexedDB: 'IndexedDB（網站儲存快照）',
     importBtn: '匯入',
+    checkingBtn: '核對中…',
     importing: '匯入中…',
+    cancellingBtn: '取消中…',
     cancelBtn: '取消',
     allowChromeFolder: '請選擇 Chrome 使用者資料目錄（Google 資料夾中的 Chrome）。',
     allowChromeFolderButton: '授權此資料夾',
     loadFailed: '無法開啟 Chrome 匯入。請確認應用程式可以讀取 Chrome 使用者資料目錄，然後重試。'
   },
   progress: {
+    checkingSnapshot: '正在讀取 Chrome 快照…',
+    checkingHistory: '正在核對瀏覽記錄…',
+    checkingLocalStorage: '正在核對 localStorage…',
+    checkingCookies: '正在核對 Cookie…',
+    checkingIndexedDb: '正在核對 IndexedDB…',
     checkingStorage: '核對網站 {done}/{total}',
     writingStorage: '寫入網站 {done}/{total}',
     rollingBackStorage: '還原網站 {done}/{total}',
     writingCookies: '正在匯入 Cookie',
     writingIndexedDb: '正在匯入 IndexedDB',
-    restoringSession: '正在恢復會話'
+    restoringSession: '正在恢復會話',
+    cancelling: '正在取消匯入，回滾已寫入資料…'
   },
   conflict: {
     title: '發現匯入衝突',
@@ -41,6 +48,9 @@ export const chromeImport: Dictionary['chromeImport'] = {
     confirmBtn: '確認匯入'
   },
   result: {
+    cancelledTitle: '匯入已取消',
+    cancelledScope: '{scope} 已取消：已寫入部分已還原',
+    cancelledPartial: '{scope} 已取消：已匯入 {added}，其餘未寫入',
     sessionRestoreFailed: '會話視窗恢復失敗，匯入結果如下',
     historyDone: '記錄匯入完成：新增 {added}，合併 {merged}，略過 {skipped}',
     localStorageDone:
@@ -63,6 +73,7 @@ export const chromeImport: Dictionary['chromeImport'] = {
     reasonIo: '檔案系統錯誤',
     reasonLocalStorageIo: '瀏覽器儲存讀寫失敗',
     reasonRollback: '失敗還原未成功',
+    reasonCancelled: '使用者取消本次匯入',
     reasonUnsupported: '不支援的資料格式'
   },
   errors: {

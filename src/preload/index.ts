@@ -462,8 +462,9 @@ const api = {
       ipcRenderer.invoke(CHROME_IMPORT_CHANNELS.dryRun, payload),
     execute: (payload: ChromeImportResolution): Promise<ChromeImportResult> =>
       ipcRenderer.invoke(CHROME_IMPORT_CHANNELS.execute, payload),
-    /** 取消尚未执行的暂存计划（2026-10-28 四类型契约）：释放暂存资源；无此计划返回
-     *  cancelled:false（非错误）；写盘中的 execute 不受影响 */
+    /** 取消导入（2026-12-28 双形态）：planId = 清尚未执行的暂存计划；sessionId +
+     *  phase = 中断在途核对/写入（写入中断走类型内回滚，结果框如实回报）。无在途
+     *  目标返回 cancelled:false（非错误） */
     cancel: (payload: ChromeImportCancelPayload): Promise<ChromeImportCancelResult> =>
       ipcRenderer.invoke(CHROME_IMPORT_CHANNELS.cancel, payload)
   },

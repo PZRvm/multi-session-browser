@@ -1,5 +1,5 @@
 import { UpdateDetailsSheet } from './UpdateDetailsSheet'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type WorkspacePickerContext } from '../../../shared/dialog'
 import appIcon from '../../../../resources/icon.png'
 import { chromeConflictLine, chromeImportScopeLabelKey } from '../../../shared/chromeImport'
@@ -71,23 +71,79 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   const [profileDir, setProfileDir] = useState('')
   const [scopesDraft, setScopesDraft] = useState<ChromeImportScope[]>(['history', 'localStorage'])
   const [policyDraft, setPolicyDraft] = useState<ChromeImportPolicy>('chrome')
-  const [importing, setImporting] = useState(false)
+  /**
+   * 导入相位机（2026-12-28 重设计，取代原 importing 布尔）：select 提交即 checking /
+   * conflict 提交即 importing，进度事件校正（checking* 五阶段 → checking、cancelling →
+   * cancelling、其余 → importing）；cancelling 后两钮全锁（回滚中不可再干预），
+   * checking/importing 仅「取消」可点
+   */
+  const [importPhase, setImportPhase] = useState<'idle' | 'checking' | 'importing' | 'cancelling'>(
+    'idle'
+  )
   const [importProgress, setImportProgress] = useState<ChromeImportProgress | null>(null)
-  useEffect(() => window.api.dialog.onChromeImportProgress(setImportProgress), [])
-  // 进度行常驻占位（行高入建窗高度公式，窗口不可调整高度）：加载态才有文字；独占
-  // 一行不与按钮抢宽。role="status" 的播报区先于内容存在，读屏才可靠播报
+  // 进度事件同步校正相位（事件回调内 setState，非 effect 体）：核对段五阶段 → checking、
+  // cancelling → cancelling、其余（done/total 与 writing*/restoring）→ importing；
+  // cancelling 后锁定不再回翻（回滚中写入事件仍会迟到）
+  useEffect(
+    () =>
+      window.api.dialog.onChromeImportProgress((progress) => {
+        setImportProgress(progress)
+        setImportPhase((prev) => {
+          if (prev === 'idle' || prev === 'cancelling') return prev
+          if (progress.stage === 'cancelling') return 'cancelling'
+          if (!('done' in progress) && progress.stage.startsWith('checking')) return 'checking'
+          return 'importing'
+        })
+      }),
+    []
+  )
+  const importBusy = importPhase !== 'idle'
+  const progressDeterminate =
+    importProgress !== null && 'done' in importProgress && importProgress.total > 0
+  // 进度块文字：进度事件优先；事件未达时按相位垫底（checking → 快照核对、cancelling →
+  // 取消回滚），importing 无垫底文案（首事件前扫掠条独立表达）
   const progressText =
-    importing && importProgress
+    importProgress && importBusy
       ? 'done' in importProgress
         ? t(`chromeImport.progress.${importProgress.stage}`, {
             done: importProgress.done,
             total: importProgress.total
           })
         : t(`chromeImport.progress.${importProgress.stage}`)
+      : importPhase === 'checking'
+        ? t('chromeImport.progress.checkingSnapshot')
+        : importPhase === 'cancelling'
+          ? t('chromeImport.progress.cancelling')
+          : ''
+  const progressPct =
+    progressDeterminate && importProgress && 'done' in importProgress
+      ? `${Math.min(100, Math.round((importProgress.done / importProgress.total) * 100))}%`
       : ''
-  const progressStatus = (
-    <div className="picker-import-status" role="status">
-      {progressText}
+  const progressFillStyle =
+    progressDeterminate && importProgress && 'done' in importProgress
+      ? { width: `${Math.min(100, (importProgress.done / importProgress.total) * 100)}%` }
+      : undefined
+  const progressFillClass =
+    importPhase === 'cancelling'
+      ? ' sweep sweep-neutral'
+      : progressDeterminate || !importBusy
+        ? ''
+        : ' sweep'
+  // 进度块常驻占位（行高入建窗高度公式 SHEET_IMPORT_PROGRESS_HEIGHT，窗口不可调整
+  // 高度）：待机透明占位防相位切换跳高。role="status" 播报区先于内容存在
+  const progressBlock = (
+    <div className={`picker-progress${importBusy ? '' : ' idle'}`} role="status">
+      <div className="picker-progress-row">
+        <span className="picker-progress-label">{progressText}</span>
+        {progressPct !== '' && <span className="picker-progress-pct">{progressPct}</span>}
+      </div>
+      <div className="picker-progress-track">
+        <i
+          className={`picker-progress-fill${progressFillClass}`}
+          style={progressFillStyle}
+          aria-hidden
+        />
+      </div>
     </div>
   )
   // 独立代理草稿（2026-10-15 增量）：预填现值随载荷一次性落定（同重命名草稿
@@ -188,10 +244,11 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
   }
 
   // 导入选择提交（chrome-import-select）：profile + 内容勾选整包回传（keepOpen 转加载
-  // 态），主进程闭集守卫后收敛 chrome-import-picked；勾选空为 UI 面禁提交
+  // 态），主进程闭集守卫后收敛 chrome-import-picked；勾选空为 UI 面禁提交。
+  // 提交即转 checking 相位——dry-run 核对先行（2026-12-28 重设计）
   const submitImport = (): void => {
-    if (!context || importing || profileDir === '' || scopesDraft.length === 0) return
-    setImporting(true)
+    if (!context || importBusy || profileDir === '' || scopesDraft.length === 0) return
+    setImportPhase('checking')
     void window.api.dialog
       .workspacePickerPick({
         requestId: context.requestId,
@@ -202,17 +259,44 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
       .catch(() => undefined)
   }
 
-  // 导入冲突裁决提交（chrome-import-conflict）：policy 回传（keepOpen 同上转加载态）
+  // 导入冲突裁决提交（chrome-import-conflict）：policy 回传（keepOpen 同上转加载态，
+  // 直接进 importing——execute 消费暂存写入）
   const submitPolicy = (): void => {
-    if (!context || importing) return
-    setImporting(true)
+    if (!context || importBusy) return
+    setImportPhase('importing')
     void window.api.dialog
       .workspacePickerPick({ requestId: context.requestId, policy: policyDraft, keepOpen: true })
       .catch(() => undefined)
   }
 
+  // 取消（2026-12-28 重设计，用户裁决：立即中断并回滚）：checking → cancel('dry-run')
+  // 中止只读探测并关窗（零数据写入、无失败弹框）；importing → cancel('execute') 中断
+  // 写入走类型内回滚（storage 精确还原 / Cookie rollbackWrites / IndexedDB 单站还原），
+  // sheet 保持取消中展示直到主进程收尾关窗 + 结果框；idle → 直接关窗（无在途可取消）。
+  // 相位键控由主进程按 sessionId 生效（select 页相位可能已越过 dry-run，键单一事实）
+  const cancelRun = useCallback((): void => {
+    if (!context) return
+    if (importPhase === 'idle') {
+      window.close()
+      return
+    }
+    if (importPhase === 'cancelling') return
+    const isDryRun = importPhase === 'checking'
+    setImportPhase('cancelling')
+    void window.api.chromeImport
+      .cancel({
+        sessionId: context.importSessionId ?? '',
+        phase: isDryRun ? 'dry-run' : 'execute'
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        // 核对取消：主进程置位即中止（无结果框），sheet 就地关闭
+        if (isDryRun && !window.closed) window.close()
+      })
+  }, [context, importPhase])
+
   const toggleScope = (scope: ChromeImportScope, checked: boolean): void => {
-    if (importing) return
+    if (importBusy) return
     setScopesDraft((prev) =>
       checked
         ? [...prev.filter((item) => item !== scope), scope].sort()
@@ -276,23 +360,18 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
       .catch(() => undefined)
   }
 
-  // Esc = 取消（关窗，主进程 closed 兜底收敛 cancelled）；输入框聚焦态同样取消。
-  // 导入加载态锁定：中途 Esc 强关会让「导入中…」失去载体（执行照常完成并弹结果框，
-  // 但加载反馈断裂），锁定到完成（反馈轮三）
+  // Esc：idle = 关窗；busy 相位（checking/importing）= 等价「取消」钮（中止/中断回滚）；
+  // cancelling = 忽略（回滚不可再干预）。中途强关会让反馈失去载体，故统一收进取消语义
   useEffect(() => {
     const onKeydown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
-        if (importing) {
-          e.preventDefault()
-          return
-        }
         e.preventDefault()
-        window.close()
+        cancelRun()
       }
     }
     window.addEventListener('keydown', onKeydown)
     return () => window.removeEventListener('keydown', onKeydown)
-  }, [importing])
+  }, [cancelRun])
 
   // payload 拉取失败（无在途请求/来源不被信任/通道异常，正常路径不可达）：无法
   // 区分场景语义，渲染最小兜底——不展示可能误导的选择类标题与空态文案，仅保留
@@ -323,27 +402,36 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
           : t('sessions.moveModal.title', { name: context.sessionName ?? '' })
     : t('sessions.moveModal.titleFallback')
 
-  // 导入选择形态（chrome-import-select）：profile 下拉 + 内容勾选 + 导入/取消；未
-  // 检测到 Chrome 呈提示 + 仅取消钮（5.2 交互定案）。度量与 CHROME_IMPORT_* 常量同源
+  // 导入选择形态（chrome-import-select，2026-12-28 重设计）：居中头部（光晕）+
+  // profile 下拉 + 内容勾选 + 进度块 + 取消/导入；未检测到 Chrome 呈提示 + 仅取消钮
+  //（5.2 交互定案）。度量与 SHEET_IMPORT_* 常量同源
   if (context?.kind === 'chrome-import-select') {
     const detected = context.chromeDetected ?? false
+    const primaryLabel =
+      importPhase === 'checking'
+        ? t('chromeImport.dialog.checkingBtn')
+        : importPhase === 'importing'
+          ? t('chromeImport.dialog.importing')
+          : importPhase === 'cancelling'
+            ? t('chromeImport.dialog.cancellingBtn')
+            : t('chromeImport.dialog.importBtn')
     return (
-      <div className="picker-body" role="dialog" aria-label={title}>
+      <div className="picker-body picker-body--import" role="dialog" aria-label={title}>
         <header className="picker-head">
-          <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
+          <div className="picker-head-ico">
+            <span className="picker-halo" aria-hidden />
+            <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
+          </div>
           <h1 className="picker-title">{title}</h1>
         </header>
         {detected ? (
           <div className="picker-form">
-            <label className="picker-label" htmlFor="chrome-import-profile">
-              {t('chromeImport.dialog.profileLabel')}
-            </label>
             <div className="picker-select-wrap">
               <select
                 id="chrome-import-profile"
                 className="picker-input"
                 value={profileDir}
-                disabled={importing}
+                disabled={importBusy}
                 onChange={(e) => setProfileDir(e.target.value)}
               >
                 {(context.chromeProfiles ?? []).map((profile) => (
@@ -362,32 +450,30 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
                   <input
                     type="checkbox"
                     checked={scopesDraft.includes(scope)}
-                    disabled={importing}
+                    disabled={importBusy}
                     onChange={(e) => toggleScope(scope, e.target.checked)}
                   />
                   {scopeLabel(t, scope)}
                 </label>
               ))}
             </div>
-            {progressStatus}
+            {progressBlock}
             <div className="picker-foot">
               <button
                 type="button"
                 className="picker-btn"
-                disabled={importing}
-                onClick={() => window.close()}
+                disabled={importPhase === 'cancelling'}
+                onClick={cancelRun}
               >
                 {t('chromeImport.dialog.cancelBtn')}
               </button>
               <button
                 type="button"
                 className="picker-btn picker-btn-primary"
-                disabled={importing || scopesDraft.length === 0}
+                disabled={importBusy || scopesDraft.length === 0}
                 onClick={submitImport}
               >
-                {importing
-                  ? t('chromeImport.dialog.importing')
-                  : t('chromeImport.dialog.importBtn')}
+                {primaryLabel}
               </button>
             </div>
           </div>
@@ -405,23 +491,42 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
     )
   }
 
-  // 导入冲突裁决形态（chrome-import-conflict）：冲突摘要 + 会话级一次二选一。摘要为
-  // 主进程按 planId 从暂存现取的按类型/单位权威数组（2026-10-28 四类型）——基础句 +
-  // 逐冲突类型一行（记录类按条数/站点数、IndexedDB 按站点快照数并明示整份替换语义）
+  // 导入冲突裁决形态（chrome-import-conflict，2026-12-28 重设计）：居中头部（光晕 +
+  // 警示角标）+ 冲突摘要收微明度面块 + 会话级一次二选一 + 进度块。摘要为
+  // 主进程按 planId 从暂存现取的按类型/单位权威数组（2026-10-28 四类型）
   if (context?.kind === 'chrome-import-conflict') {
+    const primaryLabel =
+      importPhase === 'importing'
+        ? t('chromeImport.dialog.importing')
+        : importPhase === 'cancelling'
+          ? t('chromeImport.dialog.cancellingBtn')
+          : t('chromeImport.conflict.confirmBtn')
     return (
-      <div className="picker-body picker-body--conflict" role="dialog" aria-label={title}>
+      <div
+        className="picker-body picker-body--import picker-body--conflict"
+        role="dialog"
+        aria-label={t('chromeImport.conflict.title')}
+      >
         <header className="picker-head">
-          <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
+          <div className="picker-head-ico">
+            <span className="picker-halo" aria-hidden />
+            <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
+            <span className="picker-head-badge" aria-hidden>
+              <svg viewBox="0 0 24 24">
+                <path d="M12 5v8" />
+                <path d="M12 17.5v.5" />
+              </svg>
+            </span>
+          </div>
           <h1 className="picker-title">{t('chromeImport.conflict.title')}</h1>
           <p className="picker-conflict-desc">{t('chromeImport.conflict.baseDesc')}</p>
-          <ul className="picker-conflict-lines">
+          <div className="picker-conflicts">
             {(context.chromeConflictScopes ?? []).map((item) => (
-              <li key={item.scope} className="picker-conflict-line">
+              <p key={item.scope} className="picker-conflict-line">
                 {chromeConflictLine(item, t)}
-              </li>
+              </p>
             ))}
-          </ul>
+          </div>
         </header>
         <div className="picker-form">
           <div
@@ -434,7 +539,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
                 type="radio"
                 name="chrome-import-policy"
                 checked={policyDraft === 'chrome'}
-                disabled={importing}
+                disabled={importBusy}
                 onChange={() => setPolicyDraft('chrome')}
               />
               {t('chromeImport.conflict.useChrome')}
@@ -444,31 +549,29 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
                 type="radio"
                 name="chrome-import-policy"
                 checked={policyDraft === 'session'}
-                disabled={importing}
+                disabled={importBusy}
                 onChange={() => setPolicyDraft('session')}
               />
               {t('chromeImport.conflict.useSession')}
             </label>
           </div>
-          {progressStatus}
+          {progressBlock}
           <div className="picker-foot">
             <button
               type="button"
               className="picker-btn"
-              disabled={importing}
-              onClick={() => window.close()}
+              disabled={importPhase === 'cancelling'}
+              onClick={cancelRun}
             >
               {t('chromeImport.dialog.cancelBtn')}
             </button>
             <button
               type="button"
               className="picker-btn picker-btn-primary"
-              disabled={importing}
+              disabled={importBusy}
               onClick={submitPolicy}
             >
-              {importing
-                ? t('chromeImport.dialog.importing')
-                : t('chromeImport.conflict.confirmBtn')}
+              {primaryLabel}
             </button>
           </div>
         </div>

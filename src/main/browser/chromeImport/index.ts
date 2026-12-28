@@ -112,6 +112,12 @@ const staged = new Map<string, StagedImport>()
 const stageTimers = new Map<string, ReturnType<typeof setTimeout>>()
 /** 同会话在途单飞（dry-run 与 execute 共用判据）：对话框层有锁定，此处兜底防绕过 */
 const inFlight = new Set<string>()
+/**
+ * 在途运行取消置位（2026-12-28 重设计，用户裁决：立即中断并回滚）：dry-run 按会话
+ * 键（暂存 planId 此时尚未产出）、execute 按会话键（单飞保证同会话至多一个运行）。
+ * cancel handler 置位，运行循环在阶段/scope/单位边界检查；运行收尾（finally）清位。
+ */
+const cancelledRuns = new Set<string>()
 
 /** 释放暂存资源（快照整树 + 引擎工件）：TTL 过期 / cancel / execute 收尾 / 退出清理共用 */
 async function disposeStaged(entry: StagedImport): Promise<void> {
@@ -256,6 +262,10 @@ export function registerChromeImportIpc(deps: {
   ) => { close: () => void; report: (progress: ChromeImportProgress) => void } | undefined
   /** 主窗口解析（导入结果/错误的原生 information 框宿主，反馈轮改原生——渲染层 antd message 退役） */
   getMainWindow: () => BrowserWindow | null
+  /** 进度转发（2026-12-28 重设计）：按会话键直达在途导入窗口——dry-run 核对段此前
+   *  无进度（窗口干等），现经 workspacePickerWindow.reportChromeImportProgress 按
+   *  managedImport 会话匹配转发，execute 段仍走 holdPicker.report 不变 */
+  reportProgress: (sessionId: string, progress: ChromeImportProgress) => void
 }): void {
   // 应用退出兜底清理：尚在暂存的快照/工件整树释放（正常路径早已 dispose，此处只兜
   // 异常退出窗口；同步等待尽力而为，不阻塞退出）
@@ -284,6 +294,14 @@ export function registerChromeImportIpc(deps: {
         // 单飞判据与登记相邻同步（审查中-3）：判据与 add 之间隔 await 可被并发穿过
         if (inFlight.has(options.sessionId)) throw new Error(t('chromeImport.errors.busy'))
         inFlight.add(options.sessionId)
+        // 取消判据（2026-12-28 重设计）：cancel handler 置位，阶段边界检查——dry-run
+        // 全程只读，命中即中止并释放已产出工件，零数据写入
+        const cancelled = (): boolean => cancelledRuns.has(options.sessionId)
+        const abortIfCancelled = (): void => {
+          if (cancelled()) {
+            throw new ImportEngineError('cancelled', t('chromeImport.result.reasonCancelled'))
+          }
+        }
         let captured: ChromeSourceSnapshot | null = null
         // 半途失败路径的工件释放凭据（catch 内对已产出工件补 dispose——审查
         // 20261028170000 低-7，对齐 types.ts 生命周期契约）
@@ -299,20 +317,24 @@ export function registerChromeImportIpc(deps: {
             throw new Error(t('chromeImport.errors.profileNotFound'))
           }
           const sourceProfilePath = join(defaultChromeRootDir(), options.profileDir)
+          deps.reportProgress(options.sessionId, { stage: 'checkingSnapshot' })
           captured = await sourceSnapshot.capture(
             sourceProfilePath,
             options.profileDir,
             options.scopes
           )
+          abortIfCancelled()
           const snapshotProfile = captured.profilePath
           const scopePlans: ChromeImportScopePlan[] = []
           let historyEntries: HistoryEntry[] = []
           let skippedHistory = 0
           let localStorageArtifacts: ChromeSiteDataArtifacts | null = null
           if (options.scopes.includes('history')) {
+            deps.reportProgress(options.sessionId, { stage: 'checkingHistory' })
             const history = await historySource.read(snapshotProfile, HISTORY_MAX_ENTRIES)
             historyEntries = history.entries
             skippedHistory = history.skipped
+            abortIfCancelled()
             const existing = await deps.registry.history.getEntries(options.sessionId)
             const preview = previewHistoryMerge(existing, historyEntries)
             scopePlans.push({
@@ -329,32 +351,38 @@ export function registerChromeImportIpc(deps: {
             })
           }
           if (options.scopes.includes('localStorage')) {
+            deps.reportProgress(options.sessionId, { stage: 'checkingLocalStorage' })
             const context = engineContext(
               options.sessionId,
               captured,
               deps.getPartitionDir(options.sessionId)
             )
             const prepared = await siteData.prepare(context)
+            abortIfCancelled()
             localStorageArtifacts = prepared.artifacts
             scopePlans.push(prepared.plan)
           }
           if (options.scopes.includes('cookies')) {
+            deps.reportProgress(options.sessionId, { stage: 'checkingCookies' })
             const context = engineContext(
               options.sessionId,
               captured,
               deps.getPartitionDir(options.sessionId)
             )
             const prepared = await cookieEngine.prepare(context)
+            abortIfCancelled()
             cookieArtifacts = prepared.artifacts
             scopePlans.push(prepared.plan)
           }
           if (options.scopes.includes('indexedDB')) {
+            deps.reportProgress(options.sessionId, { stage: 'checkingIndexedDb' })
             const context = engineContext(
               options.sessionId,
               captured,
               deps.getPartitionDir(options.sessionId)
             )
             const prepared = await idbEngine.prepare(context)
+            abortIfCancelled()
             idbArtifacts = prepared.artifacts
             scopePlans.push(prepared.plan)
           }
@@ -377,10 +405,15 @@ export function registerChromeImportIpc(deps: {
           if (idbArtifacts !== null) void idbEngine.dispose(idbArtifacts).catch(() => {})
           if (captured !== null) await captured.dispose()
           // 失败原生框（反馈轮改原生）：正文经兜底映射（审查中-1）防 fs 英文直出，
-          // 原始错误仍原样 rethrow（renderer 消化 + logFailure 留痕不受影响）
-          showChromeImportResultDialog(deps.getMainWindow, resolveDialogBody(error))
+          // 原始错误仍原样 rethrow（renderer 消化 + logFailure 留痕不受影响）。
+          // 用户取消（2026-12-28）不弹框：sheet 已随取消关闭，弹框只会重复打扰
+          const cancelledByUser = error instanceof ImportEngineError && error.reason === 'cancelled'
+          if (!cancelledByUser) {
+            showChromeImportResultDialog(deps.getMainWindow, resolveDialogBody(error))
+          }
           throw error
         } finally {
+          cancelledRuns.delete(options.sessionId)
           inFlight.delete(options.sessionId)
         }
       })
@@ -407,6 +440,11 @@ export function registerChromeImportIpc(deps: {
           throw new Error(t('chromeImport.errors.busy'))
         }
         inFlight.add(entry.sessionId)
+        // 取消判据（2026-12-28 重设计，用户裁决：立即中断并回滚）：cancel handler
+        // 置位后在 scope 边界与引擎写入单位边界检查——localStorage 精确还原已写部分、
+        // Cookie rollbackWrites 已写组、IndexedDB 在途单站还原；已完成类型如实保留，
+        // 结果框逐类型回报
+        const runCancelled = (): boolean => cancelledRuns.has(entry.sessionId)
         let picker: ReturnType<typeof deps.holdPicker>
         try {
           picker = deps.holdPicker(event.sender, entry.sessionId)
@@ -424,7 +462,7 @@ export function registerChromeImportIpc(deps: {
             entry.sessionId,
             async () => {
               const out: ChromeImportScopeResult[] = []
-              if (entry.scopes.includes('history')) {
+              if (entry.scopes.includes('history') && !runCancelled()) {
                 try {
                   const { added, merged } = await deps.registry.history.importEntries(
                     entry.sessionId,
@@ -444,41 +482,85 @@ export function registerChromeImportIpc(deps: {
                   out.push(failedResult('history', error))
                 }
               }
-              if (entry.localStorageArtifacts !== null) {
+              if (entry.localStorageArtifacts !== null && !runCancelled()) {
                 try {
                   out.push(
                     await siteData.apply(
                       context,
                       entry.localStorageArtifacts,
                       policy,
-                      picker?.report
+                      picker?.report,
+                      runCancelled
                     )
                   )
                 } catch (error) {
                   out.push(failedResult('localStorage', error))
                 }
               }
-              if (entry.scopes.includes('cookies') && entry.cookieArtifacts !== null) {
+              if (
+                entry.scopes.includes('cookies') &&
+                entry.cookieArtifacts !== null &&
+                !runCancelled()
+              ) {
                 picker?.report({ stage: 'writingCookies' })
                 try {
-                  out.push(await cookieEngine.apply(context, entry.cookieArtifacts, policy))
+                  out.push(
+                    await cookieEngine.apply(
+                      context,
+                      entry.cookieArtifacts,
+                      policy,
+                      undefined,
+                      runCancelled
+                    )
+                  )
                 } catch (error) {
                   out.push(failedResult('cookies', error))
                 }
               }
-              if (entry.scopes.includes('indexedDB') && entry.idbArtifacts !== null) {
+              if (
+                entry.scopes.includes('indexedDB') &&
+                entry.idbArtifacts !== null &&
+                !runCancelled()
+              ) {
                 picker?.report({ stage: 'writingIndexedDb' })
                 try {
-                  out.push(await idbEngine.apply(context, entry.idbArtifacts, policy))
+                  out.push(
+                    await idbEngine.apply(
+                      context,
+                      entry.idbArtifacts,
+                      policy,
+                      undefined,
+                      runCancelled
+                    )
+                  )
                 } catch (error) {
                   out.push(failedResult('indexedDB', error))
                 }
               }
-              picker?.report({ stage: 'restoringSession' })
+              if (!runCancelled()) picker?.report({ stage: 'restoringSession' })
               return out
             }
           )
           const results = [...written]
+          // 取消在途：已选但未轮到执行的 scope 补取消行（2026-12-28 重设计——结果框
+          // 反馈完整，不静默丢类型）
+          if (runCancelled()) {
+            for (const scope of AVAILABLE_IMPORT_SCOPES) {
+              if (!entry.scopes.includes(scope)) continue
+              if (results.some((item) => item.scope === scope)) continue
+              results.push({
+                scope,
+                unit: scope === 'indexedDB' ? 'sites' : 'records',
+                status: 'skipped',
+                added: 0,
+                merged: 0,
+                conflictsResolved: 0,
+                unsupported: 0,
+                skipped: 0,
+                reason: 'cancelled'
+              })
+            }
+          }
           // 未勾选 scope 补 skipped 行（以可用 scope 集为准，反馈完整）
           for (const scope of AVAILABLE_IMPORT_SCOPES) {
             if (entry.scopes.includes(scope)) continue
@@ -493,12 +575,18 @@ export function registerChromeImportIpc(deps: {
               skipped: 0
             })
           }
-          // 成功原生结果框：按类型/单位/状态汇总多行正文
+          // 成功原生结果框：按类型/单位/状态汇总多行正文；含取消时先给一行取消标题
+          //（2026-12-28 重设计——取消的 scope 已在逐行内如实标注还原/未写入）
           const summary = summarizeResults(results)
+          const cancelledTitle = results.some((item) => item.reason === 'cancelled')
+            ? `${t('chromeImport.result.cancelledTitle')}\n`
+            : ''
           picker?.close()
           showChromeImportResultDialog(
             deps.getMainWindow,
-            restoreFailed ? `${t('chromeImport.result.sessionRestoreFailed')}\n${summary}` : summary
+            restoreFailed
+              ? `${t('chromeImport.result.sessionRestoreFailed')}\n${cancelledTitle}${summary}`
+              : `${cancelledTitle}${summary}`
           )
           return { results }
         } catch (error) {
@@ -507,30 +595,54 @@ export function registerChromeImportIpc(deps: {
           showChromeImportResultDialog(deps.getMainWindow, resolveDialogBody(error))
           throw error
         } finally {
+          cancelledRuns.delete(entry.sessionId)
           void disposeStaged(entry)
           inFlight.delete(entry.sessionId)
         }
       })
   )
 
-  // cancel（四类型契约）：清尚未执行的暂存计划并释放资源（TTL 定时器同步撤销、快照
-  // 整树删除、引擎工件 dispose）；写盘中的 execute 不受影响（其暂存已被消费移出——
-  // cancel 只清尚未执行的计划，不在写盘中途制造假取消）。未命中 cancelled:false
-  // （幂等非错误——重复取消/已过期/已执行同语义）
+  // cancel（四类型契约；2026-12-28 重设计扩双形态）：planId = 清尚未执行的暂存计划
+  // 并释放资源（TTL 定时器同步撤销、快照整树删除、引擎工件 dispose）——裁决放弃/
+  // 失败清理既有路径不变；sessionId + phase = 中断在途运行——'dry-run' 置位后阶段
+  // 边界中止（只读零写入），'execute' 置位后 scope/单位边界中断并触发类型内回滚
+  //（storage 精确还原 / Cookie rollbackWrites / IndexedDB 单站还原），并即时上报
+  // cancelling 让 sheet 转中性灰扫掠。未命中 cancelled:false（幂等非错误——重复
+  // 取消/已过期/已结束同语义）
   ipcMain.handle(
     CHROME_IMPORT_CHANNELS.cancel,
     (_event, payload: unknown): ChromeImportCancelResult =>
       logFailure(CHROME_IMPORT_CHANNELS.cancel, payload, () => {
-        if (!isRecord(payload) || typeof payload.planId !== 'string') throw invalidImportParams()
-        const timer = stageTimers.get(payload.planId)
-        if (timer !== undefined) {
-          clearTimeout(timer)
-          stageTimers.delete(payload.planId)
+        if (!isRecord(payload)) throw invalidImportParams()
+        const planId = typeof payload.planId === 'string' ? payload.planId : undefined
+        const sessionId = typeof payload.sessionId === 'string' ? payload.sessionId : undefined
+        const phase =
+          payload.phase === 'dry-run' || payload.phase === 'execute' ? payload.phase : undefined
+        if (planId === undefined && (sessionId === undefined || phase === undefined)) {
+          throw invalidImportParams()
         }
-        const entry = staged.get(payload.planId)
-        staged.delete(payload.planId)
-        if (entry !== undefined) void disposeStaged(entry)
-        return { cancelled: entry !== undefined }
+        if (sessionId !== undefined && !SESSION_ID_RE.test(sessionId)) throw invalidImportParams()
+        let hit = false
+        if (planId !== undefined) {
+          const timer = stageTimers.get(planId)
+          if (timer !== undefined) {
+            clearTimeout(timer)
+            stageTimers.delete(planId)
+          }
+          const entry = staged.get(planId)
+          staged.delete(planId)
+          if (entry !== undefined) {
+            void disposeStaged(entry)
+            hit = true
+          }
+        }
+        if (sessionId !== undefined && phase !== undefined && inFlight.has(sessionId)) {
+          cancelledRuns.add(sessionId)
+          // 即时上报取消中：sheet 相位机转 cancelling（中性灰扫掠、按钮全锁）
+          deps.reportProgress(sessionId, { stage: 'cancelling' })
+          hit = true
+        }
+        return { cancelled: hit }
       })
   )
 
@@ -551,6 +663,10 @@ function failedResult(scope: ChromeImportScope, error: unknown): ChromeImportSco
     unsupported: 0,
     skipped: 0,
     ...(error instanceof ImportEngineError ? { reason: error.reason } : {}),
+    // 取消语义（2026-12-28）：引擎已执行的类型内还原如实带出（结果框措辞分流依据）
+    ...(error instanceof ImportEngineError && error.rolledBack !== undefined
+      ? { rolledBack: error.rolledBack }
+      : {}),
     error: error instanceof Error ? error.message : String(error)
   }
 }
@@ -583,6 +699,8 @@ function reasonText(reason: string, scope: ChromeImportScope): string {
       )
     case 'rollback-failed':
       return t('chromeImport.result.reasonRollback')
+    case 'cancelled':
+      return t('chromeImport.result.reasonCancelled')
     default:
       return t('chromeImport.result.reasonUnsupported')
   }
@@ -636,6 +754,14 @@ function summarizeResults(results: ChromeImportScopeResult[]): string {
             })
           )
           break
+      }
+    } else if (item.reason === 'cancelled') {
+      // 用户取消（2026-12-28 重设计）：partial/failed 分流——已导入 N 未写入 vs
+      // 已写部分已还原（rolledBack 如实），置于 partial 判定前防措辞失真
+      if (item.status === 'partial' || item.rolledBack !== true) {
+        lines.push(t('chromeImport.result.cancelledPartial', { scope: name, added: item.added }))
+      } else {
+        lines.push(t('chromeImport.result.cancelledScope', { scope: name }))
       }
     } else if (item.status === 'partial') {
       lines.push(

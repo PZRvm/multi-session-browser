@@ -104,7 +104,8 @@ export function createChromeSiteDataMerge(deps: { makeTempDir: () => Promise<str
     context: ImportEngineContext,
     artifacts: ChromeSiteDataArtifacts,
     policy: ChromeImportPolicy,
-    report?: (progress: ChromeImportProgress) => void
+    report?: (progress: ChromeImportProgress) => void,
+    isCancelled?: () => boolean
   ): Promise<ChromeImportScopeResult>
 } {
   return {
@@ -161,7 +162,7 @@ export function createChromeSiteDataMerge(deps: { makeTempDir: () => Promise<str
       }
     },
 
-    async apply({ session }, { sites, unsupported }, policy, report) {
+    async apply({ session }, { sites, unsupported }, policy, report, isCancelled?) {
       const result: ChromeImportScopeResult = {
         scope: 'localStorage',
         unit: 'records',
@@ -185,6 +186,13 @@ export function createChromeSiteDataMerge(deps: { makeTempDir: () => Promise<str
       let retainBackup = false
       const progressFor = (stage: ChromeImportStoragePhase) => (done: number, total: number) =>
         report?.({ stage, done, total })
+      // 用户取消（2026-12-28）：核对/写入两轮回调顶检查——命中抛 cancelled，既有
+      // catch 对 touched 精确还原后按原错误码上浮（rolledBack 由 catch 补记）
+      const abortIfCancelled = (): void => {
+        if (isCancelled?.()) {
+          throw new ImportEngineError('cancelled', t('chromeImport.result.reasonCancelled'))
+        }
+      }
       const checkingStart = performance.now()
       try {
         session.flushStorageData()
@@ -192,6 +200,7 @@ export function createChromeSiteDataMerge(deps: { makeTempDir: () => Promise<str
           session,
           sites,
           async (origin, records, area) => {
+            abortIfCancelled()
             const actual = await area.read(records.map(({ key }) => key))
             const writes: PreparedRecord[] = []
             for (const record of records) {
@@ -237,6 +246,7 @@ export function createChromeSiteDataMerge(deps: { makeTempDir: () => Promise<str
           session,
           pending,
           async (origin, writes, area) => {
+            abortIfCancelled()
             touched.set(
               origin,
               writes.map(({ key, previous }) => [key, previous])
@@ -274,7 +284,16 @@ export function createChromeSiteDataMerge(deps: { makeTempDir: () => Promise<str
             throw new ImportEngineError('rollback-failed', t('chromeImport.result.reasonRollback'))
           }
         }
-        if (error instanceof ImportEngineError) throw error
+        if (error instanceof ImportEngineError) {
+          // 取消（2026-12-28）：还原是否执行如实补记（核对段取消尚未写入 → 不标还原，
+          // 写入段取消 → touched 已精确还原 → rolledBack true 供结果框措辞分流）
+          if (error.reason === 'cancelled') {
+            throw touched.size > 0
+              ? new ImportEngineError('cancelled', error.message, false, true)
+              : error
+          }
+          throw error
+        }
         throw new ImportEngineError('io-error', t('chromeImport.result.reasonLocalStorageIo'))
       } finally {
         if (backupDir && !retainBackup) await removeTemp(backupDir)
