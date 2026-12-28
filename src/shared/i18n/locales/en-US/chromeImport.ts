@@ -10,13 +10,14 @@ export const chromeImport: Dictionary['chromeImport'] = {
     title: 'Import Chrome Data',
     detecting: 'Detecting Google Chrome…',
     notDetected: 'Google Chrome not found',
-    profileLabel: 'Chrome Profile',
     scopeHistory: 'Browsing history (address bar suggestions)',
     scopeLocalStorage: 'localStorage (site data)',
     scopeCookies: 'Cookies (login state)',
     scopeIndexedDB: 'IndexedDB (site storage snapshots)',
     importBtn: 'Import',
+    checkingBtn: 'Checking…',
     importing: 'Importing…',
+    cancellingBtn: 'Cancelling…',
     cancelBtn: 'Cancel',
     allowChromeFolder: 'Select the Chrome user data folder (Chrome inside the Google folder).',
     allowChromeFolderButton: 'Allow This Folder',
@@ -24,12 +25,18 @@ export const chromeImport: Dictionary['chromeImport'] = {
       'Could not open Chrome import. Check that the app can read the Chrome user data folder and try again.'
   },
   progress: {
+    checkingSnapshot: 'Reading Chrome snapshot…',
+    checkingHistory: 'Checking browsing history…',
+    checkingLocalStorage: 'Checking localStorage…',
+    checkingCookies: 'Checking cookies…',
+    checkingIndexedDb: 'Checking IndexedDB…',
     checkingStorage: 'Checking sites {done}/{total}',
     writingStorage: 'Writing sites {done}/{total}',
     rollingBackStorage: 'Restoring sites {done}/{total}',
     writingCookies: 'Importing cookies',
     writingIndexedDb: 'Importing IndexedDB',
-    restoringSession: 'Restoring session'
+    restoringSession: 'Restoring session',
+    cancelling: 'Cancelling the import and rolling back written data…'
   },
   conflict: {
     title: 'Import conflicts detected',
@@ -41,6 +48,9 @@ export const chromeImport: Dictionary['chromeImport'] = {
     confirmBtn: 'Import'
   },
   result: {
+    cancelledTitle: 'Import cancelled',
+    cancelledScope: '{scope} cancelled: written data has been rolled back',
+    cancelledPartial: '{scope} cancelled: {added} imported, the rest not written',
     sessionRestoreFailed: 'The session view could not be restored. Import results follow.',
     historyDone: 'History imported: {added} added, {merged}, {skipped} skipped merged',
     localStorageDone:
@@ -66,6 +76,7 @@ export const chromeImport: Dictionary['chromeImport'] = {
     reasonIo: 'file system error',
     reasonLocalStorageIo: 'browser storage read or write failed',
     reasonRollback: 'failure rollback did not succeed',
+    reasonCancelled: 'cancelled by user',
     reasonUnsupported: 'unsupported data format'
   },
   errors: {

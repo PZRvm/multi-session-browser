@@ -916,7 +916,9 @@ body.col-resizing {
   white-space: nowrap;
 }
 /* ---------- 模态 sheet（2026-12-10 macOS 系统 sheet 形态：提示式 260，
-   表单式 400·480，无动画直接出现和消失，父窗口不变暗） ---------- */
+   表单式 400·480；2026-12-28 重设计：导入两 kind 加宽 340、图标标题居中、
+   进度块文字行 + 4px 条（核对段不定格扫掠 / 导入段定格 / 取消段中性）。
+   无 sheet 出现动画，父窗口不变暗；导入 sheet 拖拽热区已随同日退役裁决移除） ---------- */
 
 body[data-role='workspace-picker'] {
   overflow: hidden;
@@ -940,9 +942,27 @@ body[data-os='mac'] .picker-body {
   background: var(--sheet-material);
 }
 
-/* 冲突裁决页：说明区（图标/标题/基础句/摘要）可长可短——文案行数随语言伸缩，
-   窗口有富余时它吃掉余量，内容超出高度公式的估算时自己收缩滚动；选择与按钮
-   固定在窗口内，任何语言都不会被挤出窗口 */
+/* 导入两 kind 本体（2026-12-28 重设计，340 宽）：内距上 22（SHEET_IMPORT_PAD_TOP）。
+   高度自适应（2026-12-28 二轮，用户裁决「去掉滚动条自适应高度」）：height:auto +
+   min-height:100vh——内容天然撑开本体，渲染层实测本体高度经 resize 通道回设窗口
+   （建窗公式只定首帧）；视口富余时仍由冲突页头部吸收（按钮钉底不变） */
+.picker-body--import {
+  height: auto;
+  min-height: 100vh;
+  padding: 22px 20px 16px;
+}
+
+/* 头部子项禁收缩（flex-shrink:0）：高度收敛前的瞬态帧内图标/标题/摘要保持固有
+   尺寸，不出现图标压扁盖字、标题行盒压缩破版（2026-12-28 真机事故：窗口矮于内容
+   时 flex 子项随头区一起压扁）。导入 sheet 拖拽热区已退役（2026-12-28 用户裁决，
+   不再可拖动） */
+.picker-body--import .picker-head > * {
+  flex-shrink: 0;
+}
+
+/* 冲突裁决页：说明区（图标/标题/基础句/摘要）可长可短——窗口高度随渲染层实测
+   自适应（resize 通道），头部不再滚动（滚动条已随用户裁决移除，瞬态帧内超出部分
+   裁剪一帧即被自适应拉正）；视口富余时头部吃掉余量，选择与按钮钉在窗口底部 */
 .picker-body--conflict {
   overflow: hidden;
 }
@@ -950,9 +970,7 @@ body[data-os='mac'] .picker-body {
 .picker-body--conflict > .picker-head {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--label-3) transparent;
+  overflow: hidden;
 }
 
 .picker-body--conflict > .picker-form {
@@ -972,6 +990,55 @@ body[data-os='mac'] .picker-body {
   margin: 0 0 16px;
 }
 
+/* —— 导入两 kind 头部（2026-12-28 重设计，居中排版）：图标区 = 图标 64 本体
+   （SHEET_IMPORT_ICON_AREA）；冲突态警示角标绝对定位悬于右下角外缘 —— */
+.picker-head-ico {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.picker-head-ico .sheet-icon {
+  margin: 0;
+  position: relative;
+}
+
+.picker-head-badge {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe23a 0%, #ffae12 100%);
+  box-shadow:
+    0 0 0 2px var(--sheet),
+    0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+
+body[data-os='mac'] .picker-head-badge {
+  box-shadow:
+    0 0 0 2px var(--sheet-material),
+    0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+
+.picker-head-badge svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -52%);
+  fill: none;
+  stroke: #6b4200;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .picker-title {
   margin: 0;
   font-size: 13px;
@@ -980,6 +1047,23 @@ body[data-os='mac'] .picker-body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 导入两 kind 标题（2026-12-28 重设计）：居中、行高 17（SHEET_IMPORT_TITLE_LINE），
+   整头居中排版（icon 区居中 + 文本居中）；flex 尺寸不在此定——冲突页头部沿用
+   .picker-body--conflict > .picker-head 的富余吸收规则（子项一律禁收缩） */
+.picker-body--import .picker-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+
+.picker-body--import .picker-title {
+  margin: 10px 0 0;
+  line-height: 17px;
+  text-align: center;
+  max-width: 100%;
 }
 
 /* 提示式说明：13/400 次级色，行高 16.5（取整 17 参与高度公式） */
@@ -991,10 +1075,30 @@ body[data-os='mac'] .picker-body {
   overflow-wrap: anywhere;
 }
 
-.picker-conflict-lines {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
+/* 导入两 kind 说明（2026-12-28 重设计）：标题下 6（SHEET_IMPORT_DESC_GAP）、居中 */
+.picker-body--import .picker-conflict-desc {
+  margin: 6px 0 0;
+  text-align: center;
+  max-width: 284px;
+}
+
+/* 冲突摘要面块（2026-12-28 重设计：裸文字行收进微明度面块——12px 行高 16
+   （SHEET_CONFLICT_LINE）、内距 9、行距 4、上距 10，与高度公式同源配对） */
+.picker-conflicts {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.picker-conflicts .picker-conflict-line {
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .picker-conflict-line {
@@ -1010,6 +1114,32 @@ body[data-os='mac'] .picker-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* 导入两 kind 表单（2026-12-28 重设计）：头部下 14（SHEET_IMPORT_FORM_GAP），内部
+   分段间距（勾选列 10 / 进度块 12 / 按钮行 14）各自成组，不用统一 gap */
+.picker-body--import .picker-form {
+  margin-top: 14px;
+  gap: 0;
+  flex: none;
+}
+
+.picker-body--import .picker-check-row {
+  margin-top: 10px;
+  gap: 7px;
+}
+
+.picker-body--import .picker-progress {
+  margin-top: 12px;
+}
+
+.picker-body--import .picker-foot {
+  margin-top: 14px;
+}
+
+/* 冲突页：摘要面块 → 单选列距 10（SHEET_IMPORT_OPTS_GAP，与高度公式同源） */
+.picker-body--conflict.picker-body--import > .picker-form {
+  margin-top: 10px;
 }
 
 /* 代理表单的纵向尺寸与 SHEET_FORM_* 对账。 */
@@ -1046,6 +1176,18 @@ body[data-os='mac'] .picker-body {
   padding-inline: 10px;
 }
 
+/* 导入两 kind 控件（2026-12-28 重设计）：profile 弹出式按钮 26 高（SHEET_IMPORT_CONTROL_HEIGHT） */
+.picker-body--import .picker-input {
+  height: 26px;
+  border-radius: 7px;
+}
+
+/* 导入勾选/单选行：行高 20（SHEET_IMPORT_CHECK_HEIGHT）、13px 标签；长标签折行自然长高 */
+.picker-body--import .picker-check {
+  min-height: 20px;
+  line-height: 20px;
+}
+
 /* 控件统一 24 高：文本框/弹出式按钮（--sheet-field 底，0.5px 描边，聚焦 3px 强调色环） */
 .picker-input {
   flex: none;
@@ -1069,14 +1211,6 @@ body[data-os='mac'] .picker-body {
   box-shadow:
     0 0 0 0.5px var(--accent),
     0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-
-.picker-label {
-  display: block;
-  height: 14px;
-  line-height: 14px;
-  font-size: 11px;
-  color: var(--label-2);
 }
 
 /* 弹出式按钮（原生 <select>，展开后是系统菜单，闭合态自绘箭头） */
@@ -1135,18 +1269,91 @@ select.picker-input {
   color: var(--label-2);
 }
 
-/* 导入进度行：两导入形态常驻占位（行高入建窗高度公式 SHEET_IMPORT_STATUS_HEIGHT），
-   加载态才有文字。独占一行——提示式 sheet 收窄到 260 后，与两枚胶囊同行只剩 18px，
-   文字被折成竖排撑高按钮行、把头部挤成一条（2026-12-18）。单行不换行，放不下才裁切 */
-.picker-import-status {
+/* 导入进度块（2026-12-28 重设计，取代原 .picker-import-status 文字行）：busy 相位
+   才渲染（待机不占高度——高度由渲染层实测经 workspacePickerResize 自适应，建窗公式
+   不含此块）；总高 25 = 文字行 15 + 距 6 + 条 4。核对段 = 不定格扫掠（无天然条数
+   进度）、导入段 = 定格百分比（150ms 宽度过渡 + tabular-nums）、取消段 = 中性灰
+   扫掠（仍在回滚、不再前进） */
+.picker-progress {
   flex: none;
-  min-height: 15px;
+  height: 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.picker-progress-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  height: 15px;
+}
+
+.picker-progress-label {
   font-size: 11px;
   line-height: 15px;
   color: var(--label-2);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.picker-progress-pct {
+  flex: none;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.picker-progress-track {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--field);
+  overflow: hidden;
+}
+
+.picker-progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.15s ease;
+}
+
+.picker-progress-fill.sweep {
+  width: 40%;
+  animation: picker-progress-sweep 1.2s cubic-bezier(0.4, 0, 0.4, 1) infinite;
+}
+
+.picker-progress-fill.sweep-neutral {
+  background: color-mix(in srgb, var(--label) 55%, transparent);
+}
+
+@keyframes picker-progress-sweep {
+  from {
+    transform: translateX(-105%);
+  }
+  to {
+    transform: translateX(262%);
+  }
+}
+
+/* 减少动态效果：不定格扫掠退化为静置半透条（沿用标签页转轮的系统偏好口径） */
+@media (prefers-reduced-motion: reduce) {
+  .picker-progress-fill.sweep {
+    animation: none;
+    width: 100%;
+    opacity: 0.3;
+    transition: none;
+  }
 }
 
 /* 按钮行：胶囊 24 高（附件下 16）、提示式居中 / 表单式右下；间距 8 */
@@ -1156,6 +1363,12 @@ select.picker-input {
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+/* 导入两 kind 双胶囊等宽（用户反馈 2026-12-28：取消与导入同宽；系统提示式口径
+   110×24 双钮） */
+.picker-body--import .picker-btn {
+  min-width: 110px;
 }
 
 .picker-btn {
@@ -3065,7 +3278,9 @@ body[data-role='capture-feedback'] {
 
 /* ============================================================
    会话内分栏（SplitView，2026-12-11 分栏专项 B3）
-   按布局树递归：.pane-grid 容器接管原 .canvas-panel 的外边距 0 8px 8px；
+   按布局树递归：.pane-grid 容器接管原 .canvas-panel 的外边距 0 8px（2026-12-28
+   修复：底边距 8px 退役——分界线/窗格须直达窗口最底边，用户裁决「分割线需要
+   到底部最底下」，底角圆弧由原生裁切自随矩形下移不受影响）；
    .split-node 分叉按 --ratio 折算第一子树占比（分界线 8px 两侧各让 4px）；
    .resizer 分界线（B4 起指针捕获拖动：.dragging 拖动态高亮，本地 --ratio 瞬时态
    由组件 ref 直写）；
@@ -3080,7 +3295,9 @@ body[data-role='capture-feedback'] {
   min-width: 0;
   min-height: 0;
   display: flex;
-  margin: 0 8px 8px;
+  /* 底边距 8px 已退役（2026-12-28 用户裁决）：分界线与窗格直达窗口最底边，
+     不再保留原悬浮卡片的底部留白；左右 8px 与单窗格路径一致 */
+  margin: 0 8px 0;
 }
 
 /* 分叉节点：horizontal = 左右、vertical = 上下（与 shared/splitLayout 语义一致） */
@@ -3945,8 +4162,8 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
 }
 
 /* 更新入口：标签条右端 28px 圆钮（--ctrl 底、--label-2 图标；有更新时强调色圆点
-   角标由 UpdateEntry 的 fill 层承担；下载进度自下而上 --ctrl-active 填充）。
-   沿用标签条 WCO 避让，不进入 tablist */
+   角标由 UpdateEntry 的 fill 层承担；下载进度自下而上 --ctrl-active 填充；检查中
+   钮内换 macOS 步进转轮，入口恒显不消失）。沿用标签条 WCO 避让，不进入 tablist */
 .update-entry {
   flex: 0 0 auto;
   margin-left: auto;
@@ -4004,6 +4221,12 @@ body[data-role='extensions-panel'] .chrome-ext-panel {
 }
 .update-button:has(.update-progress-fill) {
   opacity: 1;
+}
+/* 检查中步进转轮（复用全局 .spin 与 icons.tsx Spinner）：尺寸对齐钮内 1em 线形图标，
+   颜色随 currentColor 取 --label-2；reduced-motion 由 .spin 媒体查询降级为静帧 */
+.update-button-spinner {
+  width: 14px;
+  height: 14px;
 }
 .update-settings-button {
   min-width: 100px;

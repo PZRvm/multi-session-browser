@@ -125,12 +125,29 @@ export function renderChangelogPage({ locale, changelogItems }) {
   </section>`
 }
 
+/* 页头大标题篇数占位符 {n}：随 guides 数组长度动态解析，新增专题不再手改文案 */
+const EN_COUNT_WORDS = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen']
+const ZH_COUNT_DIGITS = '一二三四五六七八九'
+
+function countWord(locale, n) {
+  if (locale === 'en') {
+    return EN_COUNT_WORDS[n - 10] ?? String(n)
+  }
+  if (n < 10) return ZH_COUNT_DIGITS[n - 1]
+  if (n === 10) return '十'
+  const tens = Math.floor(n / 10)
+  const ones = n % 10
+  const tensPart = tens === 1 ? '十' : `${ZH_COUNT_DIGITS[tens - 1]}十`
+  return ones ? `${tensPart}${ZH_COUNT_DIGITS[ones - 1]}` : tensPart
+}
+
 export function renderGuidesIndexPage({ locale, guides }) {
   const copy = SITE_COPY[locale]
   const v2 = HOME_V2[locale]
   const g = copy.guidesPage
   const head = v2.guidesPageHead
   const firstGuide = guides[0]
+  const t1a = head.t1a.replace('{n}', countWord(locale, guides.length))
 
   const rowsHtml = guides
     .map(
@@ -140,7 +157,7 @@ export function renderGuidesIndexPage({ locale, guides }) {
           <h2>${esc(item.title)}</h2>
           <p>${esc(item.metaDescription)}</p>
         </div>
-        <span class="cap-src" aria-hidden="true"><span class="mono">/${esc(item.slug)}/</span>${EXT_ICON}</span>
+        <span class="cap-row-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
       </a>`
     )
     .join('\n      ')
@@ -148,7 +165,7 @@ export function renderGuidesIndexPage({ locale, guides }) {
   return `
   <section class="sec sec-page" aria-labelledby="guides-page-title">
     <div class="wrap">
-      ${pageHead('guides-page-title', esc(head.eyebrow), twoLine(head.t1a, head.t1b), esc(head.lead))}
+      ${pageHead('guides-page-title', esc(head.eyebrow), twoLine(t1a, head.t1b), esc(head.lead))}
       <div class="cap-list cap-list-page">
         ${rowsHtml}
       </div>

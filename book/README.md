@@ -37,6 +37,7 @@ description: Master index of the book — the map of every document. Regenerate 
 | `guidelines/` | Development rules every contributor (including AI) must follow |
 | `notes/` | Running records: learn / summary / task / issue |
 | `notes/issue/` | Potential problems — recorded, never auto-fixed (status: open|resolved) |
+| `notes/learn/` | Experience and lessons; read before coding |
 | `notes/learn/2026-09/` | Archived under notes/learn/, grouped by month |
 | `notes/learn/2026-10/` | Archived under notes/learn/, grouped by month |
 | `notes/learn/2026-11/` | Archived under notes/learn/, grouped by month |
@@ -214,6 +215,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.2.1.md](changelogs/2026-12/release-notes-v1.2.1.md) — 1.2.1 版本的用户可见变化：拖拽虚影破版修复、降级数据保护与分栏样式调整
 - [release-notes-v1.3.0.md](changelogs/2026-12/release-notes-v1.3.0.md) — Multi Session Browser 1.3.0 shows release notes in the language selected in the app
 - [release-notes-v1.3.1.md](changelogs/2026-12/release-notes-v1.3.1.md) — Multi Session Browser 1.3.1 refines split-pane focus and makes the find bar float like Chrome
+- [release-notes-v1.3.10.md](changelogs/2026-12/release-notes-v1.3.10.md) — Multi Session Browser 1.3.10 redesigns the Chrome import dialog with progress and cancel, extends the split divider to the bottom edge, and fixes the update button
 - [release-notes-v1.3.2.md](changelogs/2026-12/release-notes-v1.3.2.md) — Multi Session Browser 1.3.2 adds "don't ask again" confirmations, streamlines factory reset, and restores reload/stop controls
 - [release-notes-v1.3.3.md](changelogs/2026-12/release-notes-v1.3.3.md) — Multi Session Browser 1.3.3 fixes docked DevTools resize dragging on all four dock sides
 - [release-notes-v1.3.4.md](changelogs/2026-12/release-notes-v1.3.4.md) — Multi Session Browser 1.3.4 moves the reload button to the left of the address bar
@@ -227,6 +229,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-CN/release-notes-v1.3.0.md) — 1.3.0 版更新窗口按应用语言显示更新日志
 - [release-notes-v1.3.1.md](changelogs/2026-12/zh-CN/release-notes-v1.3.1.md) — 1.3.1 版优化分栏焦点辨识，查找条改为 Chrome 式悬浮
+- [release-notes-v1.3.10.md](changelogs/2026-12/zh-CN/release-notes-v1.3.10.md) — 1.3.10 重设计 Chrome 导入弹窗并支持进度与取消，分屏分界线延伸到底边，修复更新按钮
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-CN/release-notes-v1.3.2.md) — 1.3.2 版确认框支持「下次不再提示」，恢复出厂入口精简，主窗找回刷新与停止按钮
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-CN/release-notes-v1.3.3.md) — 1.3.3 修复侧边与底部停靠开发者工具无法拖动调宽高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-CN/release-notes-v1.3.4.md) — 1.3.4 将刷新按钮移到地址栏左侧，两窗工具栏同位
@@ -240,6 +243,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 - [release-notes-v1.3.0.md](changelogs/2026-12/zh-TW/release-notes-v1.3.0.md) — 1.3.0 版更新視窗依應用程式語言顯示更新日誌
 - [release-notes-v1.3.1.md](changelogs/2026-12/zh-TW/release-notes-v1.3.1.md) — 1.3.1 版優化分欄焦點辨識，尋找列改為 Chrome 式浮動
+- [release-notes-v1.3.10.md](changelogs/2026-12/zh-TW/release-notes-v1.3.10.md) — 1.3.10 重新設計 Chrome 匯入彈出視窗並支援進度與取消，分屏分界線延伸到底邊，修復更新按鈕
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-TW/release-notes-v1.3.2.md) — 1.3.2 版確認框支援「下次不再提示」，恢復出廠入口精簡，主窗找回重新載入與停止按鈕
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-TW/release-notes-v1.3.3.md) — 1.3.3 修復側邊與底部停靠開發者工具無法拖動調寬高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-TW/release-notes-v1.3.4.md) — 1.3.4 將重新整理按鈕移到網址列左側，兩窗工具列同位
@@ -352,7 +356,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (11)**
+**Open (12)**
 
 - [20261110130000-Electron42与React修复版定向审阅.md](notes/issue/2026-11/20261110130000-Electron42与React修复版定向审阅.md) — 对Electron升级、受限preload和独立React修复版做定向审阅快照，保留原录屏解码与全阶段未准入状态
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
@@ -365,6 +369,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-16-更新准备回归r1打包破损.md](notes/issue/2026-12/2026-12-16-更新准备回归r1打包破损.md) — 发布前更新准备回归 r1.mjs 的 esbuild 打包已破损——electron mock 缺 View 导出，roundedBottomContainer 引入时即断，v1.3.3 是带着它发的
 - [2026-12-22-macOS单栏放大偶闪一帧.md](notes/issue/2026-12/2026-12-22-macOS单栏放大偶闪一帧.md) — 单栏窗口直接放大后首张大尺寸窗帧偶尔仍为白底，下一帧可见网页
 - [2026-12-22-macOS原生放大缺少CI回归.md](notes/issue/2026-12/2026-12-22-macOS原生放大缺少CI回归.md) — 现有 macOS 原生桥冒烟未调用放大登记入口，原生 Zoom 仍依赖本机窗口验收
+- [2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md](notes/issue/2026-12/2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md) — 大体量运行中的 Chrome 源会让 dry-run 超过加载态 sheet 的 120s 兜底，执行段失去进度反馈载体
 
 **Resolved (172)**
 
@@ -541,6 +546,10 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-官网改版分级补记与上线遗留.md](notes/issue/2026-12/2026-12-19-官网改版分级补记与上线遗留.md) — 官网分区字格改版按 M 级标准衡量，却按用户指示直接修改，没有 Step 0 和六阶段记录；分享预览图与 demo 忽略两项遗留已另有处置
 - [2026-12-19-官网版本同步遗留.md](notes/issue/2026-12/2026-12-19-官网版本同步遗留.md) — 官网同步 1.3.7 时发现的三处遗留：日志页不渲染行内代码、专题发布日期跟着发版日期走、版本号靠手工同步
 
+### notes/learn/
+
+- [2026-12-28-无框sheet拖动与拖动期改窗属性.md](notes/learn/2026-12-28-无框sheet拖动与拖动期改窗属性.md) — 无框 vibrancy sheet 加 app-region 拖动可做，但拖动期改窗口属性（setVibrancy/setBackgroundColor）会打断 macOS 原生拖拽会话——实测拖不动，拖动卡顿无两全解，最终整体退役
+
 ### notes/learn/2026-09/
 
 - [20260912181214-会话网页截图.md](notes/learn/2026-09/20260912181214-会话网页截图.md) — "会话网页整页截图保存 功能调研报告"
@@ -664,6 +673,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-生成式拼页要核对脚本清单.md](notes/learn/2026-12/2026-12-19-生成式拼页要核对脚本清单.md) — 用脚本拼多页 HTML 时，无 JS 页面照样「看起来正常」，要 diff 每页的脚本/样式清单，不能只靠截图自查
 - [2026-12-21-演示站与官网截图同源Wren.md](notes/learn/2026-12/2026-12-21-演示站与官网截图同源Wren.md) — readme-demo 演示站改读官网 wren 资产渲染专业页面，录 GIF 与官网静态截图同源；录制三坑：焦点、探针逐帧底色、Pillow 转 webp。
 - [2026-12-22-Electron顶栏拖拽覆盖按钮.md](notes/learn/2026-12/2026-12-22-Electron顶栏拖拽覆盖按钮.md) — Electron 合成窗口拖拽区域时按布局顺序处理 drag 与 no-drag，绝对定位按钮的 z-index 无法代替正确顺序
+- [2026-12-28-flex子项收缩击穿滚动兜底.md](notes/learn/2026-12/2026-12-28-flex子项收缩击穿滚动兜底.md) — flex 子项默认可收缩会抢在 overflow 滚动兜底之前把内容压扁，导致滚动兜底永不触发
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
@@ -919,6 +929,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-网页优先处理查找快捷键.md](plans/2026-12-19-网页优先处理查找快捷键.md) — 让聚焦的网页优先处理查找快捷键，并通过 Electron 原生菜单为普通网页保留浏览器查找
 - [2026-12-22-macOS放大网页留白.md](plans/2026-12-22-macOS放大网页留白.md) — 让 macOS 浏览窗口的原生 Zoom 直接切换尺寸，消除动画期间网页右侧和底部的留白
 - [2026-12-22-更新下载按钮点击修复.md](plans/2026-12-22-更新下载按钮点击修复.md) — 恢复主窗和独立窗右上角更新入口的鼠标点击，验证单窗格和分栏的标题栏命中
+- [2026-12-28-导入弹窗重设计与进度取消.md](plans/2026-12-28-导入弹窗重设计与进度取消.md) — 导入两 kind 弹窗重排（340 宽/图标居中/进度条）+ 核对与导入两阶段进度上报与取消回滚的开发计划
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -984,4 +995,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 839 documents -->
+<!-- 846 documents -->

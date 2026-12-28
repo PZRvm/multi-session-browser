@@ -145,7 +145,23 @@ function guideToMarkdown(locale, guide) {
     '',
     guide.heroSummary,
     '',
-    ...guide.sections.flatMap((s) => [`## ${s.heading}`, '', ...s.paragraphs.flatMap((p) => [p, ''])]),
+    ...guide.sections.flatMap((s) => [
+      `## ${s.heading}`,
+      '',
+      ...s.paragraphs.flatMap((p) => [p, '']),
+      // 与 guide-page.mjs 的 sec.table / sec.links 对应：Markdown 镜像输出原生表格与站内锚点链接
+      ...(s.table
+        ? [
+            `| ${s.table.headers.join(' | ')} |`,
+            `| ${s.table.headers.map(() => ':---').join(' | ')} |`,
+            ...s.table.rows.map((row) => `| ${row.join(' | ')} |`),
+            ''
+          ]
+        : []),
+      ...(s.links
+        ? [...s.links.map((l) => `- [${l.label}](${canonicalUrl(locale, l.slug)})`), '']
+        : [])
+    ]),
     `## Step-by-Step Workflow`,
     '',
     ...guide.steps.map((s, i) => `${i + 1}. ${s}`),

@@ -27,6 +27,7 @@ import { is } from '@electron-toolkit/utils'
 import {
   DIALOG_CHANNELS,
   UPDATE_DETAILS_WIDTH,
+  CHROME_IMPORT_SHEET_WIDTH,
   PICKER_WINDOW_WIDTH,
   SHEET_FORM_WIDTH,
   WORKSPACE_PICKER_WINDOW_ROLE,
@@ -148,6 +149,22 @@ export function holdChromeImportPicker(
   }
 }
 
+/**
+ * dry-run 核对段与取消置位的进度转发（2026-12-28 重设计）：按会话匹配 managed
+ * sheet 直推，不接管窗口所有权（接管仍走 holdChromeImportPicker——dry-run 期间
+ * 兜底定时器未清，窗口随时可被 renderer 关闭切入冲突裁决）。会话不匹配或窗口已
+ * 销毁时静默丢弃（进度是尽力而为的展示面，非事实面）。
+ */
+export function reportChromeImportProgress(
+  sessionId: string,
+  progress: ChromeImportProgress
+): void {
+  const current = managedImport
+  if (current && current.sessionId === sessionId && !current.sheet.isDestroyed()) {
+    current.sheet.webContents.send(CHROME_IMPORT_PROGRESS_CHANNEL, progress)
+  }
+}
+
 /** 守卫失败统一抛出的业务错误（dialogs.ts 同款文案键） */
 function invalidParams(): Error {
   return new Error(t('errors.invalidSessionParams'))
@@ -262,6 +279,7 @@ async function buildContext(
         requestId,
         kind: request.kind,
         sessionName: session.name,
+        importSessionId: session.id,
         chromeDetected: selection.detected,
         chromeProfiles: selection.profiles,
         // 可选内容类型集：主进程引擎就绪度单源（2026-10-28 四类型；sheet 据此渲染
@@ -284,6 +302,7 @@ async function buildContext(
       requestId,
       kind: request.kind,
       sessionName: session.name,
+      importSessionId: session.id,
       chromeConflictScopes: conflictScopes,
       options: [],
       showMoveOut: false
@@ -600,6 +619,33 @@ export function registerWorkspacePickerIpc(deps: {
     return { ok: true }
   })
 
+  // resize（2026-12-28 重设计二轮）：导入 sheet 高度自适应——渲染层按页面真实内容
+  // 高（.picker-body 实测，height:auto + min-height:100vh 布局）回报目标内容高度，
+  // 主进程照设；估算公式只定首帧，建窗后由本通道收敛到真实排版（估行与真实字体
+  // 折行的偏差、sheet 附加扣减的时序差，一并消除）。重复/等值调用幂等（等值不重设），
+  // 只认发起方对应的在途 sheet；高度越界（防御面）直接忽略
+  ipcMain.handle(DIALOG_CHANNELS.workspacePickerResize, (event, payload: unknown): { ok: true } => {
+    const sheet =
+      pending && !pending.sheet?.isDestroyed() && event.sender === pending.sheet?.webContents
+        ? pending.sheet
+        : managedImport &&
+            !managedImport.sheet.isDestroyed() &&
+            event.sender === managedImport.sheet.webContents
+          ? managedImport.sheet
+          : null
+    if (!sheet) return { ok: true }
+    const height =
+      typeof payload === 'object' &&
+      payload !== null &&
+      typeof (payload as { height?: unknown }).height === 'number'
+        ? (payload as { height: number }).height
+        : NaN
+    if (!Number.isInteger(height) || height < 150 || height > 800) return { ok: true }
+    const [width, current] = sheet.getContentSize()
+    if (current !== height) sheet.setContentSize(width, height)
+    return { ok: true }
+  })
+
   console.log(
     `[dialog] 工作区选择模态框已注册（${Object.keys(DIALOG_CHANNELS).length - 1} 条 picker 通道）`
   )
@@ -645,7 +691,9 @@ function openSheet(
       ? UPDATE_DETAILS_WIDTH
       : context.kind === 'session-proxy'
         ? SHEET_FORM_WIDTH
-        : PICKER_WINDOW_WIDTH
+        : context.kind === 'chrome-import-select' || context.kind === 'chrome-import-conflict'
+          ? CHROME_IMPORT_SHEET_WIDTH
+          : PICKER_WINDOW_WIDTH
   const sheet = new BrowserWindow({
     width,
     // darwin 创建期补偿（实测 sheet 附加扣减 28px，见 ready-to-show 复核注释）——
@@ -694,6 +742,11 @@ function openSheet(
   // darwin 透明材质底（原生 vibrancy + --sheet-material 染色）：跳过外观循环的整窗
   // setBackgroundColor（拖拽虚影/气泡先例）
   if (process.platform === 'darwin') preserveWindowTransparency(sheet)
+
+  // 导入 sheet 拖动已整体退役（2026-12-28 用户裁决）：sheet 不再可拖拽移动，
+  // 无拖拽热区、无拖动期 vibrancy 降级（该降级中途改窗口属性会打断 macOS 原生
+  // 拖拽会话，实测拖不动）。位置与行为回归普通模态 sheet——居中随父窗
+
   if (pending) pending.sheet = sheet
 
   // 防误刷新守卫（主窗/独立窗/设置窗同规则共用）

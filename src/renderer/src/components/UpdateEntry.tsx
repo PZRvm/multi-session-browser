@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Glyph, ICON_PATHS } from './icons'
+import { Glyph, ICON_PATHS, Spinner } from './icons'
 import { TOOLTIP_FONT_STACK, TOOLTIP_METRICS } from '../../../shared/toolbarTooltip'
 import { useUpdatesStore } from '../stores/updates'
 import { useT } from '../i18n'
@@ -9,6 +9,7 @@ function HeaderUpdateButton({
   label,
   tooltip,
   busy,
+  checking,
   downloaded,
   progress,
   onClick
@@ -16,6 +17,7 @@ function HeaderUpdateButton({
   label: string
   tooltip: string
   busy: boolean
+  checking: boolean
   downloaded: boolean
   progress: number | null
   onClick: () => void
@@ -82,7 +84,9 @@ function HeaderUpdateButton({
             style={{ transform: `scaleY(${progress / 100})` }}
           />
         )}
-        {downloaded ? (
+        {checking ? (
+          <Spinner className="update-button-spinner" />
+        ) : downloaded ? (
           <Glyph paths={ICON_PATHS.reload} strokeWidth={1.9} />
         ) : (
           <Glyph paths={ICON_PATHS.download} strokeWidth={1.9} />
@@ -115,7 +119,11 @@ export function UpdateEntry({ about = false }: { about?: boolean }): React.JSX.E
   const t = useT()
   if (!state || !(about ? state.policy.showSettingsEntry : state.policy.showHeaderEntry))
     return null
-  if (!about && !state.candidateVersion && !state.downloadedVersion) return null
+  // 检查中恒显仅限手动检查（右上角下载钮重检 / 菜单「检查更新」，checkOrigin=manual）：
+  // 重新检查会先清掉候选版本，按旧条件入口会整颗消失再弹出（2026-12-22 用户反馈）；
+  // 启动时的自动后台检查没有下载动作可展示，不闪现按钮（同日用户裁决）
+  const manualChecking = state.status === 'checking' && state.checkOrigin === 'manual'
+  if (!about && !state.candidateVersion && !state.downloadedVersion && !manualChecking) return null
   const busy = ['checking', 'downloading', 'preparing', 'installing'].includes(state.status)
   const percent = state.progress?.percent
   const progress =
@@ -144,6 +152,7 @@ export function UpdateEntry({ about = false }: { about?: boolean }): React.JSX.E
         label={label}
         tooltip={state.error ? t(`updates.errors.${state.error}`) : label}
         busy={busy}
+        checking={manualChecking}
         downloaded={!!state.downloadedVersion}
         progress={progress}
         onClick={onClick}

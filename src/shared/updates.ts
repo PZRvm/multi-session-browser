@@ -28,6 +28,8 @@ export interface UpdateSnapshot {
   currentVersion: string
   policy: UpdatePolicy
   status: UpdateStatus
+  /** 本次检查的发起方：manual = 用户动作（右上角钮/菜单/关于页），auto = 启动后台检查 */
+  checkOrigin: 'auto' | 'manual'
   releaseNotes: string
   releaseDate: string | null
   candidateVersion: string | null

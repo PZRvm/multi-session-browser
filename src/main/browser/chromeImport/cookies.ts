@@ -243,7 +243,13 @@ export function createCookieImportEngine(deps: {
       }
     },
 
-    async apply(context, artifacts, policy): Promise<ChromeImportScopeResult> {
+    async apply(
+      context,
+      artifacts,
+      policy,
+      _report?,
+      isCancelled?
+    ): Promise<ChromeImportScopeResult> {
       const session = context.session
       if (artifacts.records.length === 0) {
         return {
@@ -306,6 +312,42 @@ export function createCookieImportEngine(deps: {
       let failedAdds = 0
       let failedConflicts = 0
       for (const write of plannedWrites) {
+        // 用户取消（2026-12-28，立即中断并回滚）：停止后续写入，已写组按 apply 前快照
+        // 精确还原；还原结果如实回报（false = rollback-failed 语义走既有独立上浮）
+        if (isCancelled?.()) {
+          const rolledBack = await rollbackWrites(
+            session,
+            groups,
+            writtenGroups,
+            snapshotByIdentity
+          )
+          return rolledBack
+            ? {
+                scope: 'cookies',
+                unit: 'records',
+                status: 'failed',
+                added: 0,
+                merged: 0,
+                conflictsResolved: 0,
+                unsupported: artifacts.unsupported,
+                skipped: artifacts.skipped,
+                reason: 'cancelled',
+                rolledBack
+              }
+            : {
+                scope: 'cookies',
+                unit: 'records',
+                status: 'failed',
+                added: 0,
+                merged: 0,
+                conflictsResolved: 0,
+                unsupported: artifacts.unsupported,
+                skipped: artifacts.skipped,
+                reason: 'rollback-failed',
+                rolledBack,
+                error: '取消后还原未成功'
+              }
+        }
         try {
           await session.cookies.set(write.details)
           writtenGroups.add(write.groupKey)

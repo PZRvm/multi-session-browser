@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<!-- 导入 Chrome 数据 · 弹窗重设计原型（2026-12-28，概念演示，未写入产品代码）
+     要修的三件事（用户反馈 + 实机截图）：
+       · 窗口窄长（提示式 260 列宽装下拉 + 四行勾选，看着像长条）、比例失衡
+       · 图标与标题左对齐，与居中的胶囊按钮错位（系统 sheet 警告式排版应整体居中）
+       · 核对站点与导入过程只有一行文字，没有进度条，也不能取消
+     形态仍走 macOS 系统 sheet（2026-12-10 裁决）：图标上、标题下、控件居中、
+     胶囊按钮居中、无出现动画、父窗不变暗。改动点：
+       · 宽 260 → 340（仅导入两 kind；移动/重命名等简单提示式维持 260）
+       · 图标与标题居中；图标后加极淡强调色光晕（点缀——方向句「强调色只出现在主按钮、
+         勾选态与进度条」的明文授权例外：光晕恒定随图标、不随阶段变色，身份点缀非状态信号）；
+         冲突态图标右下加警示角标
+       · 冲突摘要从裸文字行收进微明度面块
+       · 进度区从一行文字升级为「阶段文字 + 4px 圆角进度条」常驻块（待机透明占位，
+         窗口高度不跳）；核对段 = 不定格扫掠，导入段 = 定格百分比，取消中 = 中性色扫掠
+       · 核对与导入两阶段「取消」均可点：核对取消 = 中止 dry-run 放弃导入；
+         导入中取消 = 立即中断 + 类型内回滚（Cookie 作用域级精确回滚 /
+         localStorage·IndexedDB rollingBackStorage 既有机制接取消信号）
+     文案取自产品字典（实机新增文案需 zh/en 双语落字典）；应用图标用项目无底板 logo
+     resources/logo-transparent-256.png（相对路径引用）。本文件为独立小样，token 取自定稿
+     macos-native-sheets.html 的 sheet 族。 -->
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导入 Chrome 数据 · 弹窗重设计原型</title>
+<style>
+/* ---------- 语义 token（取自定稿 sheet 原型，亮暗两态） ---------- */
+:root {
+  color-scheme: light;
+  --label: rgba(0, 0, 0, .85);
+  --label-2: rgba(0, 0, 0, .5);
+  --accent: #007AFF;
+  --ns-accent: #007AFF;
+  --ns-sheet: rgba(228, 228, 230, .93);
+  --ns-edge: rgba(0, 0, 0, .18);
+  --ns-shadow: 0 0 0 .5px var(--ns-edge), 0 14px 34px rgba(0, 0, 0, .22), 0 2px 6px rgba(0, 0, 0, .08);
+  --ns-title: rgba(0, 0, 0, .86);
+  --ns-text: rgba(0, 0, 0, .52);
+  --ns-pill: rgba(255, 255, 255, .52);
+  --ns-pill-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .75), 0 0 0 .5px rgba(0, 0, 0, .035);
+  --ns-ctl: rgba(255, 255, 255, .56);
+  --ns-ctl-shadow: 0 0 0 .5px rgba(0, 0, 0, .11);
+  --ns-on: rgba(0, 0, 0, .075);
+  --ns-pop: rgba(0, 0, 0, .035);
+  --ns-pop-shadow: 0 0 0 .5px rgba(0, 0, 0, .08);
+  --ns-focus: 0 0 0 3px rgba(0, 122, 255, .42), 0 0 0 .5px rgba(0, 122, 255, .95);
+  --track-line: rgba(0, 0, 0, .06);
+  /* 原型台面：桌面壁纸质感，衬出 sheet 材质 */
+  --desk-a: #d7e4f6; --desk-b: #e9ecf2; --desk-c: #cfd6e2;
+  --hud: rgba(246, 246, 248, .82);
+  --hud-shadow: 0 0 0 .5px rgba(0, 0, 0, .14), 0 8px 24px rgba(0, 0, 0, .18);
+  --cap: rgba(0, 0, 0, .55);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --label: rgba(255, 255, 255, .86);
+  --label-2: rgba(255, 255, 255, .55);
+  --accent: #0A84FF;
+  --ns-accent: #0A84FF;
+  --ns-sheet: rgba(40, 40, 42, .94);
+  --ns-edge: rgba(0, 0, 0, .9);
+  --ns-shadow: 0 0 0 .5px var(--ns-edge), inset 0 0 0 .5px rgba(255, 255, 255, .09), 0 16px 36px rgba(0, 0, 0, .55);
+  --ns-title: rgba(255, 255, 255, .88);
+  --ns-text: rgba(255, 255, 255, .55);
+  --ns-pill: rgba(255, 255, 255, .12);
+  --ns-pill-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .09);
+  --ns-ctl: rgba(255, 255, 255, .11);
+  --ns-ctl-shadow: 0 0 0 .5px rgba(255, 255, 255, .11);
+  --ns-on: rgba(255, 255, 255, .18);
+  --ns-pop: rgba(255, 255, 255, .07);
+  --ns-pop-shadow: 0 0 0 .5px rgba(255, 255, 255, .1);
+  --ns-focus: 0 0 0 3px rgba(10, 132, 255, .52), 0 0 0 .5px rgba(10, 132, 255, .95);
+  --track-line: rgba(255, 255, 255, .05);
+  --desk-a: #2a3346; --desk-b: #1d2027; --desk-c: #14161c;
+  --hud: rgba(44, 44, 48, .84);
+  --hud-shadow: 0 0 0 .5px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .4);
+  --cap: rgba(255, 255, 255, .6);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh; padding: 52px 24px 20px;
+  background:
+    radial-gradient(130% 110% at 18% 0%, var(--desk-a) 0%, var(--desk-b) 48%, var(--desk-c) 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 13px; line-height: 16px; letter-spacing: -.08px; color: var(--label);
+  -webkit-font-smoothing: antialiased; user-select: none;
+}
+button { font: inherit; letter-spacing: inherit; color: inherit; cursor: default; border: 0; background: transparent; }
+
+/* 页头：标题 + 亮暗切换 */
+.topbar { position: fixed; left: 24px; right: 24px; top: 14px; z-index: 40; display: flex; align-items: center; justify-content: space-between; }
+.topbar h1 { font-size: 13px; font-weight: 600; color: var(--cap); }
+.seg { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--hud); box-shadow: var(--hud-shadow); backdrop-filter: blur(24px) saturate(1.6); }
+.seg button { font-size: 11px; line-height: 16px; padding: 1px 10px; border-radius: 5px; color: var(--label); }
+.seg button.on { background: var(--ns-pill); box-shadow: var(--ns-pill-shadow); font-weight: 600; }
+
+/* 台面：五态并排（实际窗口一次只有一个，宽 340） */
+.stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 26px; max-width: 1160px; margin: 0 auto; }
+.case { display: flex; flex-direction: column; align-items: center; }
+.case > h2 { font-size: 11px; font-weight: 500; color: var(--cap); margin-bottom: 10px; }
+
+/* ---------- sheet 本体：宽 340、圆角 24（系统裁切实值）、材质底 ---------- */
+.sheet {
+  position: relative; width: 340px; padding: 22px 20px 16px; border-radius: 24px;
+  background: var(--ns-sheet); box-shadow: var(--ns-shadow);
+  backdrop-filter: blur(40px) saturate(1.3); -webkit-backdrop-filter: blur(40px) saturate(1.3);
+}
+
+/* 头部：图标 + 标题 + 说明，整体居中 */
+.head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ico-wrap { position: relative; width: 64px; height: 64px; display: flex; align-items: flex-start; justify-content: center; }
+.appico { position: relative; display: block; width: 64px; height: 64px; }
+.appico img { display: block; width: 64px; height: 64px; -webkit-user-drag: none; user-select: none; }
+/* 冲突态角标：应用图标右下 20px 警示圆点（不换掉品牌图标，只加状态徽标） */
+.badge { position: absolute; right: -7px; bottom: -7px; width: 20px; height: 20px; border-radius: 50%;
+  background: linear-gradient(180deg, #FFE23A 0%, #FFAE12 100%);
+  box-shadow: 0 0 0 2px var(--ns-sheet), 0 0 0 .5px rgba(0, 0, 0, .12); }
+.badge svg { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; transform: translate(-50%, -52%);
+  fill: none; stroke: #6B4200; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sheet h1 { margin: 10px 0 0; font-size: 13px; line-height: 17px; font-weight: 700; color: var(--ns-title); }
+.desc { margin: 6px auto 0; max-width: 284px; font-size: 13px; line-height: 17px; color: var(--ns-text); }
+
+/* 附件表单：整列控件铺满列宽（300） */
+.form { margin-top: 14px; display: flex; flex-direction: column; }
+.form + .form, .head + .form { margin-top: 14px; }
+.opts { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+.head + .opts, .desc + .opts { margin-top: 14px; }
+
+/* 弹出式按钮（profile 选择）：铺满、发丝描边 */
+.pop { position: relative; display: flex; align-items: center; height: 26px; padding: 0 26px 0 10px;
+  border-radius: 7px; background: var(--ns-pop); box-shadow: var(--ns-pop-shadow); text-align: left; }
+.pop > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--ns-title); }
+.pop .chev { position: absolute; right: 9px; top: 50%; width: 10px; height: 6px; transform: translateY(-50%);
+  fill: none; stroke: var(--ns-text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 勾选 / 单选行：14 控件 + 13px 文字，整行可点 */
+.chk { display: flex; align-items: center; gap: 8px; height: 20px; font-size: 13px; color: var(--ns-title); }
+.chk i { position: relative; flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--ns-ctl); box-shadow: var(--ns-ctl-shadow); }
+.chk.radio i { border-radius: 50%; }
+.chk.on i { background: var(--ns-accent); box-shadow: none; }
+.chk.on:not(.radio) i::after { content: ''; position: absolute; left: 4.4px; top: 1.2px; width: 4.2px; height: 8.2px;
+  border: solid #fff; border-width: 0 1.7px 1.7px 0; transform: rotate(42deg); }
+.chk.on.radio i { background: var(--ns-ctl); box-shadow: var(--ns-ctl-shadow), inset 0 0 0 1.5px var(--ns-accent); }
+.chk.on.radio i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--ns-accent); }
+
+/* 冲突摘要块：微明度面块收拢逐类型行（替代裸文字行） */
+.conflicts { margin-top: 10px; padding: 9px 12px; border-radius: 9px; background: var(--ns-pop);
+  box-shadow: inset 0 0 0 .5px var(--track-line); display: flex; flex-direction: column; gap: 4px; }
+.conflicts p { font-size: 12px; line-height: 16px; color: var(--ns-text); }
+.conflicts p b { font-weight: 500; color: var(--ns-title); }
+
+/* ---------- 进度块：仅 busy 相位渲染（待机不占高度），文字行 + 4px 圆角条 ---------- */
+.prog { margin-top: 12px; height: 25px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.prog-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; height: 15px; }
+.prog-label { font-size: 11px; line-height: 15px; color: var(--ns-text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.prog-row .pct { flex: none; font-size: 11px; line-height: 15px; color: var(--ns-text); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 4px; border-radius: 2px; background: var(--ns-pop); box-shadow: inset 0 0 0 .5px var(--track-line); overflow: hidden; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; border-radius: 2px; background: var(--ns-accent); }
+/* 不定格（核对段）：40% 宽扫掠段，1.2s 循环 */
+.fill.sweep { width: 40%; animation: sweep 1.2s cubic-bezier(.4, 0, .4, 1) infinite; }
+/* 取消中：扫掠转中性灰（仍在工作，但不再前进） */
+.fill.neutral { background: var(--ns-text); opacity: .55; }
+@keyframes sweep { from { transform: translateX(-105%); } to { transform: translateX(262%); } }
+
+/* ---------- 按钮行：胶囊 110×24 居中，间距 8 ---------- */
+.btns { margin-top: 14px; padding: 2px 0; display: flex; justify-content: center; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 24px; min-width: 110px; padding: 0 14px;
+  border-radius: 12px; background: var(--ns-pill); box-shadow: var(--ns-pill-shadow);
+  font-size: 13px; line-height: 24px; white-space: nowrap; }
+.btn.default { background: var(--ns-accent); color: #fff; }
+.btn:active:not(.default) { background: var(--ns-on); }
+.btn.default:active { background: color-mix(in srgb, var(--ns-accent) 82%, #000); }
+/* 锁定态：统一降透明（等待时主钮禁用、取消钮保持可点；取消中两钮全锁） */
+.dim { opacity: .4; pointer-events: none; }
+
+/* 锁定中的表单：控件降透明，视觉聚焦到进度块 */
+.form.lock { opacity: .45; pointer-events: none; }
+
+/* ---------- 页脚：实施参数（移交实现用） ---------- */
+.spec { max-width: 1160px; margin: 26px auto 0; padding: 14px 18px 4px; border-top: 1px solid var(--track-line);
+  font-size: 12px; line-height: 20px; color: var(--ns-text); }
+.spec b { font-weight: 600; color: var(--ns-title); }
+.spec code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>导入 Chrome 数据 · 弹窗重设计原型（宽 340 · 图标居中 · 进度条 + 可取消）</h1>
+  <nav class="seg" id="theme">
+    <button data-t="light" class="on">浅色</button>
+    <button data-t="dark">深色</button>
+  </nav>
+</header>
+
+<main class="stage">
+
+  <!-- ① 选择内容：表单态 -->
+  <section class="case">
+    <h2>① 选择内容（表单态）</h2>
+    <div class="sheet" role="dialog" aria-label="导入 Chrome 数据">
+      <div class="head">
+        <div class="ico-wrap"><span class="appico"><img src="../../../resources/logo-transparent-256.png" alt="" draggable="false"></span></div>
+        <h1>导入 Chrome 数据</h1>
+      </div>
+      <div class="form">
+        <button class="pop"><span>您的 Chrome（Default）</span><svg class="chev" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button>
+        <div class="opts">
+          <label class="chk on"><i></i>浏览历史（地址栏提示）</label>
+          <label class="chk on"><i></i>localStorage（站点数据）</label>
+          <label class="chk on"><i></i>Cookie（登录态等）</label>
+          <label class="chk on"><i></i>IndexedDB（站点存储快照）</label>
+        </div>
+      </div>
+      <div class="btns"><button class="btn">取消</button><button class="btn default">导入</button></div>
+    </div>
+  </section>
+
+  <!-- ② 核对中：不定格扫掠 + 可取消 -->
+  <section class="case">
+    <h2>② 核对站点（dry-run · 可取消）</h2>
+    <div class="sheet" role="dialog" aria-label="导入 Chrome 数据">
+      <div class="head">
+        <div class="ico-wrap"><span class="appico"><img src="../../../resources/logo-transparent-256.png" alt="" draggable="false"></span></div>
+        <h1>导入 Chrome 数据</h1>
+      </div>
+      <div class="form lock">
+        <button class="pop"><span>您的 Chrome（Default）</span><svg class="chev" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button>
+        <div class="opts">
+          <label class="chk on"><i></i>浏览历史（地址栏提示）</label>
+          <label class="chk on"><i></i>localStorage（站点数据）</label>
+          <label class="chk on"><i></i>Cookie（登录态等）</label>
+          <label class="chk on"><i></i>IndexedDB（站点存储快照）</label>
+        </div>
+      </div>
+      <div class="prog"><div class="prog-row"><span class="prog-label">正在核对站点数据…</span></div><div class="track"><i class="fill sweep"></i></div></div>
+      <div class="btns"><button class="btn">取消</button><button class="btn default dim">核对中…</button></div>
+    </div>
+  </section>
+
+  <!-- ③ 冲突裁决：角标 + 摘要面块 -->
+  <section class="case">
+    <h2>③ 发现导入冲突</h2>
+    <div class="sheet" role="dialog" aria-label="发现导入冲突">
+      <div class="head">
+        <div class="ico-wrap"><span class="appico"><img src="../../../resources/logo-transparent-256.png" alt="" draggable="false"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M12 5v8"/><path d="M12 17.5v.5"/></svg></span></div>
+        <h1>发现导入冲突</h1>
+        <p class="desc">请选择本次导入所有冲突的处理方式。</p>
+      </div>
+      <div class="conflicts">
+        <p><b>localStorage（站点数据）</b>：2 条记录与当前会话不同（涉及 1 个站点）</p>
+        <p><b>Cookie（登录态等）</b>：3 条记录与当前会话不同（涉及 1 个站点）</p>
+      </div>
+      <div class="opts">
+        <label class="chk radio on"><i></i>以 Chrome 为准</label>
+        <label class="chk radio"><i></i>以当前会话为准</label>
+      </div>
+      <div class="btns"><button class="btn">取消</button><button class="btn default">确认导入</button></div>
+    </div>
+  </section>
+
+  <!-- ④ 导入中：定格百分比 + 可取消 -->
+  <section class="case">
+    <h2>④ 导入中（可取消）</h2>
+    <div class="sheet" role="dialog" aria-label="发现导入冲突">
+      <div class="head">
+        <div class="ico-wrap"><span class="appico"><img src="../../../resources/logo-transparent-256.png" alt="" draggable="false"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M12 5v8"/><path d="M12 17.5v.5"/></svg></span></div>
+        <h1>发现导入冲突</h1>
+        <p class="desc">请选择本次导入所有冲突的处理方式。</p>
+      </div>
+      <div class="conflicts lock">
+        <p><b>localStorage（站点数据）</b>：2 条记录与当前会话不同（涉及 1 个站点）</p>
+        <p><b>Cookie（登录态等）</b>：3 条记录与当前会话不同（涉及 1 个站点）</p>
+      </div>
+      <div class="opts lock">
+        <label class="chk radio on"><i></i>以 Chrome 为准</label>
+        <label class="chk radio"><i></i>以当前会话为准</label>
+      </div>
+      <div class="prog"><div class="prog-row"><span class="prog-label">正在写入 Cookie… 12/128</span><span class="pct">40%</span></div><div class="track"><i class="fill"></i></div></div>
+      <div class="btns"><button class="btn">取消</button><button class="btn default dim">导入中…</button></div>
+    </div>
+  </section>
+
+  <!-- ⑤ 取消中：回滚已写入数据，按钮全锁 -->
+  <section class="case">
+    <h2>⑤ 取消中（回滚，按钮锁定）</h2>
+    <div class="sheet" role="dialog" aria-label="导入 Chrome 数据">
+      <div class="head">
+        <div class="ico-wrap"><span class="appico"><img src="../../../resources/logo-transparent-256.png" alt="" draggable="false"></span></div>
+        <h1>导入 Chrome 数据</h1>
+      </div>
+      <div class="form lock">
+        <button class="pop"><span>您的 Chrome（Default）</span><svg class="chev" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button>
+        <div class="opts">
+          <label class="chk on"><i></i>浏览历史（地址栏提示）</label>
+          <label class="chk on"><i></i>localStorage（站点数据）</label>
+          <label class="chk on"><i></i>Cookie（登录态等）</label>
+          <label class="chk on"><i></i>IndexedDB（站点存储快照）</label>
+        </div>
+      </div>
+      <div class="prog"><div class="prog-row"><span class="prog-label">正在取消导入，回滚已写入数据…</span></div><div class="track"><i class="fill sweep neutral"></i></div></div>
+      <div class="btns"><button class="btn dim">取消</button><button class="btn default dim">取消中…</button></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="spec">
+  <b>实施参数（移交实现）</b>——窗口：宽 <code>340</code>（仅 <code>chrome-import-select</code> / <code>chrome-import-conflict</code>，移动 / 重命名维持 260）、内距 22/20/16、macOS 圆角由系统裁切（约 24），高度公式在 <code>shared/dialog.ts</code> 与 CSS 同源重配；头部（图标 + 标题 + 说明）整体居中、不可拖动（2026-12-28 拖拽已退役）。进度块待机不渲染不强占高度（busy 经 resize 通道长出）：文字行 15 + 间 6 + 条 4；核对段不定格扫掠 1.2s、导入段定格百分比（storage 有 done/total，Cookie / IndexedDB / 会话恢复按阶段）、取消中转中性灰扫掠。取消语义（用户裁决）：核对中 = 中止 dry-run 放弃导入；导入中 = 立即中断 + 类型内回滚后弹原生结果框如实回报。本轮预计新增文案键：核对段主按钮「核对中…」、取消段「取消中…」、各阶段进度行（核对 / 逐类型写入 / 回滚），均需 zh/en 双语落 <code>shared/i18n/</code>。
+</footer>
+
+<script>
+'use strict'
+/* 亮暗切换 + 勾选/单选轻交互（仅原型演示） */
+document.querySelectorAll('#theme button').forEach((n) => n.classList.toggle('on', n.dataset.t === document.documentElement.dataset.theme))
+document.getElementById('theme').addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (!b) return
+  document.documentElement.dataset.theme = b.dataset.t
+  document.querySelectorAll('#theme button').forEach((n) => n.classList.toggle('on', n === b))
+})
+document.querySelectorAll('.opts').forEach((group) => {
+  group.addEventListener('click', (e) => {
+    const row = e.target.closest('.chk')
+    if (!row) return
+    if (row.classList.contains('radio')) {
+      group.querySelectorAll('.chk').forEach((n) => n.classList.toggle('on', n === row))
+    } else {
+      row.classList.toggle('on')
+    }
+  })
+})
+/* 支持 ?t=dark 直开深色（截图核对用） */
+if (new URLSearchParams(location.search).get('t') === 'dark') {
+  document.documentElement.dataset.theme = 'dark'
+  document.querySelectorAll('#theme button').forEach((n) => n.classList.toggle('on', n.dataset.t === 'dark'))
+}
+</script>
+</body>
+</html>

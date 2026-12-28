@@ -28,7 +28,8 @@ export const CHROME_IMPORT_CHANNELS = {
   dryRun: 'chrome-import:dry-run',
   /** 执行导入：消费暂存 + 冲突裁决，真正写入目标会话分区 */
   execute: 'chrome-import:execute',
-  /** 取消：清尚未执行的暂存计划（释放快照等暂存资源）；写盘中的 execute 不可被取消 */
+  /** 取消：清尚未执行的暂存计划（释放快照等暂存资源），或按 sessionId 中断在途
+   *  核对/写入（写入中断走类型内回滚，结果框如实回报） */
   cancel: 'chrome-import:cancel'
 } as const
 
@@ -57,12 +58,22 @@ export interface ChromeProfilesPayload {
 export const CHROME_IMPORT_SCOPES = ['history', 'localStorage', 'cookies', 'indexedDB'] as const
 export type ChromeImportScope = (typeof CHROME_IMPORT_SCOPES)[number]
 
-/** 执行进度只推送给正在显示的原生导入窗口。站点数来自已完成的实际操作。 */
+/** 执行进度只推送给正在显示的原生导入窗口。站点数来自已完成的实际操作。
+ *  2026-12-28 重设计扩两段：核对段（dry-run 只读探测逐阶段，不定格）与取消段
+ *  （cancelling，中断回滚进行中，页面转中性灰扫掠）。 */
 export const CHROME_IMPORT_PROGRESS_CHANNEL = 'dialog:chrome-import-progress'
 export type ChromeImportStoragePhase = 'checkingStorage' | 'writingStorage' | 'rollingBackStorage'
+/** dry-run 核对段阶段闭集（不定格：只读探测无天然条数进度，页面呈流动扫掠） */
+export type ChromeImportCheckingStage =
+  | 'checkingSnapshot'
+  | 'checkingHistory'
+  | 'checkingLocalStorage'
+  | 'checkingCookies'
+  | 'checkingIndexedDb'
 export type ChromeImportProgress =
   | { stage: ChromeImportStoragePhase; done: number; total: number }
   | { stage: 'writingCookies' | 'writingIndexedDb' | 'restoringSession' }
+  | { stage: ChromeImportCheckingStage | 'cancelling' }
 
 /** scope → 展示文案字典键的单源映射（主进程结果框与 sheet 页面各自用本侧 t() 取词，
  *  新增 scope 只改这里 + 字典——审查 20261028170000 低-4） */
@@ -189,12 +200,20 @@ export interface ChromeImportResolution {
   policy: ChromeImportPolicy
 }
 
-/** cancel 载荷与返回 */
+/**
+ * cancel 载荷与返回。双形态（2026-12-28 重设计扩）：
+ * - planId：清尚未执行的暂存计划（裁决放弃 / 失败清理既有路径，不变）
+ * - sessionId + phase：中断在途运行——'dry-run' = 只读探测中止（无数据写入）；
+ *   'execute' = 写入中断 + 类型内回滚（storage 精确还原 / Cookie rollbackWrites /
+ *   IndexedDB 在途单站还原，已完成类型如实保留并在结果框呈现）
+ */
 export interface ChromeImportCancelPayload {
-  planId: string
+  planId?: string
+  sessionId?: string
+  phase?: 'dry-run' | 'execute'
 }
 export interface ChromeImportCancelResult {
-  /** true = 命中并清除了暂存计划；false = 无此计划（已消费/已过期/已取消），非错误 */
+  /** true = 命中并清除了暂存计划 / 置位了在途运行的中断；false = 无在途目标（已消费/已过期/已取消/已结束），非错误 */
   cancelled: boolean
 }
 
