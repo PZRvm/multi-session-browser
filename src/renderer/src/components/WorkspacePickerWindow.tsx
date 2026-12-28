@@ -2,6 +2,7 @@ import { UpdateDetailsSheet } from './UpdateDetailsSheet'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type WorkspacePickerContext } from '../../../shared/dialog'
 import appIcon from '../../../../resources/icon.png'
+import importLogo from '../../../../resources/logo-transparent-256.png'
 import { chromeConflictLine, chromeImportScopeLabelKey } from '../../../shared/chromeImport'
 import type {
   ChromeImportPolicy,
@@ -426,7 +427,13 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
       <div className="picker-body picker-body--import" role="dialog" aria-label={title}>
         <header className="picker-head">
           <div className="picker-head-ico">
-            <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
+            <img
+              className="sheet-icon"
+              src={importLogo}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+            />
           </div>
           <h1 className="picker-title">{title}</h1>
         </header>
@@ -515,7 +522,13 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
       >
         <header className="picker-head">
           <div className="picker-head-ico">
-            <img className="sheet-icon" src={appIcon} alt="" aria-hidden="true" draggable={false} />
+            <img
+              className="sheet-icon"
+              src={importLogo}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+            />
             <span className="picker-head-badge" aria-hidden>
               <svg viewBox="0 0 24 24">
                 <path d="M12 5v8" />
