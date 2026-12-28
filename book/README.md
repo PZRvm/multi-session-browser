@@ -352,7 +352,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (11)**
+**Open (12)**
 
 - [20261110130000-Electron42与React修复版定向审阅.md](notes/issue/2026-11/20261110130000-Electron42与React修复版定向审阅.md) — 对Electron升级、受限preload和独立React修复版做定向审阅快照，保留原录屏解码与全阶段未准入状态
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
@@ -365,8 +365,9 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-16-更新准备回归r1打包破损.md](notes/issue/2026-12/2026-12-16-更新准备回归r1打包破损.md) — 发布前更新准备回归 r1.mjs 的 esbuild 打包已破损——electron mock 缺 View 导出，roundedBottomContainer 引入时即断，v1.3.3 是带着它发的
 - [2026-12-22-macOS单栏放大偶闪一帧.md](notes/issue/2026-12/2026-12-22-macOS单栏放大偶闪一帧.md) — 单栏窗口直接放大后首张大尺寸窗帧偶尔仍为白底，下一帧可见网页
 - [2026-12-22-macOS原生放大缺少CI回归.md](notes/issue/2026-12/2026-12-22-macOS原生放大缺少CI回归.md) — 现有 macOS 原生桥冒烟未调用放大登记入口，原生 Zoom 仍依赖本机窗口验收
+- [2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md](notes/issue/2026-12/2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md) — 大体量运行中的 Chrome 源会让 dry-run 超过加载态 sheet 的 120s 兜底，执行段失去进度反馈载体
 
-**Resolved (173)**
+**Resolved (172)**
 
 - [20260910192721-阶段1会话持久化审查.md](notes/issue/2026-09/20260910192721-阶段1会话持久化审查.md) — "阶段 1 会话持久化审查清单"
 - [20260911004439-阶段2浏览器内嵌.md](notes/issue/2026-09/20260911004439-阶段2浏览器内嵌.md) — "代码审查：阶段 2 浏览器内嵌（未提交改动 + 未跟踪文件全量）"
@@ -540,7 +541,6 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-确认框免提示审查.md](notes/issue/2026-12/2026-12-14-确认框免提示审查.md) — 确认框「下次不再提示」与恢复出厂去页面化两专项的 Phase 5 审查——0 高 / 2 中 / 4 低，逐项结论与修复轮范围
 - [2026-12-19-官网改版分级补记与上线遗留.md](notes/issue/2026-12/2026-12-19-官网改版分级补记与上线遗留.md) — 官网分区字格改版按 M 级标准衡量，却按用户指示直接修改，没有 Step 0 和六阶段记录；分享预览图与 demo 忽略两项遗留已另有处置
 - [2026-12-19-官网版本同步遗留.md](notes/issue/2026-12/2026-12-19-官网版本同步遗留.md) — 官网同步 1.3.7 时发现的三处遗留：日志页不渲染行内代码、专题发布日期跟着发版日期走、版本号靠手工同步
-- [2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md](notes/issue/2026-12/2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md) — 大体量运行中的 Chrome 源会让 dry-run 超过加载态 sheet 的 120s 兜底，执行段失去进度反馈载体
 
 ### notes/learn/2026-09/
 
