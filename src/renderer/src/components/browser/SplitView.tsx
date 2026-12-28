@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SplitFork, SplitNode } from '../../../../shared/splitLayout'
-import { isTopRow } from '../../../../shared/splitLayout'
+import { isBottomRow, isTopRow } from '../../../../shared/splitLayout'
 import { useBrowserStore } from '../../stores/browser'
 import { useT } from '../../i18n'
 import BrowserContentAnchor, { SplitAnchorProvider } from './BrowserContentAnchor'
@@ -153,10 +153,15 @@ function SplitView({
     // 空串是骨架占位叶，快照层不会出现；防御性跳过不渲染
     if (paneId === '') return null
     // 顶排判定复用 splitLayout.isTopRow：从根到叶路径上每个 vertical 分叉都走第一子；
-    // 下排窗格（isTopRow 取反）用 34px 紧凑标签栏（.sub-row）
+    // 下排窗格（isTopRow 取反）用 34px 紧凑标签栏（.sub-row）。贴底排判定（2026-12-28
+    // 分界线到底修复）：isBottomRow = 每个 vertical 分叉都走最后子（horizontal 左右
+    // 贯通不影响）——贴底窗格卡片收 8px 底距（悬浮留白），分界线经 .pane-grid 贴底
+    // 天然贯穿到窗口最底边
     let topRow = true
+    let bottomRow = true
     try {
       topRow = isTopRow(layout, paneId)
+      bottomRow = isBottomRow(layout, paneId)
     } catch {
       topRow = true
     }
@@ -165,6 +170,7 @@ function SplitView({
       'pane-group',
       focused ? 'focused' : '',
       topRow ? '' : 'sub-row',
+      bottomRow ? 'bottom-row' : '',
       paneId === topLeft ? 'pane-top-left' : '',
       paneId === topRight ? 'pane-top-right' : ''
     ]

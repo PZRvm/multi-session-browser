@@ -226,6 +226,23 @@ export function isTopRow(tree: SplitNode, paneId: string): boolean {
 }
 
 /**
+ * 贴底排判定（2026-12-28 分界线到底修复）：从根到叶路径上每个 vertical 分叉都走
+ * 最后子——即窗格位于布局最底排，卡片需收 8px 底距（悬浮留白）而分界线贯穿到
+ * 窗口底边。horizontal 分叉的左右子树都贯通到底，不影响判定；单叶无路径步骤
+ * 恒 true（单窗格不走 .pane-grid，该值无消费方）。找不到窗格抛错（isTopRow 同款
+ * 口径）。
+ */
+export function isBottomRow(tree: SplitNode, paneId: string): boolean {
+  assertValidNode(tree)
+  assertId(paneId, '窗格 id')
+  const path = findPanePath(tree, paneId, [])
+  if (!path) {
+    throw new Error(`找不到窗格：${paneId}`)
+  }
+  return path.steps.every((step) => !(step.node.direction === 'vertical' && step.branch === 0))
+}
+
+/**
  * 窗格深度（2026-12-12 规则收窄）：从根到该叶途经的分叉数（根叶 = 0，一次拆分的
  * 子窗格 = 1）。深度 ≥2 等价于「已是 1/4」——第二层拆分不允许再拆。找不到窗格
  * 抛错（isTopRow 同款口径）。
