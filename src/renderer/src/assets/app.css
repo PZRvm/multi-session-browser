@@ -952,15 +952,10 @@ body[data-os='mac'] .picker-body {
   padding: 22px 20px 16px;
 }
 
-/* 头部为拖拽热区（macOS 无框 sheet 由 app-region 承担拖动；win/linux 系统框自带
-   标题栏拖动，region 落在无交互控件的头部，无副作用）；子项禁收缩（flex-shrink:0）：
-   高度收敛前的瞬态帧内图标/标题/摘要保持固有尺寸，不出现图标压扁盖字、标题行盒
-   压缩破版（2026-12-28 真机事故：窗口矮于内容时 flex 子项随头区一起压扁） */
-.picker-body--import .picker-head {
-  -webkit-app-region: drag;
-  app-region: drag;
-}
-
+/* 头部子项禁收缩（flex-shrink:0）：高度收敛前的瞬态帧内图标/标题/摘要保持固有
+   尺寸，不出现图标压扁盖字、标题行盒压缩破版（2026-12-28 真机事故：窗口矮于内容
+   时 flex 子项随头区一起压扁）。导入 sheet 拖拽热区已退役（2026-12-28 用户裁决，
+   不再可拖动） */
 .picker-body--import .picker-head > * {
   flex-shrink: 0;
 }
