@@ -154,6 +154,11 @@ Isolation is built on Electron's native `session.fromPartition('persist:sess-<id
 ## FAQ
 
 <details>
+<summary><b>How do I switch between test roles without logging out? What are the options?</b></summary>
+There are four practical routes: native browser profiles/containers, session-switching extensions, dedicated multi-session browsers, and automation or backend impersonation. Profiles are free but give each account its own window, and most extensions only swap cookies while missing tokens stored in <code>localStorage</code>/<code>IndexedDB</code>. For the full comparison and when to pick which, see the guide: <a href="https://pzrvm.github.io/multi-session-browser/switch-accounts-without-logging-out/">Test Multiple Roles on One Site Without Logging Out: 4 Approaches Compared</a>.
+</details>
+
+<details>
 <summary><b>Is Multi Session Browser an anti-detect / fingerprint browser?</b></summary>
 No. It isolates cookies, storage, and optional per-session proxies for QA testing and development, and intentionally leaves browser/hardware fingerprints unmodified.
 </details>
@@ -185,6 +190,7 @@ Everything stays 100% locally inside Electron's <code>userData</code> folder (<c
 ## More Docs
 
 - [Official Website](https://pzrvm.github.io/multi-session-browser/) · [llms.txt](https://pzrvm.github.io/multi-session-browser/llms.txt)
+- [简体中文 README](README.zh-CN.md) — [方案对比](README.zh-CN.md#方案对比) (comparison table) · [常见问题](README.zh-CN.md#常见问题) (FAQ direct answers)
 - [book/README.md](./book/README.md) — BoCode workflow, plans, and knowledge base
 - [PRODUCT.md](./PRODUCT.md) — product facts and design principles
 - [AGENTS.md](./AGENTS.md) — code conventions and contribution notes

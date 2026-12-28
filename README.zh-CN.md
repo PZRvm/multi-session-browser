@@ -44,21 +44,22 @@
 > **Linux 说明**：v1.3.9 暂未提供 Linux 预编译安装包，可在 Node.js >= 22.12 下拉取源码运行 `npm run build:linux`。
 > **macOS 首次启动提示**：安装包采用 ad-hoc 签名且未经 Apple 公证，首次打开若遇 Gatekeeper 拦截，右键选择打开或在系统设置放行即可。
 
-## 为什么需要它
+## 方案对比
 
 多角色测试的日常：登录 A 账号，B 账号被踢下线；Cookie、localStorage 全窗口共享，数据互相污染；无痕窗口关闭即清，多套 Chrome Profile 又让桌面上堆满独立窗口。
 
 **多会话测试浏览器给每个会话一个完全隔离的持久化 Chromium 分区**（`persist:sess-<id>`）——多账号同时在线互不干扰，<kbd>F12</kbd> 随时查看当前会话的请求与存储，关闭重启后会话、工作区与分栏布局完整恢复。
 
-| 方案 | 多账号同时在线 | 隔离机制 | 调试体验 | 指纹伪装 | 授权与价格 |
+| 方案 | 多账号同时在线 | 隔离层级 | 登录态持久化 | 独立 DevTools | 成本 |
 | :--- | :---: | :--- | :--- | :--- | :--- |
-| 普通浏览器多窗口 | 互踢 | 共享 Cookie 罐 | 仅窗口级 | 无 | 免费（内置） |
-| 无痕窗口 | 不持久 | 关闭即清空 | 仅窗口级 | 无 | 免费（内置） |
-| Chrome 多用户 Profile | 多独立窗口 | 每 Profile 一窗口 | 需各窗口手动开 | 无 | 免费（内置） |
-| Firefox 多账号容器 | 支持（Firefox） | 标签页级容器隔离 | Firefox 标准工具 | 无 | 免费开源 |
-| SessionBox (One) | 支持 | 扩展 / 桌面容器隔离 | 宿主浏览器调试工具 | 基础 / 有限 | 商业订阅（约 $12–$60+/月） |
-| GoLogin / Multilogin | 支持 | 定制防关联内核 | 常规 / 自动化接口 | 强（Canvas/WebGL/硬件） | 商业订阅（约 $9–$200+/月） |
-| **多会话测试浏览器** | **本地无限制** | **Chromium `persist:sess-<id>` + 分栏** | **<kbd>F12</kbd> 与会话 1:1 绑定** | **无（标准 Chromium）** | **完全免费 · MIT 开源** |
+| Chrome / Edge 多用户配置 | 支持（各自独立窗口） | 浏览器用户配置级隔离 | 支持，重启保留 | 需在各窗口手动打开 | 免费（浏览器内置）；多套书签与扩展，切换窗口麻烦、资源占用高 |
+| Firefox Multi-Account Containers | 支持（同一窗口内切换容器） | 浏览器容器级隔离 | 支持，重启保留 | Firefox 标准开发者工具 | 免费开源；仅限 Firefox，依赖 Mozilla 官方扩展 |
+| 会话类扩展（SessionBox / Multisession 等） | 支持（一键切换会话） | 扩展级，主要隔离 Cookie；受 MV3 限制，token 存在 localStorage / IndexedDB 时只换 Cookie 会失效 | 取决于扩展与站点实现 | 宿主浏览器开发者工具，非会话专属 | SessionBox (One) 为商业订阅（约 $12–$60+/月）；其余扩展的免费/订阅策略因产品而异 |
+| **multi-session-browser（本产品）** | **支持（本地会话数量不限，同窗口切换或拖出独立窗口）** | **每会话独立 Chromium 持久化分区（`persist:sess-<id>`）：Cookie、localStorage、sessionStorage、IndexedDB、缓存磁盘级隔离；支持克隆与按会话 HTTP/SOCKS5 代理** | **支持，重启后恢复登录态、工作区、标签页与分栏** | **<kbd>F12</kbd> 与会话 1:1 绑定；支持 1–4 窗格分栏并排** | **MIT 开源免费，纯本地、无账号、无云、无遥测；需安装独立桌面应用（macOS / Windows）** |
+| Playwright 多 context | 支持（脚本并发） | 浏览器上下文级隔离 | 可配置持久化上下文，需脚本自行管理 | 非可视化会话工作台，需代码与调试工具配合 | 免费开源；适合自动化回归，不适用于手动探索测试 |
+| 后端模拟登录（Impersonate） | 支持（服务端切换身份） | 不依赖浏览器隔离，由后端模拟登录身份 | 取决于系统实现 | 不适用（并非浏览器会话方案） | 对自有系统最稳；需要开发配合 |
+
+需要同时在线多个角色、要求全存储隔离、按会话打开 DevTools 抓包或克隆登录环境时，选 **multi-session-browser**。做 CI 自动化回归选 Playwright 多 context；临时登录一次性账号用无痕窗口即可；如果是自有系统且有开发配合，后端模拟登录（Impersonate）往往最稳。
 
 > **边界声明**：本项目专注于**软件测试、多角色并发验证与前端调试**，**不是**反检测或指纹伪装浏览器，不修改 Canvas、WebGL 或硬件指纹。
 
@@ -154,24 +155,55 @@ src/
 ## 常见问题
 
 <details>
+<summary><b>同一网站的多个账号怎么同时登录？多角色测试不用登出能切换吗？</b></summary>
+
+常见路线有四类：浏览器多配置/容器、会话切换类扩展、独立多会话浏览器、自动化与后端模拟。多配置免费但每个账号一个独立窗口、角色一多窗口乱；多数扩展只替换 Cookie，对存在 localStorage/IndexedDB 里的登录态无效。用本产品时为每个账号新建一个会话并分别登录，点击侧栏即可切换，需要同屏对照时把标签拖出为独立窗口并排查看。完整对比与选型建议见官网指南：<a href="https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/">多角色权限测试不登出切账号的方案对比</a>，实操步骤见[多账号同时在线指南](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-account-browser/)与[多角色权限测试指南](https://pzrvm.github.io/multi-session-browser/zh-CN/multi-role-testing/)。
+
+</details>
+
+<details>
 <summary><b>它是反检测或指纹浏览器吗？</b></summary>
-不是。本项目聚焦软件测试与研发调试，仅隔离 Cookie、站点存储、缓存与可选代理，不会篡改 Canvas、WebGL 或硬件指纹。
+
+不是。会话隔离只分开 Cookie、站点存储、缓存与按会话代理，所有数据保存在本地，不修改 Canvas、WebGL 或硬件指纹，也不做指纹伪装（见[隐私与数据隔离](https://pzrvm.github.io/multi-session-browser/zh-CN/privacy-and-data-isolation/)）。
+
 </details>
 
 <details>
 <summary><b>能不能用来管理电商或卖家多账号？</b></summary>
+
 可以——每个账号完全隔离 Cookie 并可绑定独立代理，同一窗口并排常驻。它是会话隔离，不是反检测：不伪装指纹；市场是否允许多账号由各平台政策决定。
+
 </details>
 
 <details>
 <summary><b>重启应用后登录状态还在吗？</b></summary>
+
 在的。所有持久化分区、工作区、标签页和分栏布局均在重启后完整恢复。
+
 </details>
 
 <details>
 <summary><b>数据存在哪里？会上传到云端吗？</b></summary>
+
 所有数据均纯本地保存在 Electron <code>userData</code> 目录（<code>Partitions/sess-&lt;id&gt;</code> 与 <code>sessions.json</code>），无注册账号、无云端同步、无遥测统计。
+
 </details>
+
+<details>
+<summary><b>自动化测试该用什么？</b></summary>
+
+本项目没有自动化 API，定位是人工探索与多角色并发调试；CI 回归建议使用 Playwright 多 context 等自动化框架（见 [QA 多账号测试实践](https://pzrvm.github.io/multi-session-browser/zh-CN/qa-testing-browser/)）。
+
+</details>
+
+<details>
+<summary><b>安装包签名和 Linux 支持情况如何？</b></summary>
+
+macOS 安装包为 ad-hoc 签名且未经公证，首次打开若被 Gatekeeper 拦截需手动放行；Windows 安装包未签名。目前官方仅提供 macOS 与 Windows 下载，暂无 Linux 官方包，可从源码构建（见[官方下载页](https://pzrvm.github.io/multi-session-browser/zh-CN/download/)）。
+
+</details>
+
+完整问答与实操指南见[官网技术专题库](https://pzrvm.github.io/multi-session-browser/zh-CN/guides/)和[首页常见问题](https://pzrvm.github.io/multi-session-browser/zh-CN/#faq)。
 
 ## 技术栈
 

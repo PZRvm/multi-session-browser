@@ -18,17 +18,40 @@ export function renderGuidePage({ locale, guide, guideIndex, allGuides }) {
   const v2cta = HOME_V2[locale].cta.download
   const homeHref = routePath(locale, '')
   const guidesHref = routePath(locale, 'guides')
-  const mdHref = `${routePath(locale, guide.slug)}index.md`
 
   const related = (guide.relatedSlugs || [])
     .map((s) => allGuides.find((x) => x.slug === s))
     .filter(Boolean)
 
   const sectionsHtml = guide.sections
-    .map(
-      (sec) => `<h2>${esc(sec.heading)}</h2>
-        ${sec.paragraphs.map((par) => `<p>${esc(par)}</p>`).join('\n        ')}`
-    )
+    .map((sec) => {
+      // 可选的对比表与站内专题锚点：仅在数据条目声明 sec.table / sec.links 时渲染，旧专题不受影响
+      const tableHtml = sec.table
+        ? `<div class="table-wrap"><table>
+            <thead><tr>${sec.table.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+            <tbody>
+              ${sec.table.rows
+                .map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`)
+                .join('\n              ')}
+            </tbody>
+          </table></div>`
+        : ''
+      const linksHtml = sec.links
+        ? `<ul class="notes">
+          ${sec.links
+            .map((l) => `<li><a href="${esc(routePath(locale, l.slug))}">${esc(l.label)}</a></li>`)
+            .join('\n          ')}
+        </ul>`
+        : ''
+      return [
+        `<h2>${esc(sec.heading)}</h2>`,
+        ...sec.paragraphs.map((par) => `<p>${esc(par)}</p>`),
+        tableHtml,
+        linksHtml
+      ]
+        .filter(Boolean)
+        .join('\n        ')
+    })
     .join('\n        ')
 
   const faqHtml = guide.faq
@@ -67,7 +90,7 @@ export function renderGuidePage({ locale, guide, guideIndex, allGuides }) {
       <div class="page-head">
         <p class="eyebrow">${esc(ui.guidesCrumb)} · 0${guideIndex + 1}</p>
         <h1 class="h2">${esc(guide.title)}</h1>
-        <p class="article-meta-line mono">${esc(ui.updatedLabel)}: ${SITE_UPDATED_DATE} · <a href="${esc(mdHref)}">${esc(ui.markdownLabel)}</a> · <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${esc(ui.sourceLabel)} ${EXT_ICON}</a></p>
+        <p class="article-meta-line mono">${esc(ui.updatedLabel)}: ${SITE_UPDATED_DATE} · <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${esc(ui.sourceLabel)} ${EXT_ICON}</a></p>
         <p class="lead lead-left">${esc(guide.directAnswer)}</p>
       </div>
 
