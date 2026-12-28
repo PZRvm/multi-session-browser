@@ -336,7 +336,7 @@ declare global {
         workspacePickerPayload(): Promise<WorkspacePickerContext | null>
         workspacePickerPick(payload: WorkspacePickerPickPayload): Promise<OkResult>
         workspacePickerClose(): Promise<OkResult>
-        workspacePickerResize(): Promise<OkResult>
+        workspacePickerResize(payload: { height: number }): Promise<OkResult>
         onChromeImportProgress(callback: (progress: ChromeImportProgress) => void): () => void
       }
     }

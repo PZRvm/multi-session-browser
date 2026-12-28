@@ -942,21 +942,32 @@ body[data-os='mac'] .picker-body {
   background: var(--sheet-material);
 }
 
-/* 导入两 kind 本体（2026-12-28 重设计，340 宽）：内距上 22（SHEET_IMPORT_PAD_TOP），
-   其余同上；头部为拖拽热区（macOS 无框 sheet 由 app-region 承担拖动；win/linux
-   系统框自带标题栏拖动，region 落在无交互控件的头部，无副作用） */
+/* 导入两 kind 本体（2026-12-28 重设计，340 宽）：内距上 22（SHEET_IMPORT_PAD_TOP）。
+   高度自适应（2026-12-28 二轮，用户裁决「去掉滚动条自适应高度」）：height:auto +
+   min-height:100vh——内容天然撑开本体，渲染层实测本体高度经 resize 通道回设窗口
+   （建窗公式只定首帧）；视口富余时仍由冲突页头部吸收（按钮钉底不变） */
 .picker-body--import {
+  height: auto;
+  min-height: 100vh;
   padding: 22px 20px 16px;
 }
 
+/* 头部为拖拽热区（macOS 无框 sheet 由 app-region 承担拖动；win/linux 系统框自带
+   标题栏拖动，region 落在无交互控件的头部，无副作用）；子项禁收缩（flex-shrink:0）：
+   高度收敛前的瞬态帧内图标/标题/摘要保持固有尺寸，不出现图标压扁盖字、标题行盒
+   压缩破版（2026-12-28 真机事故：窗口矮于内容时 flex 子项随头区一起压扁） */
 .picker-body--import .picker-head {
   -webkit-app-region: drag;
   app-region: drag;
 }
 
-/* 冲突裁决页：说明区（图标/标题/基础句/摘要）可长可短——文案行数随语言伸缩，
-   窗口有富余时它吃掉余量，内容超出高度公式的估算时自己收缩滚动；选择与按钮
-   固定在窗口内，任何语言都不会被挤出窗口 */
+.picker-body--import .picker-head > * {
+  flex-shrink: 0;
+}
+
+/* 冲突裁决页：说明区（图标/标题/基础句/摘要）可长可短——窗口高度随渲染层实测
+   自适应（resize 通道），头部不再滚动（滚动条已随用户裁决移除，瞬态帧内超出部分
+   裁剪一帧即被自适应拉正）；视口富余时头部吃掉余量，选择与按钮钉在窗口底部 */
 .picker-body--conflict {
   overflow: hidden;
 }
@@ -964,9 +975,7 @@ body[data-os='mac'] .picker-body {
 .picker-body--conflict > .picker-head {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--label-3) transparent;
+  overflow: hidden;
 }
 
 .picker-body--conflict > .picker-form {
@@ -1047,7 +1056,7 @@ body[data-os='mac'] .picker-head-badge {
 
 /* 导入两 kind 标题（2026-12-28 重设计）：居中、行高 17（SHEET_IMPORT_TITLE_LINE），
    整头居中排版（icon 区居中 + 文本居中）；flex 尺寸不在此定——冲突页头部沿用
-   .picker-body--conflict > .picker-head 的可伸缩滚动区规则 */
+   .picker-body--conflict > .picker-head 的富余吸收规则（子项一律禁收缩） */
 .picker-body--import .picker-head {
   display: flex;
   flex-direction: column;

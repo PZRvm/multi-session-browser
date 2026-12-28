@@ -334,14 +334,15 @@ export interface WorkspacePickerPickPayload {
  *   标题居中 13/700 行高 17 → 说明 13/400（标题下 6）→ 冲突摘要收微明度面块
  *   （说明下 10，12px 行高 16、内距 9）→ 表单（上距 14，控件 26、勾选行 20/距 7，
  *   整列铺满）→ 胶囊按钮 24 高（块下 14）。进度块（上距 12，文字行 15 + 距 6 +
- *   条 4）不在建窗高度内——待机不渲染不占高度（用户反馈 2026-12-28），首次进入
- *   核对/执行相位经 workspacePickerResize 运行期长出。
+ *   条 4）不在建窗高度内——待机不渲染不占高度（用户反馈 2026-12-28），busy 相位
+ *   与冲突页切换的高度由渲染层实测后经 workspacePickerResize 自适应收敛。
  * - 表单式（宽 400；软件更新 480）：标签右对齐、控件左对齐、按钮右下；控件
  *   统一 24 高，行距 10。
  * 会换行的文案只有两处：导入选择的勾选标签、冲突裁决的说明与摘要。建窗前量不到
  * 真实字体，主进程按真实文案用 estimateTextLines 估行数（文案经 PickerSheetCopy
  * 传入，与 sheet 页面同键同参）。各式高度在 macOS 上按三语真实文案逐 kind 实测对齐；
- * 估算偏差由页面上可伸缩的区域吸收，按钮始终留在窗口内。
+ * 导入两 kind 另有渲染层实测自适应兜底（估行与真实折行的偏差建窗后自动收敛），
+ * 按钮始终留在窗口内。
  * 无动画：sheet 直接出现和消失（2026-12-10 用户裁决），默认按钮不脉冲。
  */
 export const UPDATE_DETAILS_WIDTH = 480
@@ -411,13 +412,6 @@ export const SHEET_IMPORT_CHECK_LABEL_WIDTH = SHEET_IMPORT_CONTENT_WIDTH - SHEET
 /** 导入头部/说明 → 表单距、表单内勾选列上距 */
 export const SHEET_IMPORT_FORM_GAP = 14
 export const SHEET_IMPORT_OPTS_GAP = 10
-/**
- * 导入进度块（2026-12-28 重设计：文字行 15 + 距 6 + 4px 条）：只在核对/执行/取消
- * 相位渲染——待机不占高度（用户反馈 2026-12-28），窗口建窗高度不含它，首次进入
- * busy 相位经 workspacePickerResize 通道按 GAP + HEIGHT 长出
- */
-export const SHEET_IMPORT_PROGRESS_HEIGHT = 25
-export const SHEET_IMPORT_PROGRESS_GAP = 12
 /** 冲突摘要面块（.picker-conflicts：12px 字行高 16、内距 9、行距 4、上距 10） */
 export const SHEET_CONFLICT_LINE = 16
 export const SHEET_CONFLICT_BLOCK_PAD = 9
@@ -444,8 +438,9 @@ const WIDE_CHAR =
 
 /**
  * 估算一段文案在给定宽度内排几行。建窗前量不到真实字体，按偏保守的字符宽度累加：
- * 全角 13px，其余 7.3px（13px 系统字体下拉丁字符均宽偏大取），向上取整。估少了由
- * 页面上可收缩的区域滚动兜底，估多了由可伸展的区域吸收，按钮都不受影响。
+ * 全角 13px，其余 7.3px（13px 系统字体下拉丁字符均宽偏大取），向上取整。导入两
+ * kind 估行只定首帧，偏差由渲染层实测自适应收敛（workspacePickerResize）；其余
+ * 固定式布局由可伸展区域吸收，按钮都不受影响。
  */
 export function estimateTextLines(text: string, availableWidth: number): number {
   let width = 0
@@ -484,8 +479,8 @@ export function pickerWindowHeight(
     const attachment = context.chromeDetected
       ? SHEET_IMPORT_FORM_GAP + SHEET_IMPORT_CONTROL_HEIGHT + SHEET_IMPORT_OPTS_GAP + scopesHeight
       : SHEET_IMPORT_FORM_GAP + SHEET_EMPTY_HEIGHT
-    // 未检测到 Chrome 不会开始导入，无进度块；busy 相位的进度块高度经 resize 通道
-    // 运行期长出（用户反馈 2026-12-28：待机不强占高度），建窗高度不含它
+    // 未检测到 Chrome 不会开始导入，无进度块；busy 相位的高度由渲染层实测自适应
+    // （用户反馈 2026-12-28：待机不强占高度），建窗高度不含它
     return head + attachment + SHEET_IMPORT_FOOT_GAP + 24 + 16
   }
   if (context.kind === 'chrome-import-conflict') {

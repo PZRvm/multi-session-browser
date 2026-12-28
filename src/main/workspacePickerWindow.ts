@@ -30,8 +30,6 @@ import {
   CHROME_IMPORT_SHEET_WIDTH,
   PICKER_WINDOW_WIDTH,
   SHEET_FORM_WIDTH,
-  SHEET_IMPORT_PROGRESS_GAP,
-  SHEET_IMPORT_PROGRESS_HEIGHT,
   WORKSPACE_PICKER_WINDOW_ROLE,
   pickerWindowHeight,
   type PickerSheetCopy,
@@ -621,11 +619,12 @@ export function registerWorkspacePickerIpc(deps: {
     return { ok: true }
   })
 
-  // resize（2026-12-28 重设计）：导入 sheet 首次进入 busy 相位时长出进度块高度——
-  // 待机建窗不含进度块（用户反馈：不强占高度，初始更矮），此通道一次性补齐；
-  // WeakSet 幂等（重复调用/StrictMode 重放不二次长高），只认发起方对应的在途 sheet
-  const grownSheets = new WeakSet<BrowserWindow>()
-  ipcMain.handle(DIALOG_CHANNELS.workspacePickerResize, (event): { ok: true } => {
+  // resize（2026-12-28 重设计二轮）：导入 sheet 高度自适应——渲染层按页面真实内容
+  // 高（.picker-body 实测，height:auto + min-height:100vh 布局）回报目标内容高度，
+  // 主进程照设；估算公式只定首帧，建窗后由本通道收敛到真实排版（估行与真实字体
+  // 折行的偏差、sheet 附加扣减的时序差，一并消除）。重复/等值调用幂等（等值不重设），
+  // 只认发起方对应的在途 sheet；高度越界（防御面）直接忽略
+  ipcMain.handle(DIALOG_CHANNELS.workspacePickerResize, (event, payload: unknown): { ok: true } => {
     const sheet =
       pending && !pending.sheet?.isDestroyed() && event.sender === pending.sheet?.webContents
         ? pending.sheet
@@ -634,10 +633,16 @@ export function registerWorkspacePickerIpc(deps: {
             event.sender === managedImport.sheet.webContents
           ? managedImport.sheet
           : null
-    if (!sheet || grownSheets.has(sheet)) return { ok: true }
-    grownSheets.add(sheet)
-    const [width, height] = sheet.getContentSize()
-    sheet.setContentSize(width, height + SHEET_IMPORT_PROGRESS_GAP + SHEET_IMPORT_PROGRESS_HEIGHT)
+    if (!sheet) return { ok: true }
+    const height =
+      typeof payload === 'object' &&
+      payload !== null &&
+      typeof (payload as { height?: unknown }).height === 'number'
+        ? (payload as { height: number }).height
+        : NaN
+    if (!Number.isInteger(height) || height < 150 || height > 800) return { ok: true }
+    const [width, current] = sheet.getContentSize()
+    if (current !== height) sheet.setContentSize(width, height)
     return { ok: true }
   })
 

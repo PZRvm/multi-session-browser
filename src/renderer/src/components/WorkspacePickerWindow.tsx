@@ -1,5 +1,5 @@
 import { UpdateDetailsSheet } from './UpdateDetailsSheet'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { type WorkspacePickerContext } from '../../../shared/dialog'
 import appIcon from '../../../../resources/icon.png'
 import importLogo from '../../../../resources/logo-transparent-256.png'
@@ -131,14 +131,29 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
         ? ''
         : ' sweep'
   // 进度块只在 busy 相位渲染（用户反馈 2026-12-28：待机不强占高度，窗口初始更矮；
-  // 首次进入 busy 时经 resize 通道长出进度块高度，一次性行不回缩）
-  const grewRef = useRef(false)
-  useEffect(() => {
-    if (importBusy && !grewRef.current) {
-      grewRef.current = true
-      void window.api.dialog.workspacePickerResize().catch(() => undefined)
+  // 相位切换带来的高度变化由下方自适应兜底按实测收敛，不再一次性长高）
+  // 导入两 kind 窗口高度自适应（2026-12-28 二轮，用户裁决「去掉滚动条自适应高度」）：
+  // 布局 height:auto + min-height:100vh——本体高度即真实内容高度（视口富余时等于视口，
+  // 富余由冲突页头部吸收、按钮钉底）；ResizeObserver 监听本体（相位切换/文案折行都
+  // 表现为本体尺寸变化），变化即回报目标高度，主进程照设（等值幂等）。只挂导入两
+  // kind，其余 sheet 维持公式定高
+  const importBodyRef = useRef<HTMLDivElement | null>(null)
+  const isImportSheet =
+    context?.kind === 'chrome-import-select' || context?.kind === 'chrome-import-conflict'
+  useLayoutEffect(() => {
+    const body = importBodyRef.current
+    if (!isImportSheet || !body) return
+    const fit = (): void => {
+      const target = Math.ceil(body.getBoundingClientRect().height)
+      if (target >= 150 && target <= 800 && target !== window.innerHeight) {
+        void window.api.dialog.workspacePickerResize({ height: target }).catch(() => undefined)
+      }
     }
-  }, [importBusy])
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(body)
+    return () => observer.disconnect()
+  }, [isImportSheet, context])
   const progressBlock = importBusy ? (
     <div className="picker-progress" role="status">
       <div className="picker-progress-row">
@@ -424,7 +439,12 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
             ? t('chromeImport.dialog.cancellingBtn')
             : t('chromeImport.dialog.importBtn')
     return (
-      <div className="picker-body picker-body--import" role="dialog" aria-label={title}>
+      <div
+        ref={importBodyRef}
+        className="picker-body picker-body--import"
+        role="dialog"
+        aria-label={title}
+      >
         <header className="picker-head">
           <div className="picker-head-ico">
             <img
@@ -516,6 +536,7 @@ export default function WorkspacePickerWindow(): React.JSX.Element {
           : t('chromeImport.conflict.confirmBtn')
     return (
       <div
+        ref={importBodyRef}
         className="picker-body picker-body--import picker-body--conflict"
         role="dialog"
         aria-label={t('chromeImport.conflict.title')}
