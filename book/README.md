@@ -366,7 +366,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-22-macOS单栏放大偶闪一帧.md](notes/issue/2026-12/2026-12-22-macOS单栏放大偶闪一帧.md) — 单栏窗口直接放大后首张大尺寸窗帧偶尔仍为白底，下一帧可见网页
 - [2026-12-22-macOS原生放大缺少CI回归.md](notes/issue/2026-12/2026-12-22-macOS原生放大缺少CI回归.md) — 现有 macOS 原生桥冒烟未调用放大登记入口，原生 Zoom 仍依赖本机窗口验收
 
-**Resolved (172)**
+**Resolved (173)**
 
 - [20260910192721-阶段1会话持久化审查.md](notes/issue/2026-09/20260910192721-阶段1会话持久化审查.md) — "阶段 1 会话持久化审查清单"
 - [20260911004439-阶段2浏览器内嵌.md](notes/issue/2026-09/20260911004439-阶段2浏览器内嵌.md) — "代码审查：阶段 2 浏览器内嵌（未提交改动 + 未跟踪文件全量）"
@@ -540,6 +540,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-14-确认框免提示审查.md](notes/issue/2026-12/2026-12-14-确认框免提示审查.md) — 确认框「下次不再提示」与恢复出厂去页面化两专项的 Phase 5 审查——0 高 / 2 中 / 4 低，逐项结论与修复轮范围
 - [2026-12-19-官网改版分级补记与上线遗留.md](notes/issue/2026-12/2026-12-19-官网改版分级补记与上线遗留.md) — 官网分区字格改版按 M 级标准衡量，却按用户指示直接修改，没有 Step 0 和六阶段记录；分享预览图与 demo 忽略两项遗留已另有处置
 - [2026-12-19-官网版本同步遗留.md](notes/issue/2026-12/2026-12-19-官网版本同步遗留.md) — 官网同步 1.3.7 时发现的三处遗留：日志页不渲染行内代码、专题发布日期跟着发版日期走、版本号靠手工同步
+- [2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md](notes/issue/2026-12/2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md) — 大体量运行中的 Chrome 源会让 dry-run 超过加载态 sheet 的 120s 兜底，执行段失去进度反馈载体
 
 ### notes/learn/2026-09/
 
@@ -985,4 +986,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 840 documents -->
+<!-- 841 documents -->
