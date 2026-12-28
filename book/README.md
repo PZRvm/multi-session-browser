@@ -919,6 +919,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-网页优先处理查找快捷键.md](plans/2026-12-19-网页优先处理查找快捷键.md) — 让聚焦的网页优先处理查找快捷键，并通过 Electron 原生菜单为普通网页保留浏览器查找
 - [2026-12-22-macOS放大网页留白.md](plans/2026-12-22-macOS放大网页留白.md) — 让 macOS 浏览窗口的原生 Zoom 直接切换尺寸，消除动画期间网页右侧和底部的留白
 - [2026-12-22-更新下载按钮点击修复.md](plans/2026-12-22-更新下载按钮点击修复.md) — 恢复主窗和独立窗右上角更新入口的鼠标点击，验证单窗格和分栏的标题栏命中
+- [2026-12-28-导入弹窗重设计与进度取消.md](plans/2026-12-28-导入弹窗重设计与进度取消.md) — 导入两 kind 弹窗重排（340 宽/图标居中/进度条）+ 核对与导入两阶段进度上报与取消回滚的开发计划
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -984,4 +985,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 839 documents -->
+<!-- 840 documents -->
