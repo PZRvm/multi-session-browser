@@ -1146,6 +1146,11 @@ body[data-os='mac'] .picker-head-badge {
   margin-top: 14px;
 }
 
+/* 冲突页：摘要面块 → 单选列距 10（SHEET_IMPORT_OPTS_GAP，与高度公式同源） */
+.picker-body--conflict.picker-body--import > .picker-form {
+  margin-top: 10px;
+}
+
 /* 代理表单的纵向尺寸与 SHEET_FORM_* 对账。 */
 .picker-body--proxy {
   padding-top: 16px;

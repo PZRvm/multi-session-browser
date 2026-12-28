@@ -425,6 +425,8 @@ export const SHEET_CONFLICT_BLOCK_GAP = 10
 export const SHEET_CONFLICT_TEXT_WIDTH = SHEET_IMPORT_CONTENT_WIDTH - 24
 /** 导入按钮行上距（.picker-foot；其余提示式 16） */
 export const SHEET_IMPORT_FOOT_GAP = 14
+/** 冲突说明估行/排版宽（.picker-conflict-desc max-width，居中后不铺满内容宽） */
+export const SHEET_IMPORT_DESC_WIDTH = 284
 
 /** 建窗高度要用到的界面文案：会换行的标签、说明与摘要按真实文案估行数 */
 export interface PickerSheetCopy {
@@ -485,7 +487,7 @@ export function pickerWindowHeight(
     const progress = context.chromeDetected
       ? SHEET_IMPORT_PROGRESS_GAP + SHEET_IMPORT_PROGRESS_HEIGHT
       : 0
-    return head + attachment + progress + SHEET_IMPORT_FOOT_GAP + 28 + 16
+    return head + attachment + progress + SHEET_IMPORT_FOOT_GAP + 24 + 16
   }
   if (context.kind === 'chrome-import-conflict') {
     // 说明区 = 基础句（估宽 300）+ 冲突摘要面块（逐类行按面块内宽 276 估行，
@@ -504,7 +506,7 @@ export function pickerWindowHeight(
     }
     return (
       head +
-      estimateTextLines(copy.conflictDesc ?? '', SHEET_IMPORT_CONTENT_WIDTH) * SHEET_DESC_LINE +
+      estimateTextLines(copy.conflictDesc ?? '', SHEET_IMPORT_DESC_WIDTH) * SHEET_DESC_LINE +
       SHEET_CONFLICT_BLOCK_GAP +
       blockHeight +
       SHEET_IMPORT_OPTS_GAP +
@@ -513,7 +515,7 @@ export function pickerWindowHeight(
       SHEET_IMPORT_PROGRESS_GAP +
       SHEET_IMPORT_PROGRESS_HEIGHT +
       SHEET_IMPORT_FOOT_GAP +
-      28 +
+      24 +
       16
     )
   }
