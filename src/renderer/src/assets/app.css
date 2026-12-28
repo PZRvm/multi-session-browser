@@ -917,8 +917,8 @@ body.col-resizing {
 }
 /* ---------- 模态 sheet（2026-12-10 macOS 系统 sheet 形态：提示式 260，
    表单式 400·480；2026-12-28 重设计：导入两 kind 加宽 340、图标标题居中、
-   进度块文字行 + 4px 条（核对段不定格扫掠 / 导入段定格 / 取消段中性），
-   头部为拖拽热区。无 sheet 出现动画，父窗口不变暗） ---------- */
+   进度块文字行 + 4px 条（核对段不定格扫掠 / 导入段定格 / 取消段中性）。
+   无 sheet 出现动画，父窗口不变暗；导入 sheet 拖拽热区已随同日退役裁决移除） ---------- */
 
 body[data-role='workspace-picker'] {
   overflow: hidden;
@@ -1269,10 +1269,11 @@ select.picker-input {
   color: var(--label-2);
 }
 
-/* 导入进度块（2026-12-28 重设计，取代原 .picker-import-status 文字行）：文字行 15 +
-   距 6 + 4px 圆角条 = 25（SHEET_IMPORT_PROGRESS_HEIGHT），两导入形态常驻占位防窗口
-   跳高（待机透明）；核对段 = 不定格扫掠（无天然条数进度）、导入段 = 定格百分比
-   （150ms 宽度过渡 + tabular-nums）、取消段 = 中性灰扫掠（仍在回滚、不再前进） */
+/* 导入进度块（2026-12-28 重设计，取代原 .picker-import-status 文字行）：busy 相位
+   才渲染（待机不占高度——高度由渲染层实测经 workspacePickerResize 自适应，建窗公式
+   不含此块）；总高 25 = 文字行 15 + 距 6 + 条 4。核对段 = 不定格扫掠（无天然条数
+   进度）、导入段 = 定格百分比（150ms 宽度过渡 + tabular-nums）、取消段 = 中性灰
+   扫掠（仍在回滚、不再前进） */
 .picker-progress {
   flex: none;
   height: 25px;

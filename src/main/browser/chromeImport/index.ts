@@ -386,6 +386,10 @@ export function registerChromeImportIpc(deps: {
             idbArtifacts = prepared.artifacts
             scopePlans.push(prepared.plan)
           }
+          // 暂存前末次取消检查（审查 2026-12-28 W7）：全阶段 abort 点之后、暂存返回
+          // 之前仍有一段同步构造窗口——用户取消恰在此间落下时，命中即不暂存、走既有
+          // catch 清理（快照/工件 dispose、不弹框），否则取消后仍会弹出冲突裁决页
+          abortIfCancelled()
           const planId = putStaged({
             sessionId: options.sessionId,
             scopes: options.scopes,
