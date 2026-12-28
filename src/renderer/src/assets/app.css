@@ -3282,7 +3282,9 @@ body[data-role='capture-feedback'] {
 
 /* ============================================================
    会话内分栏（SplitView，2026-12-11 分栏专项 B3）
-   按布局树递归：.pane-grid 容器接管原 .canvas-panel 的外边距 0 8px 8px；
+   按布局树递归：.pane-grid 容器接管原 .canvas-panel 的外边距 0 8px（2026-12-28
+   修复：底边距 8px 退役——分界线/窗格须直达窗口最底边，用户裁决「分割线需要
+   到底部最底下」，底角圆弧由原生裁切自随矩形下移不受影响）；
    .split-node 分叉按 --ratio 折算第一子树占比（分界线 8px 两侧各让 4px）；
    .resizer 分界线（B4 起指针捕获拖动：.dragging 拖动态高亮，本地 --ratio 瞬时态
    由组件 ref 直写）；
@@ -3297,7 +3299,9 @@ body[data-role='capture-feedback'] {
   min-width: 0;
   min-height: 0;
   display: flex;
-  margin: 0 8px 8px;
+  /* 底边距 8px 已退役（2026-12-28 用户裁决）：分界线与窗格直达窗口最底边，
+     不再保留原悬浮卡片的底部留白；左右 8px 与单窗格路径一致 */
+  margin: 0 8px 0;
 }
 
 /* 分叉节点：horizontal = 左右、vertical = 上下（与 shared/splitLayout 语义一致） */

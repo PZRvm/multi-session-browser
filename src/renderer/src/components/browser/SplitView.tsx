@@ -213,7 +213,8 @@ function SplitView({
 
   return (
     <SplitAnchorProvider value={anchorRegistry}>
-      {/* 容器接管原 .canvas-panel 的外边距 0 8px 8px；多窗格卡片间的间距由分界线与
+      {/* 容器接管原 .canvas-panel 的外边距 0 8px（底边距已随 2026-12-28 修复退役：
+          分界线与窗格直达窗口最底边）；多窗格卡片间的间距由分界线与
           紧凑标签栏带承担 */}
       <div className="pane-grid" ref={gridRef}>
         {renderNode(layout)}
