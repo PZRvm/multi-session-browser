@@ -677,6 +677,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-21-演示站与官网截图同源Wren.md](notes/learn/2026-12/2026-12-21-演示站与官网截图同源Wren.md) — readme-demo 演示站改读官网 wren 资产渲染专业页面，录 GIF 与官网静态截图同源；录制三坑：焦点、探针逐帧底色、Pillow 转 webp。
 - [2026-12-22-Electron顶栏拖拽覆盖按钮.md](notes/learn/2026-12/2026-12-22-Electron顶栏拖拽覆盖按钮.md) — Electron 合成窗口拖拽区域时按布局顺序处理 drag 与 no-drag，绝对定位按钮的 z-index 无法代替正确顺序
 - [2026-12-28-flex子项收缩击穿滚动兜底.md](notes/learn/2026-12/2026-12-28-flex子项收缩击穿滚动兜底.md) — flex 子项默认可收缩会抢在 overflow 滚动兜底之前把内容压扁，导致滚动兜底永不触发
+- [2026-12-28-发版联动官网部署与site发版数据同步.md](notes/learn/2026-12/2026-12-28-发版联动官网部署与site发版数据同步.md) — 发版 push 必带三语日志触发官网部署；site/data/releases.mjs 不同步时 dev 仅告警、合入 main 才失败，容易在 dev 阶段漏看
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
@@ -998,4 +999,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 849 documents -->
+<!-- 850 documents -->
