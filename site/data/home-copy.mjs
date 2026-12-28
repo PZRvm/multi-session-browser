@@ -147,7 +147,7 @@ export const HOME_V2 = {
     },
     guidesPageHead: {
       eyebrow: 'Technical Guides',
-      t1a: 'Eleven guides,',
+      t1a: '{n} guides,',
       t1b: 'written from the source.',
       lead: 'Every guide is grounded in how Multi Session Browser actually works — partitions, proxies, DevTools — and published on the project site. Open any of them, no sign-up, nothing to install.',
       startT: 'Not sure where to start?',
@@ -314,7 +314,7 @@ export const HOME_V2 = {
     },
     guidesPageHead: {
       eyebrow: '技术专题',
-      t1a: '十一篇专题，',
+      t1a: '{n}篇专题，',
       t1b: '全部从源码写起。',
       lead: '每篇都基于 Multi Session Browser 的真实机制——分区、代理、DevTools——发布在项目官网上。点开即读，不需要注册或安装。',
       startT: '不知道从哪篇开始？',
@@ -481,7 +481,7 @@ export const HOME_V2 = {
     },
     guidesPageHead: {
       eyebrow: '技術專題',
-      t1a: '十一篇專題，',
+      t1a: '{n}篇專題，',
       t1b: '全部從原始碼寫起。',
       lead: '每篇都基於 Multi Session Browser 的真實機制——分區、代理、DevTools——發布在專案官網上。點開即讀，不需要註冊或安裝。',
       startT: '不知道從哪篇開始？',
