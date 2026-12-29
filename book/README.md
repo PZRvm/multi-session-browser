@@ -219,6 +219,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.1.md](changelogs/2026-12/release-notes-v1.3.1.md) — Multi Session Browser 1.3.1 refines split-pane focus and makes the find bar float like Chrome
 - [release-notes-v1.3.10.md](changelogs/2026-12/release-notes-v1.3.10.md) — Multi Session Browser 1.3.10 redesigns the Chrome import dialog with progress and cancel, extends the split divider to the bottom edge, and fixes the update button
 - [release-notes-v1.3.11.md](changelogs/2026-12/release-notes-v1.3.11.md) — Multi Session Browser 1.3.11 keeps split panes floating while the divider reaches the bottom edge of the window
+- [release-notes-v1.3.12.md](changelogs/2026-12/release-notes-v1.3.12.md) — Multi Session Browser 1.3.12 updates the workspace list sooner during deletion and keeps address bar suggestions closed when returning to the app
 - [release-notes-v1.3.2.md](changelogs/2026-12/release-notes-v1.3.2.md) — Multi Session Browser 1.3.2 adds "don't ask again" confirmations, streamlines factory reset, and restores reload/stop controls
 - [release-notes-v1.3.3.md](changelogs/2026-12/release-notes-v1.3.3.md) — Multi Session Browser 1.3.3 fixes docked DevTools resize dragging on all four dock sides
 - [release-notes-v1.3.4.md](changelogs/2026-12/release-notes-v1.3.4.md) — Multi Session Browser 1.3.4 moves the reload button to the left of the address bar
@@ -234,6 +235,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.1.md](changelogs/2026-12/zh-CN/release-notes-v1.3.1.md) — 1.3.1 版优化分栏焦点辨识，查找条改为 Chrome 式悬浮
 - [release-notes-v1.3.10.md](changelogs/2026-12/zh-CN/release-notes-v1.3.10.md) — 1.3.10 重设计 Chrome 导入弹窗并支持进度与取消，分屏分界线延伸到底边，修复更新按钮
 - [release-notes-v1.3.11.md](changelogs/2026-12/zh-CN/release-notes-v1.3.11.md) — 1.3.11 分屏分界线贯穿到窗口底边，窗格卡片保留底部悬浮留白
+- [release-notes-v1.3.12.md](changelogs/2026-12/zh-CN/release-notes-v1.3.12.md) — 1.3.12 加快删除分组时的列表更新，修复切回应用时地址栏抢焦点
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-CN/release-notes-v1.3.2.md) — 1.3.2 版确认框支持「下次不再提示」，恢复出厂入口精简，主窗找回刷新与停止按钮
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-CN/release-notes-v1.3.3.md) — 1.3.3 修复侧边与底部停靠开发者工具无法拖动调宽高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-CN/release-notes-v1.3.4.md) — 1.3.4 将刷新按钮移到地址栏左侧，两窗工具栏同位
@@ -249,6 +251,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.1.md](changelogs/2026-12/zh-TW/release-notes-v1.3.1.md) — 1.3.1 版優化分欄焦點辨識，尋找列改為 Chrome 式浮動
 - [release-notes-v1.3.10.md](changelogs/2026-12/zh-TW/release-notes-v1.3.10.md) — 1.3.10 重新設計 Chrome 匯入彈出視窗並支援進度與取消，分屏分界線延伸到底邊，修復更新按鈕
 - [release-notes-v1.3.11.md](changelogs/2026-12/zh-TW/release-notes-v1.3.11.md) — 1.3.11 分屏分界線貫穿到視窗底邊，窗格卡片保留底部懸浮留白
+- [release-notes-v1.3.12.md](changelogs/2026-12/zh-TW/release-notes-v1.3.12.md) — 1.3.12 加快刪除群組時的清單更新，修正切回應用程式時網址列搶焦點
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-TW/release-notes-v1.3.2.md) — 1.3.2 版確認框支援「下次不再提示」，恢復出廠入口精簡，主窗找回重新載入與停止按鈕
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-TW/release-notes-v1.3.3.md) — 1.3.3 修復側邊與底部停靠開發者工具無法拖動調寬高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-TW/release-notes-v1.3.4.md) — 1.3.4 將重新整理按鈕移到網址列左側，兩窗工具列同位
@@ -1007,4 +1010,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 858 documents -->
+<!-- 861 documents -->
