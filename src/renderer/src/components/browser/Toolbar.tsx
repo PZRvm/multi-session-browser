@@ -438,6 +438,16 @@ function Toolbar({
     input.select()
   }, [focusTick, paneId])
 
+  // 窗口失焦时 Chromium 仍可能保留 activeElement，切回时会向该输入框重发 focus。
+  useEffect(() => {
+    const releaseAddressFocus = (): void => {
+      const input = inputRef.current
+      if (input && document.activeElement === input) input.blur()
+    }
+    window.addEventListener('blur', releaseAddressFocus)
+    return () => window.removeEventListener('blur', releaseAddressFocus)
+  }, [])
+
   // 卸载时清理无效提示的自动消失定时器
   useEffect(
     () => () => {
