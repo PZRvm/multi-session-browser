@@ -283,6 +283,12 @@ export function createManifestStore(file: string): ManifestStore {
     dropPartition: (partition) =>
       locked(async () => {
         const current = await readRaw(file)
+        if (
+          !current.installs.some((record) =>
+            record.partitions.some((p) => p.partition === partition)
+          )
+        )
+          return
         await persistAtomic(file, {
           ...current,
           installs: current.installs.map((record) => ({

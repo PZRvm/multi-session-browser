@@ -7,6 +7,7 @@ import { isUpdatePreparing, isUpdateInstalling, trackUpdateWork } from './update
 import { app, shell, BrowserWindow, Menu, webContents, dialog, session } from 'electron'
 import { mkdirSync } from 'fs'
 import { join } from 'path'
+import { setImmediate as yieldToMain } from 'node:timers/promises'
 import { electronApp, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerSessionIpc } from './sessions'
@@ -526,6 +527,24 @@ function createWindow(): void {
 /** 毫秒等待（退出防丢的写盘等待上限用；模块级纯计时器） */
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
+const SESSION_DELETE_BATCH_SIZE = 8
+
+async function runSessionDeletionBatches<T>(
+  items: readonly T[],
+  run: (item: T) => Promise<void>,
+  continueOnError = false
+): Promise<void> {
+  let failure: PromiseRejectedResult | undefined
+  for (let offset = 0; offset < items.length; offset += SESSION_DELETE_BATCH_SIZE) {
+    await yieldToMain()
+    const batch = items.slice(offset, offset + SESSION_DELETE_BATCH_SIZE)
+    const results = await Promise.allSettled(batch.map(run))
+    failure ??= results.find((result) => result.status === 'rejected')
+    if (failure && !continueOnError) break
+  }
+  if (failure) throw failure.reason
+}
+
 app.on('browser-window-created', (_event, win) => {
   win.on('close', (event) => {
     if (isUpdatePreparing() && !isUpdateInstalling()) event.preventDefault()
@@ -799,19 +818,24 @@ app.whenReady().then(async () => {
       mainWindow?.webContents.send(SESSIONS_CHANNELS.changed, snapshot)
     }
   })
+  let batchDeletionCleanup: Promise<void> = Promise.resolve()
+
+  function showSessionCleanupFailure(): void {
+    void dialog
+      .showMessageBox({
+        type: 'error',
+        title: t('dialogs.extensions.cleanupTitle'),
+        message: t('dialogs.extensions.cleanupMessage'),
+        buttons: [t('common.confirm')]
+      })
+      .catch(() => undefined)
+  }
+
   async function destroyDeletedSession(id: string): Promise<void> {
     try {
       await trackUpdateWork(created.destroySession(id))
     } catch (error) {
       console.warn(`[main] 销毁会话 ${id} 失败:`, error)
-      void dialog
-        .showMessageBox({
-          type: 'error',
-          title: t('dialogs.extensions.cleanupTitle'),
-          message: t('dialogs.extensions.cleanupMessage'),
-          buttons: [t('common.confirm')]
-        })
-        .catch(() => undefined)
       throw error
     }
   }
@@ -820,12 +844,16 @@ app.whenReady().then(async () => {
       try {
         const { terminateDevExtensions } = await import('./extensions/dev-entry')
         const { assertSessionCaptureIdle } = await import('./extensions/shims')
-        const targets = ids.map((id) => ({
-          partition: partitionFor(id),
-          target: session.fromPartition(partitionFor(id))
-        }))
-        for (const { target } of targets) await assertSessionCaptureIdle(target)
-        for (const { partition, target } of targets) await terminateDevExtensions(partition, target)
+        const targets: Array<{ partition: string; target: Electron.Session }> = []
+        await runSessionDeletionBatches(ids, async (id) => {
+          const partition = partitionFor(id)
+          const target = session.fromPartition(partition)
+          targets.push({ partition, target })
+          await assertSessionCaptureIdle(target)
+        })
+        await runSessionDeletionBatches(targets, ({ partition, target }) =>
+          terminateDevExtensions(partition, target)
+        )
       } catch (error) {
         void dialog
           .showMessageBox({
@@ -852,7 +880,12 @@ app.whenReady().then(async () => {
       } catch (error) {
         console.warn(`[main] 删除后级联切换到 ${nextActiveId} 失败:`, error)
       }
-      await destroyDeletedSession(id)
+      try {
+        await destroyDeletedSession(id)
+      } catch (error) {
+        showSessionCleanupFailure()
+        throw error
+      }
     },
     // rename 落盘成功后同步该会话全部独立窗口标题（窗口标题与会话名严格同源；
     // clamp 后的实际落盘名由 sessions.ts 传入，无 renderer 侧乐观标题）
@@ -867,18 +900,18 @@ app.whenReady().then(async () => {
     // 即「关闭发起时刻的完整归并集」，clone 元数据复制不重读盘（关窗级联窗口期的落盘
     // 重写不再影响克隆产物）
     getRestoreSet: (srcId: string) => created.getRestoreSet(srcId),
-    // 批量关闭选中：一次切到级联 activeId（同步摘 view、广播快照）再逐会话异步销毁
-    // 清分区（N 次逐条切换不可取——一次切换 + 并行销毁，计划契约点 3 定案）；选中集
-    // 不含激活会话时级联 id 即原激活值，switchSession 同 id no-op 无副作用
-    onBatchDeleted: async (ids: string[], nextActiveId: string | null): Promise<void> => {
+    // 快照已推送。先级联切换，再由同一队列分批销毁会话，限制同时关闭的页面与分区数。
+    onBatchDeleted: (ids: string[], nextActiveId: string | null): Promise<void> => {
       try {
         created.switchSession(nextActiveId)
       } catch (error) {
         console.warn(`[main] 批量删除后级联切换到 ${nextActiveId} 失败:`, error)
       }
-      const results = await Promise.allSettled(ids.map(destroyDeletedSession))
-      const failure = results.find((r) => r.status === 'rejected')
-      if (failure?.status === 'rejected') throw failure.reason
+      const cleanup = batchDeletionCleanup.then(() =>
+        runSessionDeletionBatches(ids, destroyDeletedSession, true)
+      )
+      batchDeletionCleanup = cleanup.catch(showSessionCleanupFailure)
+      return cleanup
     },
     // 独立代理增量（步骤 2）：set-proxy 落盘成功后按落盘值应用到该会话分区（引擎幂等，
     // proxy 传 null = 清除回直连）；handler 侧 await + 告警，失败由激活链兜底补应用
@@ -1176,7 +1209,15 @@ app.whenReady().then(async () => {
     // 在途写盘），落定后的统一 quit 才是唯一放行出口
     if (quitFlushStarted) return
     quitFlushStarted = true
-    void Promise.race([registry?.flushPendingReports() ?? Promise.resolve(), sleep(1000)])
+    // 批量删除的列表可以先更新，普通退出也要等分区清理落定。
+    void (async () => {
+      let cleanup: Promise<void>
+      do {
+        cleanup = batchDeletionCleanup
+        await cleanup
+      } while (cleanup !== batchDeletionCleanup)
+      await Promise.race([registry?.flushPendingReports() ?? Promise.resolve(), sleep(1000)])
+    })()
       .catch(() => undefined)
       .then(() => {
         quitFlushSettled = true

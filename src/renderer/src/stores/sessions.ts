@@ -18,8 +18,7 @@ interface SessionsState {
   addSession: (workspaceId?: string | null) => Promise<void>
   cloneSession: (id: string, workspaceId?: string | null) => Promise<void>
   removeSession: (id: string) => Promise<void>
-  // 返回整单是否成功：整单拒绝制下失败即无任何删除，供调用方呈现失败反馈
-  deleteSessions: (ids: string[]) => Promise<boolean>
+  deleteSessions: (ids: string[], workspaceId?: string) => Promise<boolean>
   // 返回是否成功（false = IPC 失败，供行内失败反馈；空名 no-op 算成功）
   renameSession: (id: string, name: string) => Promise<boolean>
   // 备注 trim 后空串 = 清除（合法提交非拒绝），与 renameSession 的拒空短路不同
@@ -133,8 +132,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
     try {
       // 会话事实变更订阅（恢复出厂增量）：权威变更（来源 = 乐观操作/恢复出厂/独立窗合并
       // 完成）以主进程快照权威接管。adopt 后重拉浏览器快照——清盘级联的浏览器空态
-      // 快照推送可能先于本地 activeId 更新到达而被守卫丢弃（deleteSessions 的
-      // resync 先例）；通道低频，无条件 resync
+      // 快照推送可能先于本地 activeId 更新到达而被守卫丢弃，采用权威快照后补拉。
       offChanged = window.api.sessions.onChanged((snapshot) => {
         adoptSnapshot(set, snapshot)
         void useBrowserStore.getState().resync()
@@ -224,33 +222,14 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
     }
   },
 
-  // 删除选中会话集（原批量关闭；2026-10-23 批量模式退役后由工作区删除「删除全部会话」
-  // 处置编排消费）：主进程整单校验，成功即本地按同一集合原子移除。级联切换的快照推送
-  // 在 deleteBatch 回复之前到达（推送时本地 activeId 仍旧值，被守卫丢弃），故本地更新
-  // 后必须重拉浏览器快照对齐（模式照 removeSession）；activeId 级联规则与主进程一致——
-  // 选中集含激活会话时指向剩余首项（无剩余则 null）
-  deleteSessions: async (ids) => {
+  // 落盘后会话与分组由 changed 一起更新。清理结束后补拉浏览器快照。
+  deleteSessions: async (ids, workspaceId) => {
     try {
-      await window.api.sessions.deleteBatch({ ids })
-      set((state) => {
-        const idSet = new Set(ids)
-        const sessions = state.sessions.filter((s) => !idSet.has(s.id))
-        const activeId =
-          state.activeId !== null && idSet.has(state.activeId)
-            ? (sessions[0]?.id ?? null)
-            : state.activeId
-        // 镜像主进程 clearDanglingMemory（批量同覆盖）
-        const workspaces = state.workspaces.map((w) =>
-          w.lastActiveSessionId !== null && idSet.has(w.lastActiveSessionId)
-            ? { ...w, lastActiveSessionId: null }
-            : w
-        )
-        return { sessions, activeId, workspaces }
-      })
+      await window.api.sessions.deleteBatch({ ids, workspaceId })
       void useBrowserStore.getState().resync()
       return true
     } catch (error) {
-      console.error('关闭选中会话失败', error)
+      console.error('批量删除会话失败', error)
       return false
     }
   },

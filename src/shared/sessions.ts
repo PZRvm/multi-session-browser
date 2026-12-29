@@ -478,13 +478,12 @@ export interface CloneSessionPayload {
 }
 
 /**
- * 批量关闭选中会话：彻底删除勾选会话（与单条删除同一标准：销毁 webContents +
- * 清分区数据 + 删分区目录）。
- * 整单校验拒绝制——ids 任一不存在时整单拒绝，无部分成功。
- * 2026-10-23 批量模式退役后由工作区删除「删除全部会话」处置编排消费
+ * 永久删除一批会话。带 workspaceId 时，ids 必须是该工作区确认时的完整成员，
+ * 可为空。工作区与会话在同一次快照写入中删除。
  */
 export interface BatchDeleteSessionsPayload {
   ids: string[]
+  workspaceId?: string
 }
 
 /**

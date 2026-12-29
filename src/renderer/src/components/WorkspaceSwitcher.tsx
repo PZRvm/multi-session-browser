@@ -36,7 +36,6 @@ export default function WorkspaceSwitcher(): React.JSX.Element {
   const t = useT()
   const workspaces = useSessionsStore((s) => s.workspaces)
   const activeWorkspaceId = useSessionsStore((s) => s.activeWorkspaceId)
-  const sessions = useSessionsStore((s) => s.sessions)
   const switchWorkspace = useSessionsStore((s) => s.switchWorkspace)
   const createWorkspace = useSessionsStore((s) => s.createWorkspace)
   const addSession = useSessionsStore((s) => s.addSession)
@@ -185,54 +184,33 @@ export default function WorkspaceSwitcher(): React.JSX.Element {
     })
   }
 
-  // 删除工作区走主进程原生对话框会话处置三选（PRD 4.10 / 验收 34，2026-09-24）：
-  // 含会话呈「取消 / 保留会话 / 删除全部会话」，空工作区维持两键确认；window-modal
-  // 模态阻塞输入，弹框期间页面视图保持可见且内容原样，不经 overlay 悬挂登记收起
-  // 右区（原生菜单无关闭动画，菜单动作直接链弹层，无需延迟挂出）。只确认不
-  // 执行：delete-all 由本处编排既有 sessions:delete-batch → workspaces:delete
-  // （id 集在结论后从 store 现取防闭包旧值；delete-batch 整单拒绝则工作区不删、
-  // 行内反馈可从入口再次发起），keep-sessions 经既有 workspaces:delete 降级未分组；
-  // 取消/Esc/关闭/调用失败零副作用（吞错按 cancel 语义统一收敛在 renderer dialogs
-  // 薄封装）
-  // 在途守卫（对齐 SessionPanel closeConfirmInFlight 先例）：弹窗为窗口模态天然
-  // 防重入，但结论返回后的编排链（delete-batch → workspaces:delete 两次 IPC 往返）
-  // 飞行期主窗输入已恢复，此窗口内重入直接忽略，防双弹窗连发与交错反馈；守卫整链
-  // （确认+删除）落定才释放（.finally 覆盖 取消/失败/成功 全部路径）
+  // 原生确认展示这一批会话的数量，主进程以相同 ID 集复验整组删除。
   const confirmInFlight = useRef(false)
   const confirmDelete = (id: string, name: string): void => {
     if (confirmInFlight.current) return
-    const count = sessions.filter((s) => s.workspaceId === id).length
+    const ids = useSessionsStore
+      .getState()
+      .sessions.filter((s) => s.workspaceId === id)
+      .map((s) => s.id)
     confirmInFlight.current = true
-    void confirmWorkspaceDelete({ name, count })
-      .then((choice) => {
-        if (choice === 'cancel') return undefined
-        // afterSessionsDeleted 区分终态反馈：delete-all 链上工作区删除失败时会话
-        // 已实际删除，复用 deleteFailed 会让用户误以为零变化（审查低 3）
-        const finishDelete = (afterSessionsDeleted: boolean): Promise<void> =>
-          deleteWorkspace(id).then((ok) => {
-            if (!ok) {
-              message.error(
-                t(
-                  afterSessionsDeleted
-                    ? 'sessions.workspaceSwitcher.errors.deleteWorkspaceAfterSessionsFailed'
-                    : 'sessions.workspaceSwitcher.errors.deleteFailed'
-                )
+    void confirmWorkspaceDelete({ name, count: ids.length })
+      .then(async (choice) => {
+        if (choice === 'cancel') return
+        if (choice === 'delete-all') {
+          const ok = await deleteSessions(ids, id)
+          // 分组已移除时，分区清理失败由主进程原生提示汇报。
+          if (!ok && useSessionsStore.getState().workspaces.some((w) => w.id === id)) {
+            message.error(
+              t(
+                ids.length === 0
+                  ? 'sessions.workspaceSwitcher.errors.deleteFailed'
+                  : 'sessions.workspaceSwitcher.errors.deleteSessionsFailed'
               )
-            }
-          })
-        if (choice !== 'delete-all') return finishDelete(false)
-        const ids = useSessionsStore
-          .getState()
-          .sessions.filter((s) => s.workspaceId === id)
-          .map((s) => s.id)
-        if (ids.length === 0) return finishDelete(false)
-        return deleteSessions(ids).then((ok) => {
-          if (!ok) {
-            message.error(t('sessions.workspaceSwitcher.errors.deleteSessionsFailed'))
-            return
+            )
           }
-          return finishDelete(true)
-        })
+        } else if (!(await deleteWorkspace(id))) {
+          message.error(t('sessions.workspaceSwitcher.errors.deleteFailed'))
+        }
       })
       .finally(() => {
         confirmInFlight.current = false

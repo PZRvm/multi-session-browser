@@ -223,11 +223,13 @@ console.log('DISPOSE_PASS 在途挂载排空、新挂载/解析拒绝、卸载�
 
 // 卸载失败保持封闭，重试清理可继续，但绝不允许重新挂载。
 let removeFails = true
+let removeAttempts = 0
 const failedDispose = target({
   getPreloadScripts: () => [],
   extensions: {
     getAllExtensions: () => [{ id: 'loaded' }],
     removeExtension: async () => {
+      removeAttempts++
       if (removeFails) throw Error('REMOVE_FAILED')
     }
   }
@@ -237,6 +239,8 @@ await assert.rejects(runtime.terminatePartition('dispose-failure', failedDispose
 await assert.rejects(runtime.mountPartition('dispose-failure', failedDispose), /RETIRED/)
 removeFails = false
 await runtime.terminatePartition('dispose-failure', failedDispose)
+await runtime.terminatePartition('dispose-failure', failedDispose)
+assert.equal(removeAttempts, 2, '回收失败可重试，成功后的重复调用直接复用结果')
 assert(runtime.getEngine('healthy'), '其他 Session 不受失败回收影响')
 console.log('DISPOSE_PASS 卸载失败保持封闭、可重试清理、其他会话继续工作')
 
