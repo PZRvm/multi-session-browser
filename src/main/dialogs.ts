@@ -4,9 +4,7 @@
 // main/i18n 语言态复用既有字典键（与 main/browser/permissions.ts 摄像头对话框
 // 同构——那边是主进程内部直调，本模块触发源在 renderer，经 invoke 通道带数据
 // 参数过来）。本模块只确认不执行：不落盘、不触碰会话快照与分区，删除由
-// sessions:delete / sessions:delete-batch / workspaces:delete 既有通道闭环
-// （confirmWorkspaceDelete 的 delete-all 结论由 renderer 编排 delete-batch →
-// workspaces:delete 两通道，见该 handler 注释）。confirmClosePane（2026-12-11 分栏
+// sessions:delete / sessions:delete-batch / workspaces:delete 执行。confirmClosePane（2026-12-11 分栏
 // B5 关闭窗格处置选择框）已随 2026-12-14 窗格关闭钮下线退役删除。
 // 「下次不再提示」（2026-12-14，计划 plans/2026-12-14-确认框下次不再提示.md）：
 // session-delete 场景框底带勾选，结论经 resolveConfirmResult 推导为
@@ -169,9 +167,8 @@ export function registerDialogIpc(): void {
   // confirmWorkspaceDelete（2026-09-24 增量，PRD 4.10 三键处置 / 验收 34）：删除
   // 工作区的会话处置选择——含会话呈「取消 / 保留会话 / 删除全部会话」三键，空工作
   // 区维持「取消 / 删除」两键；结论三态返回，cancel 覆盖全部未确认路径（取消钮/
-  // Esc/关框/宿主窗缺失/守卫拒绝）。只确认不执行：delete-all 由 renderer 编排既有
-  // sessions:delete-batch → workspaces:delete 闭环（整单拒绝则工作区不删），
-  // keep-sessions 由 workspaces:delete 闭环（会话降级未分组），确认与执行两段解耦
+  // Esc/关框/宿主窗缺失/守卫拒绝）。delete-all 经 sessions:delete-batch 整组提交，
+  // keep-sessions 经 workspaces:delete 移入未分组。
   ipcMain.handle(DIALOG_CHANNELS.confirmWorkspaceDelete, (event, payload: unknown) =>
     logFailureAsync(
       DIALOG_CHANNELS.confirmWorkspaceDelete,

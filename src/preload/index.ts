@@ -755,9 +755,7 @@ const api = {
   dialog: {
     confirmDestructive: (payload: ConfirmDestructivePayload): Promise<ConfirmDestructiveResult> =>
       ipcRenderer.invoke(DIALOG_CHANNELS.confirmDestructive, payload),
-    // 删除工作区会话处置三选（PRD 4.10，2026-09-24 增量）：结论三态返回，
-    // cancel 覆盖全部未确认路径；执行由既有 sessions:delete-batch /
-    // workspaces:delete 通道在 renderer 侧编排
+    // 删除工作区的原生确认，只返回用户选择，由调用方提交删除。
     confirmWorkspaceDelete: (
       payload: ConfirmWorkspaceDeletePayload
     ): Promise<WorkspaceDeleteChoice> =>

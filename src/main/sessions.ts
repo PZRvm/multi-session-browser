@@ -90,15 +90,13 @@ const NAME_MAX = 50
 const { invalidParams, optionalString } = createIpcGuards(() => t('errors.invalidSessionParams'))
 
 /**
- * 从 IPC payload 中解析 ids：必须为非空数组且逐项 string，否则判为非法入参。
- * delete-batch 与 reorder 两条通道共用同一校验（规则演进只改此处；
- * 上层各自决定重复 id 的处置——delete-batch 去重容忍，reorder 整单拒绝）
+ * 从 IPC payload 中解析 ids。删除空工作区时允许空数组，其他调用要求至少一项。
  */
-function parseNonEmptyStringIds(payload: Record<string, unknown>): string[] {
+function parseStringIds(payload: Record<string, unknown>, allowEmpty = false): string[] {
   const raw = payload.ids
   if (
     !Array.isArray(raw) ||
-    raw.length === 0 ||
+    (!allowEmpty && raw.length === 0) ||
     !raw.every((item): item is string => typeof item === 'string')
   ) {
     throw invalidParams()
@@ -521,39 +519,47 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
       })
   )
 
-  // delete-batch：批量关闭选中会话（= 彻底删除选中项，与单条删除同一标准：销毁
-  // webContents + 清分区数据 + 删分区目录）；整单校验拒绝制——ids 不合法或任一不存在
-  // 整单拒绝，无部分成功。同一快照互斥期内完成存在性校验与原子移除（无校验/执行竞态
-  // 窗口），级联规则与单条删除一致：选中集含激活会话时指向剩余首项（无剩余则 null）；
-  // 落盘成功后经 onBatchDeleted 一次切换到级联 activeId + 逐会话异步销毁。
-  // 2026-10-23 批量模式退役后由工作区删除「删除全部会话」处置编排消费（消费面唯一）
+  // delete-batch：整组删除在同一份快照里提交分组与会话，落盘后先推送，再分批清理分区。
   handleUpdateMutation(
     SESSIONS_CHANNELS.deleteBatch,
     async (_event, payload: unknown): Promise<OkResult> =>
       logFailure(SESSIONS_CHANNELS.deleteBatch, payload, async () => {
-        // payload 必须为 record，ids 经共用校验（非空数组逐项 string）
         if (!isRecord(payload)) throw invalidParams()
-        // 去重：重复 id 只删一次，防编排层重复销毁
-        const ids = [...new Set(parseNonEmptyStringIds(payload))]
+        const { workspaceId } = payload
+        if (workspaceId !== undefined) {
+          if (typeof workspaceId !== 'string') throw invalidParams()
+          assertWorkspaceIdFormat(workspaceId)
+        }
+        const idSet = new Set(parseStringIds(payload, workspaceId !== undefined))
+        const ids = [...idSet]
         assertSessionIdFormat(ids)
-        const before = await loadSnapshot()
-        if (!ids.every((id) => before.sessions.some((s) => s.id === id)))
-          throw new Error(t('errors.sessionNotFound'))
-        await deps.beforeDelete?.(ids)
-        const { nextActiveId, stored } = await mutateSnapshot((snapshot) => {
-          const idSet = new Set(ids)
-          const known = new Set(snapshot.sessions.map((s) => s.id))
-          if (!ids.every((id) => known.has(id))) throw new Error(t('errors.sessionNotFound'))
+        const stored = await mutateSnapshot(async (snapshot) => {
+          if (workspaceId === undefined) {
+            const known = new Set(snapshot.sessions.map((s) => s.id))
+            if (!ids.every((id) => known.has(id))) throw new Error(t('errors.sessionNotFound'))
+          } else {
+            if (!snapshot.workspaces.some((w) => w.id === workspaceId))
+              throw new Error(t('errors.workspaceNotFound'))
+            const members = snapshot.sessions.filter((s) => s.workspaceId === workspaceId)
+            if (members.length !== idSet.size || members.some((s) => !idSet.has(s.id))) {
+              throw invalidParams()
+            }
+          }
+          // 校验、扩展排空与提交共享写锁，排空期间会话归属不会被其他写入改变。
+          if (ids.length > 0) await deps.beforeDelete?.(ids)
           snapshot.sessions = snapshot.sessions.filter((s) => !idSet.has(s.id))
-          // 级联规则单源：与单条 delete 同一规则（此前批量级联全局取首项，
-          // 与视野感知级联分叉——工作区视野删空会激活视野外会话，C 组扫描发现）
+          // 按删除前的视野级联。当前分组删空时保留空激活位，再将视野回落到全部会话。
           cascadeActiveAfterDelete(snapshot, idSet)
-          return { nextActiveId: snapshot.activeId, stored: snapshot }
+          if (workspaceId !== undefined) {
+            snapshot.workspaces = snapshot.workspaces.filter((w) => w.id !== workspaceId)
+            if (snapshot.activeWorkspaceId === workspaceId) {
+              snapshot.activeWorkspaceId = WORKSPACE_VIEW_ALL
+            }
+          }
+          return snapshot
         })
-        // 落盘成功后联动（校验守卫或写盘失败时抛错，不联动）；快照取自
-        // mutate 临界区产物，不再第三次读盘（双读盘收敛，C 组扫描项）
         pushSnapshot(stored)
-        await deps.onBatchDeleted(ids, nextActiveId)
+        if (ids.length > 0) await deps.onBatchDeleted(ids, stored.activeId)
         return { ok: true }
       })
   )
@@ -572,7 +578,7 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
       logFailure(SESSIONS_CHANNELS.reorder, payload, async () => {
         // payload 必须为 record，ids 经共用校验（非空数组逐项 string）
         if (!isRecord(payload)) throw invalidParams()
-        const ids = parseNonEmptyStringIds(payload)
+        const ids = parseStringIds(payload)
         // id 格式预校验（共用守卫）：被篡改的落盘 id 须在集合校验前拒绝
         assertSessionIdFormat(ids)
         // 重复 id 整单拒绝（与批量通道的去重容忍相反：全序里重复即非法排列）
@@ -722,7 +728,7 @@ export function registerSessionIpc(deps: SessionIpcDeps): void {
       logFailure(SESSIONS_CHANNELS.workspaceReorder, payload, async () => {
         // payload 必须为 record，ids 经共用校验（非空数组逐项 string）
         if (!isRecord(payload)) throw invalidParams()
-        const ids = parseNonEmptyStringIds(payload)
+        const ids = parseStringIds(payload)
         // 工作区 id 格式预校验（整单拒绝）：被篡改的落盘 id 须在集合校验前拒绝
         //（照 assertSessionIdFormat 的纵深防御先例，工作区命名空间同规）
         if (!ids.every((id) => WORKSPACE_ID_RE.test(id))) {

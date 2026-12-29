@@ -78,6 +78,7 @@ export function createExtensionRuntime(deps: RuntimeDeps): ExtensionRuntime {
   const pending = new Map<string, Promise<MountResult>>()
   const terminating = new Map<string, Promise<void>>()
   const wiredSessions = new WeakSet<Session>()
+  const terminatedSessions = new WeakSet<Session>()
   const retiredPartitions = new Set<string>()
   const suspendedPartitions = new Set<string>()
   const resolving = new Map<string, Set<Promise<unknown>>>()
@@ -282,6 +283,8 @@ export function createExtensionRuntime(deps: RuntimeDeps): ExtensionRuntime {
     terminatePartition(partition, session) {
       const previous = terminating.get(partition)
       if (previous) return previous
+      // 删除提交前已完成的回收可直接复用。失败仍可重试。
+      if (terminatedSessions.has(session)) return Promise.resolve()
       const task = (async () => {
         retiredPartitions.add(partition)
         retireExtensionSession(session)
@@ -303,6 +306,7 @@ export function createExtensionRuntime(deps: RuntimeDeps): ExtensionRuntime {
           })
         }
         await deps.manifest.dropPartition(partition)
+        terminatedSessions.add(session)
       })()
       terminating.set(partition, task)
       void task.finally(() => terminating.delete(partition)).catch(() => undefined)

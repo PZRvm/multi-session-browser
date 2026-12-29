@@ -42,9 +42,8 @@ import type { SessionProxyConfig } from './sessions'
 //   呈「取消 / 保留会话 / 删除全部会话」三键、结论按 WorkspaceDeleteChoice 三态
 //   返回；空工作区维持两键、确认亦返回 delete-all（无会话可删，与既有行为等价）
 // - 载荷只带数据参数（name + count），文案由主进程经 main/i18n 语言态组装；
-//   「取消」安全默认沿用用户裁决 2026-09-18；delete-all 由 renderer 编排既有
-//   sessions:delete-batch → workspaces:delete 闭环、keep-sessions 由
-//   workspaces:delete 闭环（确认与执行两段解耦）；同日 ConfirmKind 的
+//   「取消」安全默认沿用用户裁决 2026-09-18；delete-all 经 sessions:delete-batch
+//   整组提交，keep-sessions 经 workspaces:delete 移入未分组；同日 ConfirmKind 的
 //   workspace-delete 值退役迁本通道（消费面唯一 = WorkspaceSwitcher）
 //
 // 契约要点（workspacePicker 三通道，模态子窗口承载「移动到工作区」目标选择与
