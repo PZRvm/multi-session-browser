@@ -202,6 +202,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-22-macOS放大网页留白修复.md](changelogs/2026-12/2026-12-22-macOS放大网页留白修复.md) — macOS 浏览窗跳过原生放大尺寸动画，消除网页右侧和底部持续约三分之一秒的留白
 - [2026-12-22-macOS窗口放大裁切修复.md](changelogs/2026-12/2026-12-22-macOS窗口放大裁切修复.md) — 修复 macOS 双击浏览器顶栏放大时旧蒙版遮住顶栏和网页的问题
 - [2026-12-22-更新下载按钮点击修复.md](changelogs/2026-12/2026-12-22-更新下载按钮点击修复.md) — 修复主窗和独立窗右上角下载按钮被原生标题栏拖拽区挡住的问题
+- [2026-12-29-修复切回窗口的地址栏焦点.md](changelogs/2026-12/2026-12-29-修复切回窗口的地址栏焦点.md) — 窗口失焦时释放地址栏焦点，切回应用时历史建议保持收起
+- [2026-12-29-缩短整组删除等待.md](changelogs/2026-12/2026-12-29-缩短整组删除等待.md) — 删除整组时一次更新工作区与会话列表，之后分批清理分区
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -293,6 +295,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [ADR-016-会话内分栏窗格模型.md](docs/decisions/ADR-016-会话内分栏窗格模型.md) — 会话内分栏把「一窗一激活视图」改为窗格模型——布局树按窗口存、槽位下沉窗格维度、覆盖层走透明 WebContentsView
 - [ADR-017-按应用语言分发更新日志.md](docs/decisions/ADR-017-按应用语言分发更新日志.md) — 由发布工具按版本校验各语言正文，客户端按应用设置选择，保留默认更新通道
 - [ADR-018-破坏性确认的免提示偏好.md](docs/decisions/ADR-018-破坏性确认的免提示偏好.md) — 破坏性确认的「下次不再提示」走偏好门 + 结论对象返回——删除会话与卸载插件两场景的契约与边界
+- [ADR-019-工作区整组删除提交.md](docs/decisions/ADR-019-工作区整组删除提交.md) — 工作区与确认删除的会话共用一次快照提交，磁盘清理分批完成
 - [README.md](docs/decisions/README.md) — How to write an ADR here — sections, naming, numbering, and when a decision needs a record
 
 ### docs/design/
@@ -359,7 +362,7 @@ description: Master index of the book — the map of every document. Regenerate 
 
 ### notes/issue/
 
-**Open (12)**
+**Open (14)**
 
 - [20261110130000-Electron42与React修复版定向审阅.md](notes/issue/2026-11/20261110130000-Electron42与React修复版定向审阅.md) — 对Electron升级、受限preload和独立React修复版做定向审阅快照，保留原录屏解码与全阶段未准入状态
 - [20261111-host-smoke两例环境性失败.md](notes/issue/2026-11/20261111-host-smoke两例环境性失败.md) — host-smoke 33/35 的两例非代码失败：商店下载因子夜网络不可达、子frame一例渲染器preload偶发缺失待根因
@@ -373,6 +376,8 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-22-macOS单栏放大偶闪一帧.md](notes/issue/2026-12/2026-12-22-macOS单栏放大偶闪一帧.md) — 单栏窗口直接放大后首张大尺寸窗帧偶尔仍为白底，下一帧可见网页
 - [2026-12-22-macOS原生放大缺少CI回归.md](notes/issue/2026-12/2026-12-22-macOS原生放大缺少CI回归.md) — 现有 macOS 原生桥冒烟未调用放大登记入口，原生 Zoom 仍依赖本机窗口验收
 - [2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md](notes/issue/2026-12/2026-12-28-导入dry-run超120s兜底执行段无反馈载体.md) — 大体量运行中的 Chrome 源会让 dry-run 超过加载态 sheet 的 120s 兜底，执行段失去进度反馈载体
+- [2026-12-29-删除分区后Chromium退出写回缓存.md](notes/issue/2026-12/2026-12-29-删除分区后Chromium退出写回缓存.md) — 会话清理完成后正常退出，Electron 仍可能在已删分区目录写回网络和缓存索引
+- [2026-12-29-开发窗口closed监听数量警告.md](notes/issue/2026-12/2026-12-29-开发窗口closed监听数量警告.md) — 隔离开发实例在展开地址建议并切换多个会话后报告 BrowserWindow 的 closed 监听数量警告
 
 **Resolved (172)**
 
@@ -678,6 +683,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-22-Electron顶栏拖拽覆盖按钮.md](notes/learn/2026-12/2026-12-22-Electron顶栏拖拽覆盖按钮.md) — Electron 合成窗口拖拽区域时按布局顺序处理 drag 与 no-drag，绝对定位按钮的 z-index 无法代替正确顺序
 - [2026-12-28-flex子项收缩击穿滚动兜底.md](notes/learn/2026-12/2026-12-28-flex子项收缩击穿滚动兜底.md) — flex 子项默认可收缩会抢在 overflow 滚动兜底之前把内容压扁，导致滚动兜底永不触发
 - [2026-12-28-发版联动官网部署与site发版数据同步.md](notes/learn/2026-12/2026-12-28-发版联动官网部署与site发版数据同步.md) — 发版 push 必带三语日志触发官网部署；site/data/releases.mjs 不同步时 dev 仅告警、合入 main 才失败，容易在 dev 阶段漏看
+- [2026-12-29-Chromium窗口恢复会重发地址栏焦点.md](notes/learn/2026-12/2026-12-29-Chromium窗口恢复会重发地址栏焦点.md) — Chromium 窗口失焦会暂时收起地址栏建议，释放 DOM 活动元素才能避免恢复时重开
 - [20261207170000-核心不变量清单.md](notes/learn/2026-12/20261207170000-核心不变量清单.md) — 全仓扫描沉淀的六域核心不变量——成立条件、破坏操作与已证反例
 - [20261214131629-多语言更新日志.md](notes/learn/2026-12/20261214131629-多语言更新日志.md) — GitHub 用英文正文和中文折叠区，Windows 与 macOS 如何按应用设置选择更新日志
 
@@ -850,6 +856,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-19-网页优先处理查找快捷键.md](notes/summary/2026-12/2026-12-19-网页优先处理查找快捷键.md) — 查找快捷键先交给网页，普通网页通过原生菜单回退到应用查找
 - [2026-12-22-macOS放大网页留白.md](notes/summary/2026-12/2026-12-22-macOS放大网页留白.md) — macOS 主窗与独立浏览窗的原生放大跳过尺寸动画，录像验证持续留白消失
 - [2026-12-22-更新下载按钮点击修复.md](notes/summary/2026-12/2026-12-22-更新下载按钮点击修复.md) — 修复标题栏原生拖拽区域挡住更新按钮，验证主窗和独立窗的单窗格与四宫格
+- [2026-12-29-分组删除与地址栏焦点.md](notes/summary/2026-12/2026-12-29-分组删除与地址栏焦点.md) — 分组和会话列表一次更新，切回应用后地址栏保持收起并可继续编辑草稿
 - [20261203214036-Sparkle打包与GitHub发布复用调研.md](notes/summary/2026-12/20261203214036-Sparkle打包与GitHub发布复用调研.md) — 梳理 Sparkle 打包、GitHub Actions 发布与 Electron 主进程更新的代码入口及复用边界
 - [20261207180000-全仓优化第二轮.md](notes/summary/2026-12/20261207180000-全仓优化第二轮.md) — 全仓优化第二轮报告——8 组扫描、五项基准、数据安全修复、三项历史缺陷转回归与不变量清单
 - [20261215-seo-geo-baseline-and-acceptance.md](notes/summary/2026-12/20261215-seo-geo-baseline-and-acceptance.md) — 记录 32 条搜索基线、Google 与 Bing 站点验证、7 个网址的索引申请及 AI 和网页搜索复测
@@ -934,6 +941,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-22-macOS放大网页留白.md](plans/2026-12-22-macOS放大网页留白.md) — 让 macOS 浏览窗口的原生 Zoom 直接切换尺寸，消除动画期间网页右侧和底部的留白
 - [2026-12-22-更新下载按钮点击修复.md](plans/2026-12-22-更新下载按钮点击修复.md) — 恢复主窗和独立窗右上角更新入口的鼠标点击，验证单窗格和分栏的标题栏命中
 - [2026-12-28-导入弹窗重设计与进度取消.md](plans/2026-12-28-导入弹窗重设计与进度取消.md) — 导入两 kind 弹窗重排（340 宽/图标居中/进度条）+ 核对与导入两阶段进度上报与取消回滚的开发计划
+- [2026-12-29-分组删除与地址栏焦点.md](plans/2026-12-29-分组删除与地址栏焦点.md) — 复现分组删除卡顿与切回应用时的地址栏抢焦点，记录修复和隔离验收结果
 - [20260910183402-阶段1会话持久化开发计划.md](plans/20260910183402-阶段1会话持久化开发计划.md) — "阶段 1 开发计划：会话持久化"
 - [20260910211644-阶段2浏览器内嵌开发计划.md](plans/20260910211644-阶段2浏览器内嵌开发计划.md) — "阶段 2 开发计划：浏览器内嵌（右侧浏览器基础功能）"
 - [20260911014828-阶段3开发者模式对接开发计划.md](plans/20260911014828-阶段3开发者模式对接开发计划.md) — "阶段 3 开发计划：开发者模式对接（chrome 开发者工具）"
@@ -999,4 +1007,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 850 documents -->
+<!-- 858 documents -->
