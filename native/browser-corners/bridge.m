@@ -19,6 +19,37 @@ static char zoomingKey;
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 @end
 
+static void placeCornerBackdrop(MSBCornerBackdrop *backdrop, NSImage *image, NSView *view,
+                                CGRect corner, BOOL left, CGMutablePathRef windowPath) {
+  NSView *root = view.superview;
+  backdrop.frame = [view convertRect:corner toView:root];
+  backdrop.wantsLayer = YES;
+  backdrop.layer.contents = (__bridge id)[image CGImageForProposedRect:NULL context:nil hints:nil];
+  backdrop.layer.contentsScale = root.window.backingScaleFactor;
+
+  // 底图只补圆弧外的缺口；即使叠到网页上方，也不会盖住圆弧内的网页像素。
+  CGFloat radius = CGRectGetWidth(corner);
+  CGFloat edge = left ? 0 : radius;
+  CGFloat center = left ? radius : 0;
+  CGMutablePathRef cutout = CGPathCreateMutable();
+  CGPathMoveToPoint(cutout, NULL, edge, 0);
+  CGPathAddLineToPoint(cutout, NULL, center, 0);
+  CGPathAddArc(cutout, NULL, center, radius, radius, -M_PI_2, left ? -M_PI : 0, left);
+  CGPathCloseSubpath(cutout);
+
+  CAShapeLayer *mask = [CAShapeLayer layer];
+  mask.frame = CGRectMake(0, 0, radius, radius);
+  mask.contentsScale = backdrop.layer.contentsScale;
+  mask.path = cutout;
+  backdrop.layer.mask = mask;
+
+  // 底图补位和合成层镂空使用同一条路径，避免两侧弧线偏移。
+  CGAffineTransform offset = CGAffineTransformMakeTranslation(corner.origin.x, corner.origin.y);
+  CGPathAddPath(windowPath, &offset, cutout);
+  CGPathRelease(cutout);
+  [root addSubview:backdrop positioned:NSWindowBelow relativeTo:view];
+}
+
 // 调用方关闭隐式动画，统一清掉本桥持有的蒙版和底图。
 static void clearCorners(CALayer *layer) {
   if (layer.mask == objc_getAssociatedObject(layer, &ownedMaskKey)) layer.mask = nil;
@@ -125,27 +156,11 @@ static napi_value apply(napi_env env, napi_callback_info info) {
       panel = [view convertRect:panel fromView:root];
       CGFloat x = NSMinX(panel), y = NSMinY(panel), right = NSMaxX(panel);
       if (!backdrops) backdrops = @[[MSBCornerBackdrop new], [MSBCornerBackdrop new]];
-      for (int i = 0; i < 2; i++) {
-        MSBCornerBackdrop *backdrop = backdrops[i];
-        CGRect corner = CGRectMake(i == 0 ? x : right - radius, y, radius, radius);
-        backdrop.frame = [view convertRect:corner toView:root];
-        backdrop.wantsLayer = YES;
-        backdrop.layer.contents = (__bridge id)[images[i] CGImageForProposedRect:NULL context:nil hints:nil];
-        backdrop.layer.contentsScale = root.window.backingScaleFactor;
-        [root addSubview:backdrop positioned:NSWindowBelow relativeTo:view];
-      }
-      objc_setAssociatedObject(layer, &backdropsKey, backdrops, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
       CGMutablePathRef path = CGPathCreateMutable();
       CGPathAddRect(path, NULL, layer.bounds);
-      // evenOdd：整窗保持可见，只扣除面板底角圆弧外的两个小区域。
-      CGPathMoveToPoint(path, NULL, x, y);
-      CGPathAddLineToPoint(path, NULL, x + radius, y);
-      CGPathAddArc(path, NULL, x + radius, y + radius, radius, -M_PI_2, -M_PI, YES);
-      CGPathCloseSubpath(path);
-      CGPathMoveToPoint(path, NULL, right, y);
-      CGPathAddLineToPoint(path, NULL, right - radius, y);
-      CGPathAddArc(path, NULL, right - radius, y + radius, radius, -M_PI_2, 0, NO);
-      CGPathCloseSubpath(path);
+      placeCornerBackdrop(backdrops[0], images[0], view, CGRectMake(x, y, radius, radius), YES, path);
+      placeCornerBackdrop(backdrops[1], images[1], view, CGRectMake(right - radius, y, radius, radius), NO, path);
+      objc_setAssociatedObject(layer, &backdropsKey, backdrops, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
       CAShapeLayer *mask = owned ?: newCornerMask(view);
       mask.frame = layer.bounds;
       mask.contentsScale = root.window.backingScaleFactor;
@@ -279,24 +294,10 @@ static napi_value applyMulti(napi_env env, napi_callback_info info) {
         for (int corner = 0; corner < 2; corner++) {
           MSBCornerBackdrop *backdrop = [MSBCornerBackdrop new];
           CGRect frame = CGRectMake(corner == 0 ? x : right - radius, y, radius, radius);
-          backdrop.frame = [view convertRect:frame toView:root];
-          backdrop.wantsLayer = YES;
-          NSImage *image = images[imageIndex + corner];
-          backdrop.layer.contents = (__bridge id)[image CGImageForProposedRect:NULL context:nil hints:nil];
-          backdrop.layer.contentsScale = root.window.backingScaleFactor;
-          [root addSubview:backdrop positioned:NSWindowBelow relativeTo:view];
+          placeCornerBackdrop(backdrop, images[imageIndex + corner], view, frame, corner == 0, path);
           [renewed addObject:backdrop];
         }
         imageIndex += 2;
-        // evenOdd：整窗保持可见，只扣除各面板底角圆弧外的两个小区域。
-        CGPathMoveToPoint(path, NULL, x, y);
-        CGPathAddLineToPoint(path, NULL, x + radius, y);
-        CGPathAddArc(path, NULL, x + radius, y + radius, radius, -M_PI_2, -M_PI, YES);
-        CGPathCloseSubpath(path);
-        CGPathMoveToPoint(path, NULL, right, y);
-        CGPathAddLineToPoint(path, NULL, right - radius, y);
-        CGPathAddArc(path, NULL, right - radius, y + radius, radius, -M_PI_2, 0, NO);
-        CGPathCloseSubpath(path);
       }
       objc_setAssociatedObject(layer, &backdropsKey, renewed, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
       CAShapeLayer *mask = owned ?: newCornerMask(view);
