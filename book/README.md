@@ -204,6 +204,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [2026-12-22-更新下载按钮点击修复.md](changelogs/2026-12/2026-12-22-更新下载按钮点击修复.md) — 修复主窗和独立窗右上角下载按钮被原生标题栏拖拽区挡住的问题
 - [2026-12-29-修复切回窗口的地址栏焦点.md](changelogs/2026-12/2026-12-29-修复切回窗口的地址栏焦点.md) — 窗口失焦时释放地址栏焦点，切回应用时历史建议保持收起
 - [2026-12-29-缩短整组删除等待.md](changelogs/2026-12/2026-12-29-缩短整组删除等待.md) — 删除整组时一次更新工作区与会话列表，之后分批清理分区
+- [2026-12-30-修复网页底角白块.md](changelogs/2026-12/2026-12-30-修复网页底角白块.md) — macOS 网页底角的底图只填补圆弧外的缺口，消除左右下角的矩形色块
 - [release-notes-v1.1.13.md](changelogs/2026-12/release-notes-v1.1.13.md) — 1.1.13 恢复 macOS 右键导入 Chrome 数据并防止重复授权弹窗
 - [release-notes-v1.1.14.md](changelogs/2026-12/release-notes-v1.1.14.md) — 1.1.14 在 macOS 接入 Sparkle 标准更新窗口并保留安装前会话保存保护
 - [release-notes-v1.1.15.md](changelogs/2026-12/release-notes-v1.1.15.md) — 1.1.15 将发布流程与 macOS 更新框架的打包迁移到 electron-release-kit
@@ -220,6 +221,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.10.md](changelogs/2026-12/release-notes-v1.3.10.md) — Multi Session Browser 1.3.10 redesigns the Chrome import dialog with progress and cancel, extends the split divider to the bottom edge, and fixes the update button
 - [release-notes-v1.3.11.md](changelogs/2026-12/release-notes-v1.3.11.md) — Multi Session Browser 1.3.11 keeps split panes floating while the divider reaches the bottom edge of the window
 - [release-notes-v1.3.12.md](changelogs/2026-12/release-notes-v1.3.12.md) — Multi Session Browser 1.3.12 updates the workspace list sooner during deletion and keeps address bar suggestions closed when returning to the app
+- [release-notes-v1.3.13.md](changelogs/2026-12/release-notes-v1.3.13.md) — Multi Session Browser 1.3.13 fixes white patches in the bottom corners of the browsing area on macOS
 - [release-notes-v1.3.2.md](changelogs/2026-12/release-notes-v1.3.2.md) — Multi Session Browser 1.3.2 adds "don't ask again" confirmations, streamlines factory reset, and restores reload/stop controls
 - [release-notes-v1.3.3.md](changelogs/2026-12/release-notes-v1.3.3.md) — Multi Session Browser 1.3.3 fixes docked DevTools resize dragging on all four dock sides
 - [release-notes-v1.3.4.md](changelogs/2026-12/release-notes-v1.3.4.md) — Multi Session Browser 1.3.4 moves the reload button to the left of the address bar
@@ -236,6 +238,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.10.md](changelogs/2026-12/zh-CN/release-notes-v1.3.10.md) — 1.3.10 重设计 Chrome 导入弹窗并支持进度与取消，分屏分界线延伸到底边，修复更新按钮
 - [release-notes-v1.3.11.md](changelogs/2026-12/zh-CN/release-notes-v1.3.11.md) — 1.3.11 分屏分界线贯穿到窗口底边，窗格卡片保留底部悬浮留白
 - [release-notes-v1.3.12.md](changelogs/2026-12/zh-CN/release-notes-v1.3.12.md) — 1.3.12 加快删除分组时的列表更新，修复切回应用时地址栏抢焦点
+- [release-notes-v1.3.13.md](changelogs/2026-12/zh-CN/release-notes-v1.3.13.md) — 1.3.13 修复 macOS 网页区域底角的白块
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-CN/release-notes-v1.3.2.md) — 1.3.2 版确认框支持「下次不再提示」，恢复出厂入口精简，主窗找回刷新与停止按钮
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-CN/release-notes-v1.3.3.md) — 1.3.3 修复侧边与底部停靠开发者工具无法拖动调宽高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-CN/release-notes-v1.3.4.md) — 1.3.4 将刷新按钮移到地址栏左侧，两窗工具栏同位
@@ -252,6 +255,7 @@ description: Master index of the book — the map of every document. Regenerate 
 - [release-notes-v1.3.10.md](changelogs/2026-12/zh-TW/release-notes-v1.3.10.md) — 1.3.10 重新設計 Chrome 匯入彈出視窗並支援進度與取消，分屏分界線延伸到底邊，修復更新按鈕
 - [release-notes-v1.3.11.md](changelogs/2026-12/zh-TW/release-notes-v1.3.11.md) — 1.3.11 分屏分界線貫穿到視窗底邊，窗格卡片保留底部懸浮留白
 - [release-notes-v1.3.12.md](changelogs/2026-12/zh-TW/release-notes-v1.3.12.md) — 1.3.12 加快刪除群組時的清單更新，修正切回應用程式時網址列搶焦點
+- [release-notes-v1.3.13.md](changelogs/2026-12/zh-TW/release-notes-v1.3.13.md) — 1.3.13 修正 macOS 網頁區域底角的白色方塊
 - [release-notes-v1.3.2.md](changelogs/2026-12/zh-TW/release-notes-v1.3.2.md) — 1.3.2 版確認框支援「下次不再提示」，恢復出廠入口精簡，主窗找回重新載入與停止按鈕
 - [release-notes-v1.3.3.md](changelogs/2026-12/zh-TW/release-notes-v1.3.3.md) — 1.3.3 修復側邊與底部停靠開發者工具無法拖動調寬高
 - [release-notes-v1.3.4.md](changelogs/2026-12/zh-TW/release-notes-v1.3.4.md) — 1.3.4 將重新整理按鈕移到網址列左側，兩窗工具列同位
@@ -1010,4 +1014,4 @@ description: Master index of the book — the map of every document. Regenerate 
 - [20261112-自研插件宿主集成.md](plans/20261112-自研插件宿主集成.md) — 自研截图/录屏插件宿主内功能打通——库缺的五个核心 API（captureVisibleTab/tabCapture/offscreen/getContexts/tab源授流）由宿主 shim 层补齐
 - [README.md](plans/README.md) — Plans directory usage — implementation plans land here after Phase 2 approval, with naming and the plan template
 
-<!-- 861 documents -->
+<!-- 865 documents -->
