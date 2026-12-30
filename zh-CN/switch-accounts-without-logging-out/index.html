@@ -34,7 +34,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"多角色权限测试不登出切账号的方案对比","description":"在同一网站同时测试管理员、审核员与普通用户而不互相登出：对比浏览器多配置/容器、会话切换类扩展、独立多会话浏览器与自动化/后端模拟四类路线的隔离深度、持久化、DevTools 与成本，并给出选型建议。","datePublished":"2026-12-15","dateModified":"2026-12-29","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"多角色权限测试不登出切账号的方案对比","description":"在同一网站同时测试管理员、审核员与普通用户而不互相登出：对比浏览器多配置/容器、会话切换类扩展、独立多会话浏览器与自动化/后端模拟四类路线的隔离深度、持久化、DevTools 与成本，并给出选型建议。","datePublished":"2026-12-15","dateModified":"2026-12-30","inLanguage":"zh-CN","mainEntityOfPage":"https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/","image":"https://pzrvm.github.io/multi-session-browser/og/social-preview-zh-CN.png","author":{"@type":"Person","name":"PZRvm","url":"https://github.com/PZRvm"},"publisher":{"@type":"Organization","name":"Multi Session Browser","url":"https://pzrvm.github.io/multi-session-browser"},"about":{"@type":"SoftwareApplication","name":"Multi Session Browser","alternateName":["multi-session-browser","多会话浏览器"],"url":"https://pzrvm.github.io/multi-session-browser"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/"},{"@type":"ListItem","position":2,"name":"技术专题","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/guides/"},{"@type":"ListItem","position":3,"name":"多角色权限测试不登出切账号的方案对比","item":"https://pzrvm.github.io/multi-session-browser/zh-CN/switch-accounts-without-logging-out/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"只换 Cookie 的扩展切完账号，页面为什么还显示旧身份？","acceptedAnswer":{"@type":"Answer","text":"单页应用普遍把访问令牌保存在 localStorage、sessionStorage 或 IndexedDB 里。扩展若只替换 Cookie，这些键值仍是旧账号的，前端初始化时依旧按旧身份渲染。要彻底切换，需要让整类存储一起隔离——独立分区或多 context 方案才能做到。"}},{"@type":"Question","name":"已经在用 Playwright 多 context，还需要多会话浏览器吗？","acceptedAnswer":{"@type":"Answer","text":"两者定位互补。Playwright 多 context 适合可脚本化的回归测试；手工探索性测试、跨角色交互联调与按会话抓包取证用桌面多会话浏览器更直接，二者可以并存使用。"}}]}</script>
 </head>
@@ -93,7 +93,7 @@
       <div class="page-head">
         <p class="eyebrow">技术专题 · 013</p>
         <h1 class="h2">多角色权限测试不登出切账号的方案对比</h1>
-        <p class="article-meta-line mono">更新于: 2026-12-29 · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="article-meta-line mono">更新于: 2026-12-30 · <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         <p class="lead lead-left">在同一网站上测试多个角色而不互相登出，可选方案归为四类路：浏览器原生多配置/容器（Chrome Profile、Firefox 容器）、会话切换类浏览器扩展、独立多会话浏览器、自动化与后端模拟。前三类都能让多账号同时在线：浏览器多配置免费但每个账号一个独立窗口、角色一多窗口管理混乱，Firefox 容器绑死 Firefox 内核，会话扩展大多只替换 Cookie、对存放在 localStorage/IndexedDB 的登录态经常失效；独立多会话浏览器（如开源免费的 Multi Session Browser）为每个会话分配 Chromium 持久化分区，磁盘级隔离并以 F12 提供会话绑定 DevTools；自动化与后端模拟适合回归与长流程验证，但分别依赖脚本能力与开发排期配合。</p>
       </div>
 
@@ -190,7 +190,7 @@
 
         <div class="guide-cta">
           <strong>在本地立即体验该工作流</strong>
-          <p>下载 Multi Session Browser v1.3.12（MIT 免费开源），支持 macOS 与 Windows。</p>
+          <p>下载 Multi Session Browser v1.3.13（MIT 免费开源），支持 macOS 与 Windows。</p>
           <div class="hero-cta">
             <a class="btn btn-sm" href="/multi-session-browser/zh-CN/download/">获取最新版本</a>
             <a class="btn btn-sm btn-ghosty" href="https://github.com/PZRvm/multi-session-browser/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -208,7 +208,7 @@
         <nav aria-label="Footer">
         <a href="/multi-session-browser/zh-CN/">概览</a>
         <a href="/multi-session-browser/zh-CN/guides/">技术专题</a>
-        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.12)</a>
+        <a href="/multi-session-browser/zh-CN/download/">下载安装 (v1.3.13)</a>
         <a href="/multi-session-browser/zh-CN/changelog/">更新日志</a>
         <a href="https://github.com/PZRvm/multi-session-browser" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="https://github.com/PZRvm/multi-session-browser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
