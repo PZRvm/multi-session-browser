@@ -194,7 +194,12 @@ export const HOME_V2 = {
         'Admin 登录。Cookie 和令牌写进自己的分区。',
         '新建会话。Reviewer 在同一个网址登录，Admin 的登录态原样保留。',
         '再建一个。它干干净净地打开，不带走前面任何 Cookie。点一下就能在它们之间切换。'
-      ]
+      ],
+      link: {
+        lead: 'Admin 与 Reviewer 并行在线，收回权限后切回即验',
+        label: '查看多角色权限测试实战',
+        slug: 'multi-role-testing'
+      }
     },
     iso: {
       eyebrow: '隔离',

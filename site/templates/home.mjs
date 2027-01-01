@@ -1,7 +1,7 @@
 import { BASE_PATH, LATEST_RELEASE_URL, LATEST_VERSION, RELEASE_ASSETS, REPO_URL } from '../data/releases.mjs'
 import { LOCALE_META, SITE_COPY } from '../data/i18n.mjs'
 import { HOME_V2 } from '../data/home-copy.mjs'
-import { esc } from './layout.mjs'
+import { esc, routePath } from './layout.mjs'
 
 /* v2-type 分区字格首页（demo/v2-type/index.html 已确认版式的静态落地）。
    窗口来自 vendor/msbwin + wren（客户端渲染的装饰性组件，字格 aria-hidden，
@@ -65,6 +65,13 @@ export function renderHomePage({ locale }) {
       <div class="story-caps">
         ${v2.story.caps.map((capText) => `<p class="story-cap">${esc(capText)}</p>`).join('\n        ')}
       </div>
+
+      ${v2.story.link
+        ? `<div class="story-link">
+        <span>${esc(v2.story.link.lead)}</span>
+        <a class="btn-link" href="${esc(routePath(locale, v2.story.link.slug))}">${esc(v2.story.link.label)}</a>
+      </div>`
+        : ''}
     </div>
   </section>`
 

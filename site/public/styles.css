@@ -768,6 +768,24 @@ a {
   color: var(--ink-2);
 }
 
+.story-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.story-link .btn-link {
+  height: auto;
+  padding: 0;
+  font-size: inherit;
+}
+
 @media (max-height: 800px) and (min-width: 901px) {
   .story-stage {
     gap: 12px;
@@ -1609,8 +1627,16 @@ a {
   }
 
   .story-caps {
+    /* 恢复原值：不带链接的语言首页在此塌为 0 高（桌面全局 3.4em 不生效） */
     min-height: 0;
     width: min(560px, 100%);
+  }
+
+  /* 仅简中首页故事区带实战链接：字幕旋转时绝对定位叠放，需保留最小高度，
+     否则塌成 0 高会压住紧随其后的 .story-link。其余语言首页无该元素，
+     选择器不命中，维持原 0 高渲染 */
+  .story-caps:has(+ .story-link) {
+    min-height: 3.4em;
   }
 
   .story-cap {
